@@ -29,7 +29,6 @@ public partial class Main : Node
     {
         ProcessMode = ProcessModeEnum.Always;
         GetTree().AutoAcceptQuit = false;
-        if (OS.HasFeature("macos")) GetWindow().Title = "Kök Böri"; // Orada config/name yalın harflidir: .app'in ve içindeki dosyaların adı ondan gelir.
         GameSettings.RegisterInput();
         GameSettings.Load();
 

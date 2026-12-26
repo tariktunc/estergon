@@ -1,8 +1,8 @@
-# Kök Böri
+# Estergon
 
-Çöl kasabası Ötüken'de geçen, Türk temalı bir FPS. Kök böri, "gök kurt" demektir. Tek başına botlara karşı ya da arkadaşlarınla 16 kişiye kadar oynanır. Hesap açmak gerekmez.
+Çöl kasabası Ötüken'de geçen, Türk temalı bir FPS. Estergon, Tuna kıyısındaki Osmanlı kalesinin ve ünlü türkünün adıdır. Tek başına botlara karşı ya da arkadaşlarınla 16 kişiye kadar oynanır. Hesap açmak gerekmez.
 
-**[Oyunu indir](https://tariktunc.github.io/kok-bori/)** · [Bütün sürümler](https://github.com/tariktunc/kok-bori/releases)
+**[Oyunu indir](https://tariktunc.github.io/estergon/)** · [Bütün sürümler](https://github.com/tariktunc/estergon/releases)
 
 ## Oyun
 
@@ -24,7 +24,7 @@
 
 Oynamak için gerekmez; yukarıdaki indirme yeter. Gerekenler: [Godot 4.8](https://godotengine.org/download) (.NET sürümü) ve [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
-1. Depoyu indir: `git clone https://github.com/tariktunc/kok-bori.git`
+1. Depoyu indir: `git clone https://github.com/tariktunc/estergon.git`
 2. [EOSG 3.1.0](https://github.com/3ddelano/epic-online-services-godot/releases/tag/3.1.0) sayfasından adı `-windows-` geçen zip'i indir. İçindeki `addons/epic-online-services-godot/bin` klasörünü depodaki aynı yere kopyala.
 3. Depo klasöründe çalıştır (`godot` yerine indirdiğin Godot dosyasının yolunu yaz; ilk içe aktarma birkaç dakika sürer):
 
@@ -64,18 +64,18 @@ python -X utf8 Test/ag_testi.py oda
 
 macOS 14 ve yenisi; Apple işlemcili ve Intel Mac'ler (tek paket). Görüntü Apple işlemcide Metal ile, Intel'de MoltenVK (Vulkan) ile çizilir.
 
-**Kurulum.** `KokBori-macOS.zip`'i aç, `KokBori`'yi Uygulamalar'a taşı, bir kez açmayı dene. Uyarıdan sonra Sistem Ayarları → Gizlilik ve Güvenlik → **Yine de Aç**. Oyunda Apple geliştirici onayı (notarization) yoktur; macOS 15'ten beri sağ tık → Aç bu uyarıyı geçmez.
+**Kurulum.** `Estergon-macOS.zip`'i aç, `Estergon`'yi Uygulamalar'a taşı, bir kez açmayı dene. Uyarıdan sonra Sistem Ayarları → Gizlilik ve Güvenlik → **Yine de Aç**. Oyunda Apple geliştirici onayı (notarization) yoktur; macOS 15'ten beri sağ tık → Aç bu uyarıyı geçmez.
 
 **Windows'tan farkları**
 - Eğilme tuşu Ctrl değil **Option**'dır (C her ikisinde de çalışır). Mac'te Ctrl ile sol tık, sağ tık sayılır.
 - Pencere ekranı kaplayarak açılır. Retina ekranda üç boyutlu görüntü sınırlı çözünürlükte çizilip büyütülür, yazılar keskin kalır.
 - İlk açılışta görüntü kalitesi Orta'dır.
-- Ayarlar `~/Library/Application Support/Godot/app_userdata/KokBori` içindedir.
+- Ayarlar `~/Library/Application Support/Godot/app_userdata/Estergon` içindedir.
 
 **Paketi hazırlamak (Windows'ta, Mac gerekmez)**
 1. Godot 4.8 mono dışa aktarma şablonlarından `macos.zip`'i `Araclar/Godot_4.8/sablonlar/` içine koy.
 2. Epic Online Services Godot 3.1.0'ın macOS sürümünden `bin/macos` klasörünü `addons/epic-online-services-godot/bin/` içine koy.
-3. `MacSurumCikar.cmd`'yi çalıştır. Sonuç: `Dagitim/KokBori-macOS.zip`.
+3. `MacSurumCikar.cmd`'yi çalıştır. Sonuç: `Dagitim/Estergon-macOS.zip`.
 
 Zip'i açıp yeniden sıkıştırma ve `.app`'in içine sonradan dosya koyma: çalıştırma izni ve imza bozulur, macOS "hasarlı" der. Eklenecek dosyalar `Dagitim/mac-ek/` klasörüne konur; dışa aktarma sırasında, imzadan önce pakete girer.
 

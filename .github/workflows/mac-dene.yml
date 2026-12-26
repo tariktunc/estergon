@@ -35,8 +35,8 @@ jobs:
         makine: [macos-15, macos-26, macos-26-intel]
     env:
       ETIKET: ${{ github.event.release.tag_name || inputs.surum }}
-      OYUN: KokBori.app/Contents/MacOS/KokBori
-      PAKET: KokBori.app/Contents
+      OYUN: Estergon.app/Contents/MacOS/Estergon
+      PAKET: Estergon.app/Contents
     steps:
       - name: Makine
         run: |
@@ -46,10 +46,10 @@ jobs:
       - name: Paketi indir ve özetini karşılaştır
         run: |
           kok="https://github.com/$GITHUB_REPOSITORY/releases"
-          if [ -n "$ETIKET" ]; then adres="$kok/download/$ETIKET/KokBori-macOS.zip"; else adres="$kok/latest/download/KokBori-macOS.zip"; fi
-          curl -fSL --retry 3 -o KokBori-macOS.zip "$adres"
-          ozet=$(shasum -a 256 KokBori-macOS.zip | cut -d ' ' -f 1)
-          echo "$ozet  $(stat -f %z KokBori-macOS.zip) bayt" | tee sonuc/ozet.txt
+          if [ -n "$ETIKET" ]; then adres="$kok/download/$ETIKET/Estergon-macOS.zip"; else adres="$kok/latest/download/Estergon-macOS.zip"; fi
+          curl -fSL --retry 3 -o Estergon-macOS.zip "$adres"
+          ozet=$(shasum -a 256 Estergon-macOS.zip | cut -d ' ' -f 1)
+          echo "$ozet  $(stat -f %z Estergon-macOS.zip) bayt" | tee sonuc/ozet.txt
           site="https://$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]').github.io/${GITHUB_REPOSITORY#*/}/surum.json"
           if curl -fsSL -o surum.json "$site" && [ "v$(jq -r .surum surum.json)" = "$ETIKET" ]; then
             beklenen=$(jq -r '.platformlar.macos.zip.sha256 // ""' surum.json)
@@ -60,7 +60,7 @@ jobs:
 
       - name: Aç
         run: |
-          ditto -x -k KokBori-macOS.zip .
+          ditto -x -k Estergon-macOS.zip .
           ls -la . "$PAKET" "$PAKET/MacOS" "$PAKET/Resources" "$PAKET/Frameworks" | tee sonuc/icerik.txt
           if [ ! -x "$OYUN" ]; then echo "::error::Programın çalıştırma izni zip'te kaybolmuş"; exit 1; fi
 
@@ -70,7 +70,7 @@ jobs:
           plutil -p "$PAKET/Info.plist" | tee sonuc/info.txt
           lipo -info "$OYUN" | tee sonuc/mimari.txt
           lipo "$OYUN" -verify_arch arm64 x86_64
-          find KokBori.app -type f \( -name '*.dylib' -o -path '*.framework/*' -o -path '*/MacOS/*' \) -print0 | while IFS= read -r -d '' dosya; do
+          find Estergon.app -type f \( -name '*.dylib' -o -path '*.framework/*' -o -path '*/MacOS/*' \) -print0 | while IFS= read -r -d '' dosya; do
             if file -b "$dosya" | grep -q 'Mach-O'; then
               echo "== $dosya"
               lipo -archs "$dosya"
@@ -84,20 +84,20 @@ jobs:
         id: imza
         run: |
           codesign -dvvv --entitlements - "$OYUN" 2>&1 | tee sonuc/imza.txt
-          if codesign --verify --deep --strict --verbose=4 KokBori.app 2>&1 | tee -a sonuc/imza.txt; then
+          if codesign --verify --deep --strict --verbose=4 Estergon.app 2>&1 | tee -a sonuc/imza.txt; then
             echo "durum=sağlam" >> "$GITHUB_OUTPUT"
           else
             # Bozuk imzayla sonraki adımlar hiç koşamaz. Yalnız deneme sürsün diye yeniden imzalanır; iş yine de sonda kırmızı biter.
             echo "durum=bozuk" >> "$GITHUB_OUTPUT"
             echo "::warning::Paketin imzası bozuk; deneme için geçici olarak yeniden imzalanıyor"
             codesign -d --entitlements - --xml "$OYUN" > yetkiler.plist
-            find KokBori.app/Contents/Resources KokBori.app/Contents/Frameworks -name '*.dylib' -exec codesign --force --sign - {} \;
-            find KokBori.app/Contents/Frameworks -name '*.framework' -maxdepth 1 -exec codesign --force --sign - {} \;
-            codesign --force --sign - --options runtime --entitlements yetkiler.plist KokBori.app
-            codesign --verify --deep --strict --verbose=2 KokBori.app 2>&1 | tee -a sonuc/imza.txt
+            find Estergon.app/Contents/Resources Estergon.app/Contents/Frameworks -name '*.dylib' -exec codesign --force --sign - {} \;
+            find Estergon.app/Contents/Frameworks -name '*.framework' -maxdepth 1 -exec codesign --force --sign - {} \;
+            codesign --force --sign - --options runtime --entitlements yetkiler.plist Estergon.app
+            codesign --verify --deep --strict --verbose=2 Estergon.app 2>&1 | tee -a sonuc/imza.txt
           fi
           # Apple onayı (notarization) olmadığından burada "rejected" beklenir; oyuncunun göreceği uyarının nedeni budur.
-          spctl --assess --type execute --verbose=4 KokBori.app 2>&1 | tee -a sonuc/imza.txt || true
+          spctl --assess --type execute --verbose=4 Estergon.app 2>&1 | tee -a sonuc/imza.txt || true
 
       - name: Penceresiz testler
         id: penceresiz
@@ -120,7 +120,7 @@ jobs:
         timeout-minutes: 12
         run: |
           ( sleep 40; screencapture -x sonuc/ekran.png || true ) &
-          open -n -W --stdout "$PWD/sonuc/pencere.txt" --stderr "$PWD/sonuc/pencere-hata.txt" KokBori.app --args \
+          open -n -W --stdout "$PWD/sonuc/pencere.txt" --stderr "$PWD/sonuc/pencere-hata.txt" Estergon.app --args \
             --windowed --resolution 1280x720 -- --test=resim --kalite=0 --klasor="$PWD/sonuc/resim"
           cat sonuc/pencere.txt sonuc/pencere-hata.txt
           ls -la sonuc/resim
@@ -141,7 +141,7 @@ jobs:
         if: ${{ always() }}
         run: |
           mkdir -p sonuc
-          cp -R "$HOME/Library/Application Support/Godot/app_userdata/KokBori/logs" sonuc/oyun-gunlugu || true
+          cp -R "$HOME/Library/Application Support/Godot/app_userdata/Estergon/logs" sonuc/oyun-gunlugu || true
           cp -R "$HOME/Library/Logs/DiagnosticReports" sonuc/cokme || true
           {
             echo "### $(sw_vers -productVersion), $(uname -m)"

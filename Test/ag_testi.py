@@ -92,7 +92,7 @@ def main():
     p.add_argument("--tur", choices=["kapmaca", "deathmatch"], default="kapmaca", help="kalabalik: oyun türü")
     p.add_argument("--kapi", type=int, default=7800)
     p.add_argument("--sure", type=float, default=110)
-    p.add_argument("--oyun", help="proje yerine dışa aktarılmış KokBori.exe ile dene")
+    p.add_argument("--oyun", help="proje yerine dışa aktarılmış Estergon.exe ile dene")
     p.add_argument("--internet", action="store_true", help="yerel ağ yerine gerçek Epic odası ve oda kodu")
     p.add_argument("--yanlis", action="store_true", help="kod senaryosunda yanlış kodu da dene")
     a = p.parse_args()

@@ -15,7 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from denetim import epic_ready
 from hazirla import OUT, PAGE, RELEASE, ROOT, Stop, digest, megabytes, number, read_live, read_version
 
-REPO = "tariktunc/kok-bori"
+REPO = "tariktunc/estergon"
 BATCH, PAUSE = 20, 20  # GitHub dakikada en çok 80 yüklemeye izin verir: 20 saniyede en çok 20 dosya.
 
 
@@ -99,14 +99,14 @@ def obstacles(info, tag, files, args):
         yield "git, kayıtlara gerçek e-posta adresini yazacak. Depoda user.email için GitHub'ın noreply adresini ayarla."
     elif ask("git", "-C", str(args.depo), "rev-parse", "--abbrev-ref", "@{upstream}") is None:
         yield "Depo klasörü GitHub'a bağlı değil. Önce orada bir kez: git push -u origin HEAD"
-    if epic_ready(OUT / "KokBori/epic.cfg") and not args.epic_herkese_acik:
+    if epic_ready(OUT / "Estergon/epic.cfg") and not args.epic_herkese_acik:
         yield "Pakette dolu bir epic.cfg var: Epic istemcisinin gizli anahtarı herkese açık olacak. Bunu biliyorsan --epic-herkese-acik ekle."
 
 
 def upload(info, tag, files, repo):
     print("[1/4] Dosyalar taslak sürüme yükleniyor...")
     if remote(tag) is None:
-        do("gh", "release", "create", tag, "--repo", REPO, "--draft", "--title", f"Kök Böri {info['surum']}", "--notes-file", str(RELEASE / "surum_notu.md"))
+        do("gh", "release", "create", tag, "--repo", REPO, "--draft", "--title", f"Estergon {info['surum']}", "--notes-file", str(RELEASE / "surum_notu.md"))
     for attempt in range(4):
         todo = waiting((remote(tag) or (True, {}))[1], files)
         if not todo:

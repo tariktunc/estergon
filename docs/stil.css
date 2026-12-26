@@ -182,7 +182,7 @@ footer p + p { margin-top: .8rem; }
   .kapak picture img { object-position: 50% 0; }
   .kapak::after { background: linear-gradient(180deg, rgb(20 17 12 / .55) 0, rgb(20 17 12 / 0) 6rem, rgb(20 17 12 / 0) 55vw, var(--gece) 118vw); }
   .kapak-yazi { padding-top: 0; padding-bottom: 1rem; }
-  .kapak h1 { font-size: clamp(4.5rem, 25vw, 9rem); }
+  .kapak h1 { font-size: clamp(4.25rem, 22.5vw, 9rem); }
   .ozet { margin-top: 1rem; font-size: 1.375rem; }
   .indir { margin-top: 1.5rem; }
   .dugme { flex-basis: 100%; text-align: center; }

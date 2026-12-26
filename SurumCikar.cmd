@@ -1,6 +1,6 @@
 @echo off
-rem Kok Bori: dagitilacak oyunu hazirlar. Isin tamami Yayin\hazirla.py icindedir.
-rem Sonuc: Dagitim\KokBori-Windows.zip (arkadasa gonderilecek dosya) ve Dagitim\yayin (guncelleme parcalari)
+rem Estergon: dagitilacak oyunu hazirlar. Isin tamami Yayin\hazirla.py icindedir.
+rem Sonuc: Dagitim\Estergon-Windows.zip (arkadasa gonderilecek dosya) ve Dagitim\yayin (guncelleme parcalari)
 setlocal
 cd /d "%~dp0"
 where python >nul 2>nul || (

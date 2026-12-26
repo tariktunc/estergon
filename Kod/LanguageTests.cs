@@ -64,7 +64,7 @@ public partial class Tests
     }
 
     private static IEnumerable<string> ProperNames() =>
-        [Names.First, Names.Second, Names.Game, Names.Map, Names.Blue, Names.Red, Names.Carbine, Names.Smg, Names.Sniper, .. Names.Zones, .. Names.Bots];
+        [Names.Game, Names.Motto, Names.Map, Names.Blue, Names.Red, Names.Carbine, Names.Smg, Names.Sniper, .. Names.Zones, .. Names.Bots];
 
     private static readonly string[] Keys = ["W A S D", "SHIFT", "CTRL / C", "OPTION / C", "R", "1 2 3", "TAB", "ESC", "A", "B", "C", "K7M2QX"];
 

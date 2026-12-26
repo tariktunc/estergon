@@ -14,7 +14,7 @@ IMAGES = (".ctex", ".ctexarray")  # Sıkıştırılmış resimlerde yazı olmaz,
 USERS = re.compile(rb"[A-Za-z]:[\\/]{1,2}Users[\\/]")
 MAIL = re.compile(rb"[A-Za-z0-9._%+-]{2,64}@[A-Za-z0-9-]{2,63}\.(?:com|net|org|edu|gov|io|dev|info|tr|me|co)\b")
 
-PUBLIC = [text.encode(code) for text in ("tariktunc.github.io", "tariktunc/kok-bori") for code in ("utf-8", "utf-16-le")]  # Oyunun açık adresleri
+PUBLIC = [text.encode(code) for text in ("tariktunc.github.io", "tariktunc/estergon") for code in ("utf-8", "utf-16-le")]  # Oyunun açık adresleri
 
 
 def traces(root):

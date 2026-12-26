@@ -12,7 +12,7 @@
  "platformlar": {
   "windows": {
    "zip": {
-    "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/KokBori-Windows.zip",
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/KokBori-Windows.zip",
     "boyut": 551039107,
     "sha256": "55fa160a227726a17a1e0c39b16a7c49382b3b75de8d984def0606b81b7e9115"
    },
@@ -21,7 +21,7 @@
      "yol": "Arkadasina-Oku.txt",
      "boyut": 2052,
      "sha256": "6482ccdc552a862cae32a658d94396d98cad8d2c311e3d2ad14e2099c36ea0e4",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-6482ccdc552a862cae32.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6482ccdc552a862cae32.gz",
      "indirme": 1235,
      "sikistirma": "gzip"
     },
@@ -29,7 +29,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/clretwrc.dll",
      "boyut": 317736,
      "sha256": "d55e23d2fb938a6884bb35fdab1bac08d1022c152b8fd6cc6b3221f746188386",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d55e23d2fb938a6884bb.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d55e23d2fb938a6884bb.gz",
      "indirme": 68616,
      "sikistirma": "gzip"
     },
@@ -37,7 +37,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/clrgc.dll",
      "boyut": 674600,
      "sha256": "0bcfa6346379d470738bd8bbe84be02c65d39b2513238bf26cbf16b3f0fe6174",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-0bcfa6346379d470738b.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0bcfa6346379d470738b.gz",
      "indirme": 331337,
      "sikistirma": "gzip"
     },
@@ -45,7 +45,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/clrgcexp.dll",
      "boyut": 712488,
      "sha256": "48486f2d657dadce32d85b7c00646848b9a0e4f492f44f3af752f9fd0f7ffc53",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-48486f2d657dadce32d8.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-48486f2d657dadce32d8.gz",
      "indirme": 347758,
      "sikistirma": "gzip"
     },
@@ -53,7 +53,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/clrjit.dll",
      "boyut": 2096424,
      "sha256": "6cf6baa059419173a82f5b22b683251779e4547ec27bc22f145373f3346255a4",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-6cf6baa059419173a82f.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6cf6baa059419173a82f.gz",
      "indirme": 1128435,
      "sikistirma": "gzip"
     },
@@ -61,7 +61,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/coreclr.dll",
      "boyut": 4614440,
      "sha256": "14e0754bf3a6ac6643d16b1813ac716eb20193ec741e2614c73f1b6e3b4495b2",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-14e0754bf3a6ac6643d1.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-14e0754bf3a6ac6643d1.gz",
      "indirme": 2301700,
      "sikistirma": "gzip"
     },
@@ -69,7 +69,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/createdump.exe",
      "boyut": 71552,
      "sha256": "0e953b660d7785b61bb344f45ff9a43a52d795c90295cb04a4fae6f7c13ff2aa",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-0e953b660d7785b61bb3.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0e953b660d7785b61bb3.gz",
      "indirme": 34232,
      "sikistirma": "gzip"
     },
@@ -77,7 +77,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/GodotSharp.dll",
      "boyut": 6158336,
      "sha256": "ba7312b7b365cf94c90637726985ea275b6fc1cb3826273bf941efc85c96baaa",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-ba7312b7b365cf94c906.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ba7312b7b365cf94c906.gz",
      "indirme": 1574365,
      "sikistirma": "gzip"
     },
@@ -85,7 +85,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/hostfxr.dll",
      "boyut": 379688,
      "sha256": "a9079f418d751ceb5242da26c18eebc902cf7d6a5f736cccaad0da050fd9ab12",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-a9079f418d751ceb5242.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-a9079f418d751ceb5242.gz",
      "indirme": 173220,
      "sikistirma": "gzip"
     },
@@ -93,7 +93,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/hostpolicy.dll",
      "boyut": 378704,
      "sha256": "b73a6a481080d43c40aa2dcb23fa77af724c1061c8174fed8ab84f87519da703",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b73a6a481080d43c40aa.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b73a6a481080d43c40aa.gz",
      "indirme": 174781,
      "sikistirma": "gzip"
     },
@@ -101,7 +101,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/KasabaCephesi.deps.json",
      "boyut": 28643,
      "sha256": "d737b90026313037053ae6c5cb7a638ecbc54b5163f55d8a9364b681ebdb9d0d",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d737b90026313037053a.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d737b90026313037053a.gz",
      "indirme": 2126,
      "sikistirma": "gzip"
     },
@@ -109,7 +109,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/KasabaCephesi.dll",
      "boyut": 1918976,
      "sha256": "08b7d4eea1a7fe9c05892cad6b01dcd5d1e106d29d88fb659c554848b7fa23bd",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-08b7d4eea1a7fe9c0589.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-08b7d4eea1a7fe9c0589.gz",
      "indirme": 575234,
      "sikistirma": "gzip"
     },
@@ -117,7 +117,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/KasabaCephesi.runtimeconfig.json",
      "boyut": 374,
      "sha256": "1adbbce8b2f45c24366bbaf3bd1c72f692be75df7532f9680fecf2b4c4ed1037",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-1adbbce8b2f45c24366b.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-1adbbce8b2f45c24366b.gz",
      "indirme": 245,
      "sikistirma": "gzip"
     },
@@ -125,7 +125,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/Microsoft.CSharp.dll",
      "boyut": 980816,
      "sha256": "e209baeb95a055d6cb63348e1b27c86b7a7dd8fb064bc81cec25aff477b1d5c6",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-e209baeb95a055d6cb63.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-e209baeb95a055d6cb63.gz",
      "indirme": 476508,
      "sikistirma": "gzip"
     },
@@ -133,7 +133,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/Microsoft.DiaSymReader.Native.amd64.dll",
      "boyut": 2387256,
      "sha256": "ad3e85687b8d2d2eb09d1f097fdf7095372dbb044db5b64179f2d4b8024fed2b",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-ad3e85687b8d2d2eb09d.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ad3e85687b8d2d2eb09d.gz",
      "indirme": 1070820,
      "sikistirma": "gzip"
     },
@@ -141,7 +141,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/Microsoft.VisualBasic.Core.dll",
      "boyut": 1193808,
      "sha256": "f7421442e4f1a8278d85840a8dd52bfe4e731496ab08cff6122a784cdbdb4430",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-f7421442e4f1a8278d85.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f7421442e4f1a8278d85.gz",
      "indirme": 569826,
      "sikistirma": "gzip"
     },
@@ -149,7 +149,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/Microsoft.VisualBasic.dll",
      "boyut": 17192,
      "sha256": "5c30e371c2ec2713280f3219e4e2e2bc1ecc5cfe3fd2bb18228dea651d18b0a2",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-5c30e371c2ec2713280f.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5c30e371c2ec2713280f.gz",
      "indirme": 9990,
      "sikistirma": "gzip"
     },
@@ -157,7 +157,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/Microsoft.Win32.Primitives.dll",
      "boyut": 15696,
      "sha256": "83cc64c6dfcc07bf7e4ce36b7da361ccd8dfe9829f7a880a63681dcfadd3ba19",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-83cc64c6dfcc07bf7e4c.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-83cc64c6dfcc07bf7e4c.gz",
      "indirme": 9302,
      "sikistirma": "gzip"
     },
@@ -165,7 +165,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/Microsoft.Win32.Registry.dll",
      "boyut": 116520,
      "sha256": "8ce4ac292dd21402d7c1e577dbb74ccecf8f3354a72d14df20be57f80cee37cf",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-8ce4ac292dd21402d7c1.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-8ce4ac292dd21402d7c1.gz",
      "indirme": 52785,
      "sikistirma": "gzip"
     },
@@ -173,7 +173,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/mscordaccore.dll",
      "boyut": 1356120,
      "sha256": "2148bcf82ee5cb627084cefcf6d5a7545ddcfade2da273d8344cc1d5237ef398",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2148bcf82ee5cb627084.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2148bcf82ee5cb627084.gz",
      "indirme": 591771,
      "sikistirma": "gzip"
     },
@@ -181,7 +181,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/mscordaccore_amd64_amd64_10.0.1626.57010.dll",
      "boyut": 1356120,
      "sha256": "2148bcf82ee5cb627084cefcf6d5a7545ddcfade2da273d8344cc1d5237ef398",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2148bcf82ee5cb627084.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2148bcf82ee5cb627084.gz",
      "indirme": 591771,
      "sikistirma": "gzip"
     },
@@ -189,7 +189,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/mscordbi.dll",
      "boyut": 1237336,
      "sha256": "276484373714cea887e57bd314811858d93defda68aa9a1ca8321894b331142e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-276484373714cea887e5.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-276484373714cea887e5.gz",
      "indirme": 516533,
      "sikistirma": "gzip"
     },
@@ -197,7 +197,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/mscorlib.dll",
      "boyut": 59728,
      "sha256": "9ec7e7e093be24e33a61d9c2632200c6cb8790c5401e357c7d090bffe83223e4",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-9ec7e7e093be24e33a61.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-9ec7e7e093be24e33a61.gz",
      "indirme": 22308,
      "sikistirma": "gzip"
     },
@@ -205,7 +205,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/mscorrc.dll",
      "boyut": 133968,
      "sha256": "f2a55cf25144049cdf78d55e02803ffc2d4fc6071b3cc316dabb27dcbd10422b",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-f2a55cf25144049cdf78.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f2a55cf25144049cdf78.gz",
      "indirme": 30616,
      "sikistirma": "gzip"
     },
@@ -213,7 +213,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/msquic.dll",
      "boyut": 540456,
      "sha256": "5048afe18f0269735b89913785eee8bc4b33f43dc6341e5a639f30fdae18fcee",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-5048afe18f0269735b89.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5048afe18f0269735b89.gz",
      "indirme": 264437,
      "sikistirma": "gzip"
     },
@@ -221,7 +221,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/netstandard.dll",
      "boyut": 100648,
      "sha256": "8ca03b8bb720759bf85c4ff454409b5d78677dbdfff54b21896c0b12f074ee01",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-8ca03b8bb720759bf85c.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-8ca03b8bb720759bf85c.gz",
      "indirme": 33058,
      "sikistirma": "gzip"
     },
@@ -229,7 +229,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.AppContext.dll",
      "boyut": 15184,
      "sha256": "fa23d5bf0d32953e2a2e9a55198b3868fbfa3aa30b459e56705d6e99e511abed",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-fa23d5bf0d32953e2a2e.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-fa23d5bf0d32953e2a2e.gz",
      "indirme": 9185,
      "sikistirma": "gzip"
     },
@@ -237,7 +237,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Buffers.dll",
      "boyut": 15144,
      "sha256": "1e81a9ae5ebb45fb4e3df6cd6f519a82340585d5a124b30df5aedbc6f4837856",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-1e81a9ae5ebb45fb4e3d.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-1e81a9ae5ebb45fb4e3d.gz",
      "indirme": 9184,
      "sikistirma": "gzip"
     },
@@ -245,7 +245,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Collections.Concurrent.dll",
      "boyut": 231208,
      "sha256": "5528882dc3090618d071156bef03439fc44a9c48c2843466295be5b392d5c6e0",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-5528882dc3090618d071.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5528882dc3090618d071.gz",
      "indirme": 112890,
      "sikistirma": "gzip"
     },
@@ -253,7 +253,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Collections.dll",
      "boyut": 296744,
      "sha256": "03ca65abea677dd8140433d2a442975ea211718cec4bb55aaf11259866a31f4b",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-03ca65abea677dd81404.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-03ca65abea677dd81404.gz",
      "indirme": 138086,
      "sikistirma": "gzip"
     },
@@ -261,7 +261,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Collections.Immutable.dll",
      "boyut": 976720,
      "sha256": "b31dcba78ba0237365a41e8177eaa5c8c87f5b6cfe1fa7affafe0fdc64203794",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b31dcba78ba0237365a4.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b31dcba78ba0237365a4.gz",
      "indirme": 421929,
      "sikistirma": "gzip"
     },
@@ -269,7 +269,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Collections.NonGeneric.dll",
      "boyut": 104232,
      "sha256": "2cb7f80108e8bbbe44e3c7fd319f6c63735b662d4f2dbe078d115988bf3ab122",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2cb7f80108e8bbbe44e3.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2cb7f80108e8bbbe44e3.gz",
      "indirme": 44225,
      "sikistirma": "gzip"
     },
@@ -277,7 +277,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Collections.Specialized.dll",
      "boyut": 104232,
      "sha256": "f96241cf3a366a04abf89c841770fdc138c19040d6ebaa1365e1d56819a097bf",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-f96241cf3a366a04abf8.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f96241cf3a366a04abf8.gz",
      "indirme": 47123,
      "sikistirma": "gzip"
     },
@@ -285,7 +285,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.ComponentModel.Annotations.dll",
      "boyut": 198480,
      "sha256": "497e259a2ca694f2f53699dabc7239ba4ffb1eab0f45b8813e398d91bbf321e7",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-497e259a2ca694f2f536.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-497e259a2ca694f2f536.gz",
      "indirme": 87210,
      "sikistirma": "gzip"
     },
@@ -293,7 +293,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.ComponentModel.DataAnnotations.dll",
      "boyut": 16680,
      "sha256": "dd51606572ed81f73fcffc7534e31c72410e8e4447b10f66151ce456134f4425",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-dd51606572ed81f73fcf.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-dd51606572ed81f73fcf.gz",
      "indirme": 9688,
      "sikistirma": "gzip"
     },
@@ -301,7 +301,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.ComponentModel.dll",
      "boyut": 30504,
      "sha256": "f8ff570fcccc9265e29edd8037f6d13c3f9c249a3e96e8229ff36afa8db83079",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-f8ff570fcccc9265e29e.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f8ff570fcccc9265e29e.gz",
      "indirme": 10218,
      "sikistirma": "gzip"
     },
@@ -309,7 +309,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.ComponentModel.EventBasedAsync.dll",
      "boyut": 46888,
      "sha256": "130dbc5feb16b2a0c538cc9eafead9c393e08b7dc708b9d8ecd103944fb9b58b",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-130dbc5feb16b2a0c538.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-130dbc5feb16b2a0c538.gz",
      "indirme": 19309,
      "sikistirma": "gzip"
     },
@@ -317,7 +317,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.ComponentModel.Primitives.dll",
      "boyut": 79656,
      "sha256": "ef7025629e6ed49b6c2938f87e518e3088de6fd9eadb9f3516ce0892a098ad5f",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-ef7025629e6ed49b6c29.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ef7025629e6ed49b6c29.gz",
      "indirme": 34789,
      "sikistirma": "gzip"
     },
@@ -325,7 +325,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.ComponentModel.TypeConverter.dll",
      "boyut": 767784,
      "sha256": "25d9cc8cbfa61ab89ad3422cd074539cef2277ee7ef11a69bf2d279436b7afca",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-25d9cc8cbfa61ab89ad3.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-25d9cc8cbfa61ab89ad3.gz",
      "indirme": 344111,
      "sikistirma": "gzip"
     },
@@ -333,7 +333,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Configuration.dll",
      "boyut": 19280,
      "sha256": "44a087e04382959d23d5c899f33b060abd172eb98aa70821168666aa4e95ba4e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-44a087e04382959d23d5.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-44a087e04382959d23d5.gz",
      "indirme": 10262,
      "sikistirma": "gzip"
     },
@@ -341,7 +341,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Console.dll",
      "boyut": 169768,
      "sha256": "46531dcef43c38a8366337624c76850521f24a57284bd55bea928c92b2f1d172",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-46531dcef43c38a83663.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-46531dcef43c38a83663.gz",
      "indirme": 76109,
      "sikistirma": "gzip"
     },
@@ -349,7 +349,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Core.dll",
      "boyut": 23376,
      "sha256": "aeeec25b38cb0197d81008b9b1c4fe7738e364743694ab5d3450f47be8fbfbc6",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-aeeec25b38cb0197d810.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-aeeec25b38cb0197d810.gz",
      "indirme": 11789,
      "sikistirma": "gzip"
     },
@@ -357,7 +357,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Data.Common.dll",
      "boyut": 2770768,
      "sha256": "d430c1594902c278a1583666b57da768913cccbeb3f2f2db5499aefb2df39848",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d430c1594902c278a158.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d430c1594902c278a158.gz",
      "indirme": 1277825,
      "sikistirma": "gzip"
     },
@@ -365,7 +365,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Data.DataSetExtensions.dll",
      "boyut": 15656,
      "sha256": "2956a83be929b5fcfe10cf0cde2f79d09f83a988994d3e1cbbd6ef7bd759f7ea",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2956a83be929b5fcfe10.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2956a83be929b5fcfe10.gz",
      "indirme": 9170,
      "sikistirma": "gzip"
     },
@@ -373,7 +373,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Data.dll",
      "boyut": 25384,
      "sha256": "2745d5413bb07a16fc51d2a4442e1d48798592f5373d390d0d2167248767f884",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2745d5413bb07a16fc51.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2745d5413bb07a16fc51.gz",
      "indirme": 12254,
      "sikistirma": "gzip"
     },
@@ -381,7 +381,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Diagnostics.Contracts.dll",
      "boyut": 16208,
      "sha256": "b0048f39834ca39a1bf75d8a368b97d52a0f0af51f92ea5077f8bf40a14e39bb",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b0048f39834ca39a1bf7.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b0048f39834ca39a1bf7.gz",
      "indirme": 9497,
      "sikistirma": "gzip"
     },
@@ -389,7 +389,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Diagnostics.Debug.dll",
      "boyut": 15656,
      "sha256": "f265f0031ceb65ff9e536676fec7fdab4ef25cce74ac96736a291e45490186ad",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-f265f0031ceb65ff9e53.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f265f0031ceb65ff9e53.gz",
      "indirme": 9360,
      "sikistirma": "gzip"
     },
@@ -397,7 +397,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Diagnostics.DiagnosticSource.dll",
      "boyut": 501584,
      "sha256": "f850af792eb64e6ca88eca83d0cabafbe50d22469e00cf1613a42c5f474e793d",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-f850af792eb64e6ca88e.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f850af792eb64e6ca88e.gz",
      "indirme": 234986,
      "sikistirma": "gzip"
     },
@@ -405,7 +405,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Diagnostics.FileVersionInfo.dll",
      "boyut": 46888,
      "sha256": "83ecc1fcbd27a97e1ca00368114b3d0704a98ddd3e326390dc36023321d57bac",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-83ecc1fcbd27a97e1ca0.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-83ecc1fcbd27a97e1ca0.gz",
      "indirme": 18167,
      "sikistirma": "gzip"
     },
@@ -413,7 +413,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Diagnostics.Process.dll",
      "boyut": 329512,
      "sha256": "e808948fabbb164ee7f0640a42c3c758a4ca9995f4527c68fe6d4becb34f1d75",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-e808948fabbb164ee7f0.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-e808948fabbb164ee7f0.gz",
      "indirme": 154355,
      "sikistirma": "gzip"
     },
@@ -421,7 +421,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Diagnostics.StackTrace.dll",
      "boyut": 46888,
      "sha256": "4749b8b59ff8a684e2a1844b0489ffc11fcce8c730f8ca994d0a136ad6a0b138",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-4749b8b59ff8a684e2a1.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-4749b8b59ff8a684e2a1.gz",
      "indirme": 19760,
      "sikistirma": "gzip"
     },
@@ -429,7 +429,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Diagnostics.TextWriterTraceListener.dll",
      "boyut": 67368,
      "sha256": "a2dbdb3d7b07efa08fd2c5bad0d52c6d60764f996b1609fc89092c92796cee57",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-a2dbdb3d7b07efa08fd2.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-a2dbdb3d7b07efa08fd2.gz",
      "indirme": 31212,
      "sikistirma": "gzip"
     },
@@ -437,7 +437,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Diagnostics.Tools.dll",
      "boyut": 15184,
      "sha256": "07447d74e9bb6c659fa8f7c1cb20f2dffba518edfb4317f50cb2ae12a5ab75e9",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-07447d74e9bb6c659fa8.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-07447d74e9bb6c659fa8.gz",
      "indirme": 9278,
      "sikistirma": "gzip"
     },
@@ -445,7 +445,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Diagnostics.TraceSource.dll",
      "boyut": 141096,
      "sha256": "f58440007686dfdfb7ba0088a827a08d300b90ebb7668dd25522d61729e9880c",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-f58440007686dfdfb7ba.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f58440007686dfdfb7ba.gz",
      "indirme": 64141,
      "sikistirma": "gzip"
     },
@@ -453,7 +453,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Diagnostics.Tracing.dll",
      "boyut": 16208,
      "sha256": "26dd758071c50639de2872e1ec76abb09f8deba0f5e58a463656e131dbe27fa7",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-26dd758071c50639de28.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-26dd758071c50639de28.gz",
      "indirme": 9600,
      "sikistirma": "gzip"
     },
@@ -461,7 +461,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.dll",
      "boyut": 50472,
      "sha256": "afb880bb17cfa3d6bbdf0221f1f5dfafd829f20074bb1d2381297a5dfc688aaa",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-afb880bb17cfa3d6bbdf.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-afb880bb17cfa3d6bbdf.gz",
      "indirme": 19319,
      "sikistirma": "gzip"
     },
@@ -469,7 +469,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Drawing.dll",
      "boyut": 20304,
      "sha256": "4a1c2d08af3ade04a2f5003621ead05d223fcb0608e699e8764c2dfd8597b527",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-4a1c2d08af3ade04a2f5.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-4a1c2d08af3ade04a2f5.gz",
      "indirme": 11049,
      "sikistirma": "gzip"
     },
@@ -477,7 +477,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Drawing.Primitives.dll",
      "boyut": 132904,
      "sha256": "2a16e96a70c91d82cb83a0c626eb9adcef776c3d2f32fddd0751e4f5afaab0b7",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2a16e96a70c91d82cb83.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2a16e96a70c91d82cb83.gz",
      "indirme": 58475,
      "sikistirma": "gzip"
     },
@@ -485,7 +485,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Dynamic.Runtime.dll",
      "boyut": 16168,
      "sha256": "d59142eb7874ff61edbd925cf0b3cb232db66b9e2eeb440375fe0477219cd3cb",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d59142eb7874ff61edbd.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d59142eb7874ff61edbd.gz",
      "indirme": 9533,
      "sikistirma": "gzip"
     },
@@ -493,7 +493,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Formats.Asn1.dll",
      "boyut": 239400,
      "sha256": "75afb94d53d64ed078ae37ed3dd5ebdbc5afe8b3a1c9df42237dbba7ca8d3a8e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-75afb94d53d64ed078ae.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-75afb94d53d64ed078ae.gz",
      "indirme": 113893,
      "sikistirma": "gzip"
     },
@@ -501,7 +501,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Formats.Tar.dll",
      "boyut": 288592,
      "sha256": "5d26e8a4e5e3a2845d89e387ed20a0589efe8daa9e3485727339522da2c8442e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-5d26e8a4e5e3a2845d89.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5d26e8a4e5e3a2845d89.gz",
      "indirme": 138253,
      "sikistirma": "gzip"
     },
@@ -509,7 +509,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Globalization.Calendars.dll",
      "boyut": 15696,
      "sha256": "2ec13077b0d8f12ba62928008f766ee9c6eba8fd079803a0ec82df3adb7715d7",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2ec13077b0d8f12ba629.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2ec13077b0d8f12ba629.gz",
      "indirme": 9397,
      "sikistirma": "gzip"
     },
@@ -517,7 +517,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Globalization.dll",
      "boyut": 15696,
      "sha256": "c932079634fa0b639f68a175867340d5e4bfacb4ebc1120d45fe975692a95ddb",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-c932079634fa0b639f68.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-c932079634fa0b639f68.gz",
      "indirme": 9363,
      "sikistirma": "gzip"
     },
@@ -525,7 +525,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Globalization.Extensions.dll",
      "boyut": 15144,
      "sha256": "fe0d21644443eb4ca3afa2cd63bfec2ff52c1c9f7cc320c9d11a54e06fd68fe9",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-fe0d21644443eb4ca3af.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-fe0d21644443eb4ca3af.gz",
      "indirme": 9252,
      "sikistirma": "gzip"
     },
@@ -533,7 +533,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.Compression.Brotli.dll",
      "boyut": 83752,
      "sha256": "1fbc4ec143927a1c1ba6bf3239b6e5bb020a58d5e7f680b2a2ec56fd40e174c5",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-1fbc4ec143927a1c1ba6.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-1fbc4ec143927a1c1ba6.gz",
      "indirme": 38647,
      "sikistirma": "gzip"
     },
@@ -541,7 +541,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.Compression.dll",
      "boyut": 419624,
      "sha256": "e13b6be96376a948a3fd05318353c242169b51763c8cc5069361097a9614c721",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-e13b6be96376a948a3fd.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-e13b6be96376a948a3fd.gz",
      "indirme": 198383,
      "sikistirma": "gzip"
     },
@@ -549,7 +549,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.Compression.FileSystem.dll",
      "boyut": 15144,
      "sha256": "ea5f4bd2c8f8d36205ff3f6fdc306d663ff615e9b0c2f5fd522ad444b46bb6ed",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-ea5f4bd2c8f8d36205ff.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ea5f4bd2c8f8d36205ff.gz",
      "indirme": 9082,
      "sikistirma": "gzip"
     },
@@ -557,7 +557,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.Compression.Native.dll",
      "boyut": 937256,
      "sha256": "3c17f42613bd621ea4b32987154296d86924c275ee2bc2a762c4d465f34aafa9",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-3c17f42613bd621ea4b3.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-3c17f42613bd621ea4b3.gz",
      "indirme": 416184,
      "sikistirma": "gzip"
     },
@@ -565,7 +565,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.Compression.ZipFile.dll",
      "boyut": 100136,
      "sha256": "7b8ab722f2f680492bec59a1fbe0f111eb2bf79c0a61b8196714e71f09682f12",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-7b8ab722f2f680492bec.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-7b8ab722f2f680492bec.gz",
      "indirme": 45469,
      "sikistirma": "gzip"
     },
@@ -573,7 +573,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.dll",
      "boyut": 15656,
      "sha256": "13c850a16961ceb9441c44b7737aacc5913c7c3c2b36e634dbad701455d12e21",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-13c850a16961ceb9441c.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-13c850a16961ceb9441c.gz",
      "indirme": 9346,
      "sikistirma": "gzip"
     },
@@ -581,7 +581,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.FileSystem.AccessControl.dll",
      "boyut": 104232,
      "sha256": "1a31770c73108746e92d1c65e714db52b669c7b3addeb1632df0deefa302d7e7",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-1a31770c73108746e92d.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-1a31770c73108746e92d.gz",
      "indirme": 47000,
      "sikistirma": "gzip"
     },
@@ -589,7 +589,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.FileSystem.dll",
      "boyut": 15656,
      "sha256": "d084eae5b64ff348338380f8ffa5d65a896cc403ad66f77119b6f85c68db5cd7",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d084eae5b64ff3483383.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d084eae5b64ff3483383.gz",
      "indirme": 9384,
      "sikistirma": "gzip"
     },
@@ -597,7 +597,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.FileSystem.DriveInfo.dll",
      "boyut": 55080,
      "sha256": "da1a22122a69b46b3cc403934825f438ff2bd2961436e02b16b4f15be9fd97b3",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-da1a22122a69b46b3cc4.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-da1a22122a69b46b3cc4.gz",
      "indirme": 23141,
      "sikistirma": "gzip"
     },
@@ -605,7 +605,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.FileSystem.Primitives.dll",
      "boyut": 15144,
      "sha256": "5ebd12617531acec382d9380e62cab5cd2044fea13bec0642ef2b87113baf60e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-5ebd12617531acec382d.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5ebd12617531acec382d.gz",
      "indirme": 9263,
      "sikistirma": "gzip"
     },
@@ -613,7 +613,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.FileSystem.Watcher.dll",
      "boyut": 87848,
      "sha256": "0ef594489e78fb209d8369c28d3ce809128b69fcf856ee60f7c465169cb45d9f",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-0ef594489e78fb209d83.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0ef594489e78fb209d83.gz",
      "indirme": 40728,
      "sikistirma": "gzip"
     },
@@ -621,7 +621,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.IsolatedStorage.dll",
      "boyut": 87848,
      "sha256": "d432160e04222e4eeff15a1c5203ff90c5664f33d3ae9d1d72417aa227829c2a",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d432160e04222e4eeff1.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d432160e04222e4eeff1.gz",
      "indirme": 40081,
      "sikistirma": "gzip"
     },
@@ -629,7 +629,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.MemoryMappedFiles.dll",
      "boyut": 83752,
      "sha256": "f54442b701582413449ae71ef54352242df12090260c971b34e847020c0de493",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-f54442b701582413449a.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f54442b701582413449a.gz",
      "indirme": 36936,
      "sikistirma": "gzip"
     },
@@ -637,7 +637,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.Pipelines.dll",
      "boyut": 190248,
      "sha256": "a8b24149b2471f235cdbfa6625a5f2de06a2abc514201576a72c720a2e93db70",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-a8b24149b2471f235cdb.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-a8b24149b2471f235cdb.gz",
      "indirme": 93509,
      "sikistirma": "gzip"
     },
@@ -645,7 +645,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.Pipes.AccessControl.dll",
      "boyut": 15656,
      "sha256": "a5682151c3a757572fa76d844b8692f88ede5c41f96342ef845536527c66f40d",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-a5682151c3a757572fa7.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-a5682151c3a757572fa7.gz",
      "indirme": 9357,
      "sikistirma": "gzip"
     },
@@ -653,7 +653,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.Pipes.dll",
      "boyut": 165672,
      "sha256": "e111e64f951ff9ba2145f881cf8894c9ff818d32e0c7676eed4de4dc48ef7d3a",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-e111e64f951ff9ba2145.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-e111e64f951ff9ba2145.gz",
      "indirme": 76330,
      "sikistirma": "gzip"
     },
@@ -661,7 +661,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.IO.UnmanagedMemoryStream.dll",
      "boyut": 15656,
      "sha256": "06690654c707a72d49fec11020f68584dafe775091880256b52f479d627f275b",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-06690654c707a72d49fe.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-06690654c707a72d49fe.gz",
      "indirme": 9292,
      "sikistirma": "gzip"
     },
@@ -669,7 +669,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Linq.AsyncEnumerable.dll",
      "boyut": 1292072,
      "sha256": "fe30f7b284e4134485345056b49e01844221fdf41b106082bb2f478077ec7058",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-fe30f7b284e413448534.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-fe30f7b284e413448534.gz",
      "indirme": 466265,
      "sikistirma": "gzip"
     },
@@ -677,7 +677,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Linq.dll",
      "boyut": 698152,
      "sha256": "ca7fb3dbcde733396ae6883b07bbd832710945e27e04e3f4245152686e5c3266",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-ca7fb3dbcde733396ae6.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ca7fb3dbcde733396ae6.gz",
      "indirme": 304661,
      "sikistirma": "gzip"
     },
@@ -685,7 +685,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Linq.Expressions.dll",
      "boyut": 3639080,
      "sha256": "890debe4c48fedd0bed2d0aaa5b49abd306a2e66fbabadd0337a0775bb18134e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-890debe4c48fedd0bed2.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-890debe4c48fedd0bed2.gz",
      "indirme": 1214503,
      "sikistirma": "gzip"
     },
@@ -693,7 +693,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Linq.Parallel.dll",
      "boyut": 776016,
      "sha256": "b7e370c551e535272c010674aa5778e72c8243f24612407b4c42ec2709a500b1",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b7e370c551e535272c01.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b7e370c551e535272c01.gz",
      "indirme": 321008,
      "sikistirma": "gzip"
     },
@@ -701,7 +701,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Linq.Queryable.dll",
      "boyut": 182056,
      "sha256": "1e860d06cb56f21520e6485443807d89ca13726ce092fecbde9ac08e5026ccdf",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-1e860d06cb56f21520e6.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-1e860d06cb56f21520e6.gz",
      "indirme": 64398,
      "sikistirma": "gzip"
     },
@@ -709,7 +709,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Memory.dll",
      "boyut": 161576,
      "sha256": "a1b4d2d9f208c01d99c725f6f4b0ce6b81e60824d45915290e80e69bbd57e0c8",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-a1b4d2d9f208c01d99c7.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-a1b4d2d9f208c01d99c7.gz",
      "indirme": 75704,
      "sikistirma": "gzip"
     },
@@ -717,7 +717,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.dll",
      "boyut": 17192,
      "sha256": "b537561599489bc5616dea5ad35e2f54be1219a1804be8893d411c80dc689b2f",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b537561599489bc5616d.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b537561599489bc5616d.gz",
      "indirme": 9860,
      "sikistirma": "gzip"
     },
@@ -725,7 +725,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.Http.dll",
      "boyut": 1746728,
      "sha256": "4f69c7ade1f2cb25f4058d303f45113fd43a5c3ccecae272ac82b7c05b390f6a",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-4f69c7ade1f2cb25f405.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-4f69c7ade1f2cb25f405.gz",
      "indirme": 814565,
      "sikistirma": "gzip"
     },
@@ -733,7 +733,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.Http.Json.dll",
      "boyut": 128808,
      "sha256": "94d44207d00ea6e867c5aedcdb599530145a01f09a4a191e2dd5b6698f83cb70",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-94d44207d00ea6e867c5.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-94d44207d00ea6e867c5.gz",
      "indirme": 56760,
      "sikistirma": "gzip"
     },
@@ -741,7 +741,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.HttpListener.dll",
      "boyut": 534312,
      "sha256": "400c2e9e9de8515bb1ae59e082a24b3dc7b827faf55d5753d2142c01f857a25c",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-400c2e9e9de8515bb1ae.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-400c2e9e9de8515bb1ae.gz",
      "indirme": 258472,
      "sikistirma": "gzip"
     },
@@ -749,7 +749,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.Mail.dll",
      "boyut": 481104,
      "sha256": "69180f8c7975c12694c87c05e5a568d1f06b14ebe0c4dc0a3a03e6ccfc2c416c",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-69180f8c7975c12694c8.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-69180f8c7975c12694c8.gz",
      "indirme": 217746,
      "sikistirma": "gzip"
     },
@@ -757,7 +757,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.NameResolution.dll",
      "boyut": 124712,
      "sha256": "d7491f025b30dcda83b9ca55d0ad602aad7d9daf3eb82fea96373a16a3a10f32",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d7491f025b30dcda83b9.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d7491f025b30dcda83b9.gz",
      "indirme": 60008,
      "sikistirma": "gzip"
     },
@@ -765,7 +765,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.NetworkInformation.dll",
      "boyut": 157480,
      "sha256": "5a60e9b537bd80e6b49f236af30414f39ce4e7d46338edd7d21cf9bae9acf4fc",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-5a60e9b537bd80e6b49f.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5a60e9b537bd80e6b49f.gz",
      "indirme": 71905,
      "sikistirma": "gzip"
     },
@@ -773,7 +773,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.Ping.dll",
      "boyut": 91984,
      "sha256": "6787e2be51db840a02defa646a89aae45eaff4c03dac1eb0909823516016c133",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-6787e2be51db840a02de.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6787e2be51db840a02de.gz",
      "indirme": 44525,
      "sikistirma": "gzip"
     },
@@ -781,7 +781,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.Primitives.dll",
      "boyut": 210728,
      "sha256": "d3a75ffad3bb8289710e4c5701430d59fc13c05c98792b8f267fe0a23feb07a0",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d3a75ffad3bb8289710e.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d3a75ffad3bb8289710e.gz",
      "indirme": 104870,
      "sikistirma": "gzip"
     },
@@ -789,7 +789,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.Quic.dll",
      "boyut": 358184,
      "sha256": "af1318d32b4a3445eaf973f0d02b9b9bfb6bdabdef57c40a06772b3c8c2166a2",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-af1318d32b4a3445eaf9.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-af1318d32b4a3445eaf9.gz",
      "indirme": 165832,
      "sikistirma": "gzip"
     },
@@ -797,7 +797,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.Requests.dll",
      "boyut": 374568,
      "sha256": "4ca9b2cd6f913aaa8ecdae51108b33953a66900c4685e067abb3908826c26302",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-4ca9b2cd6f913aaa8ecd.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-4ca9b2cd6f913aaa8ecd.gz",
      "indirme": 181765,
      "sikistirma": "gzip"
     },
@@ -805,7 +805,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.Security.dll",
      "boyut": 665384,
      "sha256": "fbb33c7c20432b4403d5a39e47d9d9dc37a6b126f1e4baab9d2b4964df1e91b9",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-fbb33c7c20432b4403d5.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-fbb33c7c20432b4403d5.gz",
      "indirme": 307485,
      "sikistirma": "gzip"
     },
@@ -813,7 +813,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.ServerSentEvents.dll",
      "boyut": 83752,
      "sha256": "b969a28ad77b0569e2c9c3284a87c598d200564f003ca4c5664dd3d47b10d012",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b969a28ad77b0569e2c9.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b969a28ad77b0569e2c9.gz",
      "indirme": 39789,
      "sikistirma": "gzip"
     },
@@ -821,7 +821,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.ServicePoint.dll",
      "boyut": 15144,
      "sha256": "84776fbd0ab6c7c1c03268cf70dd64698f2b9b8c296a07b5dfb6f166b6303e9e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-84776fbd0ab6c7c1c032.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-84776fbd0ab6c7c1c032.gz",
      "indirme": 9248,
      "sikistirma": "gzip"
     },
@@ -829,7 +829,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.Sockets.dll",
      "boyut": 530216,
      "sha256": "ce59743de55623982980e724937a26a63056ecde915339c2d0f664cd03f0726f",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-ce59743de55623982980.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ce59743de55623982980.gz",
      "indirme": 249732,
      "sikistirma": "gzip"
     },
@@ -837,7 +837,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.WebClient.dll",
      "boyut": 165672,
      "sha256": "48eb56700d180dce37e845ab3203194fc85bb7c168166aaf90bc6b790336065b",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-48eb56700d180dce37e8.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-48eb56700d180dce37e8.gz",
      "indirme": 75785,
      "sikistirma": "gzip"
     },
@@ -845,7 +845,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.WebHeaderCollection.dll",
      "boyut": 63272,
      "sha256": "444d4f3c425cfe25a6be30dc76a0908547c948036badd30662b5406916b4a626",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-444d4f3c425cfe25a6be.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-444d4f3c425cfe25a6be.gz",
      "indirme": 27813,
      "sikistirma": "gzip"
     },
@@ -853,7 +853,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.WebProxy.dll",
      "boyut": 42792,
      "sha256": "0ccf497a165ea1383df6a9f2694ca89cc93794cd0b58f90a654b4b81758c5568",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-0ccf497a165ea1383df6.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0ccf497a165ea1383df6.gz",
      "indirme": 18771,
      "sikistirma": "gzip"
     },
@@ -861,7 +861,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.WebSockets.Client.dll",
      "boyut": 104272,
      "sha256": "a80a058a8ceb036ac0e9ca648f111beaabe0eb486e8ed3fc74fbc2a112884026",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-a80a058a8ceb036ac0e9.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-a80a058a8ceb036ac0e9.gz",
      "indirme": 47270,
      "sikistirma": "gzip"
     },
@@ -869,7 +869,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Net.WebSockets.dll",
      "boyut": 243496,
      "sha256": "7adbc630bcbd6d3407a746fadb6f10c2a785e900cd8d2b00a929ecf94a6a8e2a",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-7adbc630bcbd6d3407a7.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-7adbc630bcbd6d3407a7.gz",
      "indirme": 116007,
      "sikistirma": "gzip"
     },
@@ -877,7 +877,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Numerics.dll",
      "boyut": 15144,
      "sha256": "737e6d0a72684cd584547baa20720c65144754897036dcacca42218e96ce2259",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-737e6d0a72684cd58454.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-737e6d0a72684cd58454.gz",
      "indirme": 9110,
      "sikistirma": "gzip"
     },
@@ -885,7 +885,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Numerics.Vectors.dll",
      "boyut": 15656,
      "sha256": "0fc235b05f37954dde9bc9e9e402c75e315c53f884e65dfb68da1f29c51be255",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-0fc235b05f37954dde9b.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0fc235b05f37954dde9b.gz",
      "indirme": 9343,
      "sikistirma": "gzip"
     },
@@ -893,7 +893,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.ObjectModel.dll",
      "boyut": 79656,
      "sha256": "227e7d57538bdbed8ca4e2371bb3cf784fa46cdd4cc66eefd567c53e1e42af51",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-227e7d57538bdbed8ca4.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-227e7d57538bdbed8ca4.gz",
      "indirme": 35303,
      "sikistirma": "gzip"
     },
@@ -901,7 +901,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Private.CoreLib.dll",
      "boyut": 16033616,
      "sha256": "d13612758547cc809930abb1c3ed60e147576b9d6805d4484c9778952b778a23",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d13612758547cc809930.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d13612758547cc809930.gz",
      "indirme": 6599883,
      "sikistirma": "gzip"
     },
@@ -909,7 +909,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Private.DataContractSerialization.dll",
      "boyut": 2062120,
      "sha256": "8995b42560d31bfd47eaaec8339c17a48350333a0ca7d4ab31687725f32d452b",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-8995b42560d31bfd47ea.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-8995b42560d31bfd47ea.gz",
      "indirme": 895211,
      "sikistirma": "gzip"
     },
@@ -917,7 +917,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Private.Uri.dll",
      "boyut": 255784,
      "sha256": "b6056936bd866ad12f654052bfbce23cdeba365981dfc3521cd2792ee1a04f07",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b6056936bd866ad12f65.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b6056936bd866ad12f65.gz",
      "indirme": 132443,
      "sikistirma": "gzip"
     },
@@ -925,7 +925,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Private.Xml.dll",
      "boyut": 7788328,
      "sha256": "45aea19a4123fae54be714592abe98bf3189b7c0697ae37908cd7ae44e6c3e62",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-45aea19a4123fae54be7.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-45aea19a4123fae54be7.gz",
      "indirme": 3436738,
      "sikistirma": "gzip"
     },
@@ -933,7 +933,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Private.Xml.Linq.dll",
      "boyut": 390992,
      "sha256": "b130b4a477b018a465e0384d3c2c75bc3b6d17a8b0fd364aabd7719b6a9bc38d",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b130b4a477b018a465e0.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b130b4a477b018a465e0.gz",
      "indirme": 184641,
      "sikistirma": "gzip"
     },
@@ -941,7 +941,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Reflection.DispatchProxy.dll",
      "boyut": 75560,
      "sha256": "892bcca05a870406e3a4f42a979dffb0a72a53e36dcdb8717266d687dd1a292f",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-892bcca05a870406e3a4.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-892bcca05a870406e3a4.gz",
      "indirme": 35487,
      "sikistirma": "gzip"
     },
@@ -949,7 +949,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Reflection.dll",
      "boyut": 16168,
      "sha256": "6fd3ec40a7b895f358b188bed4988f54471006bbd7a99bc2b51ca1d1687e27dd",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-6fd3ec40a7b895f358b1.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6fd3ec40a7b895f358b1.gz",
      "indirme": 9559,
      "sikistirma": "gzip"
     },
@@ -957,7 +957,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Reflection.Emit.dll",
      "boyut": 309072,
      "sha256": "3bf8bd522ea50b91e299d606917d26b351fb293c417fe8a5328e7449539e3227",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-3bf8bd522ea50b91e299.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-3bf8bd522ea50b91e299.gz",
      "indirme": 144817,
      "sikistirma": "gzip"
     },
@@ -965,7 +965,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Reflection.Emit.ILGeneration.dll",
      "boyut": 15696,
      "sha256": "641fa6c825a620b8c661e95aab3f75f4baaaf3d58d1456f5f1579e19da4e49cb",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-641fa6c825a620b8c661.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-641fa6c825a620b8c661.gz",
      "indirme": 9370,
      "sikistirma": "gzip"
     },
@@ -973,7 +973,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Reflection.Emit.Lightweight.dll",
      "boyut": 15656,
      "sha256": "c730d78f21f2d2ea97dcc910bf3c4d7afa6ca1db99de90d764cd8b99a5240b3e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-c730d78f21f2d2ea97dc.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-c730d78f21f2d2ea97dc.gz",
      "indirme": 9307,
      "sikistirma": "gzip"
     },
@@ -981,7 +981,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Reflection.Extensions.dll",
      "boyut": 15144,
      "sha256": "e3f6515efa85293687f29e6eacf903d777fda2fa1528e13c8753603a164155d7",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-e3f6515efa85293687f2.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-e3f6515efa85293687f2.gz",
      "indirme": 9228,
      "sikistirma": "gzip"
     },
@@ -989,7 +989,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Reflection.Metadata.dll",
      "boyut": 1156904,
      "sha256": "2400c28cf077bfcc028922caf26d2b4c2ecf72bba5a153f39c1cc3fe406c63d2",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2400c28cf077bfcc0289.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2400c28cf077bfcc0289.gz",
      "indirme": 501264,
      "sikistirma": "gzip"
     },
@@ -997,7 +997,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Reflection.Primitives.dll",
      "boyut": 15656,
      "sha256": "4d5110183f9b41b8c888f12a79176af444502a93a0c26ba286a9380d7a2a487e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-4d5110183f9b41b8c888.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-4d5110183f9b41b8c888.gz",
      "indirme": 9454,
      "sikistirma": "gzip"
     },
@@ -1005,7 +1005,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Reflection.TypeExtensions.dll",
      "boyut": 42792,
      "sha256": "87c87a9e9f992caef39b6f4d54ef1515191048c8e085d90b5e824ee6146969e2",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-87c87a9e9f992caef39b.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-87c87a9e9f992caef39b.gz",
      "indirme": 16475,
      "sikistirma": "gzip"
     },
@@ -1013,7 +1013,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Resources.Reader.dll",
      "boyut": 15144,
      "sha256": "61a1299a0ae9c12488b9744a86ebf80b61bebf132dc5c9693653444203be60cd",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-61a1299a0ae9c12488b9.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-61a1299a0ae9c12488b9.gz",
      "indirme": 9188,
      "sikistirma": "gzip"
     },
@@ -1021,7 +1021,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Resources.ResourceManager.dll",
      "boyut": 15656,
      "sha256": "deba2f51a1b457b337456c096d227b2e8c4ab3b212f4d0b7a90750841b6a1e81",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-deba2f51a1b457b33745.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-deba2f51a1b457b33745.gz",
      "indirme": 9320,
      "sikistirma": "gzip"
     },
@@ -1029,7 +1029,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Resources.Writer.dll",
      "boyut": 50984,
      "sha256": "f5ecc3f737f0406d6965d476de93d1525caa563b36398b25f0d8dadfc8a3a84e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-f5ecc3f737f0406d6965.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f5ecc3f737f0406d6965.gz",
      "indirme": 23193,
      "sikistirma": "gzip"
     },
@@ -1037,7 +1037,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.CompilerServices.Unsafe.dll",
      "boyut": 15184,
      "sha256": "6daf01aa1b6f12d382575830e70c87fc8ae6faeb6953aa9b74ac1acc2eb9cde3",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-6daf01aa1b6f12d38257.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6daf01aa1b6f12d38257.gz",
      "indirme": 9215,
      "sikistirma": "gzip"
     },
@@ -1045,7 +1045,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.CompilerServices.VisualC.dll",
      "boyut": 30544,
      "sha256": "ba00704170003ae7525e6f08aeac2d1e8ba0735e5dc6a82fc537c1f5990821f7",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-ba00704170003ae7525e.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ba00704170003ae7525e.gz",
      "indirme": 10917,
      "sikistirma": "gzip"
     },
@@ -1053,7 +1053,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.dll",
      "boyut": 44840,
      "sha256": "6a8ea7e045b0483fa390b62142151b6c7801071dd9c4dfe245c52d648de48dae",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-6a8ea7e045b0483fa390.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6a8ea7e045b0483fa390.gz",
      "indirme": 18208,
      "sikistirma": "gzip"
     },
@@ -1061,7 +1061,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.Extensions.dll",
      "boyut": 17704,
      "sha256": "65c09f5fde0c7bd89c4a9fcbb3ad779700739f48f904a291fe1f451df6980ddc",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-65c09f5fde0c7bd89c4a.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-65c09f5fde0c7bd89c4a.gz",
      "indirme": 10114,
      "sikistirma": "gzip"
     },
@@ -1069,7 +1069,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.Handles.dll",
      "boyut": 15696,
      "sha256": "e8c3b94d55d91f1d8b89eee46331075649fefb3ae2a549982808ffb3b914c9b0",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-e8c3b94d55d91f1d8b89.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-e8c3b94d55d91f1d8b89.gz",
      "indirme": 9303,
      "sikistirma": "gzip"
     },
@@ -1077,7 +1077,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.InteropServices.dll",
      "boyut": 112424,
      "sha256": "11a685279b8f4874d48ec19d343122d68e125a6eefec02f15677d3a9d63ea9e6",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-11a685279b8f4874d48e.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-11a685279b8f4874d48e.gz",
      "indirme": 51269,
      "sikistirma": "gzip"
     },
@@ -1085,7 +1085,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.InteropServices.JavaScript.dll",
      "boyut": 51024,
      "sha256": "be45d4d7dfaee1cef31069d7a5873b6f669ad35915c896f5cf0452bb71721bce",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-be45d4d7dfaee1cef310.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-be45d4d7dfaee1cef310.gz",
      "indirme": 18272,
      "sikistirma": "gzip"
     },
@@ -1093,7 +1093,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.InteropServices.RuntimeInformation.dll",
      "boyut": 15656,
      "sha256": "70eeeb3daa02752d515037540e2c9f88dfdafcbff340a97282cc56f77a98e92e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-70eeeb3daa02752d5150.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-70eeeb3daa02752d5150.gz",
      "indirme": 9230,
      "sikistirma": "gzip"
     },
@@ -1101,7 +1101,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.Intrinsics.dll",
      "boyut": 17192,
      "sha256": "3f5567d0ce8fbd0751796c22ee448e6027d2a6bb42e93acfd17bab9c5f9ea4ed",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-3f5567d0ce8fbd075179.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-3f5567d0ce8fbd075179.gz",
      "indirme": 9939,
      "sikistirma": "gzip"
     },
@@ -1109,7 +1109,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.Loader.dll",
      "boyut": 15656,
      "sha256": "12184de17740ff18087b29610fb85225ed31cab189e6b7d6222cbc54dc4b9935",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-12184de17740ff18087b.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-12184de17740ff18087b.gz",
      "indirme": 9404,
      "sikistirma": "gzip"
     },
@@ -1117,7 +1117,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.Numerics.dll",
      "boyut": 354088,
      "sha256": "7aab128409370a428a809695dd52e69b9f4268d1d5f97c489970b9bdab6dff10",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-7aab128409370a428a80.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-7aab128409370a428a80.gz",
      "indirme": 172276,
      "sikistirma": "gzip"
     },
@@ -1125,7 +1125,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.Serialization.dll",
      "boyut": 17192,
      "sha256": "2d0a67738d526a979a7343044d93fa3e1ab89261d318e2d9482acc1e0653f4c6",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2d0a67738d526a979a73.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2d0a67738d526a979a73.gz",
      "indirme": 9630,
      "sikistirma": "gzip"
     },
@@ -1133,7 +1133,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.Serialization.Formatters.dll",
      "boyut": 124712,
      "sha256": "5077cd73216ff66a4d2e075b181f1e70f7522dcdefe3f52cd563591d7361f1f2",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-5077cd73216ff66a4d2e.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5077cd73216ff66a4d2e.gz",
      "indirme": 58838,
      "sikistirma": "gzip"
     },
@@ -1141,7 +1141,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.Serialization.Json.dll",
      "boyut": 15656,
      "sha256": "2905c4012cd95350e29e483e17ddff908e76c240830e2536ac43f6df860fa954",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2905c4012cd95350e29e.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2905c4012cd95350e29e.gz",
      "indirme": 9328,
      "sikistirma": "gzip"
     },
@@ -1149,7 +1149,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.Serialization.Primitives.dll",
      "boyut": 38696,
      "sha256": "472132b8080ccf8b1a7f64f53013848798a47c9bfa0f484db94b57a2d884f4f5",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-472132b8080ccf8b1a7f.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-472132b8080ccf8b1a7f.gz",
      "indirme": 15241,
      "sikistirma": "gzip"
     },
@@ -1157,7 +1157,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Runtime.Serialization.Xml.dll",
      "boyut": 16680,
      "sha256": "5c74b859eef71850f12450fcbe88a987bf35efd14b879cdbe25ad0e5fbea7f7d",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-5c74b859eef71850f124.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5c74b859eef71850f124.gz",
      "indirme": 9656,
      "sikistirma": "gzip"
     },
@@ -1165,7 +1165,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.AccessControl.dll",
      "boyut": 227112,
      "sha256": "da78692b41395f866319fdaca103cd3420bba7749dbeb90ba1ca6c32faefe296",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-da78692b41395f866319.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-da78692b41395f866319.gz",
      "indirme": 107598,
      "sikistirma": "gzip"
     },
@@ -1173,7 +1173,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.Claims.dll",
      "boyut": 100136,
      "sha256": "011c82473141147a3807b17a4cf815a473c3b7e6541e6b7bb226ea280f862da7",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-011c82473141147a3807.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-011c82473141147a3807.gz",
      "indirme": 44530,
      "sikistirma": "gzip"
     },
@@ -1181,7 +1181,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.Cryptography.Algorithms.dll",
      "boyut": 17192,
      "sha256": "07278a68b8ecd55e19dbf8ceb3a78bc1ea09256ef5d4135c227429634d92c727",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-07278a68b8ecd55e19db.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-07278a68b8ecd55e19db.gz",
      "indirme": 9812,
      "sikistirma": "gzip"
     },
@@ -1189,7 +1189,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.Cryptography.Cng.dll",
      "boyut": 16168,
      "sha256": "c5ba0e82fd11c8bcc96257890629f9e2deefefebe69e4a14dc75b31af6b84a25",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-c5ba0e82fd11c8bcc962.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-c5ba0e82fd11c8bcc962.gz",
      "indirme": 9556,
      "sikistirma": "gzip"
     },
@@ -1197,7 +1197,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.Cryptography.Csp.dll",
      "boyut": 16168,
      "sha256": "8b66ae9f78addf1dee4fd520b113e2ed510e923d9f4128d4f4dd6b24b0a05f79",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-8b66ae9f78addf1dee4f.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-8b66ae9f78addf1dee4f.gz",
      "indirme": 9412,
      "sikistirma": "gzip"
     },
@@ -1205,7 +1205,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.Cryptography.dll",
      "boyut": 2549544,
      "sha256": "bcde2eeddffb4b7fccc219c0291bf1d1c24bde9825bec2c30d46a2d03a46f6df",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-bcde2eeddffb4b7fccc2.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-bcde2eeddffb4b7fccc2.gz",
      "indirme": 1085586,
      "sikistirma": "gzip"
     },
@@ -1213,7 +1213,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.Cryptography.Encoding.dll",
      "boyut": 15656,
      "sha256": "5788c2d633a07379bcf6e48cca41af2b027a98b644ce5fa2587d1f81e4155654",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-5788c2d633a07379bcf6.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5788c2d633a07379bcf6.gz",
      "indirme": 9344,
      "sikistirma": "gzip"
     },
@@ -1221,7 +1221,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.Cryptography.OpenSsl.dll",
      "boyut": 15656,
      "sha256": "7e973cfe1b976fece324d6c6742a1c632444cfeb5d51986a46574cc6c7b4683d",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-7e973cfe1b976fece324.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-7e973cfe1b976fece324.gz",
      "indirme": 9285,
      "sikistirma": "gzip"
     },
@@ -1229,7 +1229,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.Cryptography.Primitives.dll",
      "boyut": 15656,
      "sha256": "32204a28e63b22ea5d914dfb5738e6d06ef223b5ad9b6aec16d2f15d800b731c",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-32204a28e63b22ea5d91.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-32204a28e63b22ea5d91.gz",
      "indirme": 9419,
      "sikistirma": "gzip"
     },
@@ -1237,7 +1237,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.Cryptography.X509Certificates.dll",
      "boyut": 16680,
      "sha256": "b5f2227f81681bb106e60e49561a3d0b3e670987264789f82ccbf49b2c9b7725",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b5f2227f81681bb106e6.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b5f2227f81681bb106e6.gz",
      "indirme": 9767,
      "sikistirma": "gzip"
     },
@@ -1245,7 +1245,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.dll",
      "boyut": 18216,
      "sha256": "1b7d57ace9b2b1bae68af0c2fe48a754fbd5884e4f2d69181bc8d1b6c8aba569",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-1b7d57ace9b2b1bae68a.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-1b7d57ace9b2b1bae68a.gz",
      "indirme": 10071,
      "sikistirma": "gzip"
     },
@@ -1253,7 +1253,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.Principal.dll",
      "boyut": 15144,
      "sha256": "29f971eaf1e220782c26d9462ba04a03610af162cbbca909652dd6df61aaf6eb",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-29f971eaf1e220782c26.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-29f971eaf1e220782c26.gz",
      "indirme": 9238,
      "sikistirma": "gzip"
     },
@@ -1261,7 +1261,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.Principal.Windows.dll",
      "boyut": 178000,
      "sha256": "2302a4a409591ce59a57e33eeabd9f82a0ca7b3887ec11f579c93b6bf5d75224",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2302a4a409591ce59a57.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2302a4a409591ce59a57.gz",
      "indirme": 87182,
      "sikistirma": "gzip"
     },
@@ -1269,7 +1269,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Security.SecureString.dll",
      "boyut": 15696,
      "sha256": "dc767626a3ab7387feb8c9b35cf5c52d45e598ac5abe446e258f7430cf6f9093",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-dc767626a3ab7387feb8.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-dc767626a3ab7387feb8.gz",
      "indirme": 9287,
      "sikistirma": "gzip"
     },
@@ -1277,7 +1277,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.ServiceModel.Web.dll",
      "boyut": 16680,
      "sha256": "eb9acaa46f870a7c7583a6db4afd7e866fdbc7e996a048198f47923b4b5c8733",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-eb9acaa46f870a7c7583.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-eb9acaa46f870a7c7583.gz",
      "indirme": 9633,
      "sikistirma": "gzip"
     },
@@ -1285,7 +1285,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.ServiceProcess.dll",
      "boyut": 15656,
      "sha256": "99002c37ede03fe628a665c5f14e2216faa98d6639a28bf4390f959d5e341e97",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-99002c37ede03fe628a6.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-99002c37ede03fe628a6.gz",
      "indirme": 9381,
      "sikistirma": "gzip"
     },
@@ -1293,7 +1293,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Text.Encoding.CodePages.dll",
      "boyut": 861992,
      "sha256": "ca2787f6a96ffff9d343d4414c65884b3de777c3b0be8aaaede9b7f3906e8ea2",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-ca2787f6a96ffff9d343.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ca2787f6a96ffff9d343.gz",
      "indirme": 584710,
      "sikistirma": "gzip"
     },
@@ -1301,7 +1301,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Text.Encoding.dll",
      "boyut": 15656,
      "sha256": "6e2e78ab945480208ac75eae3119e39cc287b4e073ce43c95fbdab02a7e3e13f",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-6e2e78ab945480208ac7.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6e2e78ab945480208ac7.gz",
      "indirme": 9304,
      "sikistirma": "gzip"
     },
@@ -1309,7 +1309,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Text.Encoding.Extensions.dll",
      "boyut": 15656,
      "sha256": "d6c96a1205ff82729d99f0239714f5569950bb8e674b8de447977664f544a483",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d6c96a1205ff82729d99.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d6c96a1205ff82729d99.gz",
      "indirme": 9328,
      "sikistirma": "gzip"
     },
@@ -1317,7 +1317,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Text.Encodings.Web.dll",
      "boyut": 124712,
      "sha256": "8a945cb3779ddaabb06c7da26c01ca438d6d66d1ac33dc27b73e35b04501ce55",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-8a945cb3779ddaabb06c.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-8a945cb3779ddaabb06c.gz",
      "indirme": 54077,
      "sikistirma": "gzip"
     },
@@ -1325,7 +1325,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Text.Json.dll",
      "boyut": 1890088,
      "sha256": "e80afb8c02be74bed4bf51616fd1e796e516823d77cc58261f8727c06624d675",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-e80afb8c02be74bed4bf.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-e80afb8c02be74bed4bf.gz",
      "indirme": 797148,
      "sikistirma": "gzip"
     },
@@ -1333,7 +1333,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Text.RegularExpressions.dll",
      "boyut": 1034024,
      "sha256": "0f8447948f54dc4caac361b0936779b01a73bbe74e91e70f84f416f3954b14c6",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-0f8447948f54dc4caac3.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0f8447948f54dc4caac3.gz",
      "indirme": 495098,
      "sikistirma": "gzip"
     },
@@ -1341,7 +1341,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Threading.AccessControl.dll",
      "boyut": 75560,
      "sha256": "4ff7ac4a24cdc27c33d663ca998069f498b4bf36c6753a3d367a3714c503b039",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-4ff7ac4a24cdc27c33d6.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-4ff7ac4a24cdc27c33d6.gz",
      "indirme": 29928,
      "sikistirma": "gzip"
     },
@@ -1349,7 +1349,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Threading.Channels.dll",
      "boyut": 157480,
      "sha256": "e1c1bc4f6e47cca2809f9b61f0e7ddcb236f6edaa139f22ed6651e5ce2a661df",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-e1c1bc4f6e47cca2809f.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-e1c1bc4f6e47cca2809f.gz",
      "indirme": 74492,
      "sikistirma": "gzip"
     },
@@ -1357,7 +1357,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Threading.dll",
      "boyut": 83752,
      "sha256": "34e3b89181fce042b7378381ccfe18f1856033c510e31f919420d5b043f49e65",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-34e3b89181fce042b737.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-34e3b89181fce042b737.gz",
      "indirme": 39878,
      "sikistirma": "gzip"
     },
@@ -1365,7 +1365,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Threading.Overlapped.dll",
      "boyut": 15656,
      "sha256": "3454482822ef85809b6ac82d893f91c59d00c5f9bac80b974d48c9557bc710ae",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-3454482822ef85809b6a.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-3454482822ef85809b6a.gz",
      "indirme": 9378,
      "sikistirma": "gzip"
     },
@@ -1373,7 +1373,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Threading.Tasks.Dataflow.dll",
      "boyut": 472912,
      "sha256": "ed85291e1d9462b92ac78e3bad7e3862029c5ddf30baeb2856632171ed93fe10",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-ed85291e1d9462b92ac7.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ed85291e1d9462b92ac7.gz",
      "indirme": 217033,
      "sikistirma": "gzip"
     },
@@ -1381,7 +1381,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Threading.Tasks.dll",
      "boyut": 16680,
      "sha256": "2cc8da80b1317cc395117e757ed96d1ebbe0c1e1a01b983720d857b1be8c4005",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2cc8da80b1317cc39511.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2cc8da80b1317cc39511.gz",
      "indirme": 9665,
      "sikistirma": "gzip"
     },
@@ -1389,7 +1389,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Threading.Tasks.Extensions.dll",
      "boyut": 15656,
      "sha256": "32aa45817dcbdb225877caa70d8b6df59c1d5f27e19b789ac70ec18956af6252",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-32aa45817dcbdb225877.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-32aa45817dcbdb225877.gz",
      "indirme": 9382,
      "sikistirma": "gzip"
     },
@@ -1397,7 +1397,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Threading.Tasks.Parallel.dll",
      "boyut": 132904,
      "sha256": "b2d1b8c21d61327bf66c55e8e599edd94077c5ba555a3ab770ce5b61dfe84c4c",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b2d1b8c21d61327bf66c.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b2d1b8c21d61327bf66c.gz",
      "indirme": 59940,
      "sikistirma": "gzip"
     },
@@ -1405,7 +1405,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Threading.Thread.dll",
      "boyut": 15656,
      "sha256": "2763336d50081c7a93f6c49f32b14eb9e839b7c966fb67988ff0a3d80c60a8f9",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-2763336d50081c7a93f6.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2763336d50081c7a93f6.gz",
      "indirme": 9413,
      "sikistirma": "gzip"
     },
@@ -1413,7 +1413,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Threading.ThreadPool.dll",
      "boyut": 15656,
      "sha256": "465facac74d098c60b4078112f92c2f62248651369dceb8f779ded2b900ce518",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-465facac74d098c60b40.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-465facac74d098c60b40.gz",
      "indirme": 9322,
      "sikistirma": "gzip"
     },
@@ -1421,7 +1421,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Threading.Timer.dll",
      "boyut": 15184,
      "sha256": "ca708761d1be2dca704b93fe12e8770e3acc0ca7e12d89d50e2b81d8372f1333",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-ca708761d1be2dca704b.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ca708761d1be2dca704b.gz",
      "indirme": 9213,
      "sikistirma": "gzip"
     },
@@ -1429,7 +1429,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Transactions.dll",
      "boyut": 16680,
      "sha256": "952fc7710c3b4a372116d847541a4a336090906687589c8b7e26cbde77f461b9",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-952fc7710c3b4a372116.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-952fc7710c3b4a372116.gz",
      "indirme": 9496,
      "sikistirma": "gzip"
     },
@@ -1437,7 +1437,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Transactions.Local.dll",
      "boyut": 640808,
      "sha256": "adff949f6ab278c77be95d5964fe7c7ed121a0e01346e4066774bd8fb60cfa09",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-adff949f6ab278c77be9.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-adff949f6ab278c77be9.gz",
      "indirme": 259140,
      "sikistirma": "gzip"
     },
@@ -1445,7 +1445,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.ValueTuple.dll",
      "boyut": 15656,
      "sha256": "465b003561e5f59269bdef84f4b6e928044c3023ca63aeb6107c33f0c4865e44",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-465b003561e5f59269bd.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-465b003561e5f59269bd.gz",
      "indirme": 9256,
      "sikistirma": "gzip"
     },
@@ -1453,7 +1453,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Web.dll",
      "boyut": 15144,
      "sha256": "31a309e4ca13d66b78b852fb00787476de8124957d0a88f2017c84914cbaf460",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-31a309e4ca13d66b78b8.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-31a309e4ca13d66b78b8.gz",
      "indirme": 9176,
      "sikistirma": "gzip"
     },
@@ -1461,7 +1461,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Web.HttpUtility.dll",
      "boyut": 63312,
      "sha256": "d9cf20df717d21b0442f4caa49ff313e1ccb7b28e89754b5f109daa7c155e470",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d9cf20df717d21b0442f.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d9cf20df717d21b0442f.gz",
      "indirme": 30097,
      "sikistirma": "gzip"
     },
@@ -1469,7 +1469,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Windows.dll",
      "boyut": 15696,
      "sha256": "f3c95cfdddeed35fd01da9978048f2acf0329bc20ce680a8108196c77d24a6dc",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-f3c95cfdddeed35fd01d.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f3c95cfdddeed35fd01d.gz",
      "indirme": 9371,
      "sikistirma": "gzip"
     },
@@ -1477,7 +1477,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Xml.dll",
      "boyut": 23336,
      "sha256": "ded6dab801b162b06af433dc41761debeb26946d748440d8a90b1b22e64a5a37",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-ded6dab801b162b06af4.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ded6dab801b162b06af4.gz",
      "indirme": 11432,
      "sikistirma": "gzip"
     },
@@ -1485,7 +1485,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Xml.Linq.dll",
      "boyut": 15656,
      "sha256": "48ceba6c761ab5a4684e220fde6dad494dd33659b926ae7170175116c6f3819b",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-48ceba6c761ab5a4684e.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-48ceba6c761ab5a4684e.gz",
      "indirme": 9309,
      "sikistirma": "gzip"
     },
@@ -1493,7 +1493,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Xml.ReaderWriter.dll",
      "boyut": 21800,
      "sha256": "90decfa7f4dde3dd0e2df3a5392c6aea2ae2a9d166588191b58864d919513c37",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-90decfa7f4dde3dd0e2d.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-90decfa7f4dde3dd0e2d.gz",
      "indirme": 11181,
      "sikistirma": "gzip"
     },
@@ -1501,7 +1501,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Xml.Serialization.dll",
      "boyut": 16168,
      "sha256": "0ccd0f424152e315ab80a0d048b5a7191a8193de82e53efb30bc493afc64787e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-0ccd0f424152e315ab80.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0ccd0f424152e315ab80.gz",
      "indirme": 9348,
      "sikistirma": "gzip"
     },
@@ -1509,7 +1509,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Xml.XDocument.dll",
      "boyut": 15696,
      "sha256": "b021eb4b1085c41d144d1b55eb759cdc22e7100e8aae3e86dbb5726b4757dfb4",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b021eb4b1085c41d144d.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b021eb4b1085c41d144d.gz",
      "indirme": 9495,
      "sikistirma": "gzip"
     },
@@ -1517,7 +1517,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Xml.XmlDocument.dll",
      "boyut": 15696,
      "sha256": "d5b910cdba6069edb10f764456840a4beb4f1440d185675ab684293da857df98",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-d5b910cdba6069edb10f.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d5b910cdba6069edb10f.gz",
      "indirme": 9460,
      "sikistirma": "gzip"
     },
@@ -1525,7 +1525,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Xml.XmlSerializer.dll",
      "boyut": 17744,
      "sha256": "407bc365ce3c741fd363b8a3b7f4f06fff8b56d93f92ea4ec0b5310747ea6c07",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-407bc365ce3c741fd363.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-407bc365ce3c741fd363.gz",
      "indirme": 9978,
      "sikistirma": "gzip"
     },
@@ -1533,7 +1533,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Xml.XPath.dll",
      "boyut": 15696,
      "sha256": "c6476845e3bb404c65fc8cd5cee76f93c9813b7909ec88d19e2740ed70869d5c",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-c6476845e3bb404c65fc.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-c6476845e3bb404c65fc.gz",
      "indirme": 9414,
      "sikistirma": "gzip"
     },
@@ -1541,7 +1541,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/System.Xml.XPath.XDocument.dll",
      "boyut": 30544,
      "sha256": "fab3eb434db75d166c60e73453d826b8a801d928b2354d212254adcad6a90f67",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-fab3eb434db75d166c60.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-fab3eb434db75d166c60.gz",
      "indirme": 10082,
      "sikistirma": "gzip"
     },
@@ -1549,7 +1549,7 @@
      "yol": "data_KasabaCephesi_windows_x86_64/WindowsBase.dll",
      "boyut": 16168,
      "sha256": "f6e4f721d7a5a59be06fb7365585404686da8cfb875a40b3960874e14932cf3b",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-f6e4f721d7a5a59be06f.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f6e4f721d7a5a59be06f.gz",
      "indirme": 9608,
      "sikistirma": "gzip"
     },
@@ -1557,7 +1557,7 @@
      "yol": "EOSSDK-Win64-Shipping.dll",
      "boyut": 19926968,
      "sha256": "b3424fefc43acee976e6e507c3d2ab3cdbe3e73ec55175956f05a6baf9622c2d",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b3424fefc43acee976e6.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b3424fefc43acee976e6.gz",
      "indirme": 8482572,
      "sikistirma": "gzip"
     },
@@ -1565,7 +1565,7 @@
      "yol": "epic.cfg",
      "boyut": 683,
      "sha256": "b6b53862d044bd374e0b0ca6754f865196d4a5725480fa2f27cf1ef71f41ce78",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-b6b53862d044bd374e0b.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b6b53862d044bd374e0b.gz",
      "indirme": 530,
      "sikistirma": "gzip"
     },
@@ -1573,7 +1573,7 @@
      "yol": "KokBori.exe",
      "boyut": 104689152,
      "sha256": "40586e90d595ff51ecf54c7fdb82ed2b76f7a71f2324a52d9cc0cf01f750fd7a",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-40586e90d595ff51ecf5.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-40586e90d595ff51ecf5.gz",
      "indirme": 37593950,
      "sikistirma": "gzip"
     },
@@ -1581,7 +1581,7 @@
      "yol": "KokBori.pck",
      "boyut": 1971768,
      "sha256": "63719f39c9d1098ca4aeb2a8751b54df50c794ddf1913ad5fe59ba27df4b74ed",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-63719f39c9d1098ca4ae",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-63719f39c9d1098ca4ae",
      "indirme": 1971768,
      "sikistirma": "yok"
     },
@@ -1589,7 +1589,7 @@
      "yol": "libeosg.windows.template_release.x86_64.dll",
      "boyut": 1609216,
      "sha256": "a08bf8e35830c4d10d47c353cd19c3961e55751215120a9810c9e32b1787b5d0",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-a08bf8e35830c4d10d47.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-a08bf8e35830c4d10d47.gz",
      "indirme": 522614,
      "sikistirma": "gzip"
     },
@@ -1597,7 +1597,7 @@
      "yol": "Lisanslar.txt",
      "boyut": 17961,
      "sha256": "a1cc87af6ad3e853964029adc8f091aa37d5b449238ac6b1851df98491669d0c",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-a1cc87af6ad3e8539640.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-a1cc87af6ad3e8539640.gz",
      "indirme": 7213,
      "sikistirma": "gzip"
     },
@@ -1605,7 +1605,7 @@
      "yol": "varlik_doku.pck",
      "boyut": 123440832,
      "sha256": "3c64dc3d5d226f8389fc2936aab1ee4c70b9d07bfc0e7cecff908de4aaf6b862",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-3c64dc3d5d226f8389fc.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-3c64dc3d5d226f8389fc.gz",
      "indirme": 104190070,
      "sikistirma": "gzip"
     },
@@ -1613,7 +1613,7 @@
      "yol": "varlik_sahne.pck",
      "boyut": 68126796,
      "sha256": "6ac1c5f1540dfbe826e1e5fb9ae287e293a68f2b80051616e6bd6e5b21a467f3",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-6ac1c5f1540dfbe826e1.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6ac1c5f1540dfbe826e1.gz",
      "indirme": 51314068,
      "sikistirma": "gzip"
     },
@@ -1621,7 +1621,7 @@
      "yol": "varlik_ses.pck",
      "boyut": 1153444,
      "sha256": "520940b90eedaaf878c706b62b0723e27876518f994b15b36614c7d44c2bb689",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-520940b90eedaaf878c7",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-520940b90eedaaf878c7",
      "indirme": 1153444,
      "sikistirma": "yok"
     },
@@ -1629,7 +1629,7 @@
      "yol": "varlik_silah.pck",
      "boyut": 108761576,
      "sha256": "0cbe7e21ff16eb4256c9ee4f8442474bb2a76772556ef5a0e61a128f9dde5a94",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-0cbe7e21ff16eb4256c9.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0cbe7e21ff16eb4256c9.gz",
      "indirme": 77032793,
      "sikistirma": "gzip"
     },
@@ -1637,7 +1637,7 @@
      "yol": "varlik_yuzey.pck",
      "boyut": 286926256,
      "sha256": "62000b1f1365c26cf309af7d65ab6bb13a0a99147a63484f84ce0b126730d6f5",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-62000b1f1365c26cf309.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-62000b1f1365c26cf309.gz",
      "indirme": 230581372,
      "sikistirma": "gzip"
     },
@@ -1645,7 +1645,7 @@
      "yol": "xaudio2_9redist.dll",
      "boyut": 847440,
      "sha256": "0e01f400baa09694cacfd2cfbff0d721c17b56785d2d6e29b6fdd117f70ccc1e",
-     "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/parca-0e01f400baa09694cacf.gz",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0e01f400baa09694cacf.gz",
      "indirme": 423582,
      "sikistirma": "gzip"
     }
@@ -1654,7 +1654,7 @@
   },
   "macos": {
    "zip": {
-    "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/KokBori-macOS.zip",
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/KokBori-macOS.zip",
     "boyut": 794567650,
     "sha256": "5c0dee2f90f810a841768e7c1a7bf10e0bfa262a08e715b3e6d50e7903c34d1c"
    },

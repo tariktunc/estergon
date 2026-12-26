@@ -1,7 +1,7 @@
 // Sürüm bilgisini surum.json'dan okur. Okunamazsa düğmeler HTML'deki adreste, GitHub'daki son sürüm sayfasında kalır.
 "use strict";
 
-const RELEASES = "https://github.com/tariktunc/kok-bori/releases/";
+const RELEASES = "https://github.com/tariktunc/estergon/releases/";
 const all = (query) => document.querySelectorAll(query);
 
 const size = (bytes) => {

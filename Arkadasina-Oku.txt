@@ -1,9 +1,9 @@
-﻿KÖK BÖRİ
+﻿ESTERGON
 
 1. Zip dosyasına sağ tıkla, "Tümünü ayıkla" de. Çıkan dosyaları birbirinden ayırma; oyun hepsine ihtiyaç duyar.
-2. Klasördeki KokBori.exe dosyasını aç. Kurulum yok, hesap açman da gerekmez.
+2. Klasördeki Estergon.exe dosyasını aç. Kurulum yok, hesap açman da gerekmez.
 3. Windows "bilinmeyen uygulama" uyarısı verebilir. Oyunun ücretli dijital imzası olmadığı için Windows onu tanımaz.
-   Zip'i oyunun kendi sayfasından (https://tariktunc.github.io/kok-bori/) indirdiysen "Ek bilgi", sonra "Yine de çalıştır" de.
+   Zip'i oyunun kendi sayfasından (https://tariktunc.github.io/estergon/) indirdiysen "Ek bilgi", sonra "Yine de çalıştır" de.
    Başka yerden geldiyse açma.
 4. OTAĞA KATIL'a (odaya katıl) bas, arkadaşının verdiği 6 karakterlik oda kodunu yaz, KATIL'a bas.
    Aynı ev ağındaysanız kod yerine onun ekranındaki oda adresini yaz (192.168... diye başlar).

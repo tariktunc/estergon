@@ -6,7 +6,7 @@ Oyunun hiçbir yerden çağırmadığı varlıklar pakete girmez.
 """
 import collections, hashlib, json, re, struct
 
-MAIN, LIST = "KokBori.pck", "paketler.json"  # Listeyi Kod/Packs.cs okur.
+MAIN, LIST = "Estergon.pck", "paketler.json"  # Listeyi Kod/Packs.cs okur.
 
 # Varliklar altındaki klasörlerin paketleri. Sık değişenle seyrek değişen ayrı durur: güncellemede az dosya iner.
 # Lisans kuralı: otuken içindeki bina parçaları (Fab) tek başına dağıtılamaz, hep oyunun başka varlıklarıyla aynı pakette durur.

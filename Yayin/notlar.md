@@ -2,6 +2,11 @@
 
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 
+## 0.4.0
+
+- Oyunun yeni adı: ESTERGON
+- Açılış ekranı yenilendi
+
 ## 0.3.0
 
 - Herkese açık ilk sürüm

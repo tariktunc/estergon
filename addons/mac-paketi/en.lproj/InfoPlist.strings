@@ -1,3 +1,3 @@
-/* Dosya adları KokBori kalır; Finder ve Dock bu adı gösterir. */
-CFBundleDisplayName = "Kök Böri";
-CFBundleName = "Kök Böri";
+/* Dosya adları Estergon kalır; Finder ve Dock bu adı gösterir. */
+CFBundleDisplayName = "Estergon";
+CFBundleName = "Estergon";

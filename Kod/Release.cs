@@ -36,7 +36,7 @@ public sealed record Release(Version Version, bool Required, string[] Notes, Rel
         {
             JsonElement zip = part.GetProperty("zip");
             long size = Length(zip, "boyut");
-            files = [new ReleaseFile("KokBori.zip", size, Sha(zip), source.Address(zip.GetProperty("url").GetString()), size, false)];
+            files = [new ReleaseFile("Estergon.zip", size, Sha(zip), source.Address(zip.GetProperty("url").GetString()), size, false)];
         }
         else
         {
@@ -83,8 +83,8 @@ public sealed record Release(Version Version, bool Required, string[] Notes, Rel
 public sealed class ReleaseSource
 {
     /// <summary>Oyunun indirme sayfası.</summary>
-    public const string Page = "https://tariktunc.github.io/kok-bori/";
-    private const string Files = "https://github.com/tariktunc/kok-bori/releases/download/";
+    public const string Page = "https://tariktunc.github.io/estergon/";
+    private const string Files = "https://github.com/tariktunc/estergon/releases/download/";
 
     /// <summary>GitHub, sürüm dosyasını istenince buradaki geçici adrese yönlendirir.</summary>
     private const string Store = ".githubusercontent.com";
@@ -164,7 +164,7 @@ public sealed class ReleaseSource
         for (int hop = 0; hop < 5; hop++)
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
-            request.Headers.UserAgent.ParseAdd("KokBori");
+            request.Headers.UserAgent.ParseAdd("Estergon");
             request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true };
             if (from > 0) request.Headers.Range = new RangeHeaderValue(from, null);
             HttpResponseMessage reply = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stop);

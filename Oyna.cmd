@@ -1,5 +1,5 @@
 @echo off
-rem Kok Bori baslatici: gerekirse once derler, sonra oyunu acar.
+rem Estergon baslatici: gerekirse once derler, sonra oyunu acar.
 setlocal
 set "GODOT=%~dp0..\Araclar\Godot_4.8\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64.exe"
 if not exist "%GODOT%" (

@@ -31,7 +31,7 @@ public sealed class UpdateStore(string root, bool bundle = false)
     /// <summary>Yerine konacakların listesi. Dosya durdukça iş bitmemiştir: elektrik kesilse bile sonraki açılışta sürer.</summary>
     private sealed record Plan(string Version, string Backup, string[] Files, string[] Removed);
 
-    private readonly string _work = Path.Combine(root, bundle ? ".kokbori-" + Folder : Folder);
+    private readonly string _work = Path.Combine(root, bundle ? ".estergon-" + Folder : Folder);
     private long[] _got = [];
 
     public string Root => root;

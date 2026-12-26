@@ -2,12 +2,12 @@ namespace KasabaCephesi;
 
 /// <summary>
 /// Oyundaki bütün özel adlar; iki dilde de aynıdır. Eski Türk tarihinden, ama bugün de herkesin bildiği adlar seçilir.
-/// Oyunun adını değiştirmek için First ile Second, project.godot ve export_presets.cfg yeter.
+/// Dosya, depo ve sayfa adları da oyunun adını taşır: burası tek başına yetmez.
 /// </summary>
 public static class Names
 {
-    /// <summary>Kök böri: gök kurt. Kurt başı, Göktürk sancağının simgesiydi.</summary>
-    public const string First = "KÖK", Second = "BÖRİ", Game = First + " " + Second;
+    /// <summary>Tuna kıyısındaki Osmanlı kalesi. Alındı, kaybedildi, geri alındı; türküsü hâlâ söylenir.</summary>
+    public const string Game = "ESTERGON", Motto = "AL. TUT. GERİ AL.";
 
     /// <summary>Göktürk kağanlığının kutlu yurdu.</summary>
     public const string Map = "ÖTÜKEN";

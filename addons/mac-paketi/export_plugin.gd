@@ -1,9 +1,9 @@
 @tool
 extends EditorExportPlugin
-## KokBori.app imzalandıktan sonra içine dosya konursa imza bozulur ve macOS "hasarlı" der.
+## Estergon.app imzalandıktan sonra içine dosya konursa imza bozulur ve macOS "hasarlı" der.
 ## Bu yüzden yan dosyalar imzadan önce, dışa aktarma sırasında eklenir.
 
-## Buradaki her dosya (epic.cfg, varlik_*.pck, Lisanslar.txt) KokBori.app/Contents/Resources içine girer.
+## Buradaki her dosya (epic.cfg, varlik_*.pck, Lisanslar.txt) Estergon.app/Contents/Resources içine girer.
 const SIDE_FILES := "res://Dagitim/mac-ek"
 const HERE := "res://addons/mac-paketi"
 

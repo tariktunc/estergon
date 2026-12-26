@@ -1,11 +1,11 @@
 @echo off
-rem Kok Bori: macOS paketini Windows'tan hazirlar. Mac gerekmez.
-rem Sonuc: Dagitim\KokBori-macOS.zip
+rem Estergon: macOS paketini Windows'tan hazirlar. Mac gerekmez.
+rem Sonuc: Dagitim\Estergon-macOS.zip
 rem Zip'i acip yeniden sikistirma: Windows calistirma iznini, sonradan eklenen dosya da imzayi bozar.
 setlocal
 set "GODOT=%~dp0..\Araclar\Godot_4.8\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe"
 set "SABLON=%~dp0..\Araclar\Godot_4.8\sablonlar\macos.zip"
-set "ZIP=Dagitim\KokBori-macOS.zip"
+set "ZIP=Dagitim\Estergon-macOS.zip"
 set "EK=Dagitim\mac-ek"
 set "HATA="
 cd /d "%~dp0"
@@ -16,7 +16,7 @@ for %%F in ("%GODOT%" "%SABLON%" epic.cfg Lisanslar.txt "addons\epic-online-serv
 if not exist "%EK%" mkdir "%EK%"
 rem Godot, Dagitim klasorunu projenin parcasi sanmasin.
 if not exist "Dagitim\.gdignore" type nul > "Dagitim\.gdignore"
-rem Buradaki her dosya KokBori.app/Contents/Resources icine girer ve imzalanir. varlik_*.pck varsa onlar da buraya konur.
+rem Buradaki her dosya Estergon.app/Contents/Resources icine girer ve imzalanir. varlik_*.pck varsa onlar da buraya konur.
 for %%F in (epic.cfg Lisanslar.txt) do copy /y "%%F" "%EK%\" >nul || (
   set "HATA=Kopyalanamadi: %%F"
   goto :hata

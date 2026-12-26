@@ -23,8 +23,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 CODE = ROOT / "Kod"
 
-DEPO = "https://github.com/tariktunc/kok-bori"
-SITE = "https://tariktunc.github.io/kok-bori/"
+DEPO = "https://github.com/tariktunc/estergon"
+SITE = "https://tariktunc.github.io/estergon/"
 
 # Sayfadaki ad: (--resim klasöründeki dosya, genişlik, açıklaması). Görüntü değişince açıklamasını da değiştir.
 PICTURES = {
@@ -90,7 +90,7 @@ def build(docs):
     name, zones = names()
     words = dict(re.findall(r'\["([^"]+)"\] = "([^"]+)"', read("Words.cs")))
     guns = weapons()
-    game, side = f'{name["First"]} {name["Second"]}', words["{0} TAKIM"]
+    game, side = name["Game"], words["{0} TAKIM"]
     kinds = {"Carbine": "Karabina", "Smg": "Hafif makineli", "Sniper": "Keskin nişancı"}
 
     def gun(kind):

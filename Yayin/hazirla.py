@@ -3,8 +3,8 @@
     python -X utf8 -I Yayin/hazirla.py [--denemesiz]
 
 Girdi: proje, epic.cfg, Yayin/notlar.md, docs/surum.json (yayında olan sürüm; ilk sürümde yoktur).
-Varsa Dagitim/KokBori-macOS.zip de sürüme eklenir.
-Çıktı: Dagitim/KokBori (oyun), Dagitim/KokBori-Windows.zip (arkadaşa gönderilecek dosya),
+Varsa Dagitim/Estergon-macOS.zip de sürüme eklenir.
+Çıktı: Dagitim/Estergon (oyun), Dagitim/Estergon-Windows.zip (arkadaşa gönderilecek dosya),
        Dagitim/yayin (güncelleme parçaları, yeni surum.json ve sürüm notu).
 """
 import argparse, concurrent.futures, datetime, hashlib, json, pathlib, plistlib, re, shutil, subprocess, sys, zipfile, zlib
@@ -15,11 +15,11 @@ import denetim, paket
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GODOT = ROOT.parent / "Araclar/Godot_4.8/Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe"
 OUT = ROOT / "Dagitim"
-GAME, NEW, RELEASE = OUT / "KokBori", OUT / "yeni", OUT / "yayin"
-ZIP, MAC_ZIP = "KokBori-Windows.zip", "KokBori-macOS.zip"
+GAME, NEW, RELEASE = OUT / "Estergon", OUT / "yeni", OUT / "yayin"
+ZIP, MAC_ZIP = "Estergon-Windows.zip", "Estergon-macOS.zip"
 PAGE = "docs/surum.json"
 EXTRAS = ("epic.cfg", "Lisanslar.txt", "Arkadasina-Oku.txt")
-STORE = "https://github.com/tariktunc/kok-bori/releases/download/v{version}/{name}"
+STORE = "https://github.com/tariktunc/estergon/releases/download/v{version}/{name}"
 LIMIT = 2 * 1024 ** 3  # GitHub sürüm dosyası başına en çok 2 GB alır.
 
 
@@ -54,7 +54,7 @@ def read_notes(version):
 
 
 def stamp_preset(version):
-    """KokBori.exe'nin dosya bilgisi. Son sayı bilerek 0 kalır: yalnız o değişince exe aynı kalır ve güncellemede yeniden inmez."""
+    """Estergon.exe'nin dosya bilgisi. Son sayı bilerek 0 kalır: yalnız o değişince exe aynı kalır ve güncellemede yeniden inmez."""
     major, minor, _ = version.split(".")
     path = ROOT / "export_presets.cfg"
     old = path.read_bytes()
@@ -88,18 +88,18 @@ def build():
         if folder.exists():
             (folder / ".gdignore").touch()
     shutil.rmtree(NEW, ignore_errors=True)
-    raw, game = NEW / "ham", NEW / "KokBori"
+    raw, game = NEW / "ham", NEW / "Estergon"
     raw.mkdir(parents=True)
     print("[1/6] Varlıklar içe aktarılıyor...")
     godot("Varlıklar içe aktarılamadı.", "--import")
     links = NEW / "bagimlilik.json"
     godot("Varlıkların bağları okunamadı.", "--script", "res://Yayin/bagimlilik.gd", "--", links)
     print("[2/6] Oyun derlenip paketleniyor...")
-    godot("Oyun paketlenemedi.", "--export-release", "Windows", raw / "KokBori.exe")
-    if missing := [name for name in ("KokBori.exe", "KokBori.pck", "data_KasabaCephesi_windows_x86_64/KasabaCephesi.dll") if not (raw / name).exists()]:
+    godot("Oyun paketlenemedi.", "--export-release", "Windows", raw / "Estergon.exe")
+    if missing := [name for name in ("Estergon.exe", "Estergon.pck", "data_KasabaCephesi_windows_x86_64/KasabaCephesi.dll") if not (raw / name).exists()]:
         raise Stop(f"Godot bitti ama şu dosya çıkmadı: {missing[0]}")
     print("[3/6] Paket bölünüyor...")
-    whole = (raw / "KokBori.pck").rename(NEW / "tam.pck")
+    whole = (raw / "Estergon.pck").rename(NEW / "tam.pck")
     raw.rename(game)
     sizes, left = paket.split(whole, game, ROOT, json.loads(links.read_text(encoding="utf-8")))
     whole.unlink()
@@ -114,7 +114,7 @@ def try_out(game):
     """Paketten çıkan oyunu penceresiz açıp kural testini koşar: eksik varlık burada ortaya çıkar."""
     log = OUT / "deneme.txt"
     log.unlink(missing_ok=True)
-    text = run("Paketten çıkan oyun denemeyi geçemedi.", game / "KokBori.exe", "--headless", "--log-file", log, "--", "--test=kurallar", log=log)
+    text = run("Paketten çıkan oyun denemeyi geçemedi.", game / "Estergon.exe", "--headless", "--log-file", log, "--", "--test=kurallar", log=log)
     if "SONUÇ: TAMAM" not in text or re.search(r"Failed loading|Cannot open file|No loader found", text):
         raise Stop(f"Paketten çıkan oyun varlıklarını yükleyemedi. Tamamı: {OUT / 'gunluk.txt'}")
 
@@ -125,7 +125,7 @@ def make_zip(game, target, day):
     """Tek klasörlü zip. Dosya tarihleri sabittir: aynı oyun aynı zip'i verir."""
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as out:
         for path in sorted(p for p in game.rglob("*") if p.is_file()):
-            entry = zipfile.ZipInfo(f"KokBori/{path.relative_to(game).as_posix()}", (day.year, day.month, day.day, 0, 0, 0))
+            entry = zipfile.ZipInfo(f"Estergon/{path.relative_to(game).as_posix()}", (day.year, day.month, day.day, 0, 0, 0))
             entry.compress_type, entry.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
             with path.open("rb") as source, out.open(entry, "w", force_zip64=True) as sink:
                 shutil.copyfileobj(source, sink, 1 << 20)
@@ -191,7 +191,7 @@ def release(version, notes, live, day):
             print(f"      DİKKAT: {MAC_ZIP} {version} sürümü değil, eklenmedi.")
     info = {"surum": version, "tarih": day.isoformat(), "zorunlu": True, "notlar": notes, "platformlar": platforms}
     (RELEASE / "surum.json").write_text(json.dumps(info, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    lines = [f"- {note}" for note in notes] + ["", f"**Windows:** `{ZIP}` dosyasını indir, klasöre çıkar, `KokBori.exe` dosyasını aç."]
+    lines = [f"- {note}" for note in notes] + ["", f"**Windows:** `{ZIP}` dosyasını indir, klasöre çıkar, `Estergon.exe` dosyasını aç."]
     if "macos" in platforms:
         lines.append(f"**macOS:** `{MAC_ZIP}` dosyasını indir. Deneme sürümüdür; gerçek bir Mac'te henüz denenmedi.")
     lines += ["", "`parca-` ile başlayan dosyalar oyunun kendi güncellemesi içindir; elle indirmen gerekmez."]
@@ -232,15 +232,15 @@ def main():
         raise Stop(f"Godot bulunamadı: {GODOT}")
     if missing := [name for name in EXTRAS if not (ROOT / name).exists()]:
         raise Stop(f"Bu dosya yok: {missing[0]}")
-    if (GAME / "KokBori.exe").exists():
+    if (GAME / "Estergon.exe").exists():
         try:
-            (GAME / "KokBori.exe").open("r+b").close()
+            (GAME / "Estergon.exe").open("r+b").close()
         except PermissionError:
             raise Stop("Oyun açık. Kapatıp yeniden dene.")
     version, day = read_version(), datetime.date.today()
     notes = read_notes(version)
     live = read_live()
-    print(f"Kök Böri {version}")
+    print(f"Estergon {version}")
     OUT.mkdir(exist_ok=True)
     stamp_preset(version)
 

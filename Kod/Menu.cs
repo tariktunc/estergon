@@ -129,12 +129,12 @@ public partial class Menu : Control
     public void ShowTitle()
     {
         Control root = Open("baslik", 0f);
-        VBoxContainer head = Ui.Column(-34);
+        VBoxContainer head = Ui.Column(-20);
         head.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterLeft);
         head.GrowVertical = GrowDirection.Both;
         head.OffsetLeft = 116f;
-        head.AddChild(Ui.Shadowed(Ui.Text(Names.First, 168), 4));
-        head.AddChild(Ui.Shadowed(Ui.Text(Names.Second, 168, Palette.Accent), 4));
+        head.AddChild(Ui.Shadowed(Ui.Text(Names.Game, 200), 4));
+        head.AddChild(Ui.Shadowed(Ui.Text(Names.Motto, 56, Palette.Accent), 3));
         root.AddChild(head);
 
         PanelContainer press = Ui.Panel(30, new Color(0f, 0f, 0f, 0.35f));

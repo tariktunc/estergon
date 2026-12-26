@@ -40,7 +40,7 @@ public static class EpicAccess
         {
             var credentials = new HCredentials
             {
-                ProductName = "Kok Bori", ProductVersion = Packs.Version,
+                ProductName = "Estergon", ProductVersion = Packs.Version,
                 ProductId = Value("product_id"), SandboxId = Value("sandbox_id"), DeploymentId = Value("deployment_id"),
                 ClientId = Value("client_id"), ClientSecret = Value("client_secret"), EncryptionKey = Value("encryption_key"),
             };

@@ -30,7 +30,7 @@ public partial class Tests
             await RealUpdate();
             return;
         }
-        string folder = Path.Combine(Path.GetTempPath(), $"kokbori-deneme-{Guid.NewGuid():N}");
+        string folder = Path.Combine(Path.GetTempPath(), $"estergon-deneme-{Guid.NewGuid():N}");
         using var server = new TinyServer();
         try
         {
@@ -46,24 +46,24 @@ public partial class Tests
 
     private void Manifests(TinyServer server)
     {
-        const string repo = "https://github.com/tariktunc/kok-bori/releases/download/v0.4.0/", sha = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
-        string Json(string path = "KokBori.pck", string url = repo + "p", string hash = sha, string version = "0.4.0", string gone = "eski.dll", string pack = "gzip", string size = "10") =>
+        const string repo = "https://github.com/tariktunc/estergon/releases/download/v0.4.0/", sha = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        string Json(string path = "Estergon.pck", string url = repo + "p", string hash = sha, string version = "0.4.0", string gone = "eski.dll", string pack = "gzip", string size = "10") =>
             $$$$"""{"surum":"{{{{version}}}}","tarih":"2026-12-26","zorunlu":true,"notlar":["Yeni harita"],"platformlar":{"windows":{"zip":{"url":"{{{{repo}}}}z.zip","boyut":1,"sha256":"{{{{sha}}}}"},"dosyalar":[{"yol":"{{{{path}}}}","boyut":{{{{size}}}},"sha256":"{{{{hash}}}}","url":"{{{{url}}}}","indirme":5,"sikistirma":"{{{{pack}}}}"}],"silinecek":["{{{{gone}}}}"]},"macos":{"zip":{"url":"{{{{repo}}}}m.zip","boyut":7,"sha256":"{{{{sha}}}}"},"dosyalar":[],"silinecek":[]}}}""";
         Release? Read(string json, string platform = "windows") => Release.Parse(json, platform, ReleaseSource.Official);
         bool Refused(string json) { try { Read(json); return false; } catch (Exception) { return true; } }
 
         Release release = Read(Json())!;
         Check(release is { Required: true, Files.Length: 1, Removed.Length: 1 } && release.Version == Second && release.Files[0] is { Size: 10, Download: 5, Gzip: true }, "sözleşmedeki surum.json okunur");
-        Check(Read(Json(), "macos")!.Files is [{ Size: 7, Path: "KokBori.zip" }], "macOS'ta bütün paket (zip) seçilir");
+        Check(Read(Json(), "macos")!.Files is [{ Size: 7, Path: "Estergon.zip" }], "macOS'ta bütün paket (zip) seçilir");
         Check(Read(Json(), "linux") is null, "bu sistem için paket yoksa güncelleme de yok");
 
-        string[] paths = ["../KokBori.pck", "a/../../b", "..", ".", "a/./b", "/etc/x", "//sunucu/x", "C:/x", "C:x", "a\\\\b", "..\\\\x", "a//b", "a/", "", "a:gizli", "con", "a/NUL.txt", "x.", "x ", "x../y", "guncelleme/hazir.json", "Guncelleme/x"];
+        string[] paths = ["../Estergon.pck", "a/../../b", "..", ".", "a/./b", "/etc/x", "//sunucu/x", "C:/x", "C:x", "a\\\\b", "..\\\\x", "a//b", "a/", "", "a:gizli", "con", "a/NUL.txt", "x.", "x ", "x../y", "guncelleme/hazir.json", "Guncelleme/x"];
         string[] loose = [.. paths.Where(p => !Refused(Json(path: p)) || !Refused(Json(gone: p)))];
         Check(loose.Length == 0, $"klasör dışına çıkan {paths.Length} yol reddedilir {string.Join(" ", loose)}");
         Check(!Refused(Json(path: "data_KasabaCephesi_windows_x86_64/System.IO.dll")), "alt klasördeki düz yol kabul edilir");
 
-        string[] urls = ["http://github.com/tariktunc/kok-bori/releases/download/v1/p", "https://github.com/baskasi/kok-bori/releases/download/v1/p", "https://example.com/p", "https://github.com@example.com/tariktunc/kok-bori/releases/download/p",
-            "https://github.com.example.com/tariktunc/kok-bori/releases/download/p", repo + "../../../../../baskasi/x/releases/download/v1/p", repo + "%2e%2e/%2e%2e/p", "file:///C:/x", "http://127.0.0.1/p", "https://tariktunc.github.io/baska/p", "p"];
+        string[] urls = ["http://github.com/tariktunc/estergon/releases/download/v1/p", "https://github.com/baskasi/estergon/releases/download/v1/p", "https://example.com/p", "https://github.com@example.com/tariktunc/estergon/releases/download/p",
+            "https://github.com.example.com/tariktunc/estergon/releases/download/p", repo + "../../../../../baskasi/x/releases/download/v1/p", repo + "%2e%2e/%2e%2e/p", "file:///C:/x", "http://127.0.0.1/p", "https://tariktunc.github.io/baska/p", "p"];
         loose = [.. urls.Where(u => !Refused(Json(url: u)))];
         Check(loose.Length == 0, $"oyunun deposu ve sitesi dışındaki {urls.Length} adres reddedilir {string.Join(" ", loose)}");
         Check(!Refused(Json(url: ReleaseSource.Page + "p")), "oyunun sitesi kabul edilir");
@@ -85,12 +85,12 @@ public partial class Tests
 
     private static readonly Dictionary<string, byte[]> OldGame = new()
     {
-        ["ayni.dll"] = Noise(50_000, 1), ["KokBori.exe"] = Noise(80_000, 2), ["veri/kod.dll"] = Noise(30_000, 3), ["gitti.txt"] = Noise(100, 4),
+        ["ayni.dll"] = Noise(50_000, 1), ["Estergon.exe"] = Noise(80_000, 2), ["veri/kod.dll"] = Noise(30_000, 3), ["gitti.txt"] = Noise(100, 4),
     };
 
     private static readonly Dictionary<string, byte[]> NewGame = new()
     {
-        ["ayni.dll"] = OldGame["ayni.dll"], ["KokBori.exe"] = Noise(90_000, 5), ["veri/kod.dll"] = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("yeni kod ", 40_000))), ["yeni/harita.pck"] = Noise(700_000, 6),
+        ["ayni.dll"] = OldGame["ayni.dll"], ["Estergon.exe"] = Noise(90_000, 5), ["veri/kod.dll"] = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("yeni kod ", 40_000))), ["yeni/harita.pck"] = Noise(700_000, 6),
     };
 
     /// <summary>Klasörü eski oyunla doldurur, sunucuya yeni sürümü koyar.</summary>
@@ -144,7 +144,7 @@ public partial class Tests
         store.Apply();
         Check(Holds(folder, NewGame) && !store.Pending, "yeni dosyalar yerine konur, kalkan dosya gider");
         string[] kept = [.. Directory.GetFiles(Path.Combine(folder, UpdateStore.Folder, "eski"), "*", SearchOption.AllDirectories).Select(Path.GetFileName).Order(StringComparer.Ordinal)!];
-        Check(kept.SequenceEqual(["KokBori.exe", "gitti.txt", "kod.dll"]), $"eski dosyalar yedekte durur: {string.Join(", ", kept)}");
+        Check(kept.SequenceEqual(["Estergon.exe", "gitti.txt", "kod.dll"]), $"eski dosyalar yedekte durur: {string.Join(", ", kept)}");
         Check(store.AlreadyApplied(Second) && !store.AlreadyApplied(First), "kurulan sürüm not edilir");
         store.Clean(keep: false);
         Check(!Directory.Exists(Path.Combine(folder, UpdateStore.Folder)), "yeni sürüm açılınca yedek silinir");
@@ -192,7 +192,7 @@ public partial class Tests
         Check(store.Pending && server.Asked.Count(a => a.Path != "/surum.json") <= 1, "sağlam inenler yeniden inmez");
 
         // Ya hep ya hiç: tutulan dosya
-        using (new FileStream(Path.Combine(folder, "KokBori.exe"), FileMode.Open, System.IO.FileAccess.Read, FileShare.None))
+        using (new FileStream(Path.Combine(folder, "Estergon.exe"), FileMode.Open, System.IO.FileAccess.Read, FileShare.None))
             problem = await Fail(() => { store.Apply(); return Task.CompletedTask; });
         Check(problem.Contains("yerine konamadı") && Holds(folder, OldGame) && store.Pending, $"tek dosya bile konamazsa hepsi geri alınır: \"{problem}\"");
         store = new UpdateStore(folder);
@@ -219,19 +219,19 @@ public partial class Tests
         (source, store) = Publish(server, folder);
         try { await new UpdateStore(Path.Combine(folder, "AppTranslocation", "x"), true).PrepareAsync(await Get(source), source, default); Check(false, "geçici macOS klasörü fark edilmeliydi"); }
         catch (UpdateException e) { Check(e.Folder && e.Message.Contains("Uygulamalar"), $"macOS geçici klasörden çalıştırıyorsa: \"{e.Message}\""); }
-        string work = Path.Combine(folder, ".kokbori-guncelleme"), app = Path.Combine(folder, "KokBori.app"), inside = Path.Combine("Contents", "MacOS", "oyun");
-        foreach ((string at, string text) in new[] { (app, "eski"), (Path.Combine(work, "yeni", "KokBori.app"), "yeni") })
+        string work = Path.Combine(folder, ".estergon-guncelleme"), app = Path.Combine(folder, "Estergon.app"), inside = Path.Combine("Contents", "MacOS", "oyun");
+        foreach ((string at, string text) in new[] { (app, "eski"), (Path.Combine(work, "yeni", "Estergon.app"), "yeni") })
         {
             Directory.CreateDirectory(Path.Combine(at, "Contents", "MacOS"));
             File.WriteAllText(Path.Combine(at, inside), text);
         }
-        File.WriteAllText(Path.Combine(work, "hazir.json"), """{"Version":"0.4.0","Backup":"b","Files":["KokBori.app"],"Removed":[]}""");
+        File.WriteAllText(Path.Combine(work, "hazir.json"), """{"Version":"0.4.0","Backup":"b","Files":["Estergon.app"],"Removed":[]}""");
         store = new UpdateStore(folder, true);
         using (new FileStream(Path.Combine(app, inside), FileMode.Open, System.IO.FileAccess.Read, FileShare.Read))
             try { store.Apply(); Check(false, "engellenen paket fark edilmeliydi"); }
             catch (UpdateException e) { Check(e.Folder && File.ReadAllText(Path.Combine(app, inside)) == "eski", $"paket değiştirilemezse eskisi kalır, indirme sayfası önerilir: \"{e.Message}\""); }
         store.Apply();
-        Check(File.ReadAllText(Path.Combine(app, inside)) == "yeni" && File.ReadAllText(Path.Combine(work, "eski", "b", "KokBori.app", inside)) == "eski", "uygulama paketi bütün olarak değişir, eskisi yedekte durur");
+        Check(File.ReadAllText(Path.Combine(app, inside)) == "yeni" && File.ReadAllText(Path.Combine(work, "eski", "b", "Estergon.app", inside)) == "eski", "uygulama paketi bütün olarak değişir, eskisi yedekte durur");
 
         // İndirme sırasında sunucu kapanır
         (source, store) = Publish(server, folder);

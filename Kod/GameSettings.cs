@@ -28,9 +28,12 @@ public static class GameSettings
     public static void Load()
     {
         var file = new ConfigFile();
-        // Oyunun eski adıyla kaydedilmiş ayarlar kaybolmasın.
-        string old = OS.GetUserDataDir().GetBaseDir().PathJoin("Kasaba Cephesi/ayarlar.cfg");
-        if (!FileAccess.FileExists(Path) && FileAccess.FileExists(old)) DirAccess.CopyAbsolute(old, ProjectSettings.GlobalizePath(Path));
+        // Oyunun eski adlarıyla kaydedilmiş ayarlar kaybolmasın; en yenisi alınır.
+        foreach (string name in new[] { "Kök Böri", "KokBori", "Kasaba Cephesi" })
+        {
+            string old = OS.GetUserDataDir().GetBaseDir().PathJoin($"{name}/ayarlar.cfg");
+            if (!FileAccess.FileExists(Path) && FileAccess.FileExists(old)) DirAccess.CopyAbsolute(old, ProjectSettings.GlobalizePath(Path));
+        }
         if (file.Load(Path) == Error.Ok)
         {
             Language = (Language)Mathf.Clamp((int)file.GetValue("oyuncu", "dil", (int)Language), 0, 1);
