@@ -1651,6 +1651,15 @@
     }
    ],
    "silinecek": []
+  },
+  "macos": {
+   "zip": {
+    "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/KokBori-macOS.zip",
+    "boyut": 794567650,
+    "sha256": "5c0dee2f90f810a841768e7c1a7bf10e0bfa262a08e715b3e6d50e7903c34d1c"
+   },
+   "dosyalar": [],
+   "silinecek": []
   }
  }
 }
