@@ -1,0 +1,17 @@
+{
+  "surum": "0.3.0",
+  "tarih": "2026-12-26",
+  "zorunlu": true,
+  "notlar": ["ÖRNEK DOSYA: gerçeğini paketleme betiği yazar"],
+  "platformlar": {
+    "windows": {
+      "zip": {
+        "url": "https://github.com/tariktunc/kok-bori/releases/download/v0.3.0/KokBori-Windows.zip",
+        "boyut": 0,
+        "sha256": ""
+      },
+      "dosyalar": [],
+      "silinecek": []
+    }
+  }
+}

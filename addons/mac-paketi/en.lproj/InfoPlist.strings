@@ -1,0 +1,3 @@
+/* Dosya adları KokBori kalır; Finder ve Dock bu adı gösterir. */
+CFBundleDisplayName = "Kök Böri";
+CFBundleName = "Kök Böri";

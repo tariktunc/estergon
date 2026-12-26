@@ -1,0 +1,359 @@
+﻿KÖK BÖRİ - KULLANILAN PARÇALAR VE LİSANSLARI
+
+Oyunun kodu bu oyun için yazıldı; müzik dışındaki sesleri kodla üretildi.
+Aşağıdaki parçalar başkalarına aittir. Oyunun hiçbir ticari oyunla ya da
+burada adı geçen kişi ve şirketlerle bağı yoktur; onlar tarafından
+onaylanmış da değildir.
+
+KULLANIM KOŞULLARI (oyunu oynayan herkes için)
+
+- Oyun ücretsizdir. Oynayabilir, indirme sayfasının bağlantısını herkesle
+  paylaşabilirsin.
+- Oyun dosyalarındaki modelleri, dokuları, sesleri ve programları oyundan
+  çıkarıp başka yerde kullanma, satma ya da ayrı dağıtma. Aşağıda kendi
+  lisansı buna izin verdiği yazan parçalar (CC BY, CC BY-SA, CC0, MIT, OFL ve
+  OpenGame) bu kuralın dışındadır; onlarda o lisans geçerlidir.
+- Epic Online Services ile Microsoft'un kapalı dosyalarını yalnız bu oyunun
+  parçası olarak kullan; kaynak koduna çevirmeye çalışma.
+- Oyun "olduğu gibi" verilir. Oyunu yapan, Epic Games, Quixel, Microsoft ve
+  aşağıdaki parçaların sahipleri hiçbir garanti vermez, taahhütte bulunmaz ve
+  oyunun kullanımından doğan zararlardan sorumlu olmaz.
+- Oyunu kullanarak bu koşulları kabul edersin; kabul etmiyorsan sil.
+
+GİZLİLİK
+
+İnternetten oynarken oyun Epic Online Services'e anonim bir cihaz kimliği ve
+yazdığın oyuncu adını gönderir. Maç, oyuncuların bilgisayarları arasında
+doğrudan kurulabilir; aynı odadakiler internet adresini (IP) görebilir.
+
+==========================================================================
+1. GÖRSELLER, MODELLER VE MÜZİK
+==========================================================================
+
+Menü arka planları ve menü resimleri
+  The Lowland Front ekran seti, OpenGame Game UI Database
+  https://opengame.io/gui?set=the-lowland-front
+  Lisans: OpenGame Game UI Database License, sürüm 1.1
+  https://github.com/opengamehq/game-ui-database/blob/main/LICENSE.md
+  Ücretsiz kullanılabilir ve değiştirilebilir; görseller tek başına satılamaz.
+  Değişiklik: üzerlerindeki yazılar silindi, bazı yerler bulanıklaştırıldı,
+  görseller kırpıldı ve küçültüldü.
+
+Ötüken (harita)
+  Şehrin planı bu oyun için çizildi. Bina cephelerinin parçaları:
+  "Historic Pakistan Street" koleksiyonu, Quixel Megascans (Fab)
+  https://www.fab.com
+  Lisans: Fab Standard License, https://www.fab.com/eula
+  Parçalar oyunla birlikte dağıtılabilir; oyundan ayrı, tek başına
+  verilemez ve satılamaz.
+  Değişiklik: parçalar birleştirildi, dokular küçültüldü ve döşenebilir hâle
+  getirildi, ışık bu harita için pişirildi. Minare, kubbe, kuyu, arabalar,
+  tezgâhlar, küpler, kilimler, sandıklar, hurmalar, kapılar ve tabelalar
+  kodla çizildi.
+  Meydandaki dikilitaşın yazısı Kül Tigin yazıtındandır (732, kamu malı).
+
+Asker modelleri
+  "S.W.A.T. Operator" (mavi takım), jeandiz / SpatialNeglect (Sketchfab)
+  https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab
+  "FSB Operator" (kırmızı takım), jeandiz / SpatialNeglect (Sketchfab)
+  https://sketchfab.com/3d-models/fsb-operator-43a561e941704eefb1ab0614be4f0049
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Yapımcının teşekkür ettiği parça sahipleri: ErhanMatur, Bzovius,
+  SrGeneroso, shedmon, Albin, Mayess. Ceplerdeki şarjörler (CC BY 4.0):
+  "Assault rifle M4A1" (M4 carabine), bobeer (Sketchfab)
+  https://sketchfab.com/3d-models/assault-rifle-m4a1-1b858701dd7142d9b82bbe3fd121a97b
+  "Krinkov - AKS-74u", N-GONE (Sketchfab)
+  https://sketchfab.com/3d-models/krinkov-aks-74u-9f88c016b5524e36850e1961a249dbf1
+  Değişiklik: eldeki silahlar çıkarıldı, kumaş ve teçhizat takımlara göre
+  yeniden boyandı, kurum yazı ve armaları kaldırıldı, dokular birleştirildi,
+  kollar uzatıldı, iskelet oyunun hareketlerine bağlandı.
+
+Asker hareketleri
+  Microsoft Rocketbox Avatar Library
+  https://github.com/microsoft/Microsoft-Rocketbox
+  Lisans: MIT (metni aşağıda)
+
+Karabina (AR-15) ve şarjör hareketleri
+  "AR-15 Animations Miniset", TheParaziT (Sketchfab)
+  https://sketchfab.com/3d-models/ar-15-animations-miniset-e3b0951ec7a54de188f7fe3e6c38a9ad
+  İçindeki silah: "AR-15", dxmhl / IVA (Sketchfab)
+  https://sketchfab.com/3d-models/ar-15-8f566f036a87474b804c493397d0e3f3
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: yalnızca silah ve hareketler alındı, modeldeki kollar
+  kullanılmadı; hareketler aşağıdaki eldivenli kollara aktarıldı, silah
+  siyaha boyandı, büyüteç ve susturucu çıkarıldı, nişangâh camı yeniden
+  yazıldı.
+
+Hafif makineli (UZI), eldivenli kollar ve hareketleri
+  "UZI | First Person Animations (2026 Remake)", 1Matzh (Sketchfab)
+  https://sketchfab.com/3d-models/uzi-first-person-animations-2026-remake-73266e9f1eb949b69a3ab11d8f636048
+  İçindeki silah: "UZI", Gintoki1234 (Sketchfab)
+  https://sketchfab.com/3d-models/uzi-6d997976cf5845b48c6e8b7495b3551b
+  İçindeki kollar: "Division Agent (Rigged)", Blue-Spirit (Sketchfab)
+  https://sketchfab.com/3d-models/division-agent-rigged-6c6645e00f6446339dd5ace4a63e49e3
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: yalnızca silah, kollar ve hareketler alındı; kol kumaşı ve
+  eldiven takımlara göre yeniden boyandı, sol kola da uzun kol takıldı, gez
+  deliği büyütüldü, bazı hareketler kısaltıldı. Kollar ile duruş, yürüme,
+  koşma ve tepme hareketleri öteki silahlarda da kullanıldı.
+
+Keskin nişancı tüfeği (M24)
+  "M24 Sniper Rifle - Custom Scope", M37_R / ahmettanju.2013 (Sketchfab)
+  https://sketchfab.com/3d-models/m24-sniper-rifle-custom-scope-84b72eaf37a54ecb945017e3955455a0
+  İçindeki tüfek ve hareketleri: "sniper animated", DJMaesen / bumstrum
+  (Sketchfab)
+  https://sketchfab.com/3d-models/sniper-animated-b48999a250b2433da59f705c371a49b2
+  İçindeki dürbün: "Rifle Scope w/ Laser & Sight", MaximDeduytsche (Sketchfab)
+  https://sketchfab.com/3d-models/rifle-scope-w-laser-sight-d82ec237ad2f49a384d59f84fcde5429
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: susturucu, lazer ve ikinci nişangâh çıkarıldı, dürbün camı
+  yeniden boyandı, hareketler bölümlere ayrılıp eldivenli kollara aktarıldı.
+
+  Üç silahın da diğer askerler için kolsuz bir kopyası ve gösterge için
+  yandan siluetleri hazırlandı.
+
+Dokular, eşyalar ve gökyüzü
+  Poly Haven, https://polyhaven.com
+  Lisans: CC0 1.0 (kamu malı), https://polyhaven.com/license
+  Dokular: asphalt_02, blue_painted_planks, concrete_debris,
+    concrete_pavement, concrete_wall_009, cracked_concrete_wall,
+    damaged_concrete_floor, dense_sand, dirt_aerial_03, green_metal_rust,
+    grey_plaster_03, hessian_230, painted_metal_shutter,
+    painted_plaster_wall, pavement_01, precast_stone_paving, rocky_trail,
+    rough_plaster_broken, rubble, rusted_shutter, sandstone_cracks,
+    wall_bricks_plaster,
+    wood_planks_dirt, worn_corrugated_iron, worn_plaster_wall
+  Modeller: ammo_box, Barrel_01, Barrel_02, barrel_03, cardboard_box_01,
+    cement_bag, concrete_road_barrier, covered_car,
+    dry_branches_medium_01, exterior_aircon_unit, metal_trash_can,
+    modular_electricity_poles,
+    old_military_crate, old_tyre, plastic_crate_02,
+    plastic_monobloc_chair_01, power_box_01, trashbag, utility_box_02,
+    wild_rooibos_bush
+  Gökyüzü: kloofendal_38d_partly_cloudy_puresky
+  Değişiklik: elektrik direği ve klima oyun için tek ağa indirildi,
+    dokuları birleştirildi.
+
+Çevredeki yıkık binalar
+  "destroyed buildings", rodrigogelmi (gelmi.com.br, Sketchfab)
+  https://sketchfab.com/3d-models/3fb7160b6d0c4350a0abc80962c47227
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: 11 binaya ayrıldı, görünmeyen alt kısımları silindi, dokusu
+  küçültüldü ve renkleri değiştirildi.
+
+Yanmış araçlar
+  "Burned-out Cars", Renafox / kryik1023 (Sketchfab)
+  https://sketchfab.com/3d-models/701066df6b914fd08318524c7ccd96a7
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: araçlar ayrıldı, boyları ve renkleri değiştirildi.
+
+Kiremit molozu
+  "Roof Rubble Pile Debris Tiles Scan PBR", Per's Scan Collection / Pers
+  Scans (perz_scans, Sketchfab)
+  https://sketchfab.com/3d-models/c7544d9183c24ed3a716f8255536afa8
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: sadeleştirildi, moloz öbeğinin biçimine büküldü,
+  renklendirildi.
+
+Beton parçaları
+  "Set of 4 Concrete rubble chunks", matousekfoto (Sketchfab)
+  https://sketchfab.com/3d-models/0d654a6e33624665ad20c5191f5d9d95
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: sadeleştirildi, dokuları küçültüldü ve renklendirildi.
+
+Kum torbası
+  "Sandbag [Low Poly Realist]", Islide (Sketchfab)
+  https://sketchfab.com/3d-models/7d52600a15c747749d845d9f906045cf
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: sadeleştirildi, dokuları küçültüldü ve renklendirildi.
+
+Yazı tipi
+  Barlow Condensed (Medium, SemiBold, Bold)
+  https://github.com/jpt/barlow
+  Lisans: SIL Open Font License 1.1 (metni aşağıda)
+
+Kazanma müziği
+  "Twilight_Gallop", PeriTune
+  https://peritune.com/blog/2025/03/15/twilight_gallop/
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  (Şubat 2026 ve öncesinde yayımlanan parçalar için:
+  https://peritune.com/about/)
+  Değişiklik: 29 saniyelik bölümü kesildi, sonu kısıldı, yüksekliği
+  ayarlandı.
+
+Kaybetme müziği
+  "WoodenYaylıTanbur recording Dr. Ozan Yarman", yaylı tanbur solosu,
+  Dr. Ozan Yarman (Wikimedia Commons)
+  https://commons.wikimedia.org/wiki/File:WoodenYayl%C4%B1Tanbur_recording_Dr._Ozan_Yarman.ogg
+  Lisans: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+  Değişiklik: baştaki sessizlik kesildi, son vuruşu hafifletildi, sonu
+  kısıldı, yüksekliği ayarlandı. Oyundaki hâli (kaybetme.ogg) de aynı
+  lisansla, CC BY-SA 3.0 ile sunulur.
+
+==========================================================================
+2. PROGRAMLAR
+==========================================================================
+
+Godot Engine
+  https://godotengine.org
+  Lisans: MIT (metni aşağıda). Godot'nun içindeki diğer parçaların
+  lisansları: https://godotengine.org/license
+
+.NET
+  https://dotnet.microsoft.com
+  Lisans: MIT (metni aşağıda). .NET'in içindeki diğer parçaların lisansları:
+  https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT
+  coreclr.dll ile Microsoft.DiaSymReader.Native.amd64.dll Microsoft'un kendi
+  koşullarıyla dağıtılır (.NET Library License):
+  https://dotnet.microsoft.com/en-us/dotnet_library_license.htm
+
+Epic Online Services Godot eklentisi (EOSG)
+  https://github.com/3ddelano/epic-online-services-godot
+  Lisans: MIT (metni aşağıda)
+
+Epic Online Services SDK
+  EOSSDK-Win64-Shipping.dll, Epic Games, Inc.
+  https://onlineservices.epicgames.com
+  MIT değildir; Epic'in kendi koşullarıyla dağıtılır:
+  https://onlineservices.epicgames.com/services/terms/agreements
+
+XAudio2
+  xaudio2_9redist.dll, Microsoft Corporation. Epic eklentisiyle gelir,
+  Microsoft'un kendi koşullarıyla dağıtılır:
+  https://www.nuget.org/packages/Microsoft.XAudio2.Redist/1.2.13/License
+
+==========================================================================
+3. MIT LİSANSI
+==========================================================================
+
+Bu metin aşağıdaki telif sahiplerinin parçaları için geçerlidir:
+
+  Microsoft Rocketbox Avatar Library
+    Copyright (c) 2020 Microsoft
+
+  Epic Online Services Godot eklentisi
+    Copyright (c) 2022 Delano Lourenco
+
+  Godot Engine
+    Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
+    Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+  .NET
+    Copyright (c) .NET Foundation and Contributors
+    All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==========================================================================
+4. SIL OPEN FONT LICENSE 1.1 (Barlow Condensed)
+==========================================================================
+
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.

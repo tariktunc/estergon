@@ -1,0 +1,29 @@
+# Geçici dosyalar
+.godot/
+.vs/
+.idea/
+obj/
+__pycache__/
+*.user
+Cikti/
+Dagitim/
+Kaynak/indirilen/
+override.cfg
+.kok-bori-deposu
+
+# Gizli bilgiler
+epic.cfg
+
+# Yalnız oyunla birlikte dağıtılabilen, depoya konmayan parçalar (README, "Depoda olmayan parçalar").
+# "bin/" Epic ve Microsoft dosyalarını, sonrakiler Fab parçalarını dışarıda tutar.
+bin/
+*.dll
+*.pdb
+Varliklar/otuken/*
+!Varliklar/otuken/carpisma.scn
+ham/
+
+# Paketler
+*.exe
+*.pck
+*.zip

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KÖK BÖRİ – Windows için ücretsiz nişancı oyunu</title>
+<meta name="description" content="Ötüken adlı çöl kasabasında botlara karşı ya da oda koduyla arkadaşlarınla, 16 kişiye kadar oynanan ücretsiz birinci şahıs nişancı oyunu. Windows için indir.">
+<link rel="canonical" href="https://tariktunc.github.io/kok-bori/">
+<meta name="theme-color" content="#14110c">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="KÖK BÖRİ">
+<meta property="og:title" content="KÖK BÖRİ – Windows için ücretsiz nişancı oyunu">
+<meta property="og:description" content="Botlara karşı ya da oda koduyla arkadaşlarınla, 16 kişiye kadar.">
+<meta property="og:url" content="https://tariktunc.github.io/kok-bori/">
+<meta property="og:image" content="https://tariktunc.github.io/kok-bori/resim/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="KÖK BÖRİ yazısı ve oyundan bir görüntü: Mavi giyimli iki asker, tahta sandıklı bir çöl meydanında nişan alıyor">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="preload" href="yazi/BarlowCondensed-Medium.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="yazi/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="stil.css">
+<script src="sayfa.js" defer></script>
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+
+<header class="ust">
+  <a class="marka" href="#kapak">KÖK BÖRİ</a>
+  <nav aria-label="Sayfa bölümleri">
+    <a href="#turler">Oyun türleri</a>
+    <a href="#silahlar">Silahlar</a>
+    <a href="#harita">Harita</a>
+    <a href="#arkadas">Arkadaşınla</a>
+    <a href="#kurulum">Kurulum</a>
+  </nav>
+</header>
+
+<main id="icerik">
+
+<section class="kapak" id="kapak">
+  <picture>
+    <source media="(max-width: 47.99rem)" srcset="resim/kapak-dik.jpg" width="900" height="1100">
+    <img src="resim/kapak.jpg" width="1920" height="1080" alt="Mavi giyimli iki asker, tahta sandıklı bir çöl meydanında nişan alıyor" fetchpriority="high">
+  </picture>
+  <div class="kapak-yazi">
+    <h1>KÖK BÖRİ</h1>
+    <p class="ozet">Ötüken adlı çöl kasabasında, tek başına botlara karşı ya da oda koduyla arkadaşlarınla 16 kişiye kadar oynadığın birinci şahıs nişancı oyunu.</p>
+    <div class="indir" id="indir">
+      <a class="dugme ana" data-indir="windows" href="https://github.com/tariktunc/kok-bori/releases/latest">Windows için indir</a>
+      <a class="dugme" data-indir="macos" href="https://github.com/tariktunc/kok-bori/releases/latest" hidden>macOS için indir (deneme)</a>
+      <p class="surum" data-surum aria-live="polite">Ücretsiz. Kurulum ve hesap gerekmez.</p>
+      <p class="telefon">Oyun bilgisayarda çalışır. İndirmek için bu sayfayı bilgisayarında aç.</p>
+    </div>
+    <p class="kucuk">Windows oyunu tanımayıp uyarı verebilir. <a href="#uyari">Neden ve ne yapmalı?</a><br>
+      İndirerek <a href="Lisanslar.txt">kullanım koşullarını</a> kabul etmiş olursun.</p>
+  </div>
+</section>
+
+<section class="bolum" id="turler">
+  <h2>Oyun türleri</h2>
+  <article class="tur bas">
+    <figure class="cerceve"><img src="resim/tur-kapmaca.jpg" width="1280" height="720" loading="lazy" alt="Oyuncunun gözünden bölge kapmaca: ekranın üstünde A bölgesinin alındığı yazıyor, yerde bölgeyi çeviren mavi halka var"></figure>
+    <div>
+      <h3>YURT KAPMACA</h3>
+      <p class="asil">Bölge kapmaca</p>
+      <p>Haritada A, B ve C bölgeleri var. İçinde yalnız sizin takım durursa boş bölge 5 saniyede sizin olur; rakibinkini almak 10 saniye sürer. İki takım birden içerideyse durur.</p>
+      <p>Her bölge 2 saniyede 1 puan getirir. 200 puana ilk ulaşan kazanır.</p>
+    </div>
+  </article>
+  <div class="ikili">
+    <article class="tur">
+      <figure class="cerceve"><img src="resim/tur-savas.jpg" width="1280" height="720" loading="lazy" alt="Oyuncunun gözünden takım savaşı: iki takım arkadaşıyla dar sokakta iki rakibe ateş ediliyor"></figure>
+      <h3>ALAY SAVAŞI</h3>
+      <p class="asil">Takım savaşı</p>
+      <p>Gök Alay ile Kızıl Alay karşı karşıya. Her öldürme takıma 1 puan; sınıra ilk ulaşan takım kazanır.</p>
+    </article>
+    <article class="tur">
+      <figure class="cerceve"><img src="resim/tur-meydan.jpg" width="1280" height="720" loading="lazy" alt="Oyuncunun gözünden herkesin tek başına olduğu tür: sokakta bir rakip, solda sıralama"></figure>
+      <h3>ER MEYDANI</h3>
+      <p class="asil">Deathmatch</p>
+      <p>Takım yok, 2–16 kişi. Öldürme sınırına ilk ulaşan kazanır: 2 kişide 10, 4 kişide 15, 8 kişide 25, daha kalabalıkta 30.</p>
+    </article>
+  </div>
+  <p class="genis">Boş yerleri botlar doldurur. Bot gücünü sen seçersin: <b>KOLAY</b>, <b>ORTA</b> ya da <b>ÇETİN</b> (zor).</p>
+</section>
+
+<section class="silahlar" id="silahlar">
+  <fieldset>
+    <legend><h2>Silahlar</h2><span>Birini seç, elinde gör.</span></legend>
+    <input type="radio" name="silah" id="s1" checked>
+    <input type="radio" name="silah" id="s2">
+    <input type="radio" name="silah" id="s3">
+    <div class="gorus">
+      <img class="g1" src="resim/silah-karabina.jpg" width="1600" height="900" loading="lazy" alt="BOZKURT karabina, oyuncunun gözünden">
+      <img class="g2" src="resim/silah-makineli.jpg" width="1600" height="900" loading="lazy" alt="PARS hafif makineli, oyuncunun gözünden">
+      <img class="g3" src="resim/silah-nisanci.jpg" width="1600" height="900" loading="lazy" alt="DOĞAN keskin nişancı tüfeği, oyuncunun gözünden">
+    </div>
+    <div class="serit">
+      <label for="s1" class="k1"><span class="sira" aria-hidden="true">1</span><b>BOZKURT</b><span class="cins">Karabina</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="100,10.1 97.6,9.8 97.6,6.7 61.9,6.7 61.8,4.3 59.8,3 58.3,3.4 57.2,0 52.6,0 51.1,4.9 45.8,4.9 45.7,7.2 36.4,6.7 34.8,8.5 7.1,8.4 7.1,12.8 2.2,9.4 2.2,8.4 0.4,8.4 0,26.8 5.6,27 5.6,24.8 4.1,23.6 3.8,18.7 5.6,15.7 12.4,15.6 13.8,16.4 13,18.2 6.1,24.6 6.1,27 7.1,27 17.2,18.5 22,17.4 23.7,18.2 23.9,17 27.7,16.2 27.8,14.4 32,14.4 32,15.7 34.5,15.7 36.2,17.4 36.6,19.7 31.1,29.6 39.2,33.2 39,31.4 42.8,22.9 47.3,23.5 47.3,22.6 44.4,21.5 44.4,19 46.3,18.1 46.9,20.2 47.9,18 50.1,18 51.1,21.4 47.8,22.6 47.8,23.4 52.2,22.8 54.1,34.2 56.3,39.1 64.6,36.3 61.6,22 62,16.2 63.1,14.8 69.9,14.3 71.4,15.6 74,22.4 75.4,23.6 76.4,21.7 80.9,18.9 82.7,18.8 84.7,16.5 89.3,16.4 91.1,18.2 92.3,15.1 97,15.5 97.6,12.1 99.8,11.9"/></svg><span class="ozellik">Her uzaklıkta dengeli</span><span class="satir"><span>Şarjör</span> 30 mermi</span><span class="satir"><span>Atış</span> dakikada 650</span><span class="satir"><span>Doldurma</span> 2,1 saniye</span></label>
+      <label for="s2" class="k2"><span class="sira" aria-hidden="true">2</span><b>PARS</b><span class="cins">Hafif makineli</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="0,21.2 0.8,22 2.4,22.3 2.4,16.2 3.5,16.2 8.2,10.9 12.5,8.8 29.4,8.8 29.6,10.4 30.6,11.2 46,11 46,12 48,12 48.1,13.2 48.8,13.3 49.5,14.3 49.7,25.7 51.2,28.1 52.8,28.3 52.8,40.2 58.1,40.2 58.1,28.3 58.7,28.2 58.4,17.9 58.8,17.8 58.8,13.6 60.8,13.3 60.8,15.4 61.4,15.4 61.5,14 62.2,13.3 82.8,13.2 82.9,12.8 86.1,12.8 86.2,11.4 90.1,11.3 90.4,10.1 100,10.1 100,7.7 90.4,7.7 90.1,6.4 87.2,6.4 87.2,3.4 85.7,3.4 85.5,1.5 83.8,0.6 82.4,0.8 81.4,1.5 81.1,4 72.6,3.9 72.7,1.2 70.2,1.2 70.1,3.8 51.8,3.4 40.8,4.2 39,3.9 38.9,1.7 38.1,0.6 35.4,0 34,0.6 33.3,1.5 33.1,3.7 32.5,3.8 32.5,5.8 1.5,5.7 0,7.4"/></svg><span class="ozellik">Hızlı, yakında güçlü</span><span class="satir"><span>Şarjör</span> 32 mermi</span><span class="satir"><span>Atış</span> dakikada 900</span><span class="satir"><span>Doldurma</span> 1,8 saniye</span></label>
+      <label for="s3" class="k3"><span class="sira" aria-hidden="true">3</span><b>DOĞAN</b><span class="cins">Keskin nişancı</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="0.4,22.1 12.7,22.7 13.9,20.4 23,19.4 29.6,21.1 30.9,16 32.8,14.5 34,14.6 35,17.1 35.6,17.1 35.8,15 39.1,14.6 39.4,17 40.3,17 40.4,15.4 41,15.4 41,17.9 48.3,17.4 48.4,13.9 73,13.3 74.8,13.8 74.9,13.2 80.1,12.9 80.3,10.8 100,10.9 100,8.4 53.3,8.2 52.8,7.1 47.6,7.1 47.5,8.4 41.8,8.4 41.8,7.6 47.3,7.6 47.4,6.2 64.6,6.7 64.6,2.2 52.2,2.2 51.6,2.8 51,0.7 48.9,0.6 48.6,2.4 36.1,2.4 35.3,0.1 32.1,0.1 31.6,2 28.9,2.2 28.9,6.7 38.6,6.8 39.8,6.1 40,7.1 38.4,7.1 38.4,8.5 34.3,8.9 34.2,10.5 29.5,11.8 26.2,14.1 25.1,14 23.7,12.5 24.2,9.6 9.2,9.6 9.2,10.4 0.5,10.6 0,11.8"/></svg><span class="ozellik">Uzakta tek atış yeter</span><span class="satir"><span>Şarjör</span> 5 mermi</span><span class="satir"><span>Atış</span> 1,4 saniyede bir</span><span class="satir"><span>Doldurma</span> 2,9 saniye</span></label>
+    </div>
+  </fieldset>
+  <p class="genis">Oyunda 1, 2 ve 3 tuşlarıyla seçilir. Kendi doğuş bölgende hemen değişir; sahadaysan bir sonraki doğuşta gelir.</p>
+</section>
+
+<section class="bolum" id="harita">
+  <div class="yanyana">
+    <h2>ÖTÜKEN</h2>
+    <div>
+      <p>Taş evleri, mavi kapıları ve palmiyeleriyle bir çöl kasabası. Üslerden çıkan uzun yol, orta ve tünel üç meydana iner; ortadan ayrılan basamaklı kısa yol iki meydanı bağlar. İki takımın yolları birbirinin aynasıdır. YURT KAPMACA türünde üç bölge için savaşılır:</p>
+      <ul class="bolgeler">
+        <li><span aria-hidden="true">A</span> Orhun</li>
+        <li><span aria-hidden="true">B</span> Altay</li>
+        <li><span aria-hidden="true">C</span> Selenge</li>
+      </ul>
+    </div>
+  </div>
+  <div class="galeri">
+    <img src="resim/harita-1.jpg" width="1600" height="900" loading="lazy" alt="Doğu meydanı: tahta sandıklar, palmiyeler, mavi panjurlu evler ve elektrik direkleri">
+    <img src="resim/harita-2.jpg" width="1280" height="720" loading="lazy" alt="Basamaklarla çıkılan kısa yol; solda paslı dükkân kepengi, sağda mavi kapı">
+    <img src="resim/harita-3.jpg" width="1280" height="720" loading="lazy" alt="Ortadaki çift kemerli kapı ve ardına kadar açık mavi tahta kanatları">
+    <img src="resim/harita-4.jpg" width="1280" height="720" loading="lazy" alt="Ahşap dikmeli, lambalı tünel">
+    <img src="resim/harita-5.jpg" width="1280" height="720" loading="lazy" alt="Asfalt uzun yol: tabelalı dükkânlar, direkler, sarı kaldırım taşları ve siperler">
+  </div>
+</section>
+
+<section class="kum" id="arkadas">
+  <div class="bolum">
+    <h2>Arkadaşınla oyna</h2>
+    <ol class="adimlar">
+      <li>
+        <h3>Oda kur</h3>
+        <p><b>OTAĞ KUR</b> (oda kur) › <b>İNTERNETTEN OYNA</b> düğmesine bas. Ekranda şöyle 6 karakterlik bir kod çıkar:</p>
+        <p class="kod"><span class="gizli">Örneğin K7MPX4</span><span aria-hidden="true"><b>K</b><b>7</b><b>M</b><b>P</b><b>X</b><b>4</b></span></p>
+      </li>
+      <li>
+        <h3>Kodu yolla</h3>
+        <p>Arkadaşın <b>OTAĞA KATIL</b> (odaya katıl) ekranına kodu yazıp <b>KATIL</b> düğmesine basar.</p>
+      </li>
+      <li>
+        <h3>Başlat</h3>
+        <p>Herkes gelince odayı kuran <b>BAŞLAT</b> der. Maç sürerken de girip çıkılabilir.</p>
+      </li>
+    </ol>
+    <div class="notlar">
+      <p><strong>Aynı evdeyseniz</strong> internet de gerekmez: <b>AYNI EV / AYNI AĞ</b> seçeneğiyle oda kur, arkadaşın kod yerine ekrandaki adresi yazsın. Windows Güvenlik Duvarı sorarsa özel ağlar için izin ver.</p>
+      <p><strong>Ayrı bir sunucu yok.</strong> Maçı odayı kuran bilgisayar yönetir, oda kapanırsa maç biter. İnternetten oynarken Epic Online Services kullanılır; giriş anonimdir, Epic hesabı açmazsın.</p>
+      <p><strong>Yazılar öz Türkçedir:</strong> otağ (oda), alay (takım), yurt (bölge), er (oyuncu). Günlük Türkçe için <b>AYARLAR</b> › DİL satırından TÜRKÇE’yi seç.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bolum" id="tuslar">
+  <h2>Kontroller</h2>
+  <dl class="tuslar">
+    <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Yürü</dd></div>
+    <div><dt><kbd>Shift</kbd></dt><dd>Koş</dd></div>
+    <div><dt><kbd>Boşluk</kbd></dt><dd>Zıpla</dd></div>
+    <div><dt><kbd>Ctrl</kbd> <i>veya</i> <kbd>C</kbd></dt><dd>Eğil</dd></div>
+    <div><dt><kbd>Sol tık</kbd></dt><dd>Ateş</dd></div>
+    <div><dt><kbd>Sağ tık</kbd></dt><dd>Nişan</dd></div>
+    <div><dt><kbd>R</kbd></dt><dd>Şarjör değiştir</dd></div>
+    <div><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>Silah seç</dd></div>
+    <div><dt><kbd>Tab</kbd></dt><dd>Skor tablosu</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Menü ve ayarlar</dd></div>
+  </dl>
+</section>
+
+<section class="koyu" id="kurulum">
+  <div class="bolum">
+    <h2>Kurulum</h2>
+    <div class="kurulum">
+      <div>
+        <ol class="kur-adim">
+          <li><p><a data-indir="windows" href="https://github.com/tariktunc/kok-bori/releases/latest">KokBori-Windows.zip</a> dosyasını indir.</p></li>
+          <li><p>Zip’e sağ tıkla, <b>Tümünü ayıkla</b> de. Çıkan dosyaları birbirinden ayırma, oyun hepsine ihtiyaç duyar.</p></li>
+          <li><p>Klasördeki <b>KokBori.exe</b> dosyasını aç. Başka bir şey kurman gerekmez.</p></li>
+        </ol>
+        <div data-mac hidden>
+          <h3>macOS</h3>
+          <p><b>Deneme sürümüdür:</b> henüz gerçek bir Mac’te uzun süre oynanmadı. macOS 14 ya da yenisi gerekir, Apple işlemcili ve Intel Mac’lerde tek dosyadır.</p>
+          <ol class="kur-adim">
+            <li><p><a data-indir="macos" href="https://github.com/tariktunc/kok-bori/releases/latest">KokBori-macOS.zip</a> dosyasını aç, çıkan <b>KokBori</b>’yi <b>Uygulamalar</b> klasörüne taşı.</p></li>
+            <li><p>Oyunu aç. Apple’ın ücretli onayı olmadığı için macOS uyarı verir; <b>Bitti</b>’ye bas.</p></li>
+            <li><p>Oyunu bu sayfadan indirdiysen ve açmak istiyorsan <b>Sistem Ayarları › Gizlilik ve Güvenlik</b> sayfasının altındaki <b>Yine de Aç</b> düğmesine bas.</p></li>
+          </ol>
+          <p>Eğilme tuşu Mac’te <b>Option</b> ya da <b>C</b>’dir.</p>
+          <p>Dosyanın SHA-256 değeri:</p>
+          <p class="komut" data-sha="macos"></p>
+        </div>
+        <h3>Güncellemeler</h3>
+        <p>Oyun her açılışta yeni sürüme bakar; varsa yalnız değişen dosyaları indirir, sonra başlar. Maç sırasında seni kesmez: uyarı maç bitince çıkar ve yeniden oynamak için güncellemen gerekir, çünkü aynı odadaki herkesin sürümü aynı olmalı.</p>
+        <div data-notlar hidden>
+          <h3>Bu sürümde</h3>
+          <ul class="yenilikler"></ul>
+        </div>
+      </div>
+
+      <div class="uyari" id="uyari">
+        <h3>“Windows bilgisayarınızı korudu” yazısı çıkarsa</h3>
+        <p>Oyunun ücretli dijital imzası yok. Windows, imzasız ve az kişinin indirdiği programları tanımaz, bu yüzden onları açarken durdurur. Bu uyarı dosyada virüs bulunduğu anlamına gelmez; dosyanın temiz olduğunu da söylemez.</p>
+        <p><b>Önce dosyayı doğrula.</b> Başlat menüsünden PowerShell’i aç ve şunu yaz:</p>
+        <p class="komut"><code>Get-FileHash "$HOME\Downloads\KokBori-Windows.zip"</code><button type="button" data-kopyala>Kopyala</button></p>
+        <p>Çıkan değer bununla aynı olmalı (büyük küçük harf fark etmez):</p>
+        <p class="komut" data-sha="windows"><code>Değer şu an okunamadı. Sayfayı yenile.</code></p>
+        <p>Aynıysa elindeki, bizim yayımladığımız dosyadır. Bize güveniyorsan uyarıda <b>Ek bilgi</b>, sonra <b>Yine de çalıştır</b> de. Değer farklıysa ya da dosya başka yerden geldiyse açma.</p>
+        <p>Akıllı Uygulama Denetimi açık olan bilgisayarlarda Windows oyunu hiç açtırmayabilir. Bu korumayı oyun için kapatmanı önermeyiz.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bolum" id="sistem">
+  <h2>Sistem</h2>
+  <dl class="sistem">
+    <div><dt>İşletim sistemi</dt><dd>64 bit Windows. Windows 11’de denendi.<span data-mac hidden> macOS sürümü (14 ve yenisi) deneme aşamasında.</span></dd></div>
+    <div><dt>Ekran kartı</dt><dd>Vulkan destekleyen bir kart.</dd></div>
+    <div data-disk hidden><dt>Disk</dt><dd></dd></div>
+    <div><dt>İnternet</dt><dd>İndirme, güncelleme ve internetten oynama için. Botlara karşı ve aynı evde gerekmez.</dd></div>
+    <div><dt>Ölçülen hız</dt><dd>RTX 3070 ve Ryzen 5 5600X’te, 1920×1080, en yüksek görüntü ayarı, 8’e 8 maç: ortalama 154 FPS, 1,3 GB görüntü belleği (26 Aralık 2026).</dd></div>
+    <div><dt>Daha zayıf bilgisayar</dt><dd>Henüz denenmedi. Oyun takılırsa <b>AYARLAR</b> › <b>GÖRÜNTÜ</b> satırından <b>ORTA</b> ya da <b>DÜŞÜK</b> seç.</dd></div>
+  </dl>
+</section>
+
+</main>
+
+<footer>
+  <div class="bolum">
+    <p class="marka">KÖK BÖRİ</p>
+    <div class="kunye">
+      <p>Oyunun kodu bu oyun için yazıldı. Harita parçaları, asker ve silah modelleri, dokular, motor ve yazı tipi başkalarına aittir; kimden alındıkları ve lisansları <a href="Lisanslar.txt">Lisanslar.txt</a> dosyasındadır. Yazı tipi Barlow Condensed, <a href="yazi/OFL.txt">SIL Open Font License</a> ile.</p>
+      <p>Oyunun hiçbir ticari oyunla ya da adı geçen kişi ve şirketlerle bağı yoktur; onlar tarafından onaylanmış da değildir.</p>
+      <p>Bu sayfadaki bütün görüntüler oyunun içinden alındı. Sayfa çerez ve izleyici kullanmaz.</p>
+      <p><a href="https://github.com/tariktunc/kok-bori">GitHub’daki kaynak kodu</a> · <a href="https://github.com/tariktunc/kok-bori/releases">Bütün sürümler</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>KasabaCephesi</RootNamespace>
+    <Nullable>enable</Nullable>
+    <!-- Derlenen dosyaya git kaydının numarası yazılmasın: aynı kod hep aynı dosyayı versin, güncellemede boşuna inmesin. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

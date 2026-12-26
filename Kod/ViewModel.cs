@@ -1,0 +1,174 @@
+using System.Linq;
+using Godot;
+
+namespace KasabaCephesi;
+
+/// <summary>Ekranda görünen birinci şahıs silahı ve kollar: ateş, şarjör, nişan, koşu ve sallanma hareketleri.</summary>
+public partial class ViewModel : Node3D
+{
+    /// <summary>Kurulmuş bir silah. Üçü de baştan hazırdır; değişince biri gizlenir, öbürü görünür.</summary>
+    private sealed record Gun(GunModel Model, Node3D Scene, GunRig Rig)
+    {
+        public Node3D Body => Rig.Body;
+    }
+
+    private readonly Gun[] _guns = new Gun[GunModel.All.Length];
+    private Gun _gun = null!;
+    private Scope _scope = null!;
+    private Soldier _soldier = null!;
+    private Node3D _pivot = null!;
+    private MeshInstance3D _flash = null!;
+    private OmniLight3D _light = null!;
+    private float _kick, _kickVelocity, _roll, _flashLeft, _bob;
+    /// <summary>Hareketlerin karışımdaki payı ve kayıtlarındaki yeri (saniye).</summary>
+    private float _walk, _sprint, _reload, _breath, _stride, _draw = 10f, _sinceShot = 10f;
+    private Vector2 _sway;
+    private float _lastYaw, _lastPitch;
+
+    /// <summary>Dünyada namlu ucunun ve kovan yuvasının ekranda göründüğü yer.</summary>
+    public Vector3 MuzzlePosition => OnScreen(_gun.Body.GlobalTransform * _gun.Model.Muzzle);
+    public Vector3 PortPosition => OnScreen(_gun.Body.GlobalTransform * _gun.Model.Port);
+
+    public void Setup(Soldier soldier) => _soldier = soldier;
+
+    public override void _Ready()
+    {
+        AddChild(_pivot = new Node3D());
+        for (int i = 0; i < _guns.Length; i++) _guns[i] = Build(GunModel.All[i]);
+        _gun = _guns[(int)_soldier.Weapon.Kind];
+        _gun.Scene.Visible = true;
+        GunModel.Fov = _gun.Model.HipFov;
+
+        _pivot.AddChild(_flash = GunModel.CreateFlash(true));
+        _light = new OmniLight3D { LightColor = new Color("ffbf73"), LightEnergy = 0f, OmniRange = 7f };
+        _pivot.AddChild(_light);
+        AddChild(_scope = new Scope());
+        VisibilityChanged += () => { if (!Visible) _scope.Close(); };
+
+        foreach (GeometryInstance3D part in FindChildren("*", "GeometryInstance3D", true, false).Cast<GeometryInstance3D>())
+        {
+            part.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            part.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
+        }
+    }
+
+    private Gun Build(GunModel model)
+    {
+        Node3D scene = model.Create(_soldier.Team);
+        scene.Visible = false;
+        _pivot.AddChild(scene);
+        return new Gun(model, scene, new GunRig(scene));
+    }
+
+    private Vector3 OnScreen(Vector3 world)
+    {
+        var camera = GetParent<Camera3D>();
+        Vector3 view = camera.GlobalTransform.AffineInverse() * world;
+        float k = Mathf.Tan(Mathf.DegToRad(camera.Fov) * 0.5f) / Mathf.Tan(Mathf.DegToRad(GunModel.Fov) * 0.5f);
+        return camera.GlobalTransform * new Vector3(view.X * k, view.Y * k, view.Z);
+    }
+
+    /// <summary>Doğunca ve silah değişince silah aşağıdan kaldırılır.</summary>
+    public void Draw()
+    {
+        Select();
+        _draw = _walk = _sprint = _reload = _kick = _kickVelocity = 0f;
+        _sinceShot = 10f;
+        _lastYaw = _soldier.Cmd.Yaw;
+    }
+
+    public void Kick()
+    {
+        _draw = 10f;
+        _sinceShot = 0f;
+        _kickVelocity += _gun.Model.Kick;
+        _roll = (float)GD.RandRange(-0.022, 0.022);
+        _flashLeft = 0.035f;
+        _flash.RotationDegrees = new Vector3(0f, 0f, GD.Randf() * 360f);
+        _flash.Scale = Vector3.One * (float)GD.RandRange(0.75, 1.3) * _gun.Model.FlashSize * (1f - 0.55f * _soldier.AimAmount); // Nişanda hedefi ve kırmızı noktayı kapatmasın.
+    }
+
+    /// <summary>Askerin elindeki silahı görünür yapar; değiştiyse true döner.</summary>
+    private bool Select()
+    {
+        if (_soldier.Weapon.Kind == _gun.Model.Kind) return false;
+        _gun.Scene.Visible = false;
+        _gun = _guns[(int)_soldier.Weapon.Kind];
+        _gun.Scene.Visible = true;
+        return true;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Visible) return;
+        if (Select()) Draw();
+        GunModel model = _gun.Model;
+        float dt = Mathf.Min((float)delta, 0.05f);
+        float aim = Mathf.SmoothStep(0f, 1f, _soldier.AimAmount);
+        float loose = 1f - aim * 0.88f;
+        float speed = _soldier.Grounded ? _soldier.HorizontalSpeed : 0f;
+        GunModel.Fov = Mathf.Lerp(model.HipFov, model.AimFov, aim);
+        Pose(dt, speed, aim);
+
+        // Yaylı geri tepme (kayıttaki sert vuruşun üstüne binen yumuşak kısım)
+        _kickVelocity += (-_kick * 420f - _kickVelocity * 30f) * dt;
+        _kick += _kickVelocity * dt;
+        _roll = Mathf.Lerp(_roll, 0f, 1f - Mathf.Exp(-14f * dt));
+
+        // Fareyi çevirince silah hafif geriden gelir
+        float yawDelta = Mathf.AngleDifference(_lastYaw, _soldier.Cmd.Yaw);
+        float pitchDelta = _soldier.Cmd.Pitch - _lastPitch;
+        _lastYaw = _soldier.Cmd.Yaw;
+        _lastPitch = _soldier.Cmd.Pitch;
+        _sway = (_sway + new Vector2(yawDelta, -pitchDelta) * 0.16f).LimitLength(0.05f).Lerp(Vector2.Zero, 1f - Mathf.Exp(-11f * dt));
+
+        // Nişandayken yalnızca küçük bir adım salınımı kalır; kalçadaki yürüme kayıttan gelir.
+        _bob += speed * dt * 1.75f;
+        float step = Mathf.Clamp(speed / 5f, 0f, 1.3f) * 0.0012f;
+        var bob = new Vector3(Mathf.Sin(_bob) * step, -Mathf.Abs(Mathf.Cos(_bob)) * step + Mathf.Sin(_breath * 1.5f) * 0.0002f, 0f);
+
+        _pivot.Position = bob + new Vector3(_sway.X * loose, _sway.Y * loose, _kick * (0.9f - 0.4f * aim));
+        _pivot.Rotation = new Vector3(_kick * (0.35f - 0.25f * aim), _sway.X * 0.9f * loose, -_sway.X * 1.2f * loose + _roll * loose);
+
+        // Dürbün: silah göze yaklaşınca yerini bütün ekranı kaplayan görüntü alır.
+        float open = model.Scoped ? Mathf.SmoothStep(0.70f, 0.98f, _soldier.AimAmount) : 0f;
+        _scope.Look(open, _sway * 5f + new Vector2(bob.X, bob.Y) * 14f + Vector2.Up * _kick * 2.5f);
+        _gun.Scene.Visible = open < 1f;
+
+        _flash.Visible = _flashLeft > 0f && open < 1f;
+        _flash.Position = _pivot.GlobalTransform.AffineInverse() * (_gun.Body.GlobalTransform * model.Muzzle);
+        _light.Position = _flash.Position + new Vector3(0f, 0.03f, -0.12f);
+        _light.LightEnergy = _flashLeft > 0f ? 0.45f - 0.3f * aim : 0f;
+        _flashLeft -= dt;
+    }
+
+    /// <summary>Kayıtları karıştırıp silahın ve kolların o anki duruşunu kurar.</summary>
+    private void Pose(float dt, float speed, float aim)
+    {
+        GunRig rig = _gun.Rig;
+        Weapon weapon = _soldier.Weapon;
+        _breath += dt;
+        _sinceShot += dt;
+        _draw += dt * (_soldier.Cmd.Aim ? 2.5f : 1f) * rig.Length("Draw") / Weapon.SwapTime; // Ateşe hazır olduğu anda kalkmış olur.
+        bool drawing = _draw < rig.Length("Draw"), busy = drawing || weapon.Reloading;
+        float Toward(float now, bool on, float rate) => Mathf.MoveToward(now, on ? 1f : 0f, dt * rate);
+        _walk = Toward(_walk, !busy && speed > 1f, 5f);
+        _sprint = Toward(_sprint, !busy && _soldier.Sprinting, 5f);
+        _reload = weapon.Reloading ? Toward(_reload, true, 8f) : 0f; // Şarjör kaydı duruşta biter.
+        _stride += dt * Mathf.Clamp(speed / 5f, 0.6f, 1.3f);
+
+        void Loop(string clip, float time, float weight) => rig.Mix(clip, time % rig.Length(clip), Mathf.SmoothStep(0f, 1f, weight));
+        Loop("Idle", _breath, 1f);
+        Loop("Walk", _stride, _walk);
+        Loop("Run", _stride, _sprint);
+        rig.Mix("Aim", _soldier.AimAmount * rig.Length("Aim"), Mathf.Min(1f, _soldier.AimAmount * 4f));
+        if (weapon.Reloading)
+        {
+            string clip = weapon.Magazine == 0 ? "ReloadEmpty" : "Reload";
+            rig.Mix(clip, weapon.ReloadShare * rig.Length(clip), _reload);
+        }
+        else if (drawing) rig.Mix("Draw", _draw);
+        else if (_sinceShot < rig.Length("Fire")) rig.Shake("Fire", _sinceShot, 1f - 0.65f * aim);
+        rig.Apply();
+    }
+}

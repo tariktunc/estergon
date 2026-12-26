@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bin binary
+*.exr binary
+*.fbx binary
+*.glb binary
+*.hdr binary
+*.jpg binary
+*.png binary
+*.scn binary
+*.ttf binary
+*.webp binary
+addons/** linguist-vendored

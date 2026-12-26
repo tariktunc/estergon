@@ -1,0 +1,29 @@
+﻿KÖK BÖRİ
+
+1. Zip dosyasına sağ tıkla, "Tümünü ayıkla" de. Çıkan dosyaları birbirinden ayırma; oyun hepsine ihtiyaç duyar.
+2. Klasördeki KokBori.exe dosyasını aç. Kurulum yok, hesap açman da gerekmez.
+3. Windows "bilinmeyen uygulama" uyarısı verebilir. Oyunun ücretli dijital imzası olmadığı için Windows onu tanımaz.
+   Zip'i oyunun kendi sayfasından (https://tariktunc.github.io/kok-bori/) indirdiysen "Ek bilgi", sonra "Yine de çalıştır" de.
+   Başka yerden geldiyse açma.
+4. OTAĞA KATIL'a (odaya katıl) bas, arkadaşının verdiği 6 karakterlik oda kodunu yaz, KATIL'a bas.
+   Aynı ev ağındaysanız kod yerine onun ekranındaki oda adresini yaz (192.168... diye başlar).
+5. Herkes aynı sürümü kullanmalı. "Oyun sürümleri farklı" yazısı çıkarsa iki taraf da oyunu kapatıp açsın;
+   oyun her açılışta yeni sürüme bakar, varsa kendisi indirir. Klasörü yerinde bırak: güncelleme aynı klasörün içine kurulur.
+6. Oyundaki yazılar öz Türkçedir (otağ: oda, alay: takım, yurt: bölge). Günlük Türkçe için AYARLAR'a gir, DİL satırında TÜRKÇE'yi seç.
+
+TUŞLAR
+WASD: yürü   Shift: koş   Boşluk: zıpla   Ctrl veya C: eğil
+Sol tık: ateş   Sağ tık: nişan   R: şarjör   Tab: skor tablosu   Esc: menü
+1: BOZKURT (karabina)   2: PARS (hafif makineli)   3: DOĞAN (keskin nişancı)
+(Silah kendi doğuş bölgende hemen, sahadaysan bir sonraki doğuşta değişir. Deathmatch'te doğduktan sonraki 5 saniyede de değiştirebilirsin.)
+
+YURT KAPMACA (bölge kapmaca)
+A, B ve C bölgelerinde dur, bayrağı takımının rengine çevir. Elinizdeki her bölge puan getirir; 200 puana ilk ulaşan kazanır.
+
+ALAY SAVAŞI (takım savaşı)
+Rakip takımdan birini her vuruşun takımına bir puan. Sınıra ilk ulaşan takım kazanır.
+
+ER MEYDANI (Deathmatch)
+Takım yok, herkes rakibin. Öldürme sınırına ilk ulaşan tek başına kazanır.
+
+Kullanım koşulları, gizlilik notu ve parçaların sahipleri Lisanslar.txt dosyasındadır.

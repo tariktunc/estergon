@@ -1,0 +1,268 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace KasabaCephesi;
+
+/// <summary>
+/// Bir silahın görünüşü: dosyası, önemli noktaları ve elde duruşu. Hareketleri dosyadaki adlı kayıtlardır (GunRig oynatır).
+/// Ölçüler metre, silahın gövdesinin uzayındadır: sağ +X, yukarı +Y, ileri -Z. Dosyaları Kaynak/silahlar.py üretir.
+/// </summary>
+public sealed class GunModel
+{
+    public required WeaponKind Kind { get; init; }
+    /// <summary>Varliklar/silah içindeki dosyanın adı.</summary>
+    public required string Name { get; init; }
+
+    public required Vector3 Muzzle { get; init; }
+    public required Vector3 Port { get; init; }
+    /// <summary>Kovanın atıştan kaç saniye sonra çıktığı.</summary>
+    public float ShellDelay { get; init; }
+
+    /// <summary>Silah ve eller, oyuncunun görüş açısı ayarından bağımsız hep bu açılarla çizilir (kalça, nişan).</summary>
+    public float HipFov { get; init; } = 50f;
+    public float AimFov { get; init; } = 40f;
+    /// <summary>Nişanda bütün ekranı kaplayan dürbün görüntüsü açılır.</summary>
+    public bool Scoped { get; init; }
+
+    /// <summary>Geri tepmenin eldeki silahı itişi; alevin ve kovanın büyüklüğü.</summary>
+    public required float Kick { get; init; }
+    public float FlashSize { get; init; } = 1f;
+    public float ShellSize { get; init; } = 1f;
+
+    /// <summary>Diğer askerlerin elindeki kopyada gövde bu kadar geridedir; Hold'un noktaları o kopyanın uzayındadır.</summary>
+    private static readonly Vector3 Seat = new(0f, 0f, 0.0753f);
+    public required GunHold Hold { get; init; }
+
+    public static readonly GunModel[] All =
+    [
+        new GunModel
+        {
+            Kind = WeaponKind.Carbine, Name = "karabina",
+            Muzzle = new(0f, 0.034f, -0.430f), Port = new(0.026f, 0.036f, -0.100f), Kick = 0.55f, FlashSize = 1.6f,
+            Hold = new GunHold
+            {
+                Butt = new(0f, -0.060f, 0.398f), Eye = new(0f, 0.097f, 0.284f),
+                Right = GunHold.Hand(new(0.006f, -0.064f, 0.110f), new(0f, -0.30f, -0.95f), new(-1f, 0f, 0f)),
+                Left = GunHold.Hand(new(0.004f, -0.040f, -0.200f), new(0.62f, 0.28f, -0.73f), new(0.12f, 0.95f, 0.25f)),
+                Magazine = GunHold.Hand(new(-0.012f, -0.130f, -0.040f), new(0.10f, 0.35f, -0.93f), new(1f, 0f, 0f)),
+            },
+        },
+        new GunModel
+        {
+            Kind = WeaponKind.Smg, Name = "makineli",
+            Muzzle = new(-0.0076f, 0.003f, -0.255f), Port = new(0.014f, 0.020f, -0.060f), Kick = 0.30f, FlashSize = 1.3f, ShellSize = 0.8f,
+            Hold = new GunHold
+            {
+                Butt = new(-0.008f, -0.105f, 0.441f), Eye = new(-0.008f, 0.050f, 0.327f),
+                Right = GunHold.Hand(new(0.000f, -0.055f, 0.098f), new(0f, -0.30f, -0.95f), new(-1f, 0f, 0f)),
+                Left = GunHold.Hand(new(-0.006f, -0.024f, -0.045f), new(0.62f, 0.28f, -0.73f), new(0.12f, 0.95f, 0.25f)),
+                Magazine = GunHold.Hand(new(-0.020f, -0.155f, 0.090f), new(0.10f, 0.35f, -0.93f), new(1f, 0f, 0f)),
+            },
+        },
+        new GunModel
+        {
+            Kind = WeaponKind.Sniper, Name = "keskin", ShellDelay = 0.68f, Scoped = true,
+            Muzzle = new(0f, 0.067f, -0.765f), Port = new(0.018f, 0.078f, -0.150f), Kick = 0.9f, FlashSize = 1.6f, ShellSize = 1.6f,
+            Hold = new GunHold
+            {
+                Butt = new(0f, -0.007f, 0.384f), Eye = new(0f, 0.123f, 0.250f),
+                Right = GunHold.Hand(new(0.010f, 0.000f, 0.060f), new(0f, -0.30f, -0.95f), new(-1f, 0f, 0f)),
+                Left = GunHold.Hand(new(0.002f, 0.020f, -0.255f), new(0.62f, 0.28f, -0.73f), new(0.12f, 0.95f, 0.25f)),
+                Magazine = GunHold.Hand(new(-0.004f, -0.022f, -0.094f), new(0.30f, 0.20f, -0.93f), new(0.75f, 0.66f, 0f)),
+            },
+        },
+    ];
+
+    public static GunModel Of(WeaponKind kind) => All[(int)Arsenal.Of(kind).Kind];
+
+    private const string Folder = "res://Varliklar/silah/";
+    private const string Sleeve = "kol_kumas", Glove = "kol_eldiven", Lens = "cam", Glass = "mercek";
+
+    public static IEnumerable<string> Files =>
+        All.Select(gun => $"{Folder}{gun.Name}.glb").Distinct()
+            .Concat(new[] { "karabina_ust", "karabina_alt", "makineli", "makineli_sarjor", "keskin", "keskin_durbun" }.SelectMany(name => new[] { "renk", "normal", "arm" }, (name, end) => $"{Folder}{name}_{end}.jpg"))
+            .Concat(new[] { "mavi_renk", "kirmizi_renk", "normal", "arm" }.SelectMany(end => new[] { Sleeve, Glove }, (end, name) => $"{Folder}{name}_{end}.jpg"));
+
+    // ---------------------------------------------------------------- Birinci şahıs
+
+    /// <summary>Kollarıyla birlikte silah.</summary>
+    public Node3D Create(Team team)
+    {
+        Node3D scene = Open();
+        scene.Name = Kind.ToString();
+        foreach (MeshInstance3D part in Parts(scene)) part.ExtraCullMargin = 4f; // Çizim açısı kameradan farklı olduğu için kenarda yanlışlıkla elenmesin.
+        Dress(scene, team);
+        return scene;
+    }
+
+    /// <summary>Yüzeylere malzemelerini verir; kol kumaşı ve eldiven takımın rengindedir.</summary>
+    public static void Dress(Node3D scene, Team team)
+    {
+        foreach (MeshInstance3D part in Parts(scene))
+            for (int i = 0; i < part.Mesh.GetSurfaceCount(); i++)
+                part.SetSurfaceOverrideMaterial(i, Near(part.Mesh.SurfaceGetMaterial(i).ResourceName, team));
+    }
+
+    private Node3D Open() => GD.Load<PackedScene>($"{Folder}{Name}.glb").Instantiate<Node3D>();
+
+    private static IEnumerable<MeshInstance3D> Parts(Node scene) => scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>();
+
+    // ---------------------------------------------------------------- Diğer askerlerin elindeki silah
+
+    /// <summary>Kolsuz silahın gövdesi ve şarjörü; açılışta bir kez kurulur, bütün askerler paylaşır.</summary>
+    public ArrayMesh Body { get; private set; } = null!;
+    public ArrayMesh Magazine { get; private set; } = null!;
+    public Vector3 PropMuzzle => Seat + Muzzle;
+    public Vector3 PropPort => Seat + Port;
+
+    public void BuildProp()
+    {
+        Node3D scene = Open();
+        var rig = new GunRig(scene);
+        rig.Mix("Idle", 0f);
+        rig.Apply();
+        Dictionary<string, SurfaceTool> fixedParts = [], loose = [];
+        foreach (MeshInstance3D part in Parts(scene))
+        {
+            if (part.Skin is not null || part.Name == "yedek") continue;
+            Transform3D place = new Transform3D(Basis.Identity, Seat) * (part == rig.Body ? Transform3D.Identity : part.Transform);
+            Dictionary<string, SurfaceTool> group = part.Name == "sarjor" || part.Name == "mermiler" ? loose : fixedParts;
+            for (int i = 0; i < part.Mesh.GetSurfaceCount(); i++)
+            {
+                string surface = part.Mesh.SurfaceGetMaterial(i).ResourceName;
+                if (!group.TryGetValue(surface, out SurfaceTool? tool)) (group[surface] = tool = new SurfaceTool()).Begin(Mesh.PrimitiveType.Triangles);
+                tool.AppendFrom(part.Mesh, i, place);
+            }
+        }
+        scene.Free();
+        (Body, Magazine) = (Finish(fixedParts), Finish(loose));
+
+        static ArrayMesh Finish(Dictionary<string, SurfaceTool> parts)
+        {
+            var mesh = new ImporterMesh();
+            foreach ((string surface, SurfaceTool tool) in parts)
+                mesh.AddSurface(Mesh.PrimitiveType.Triangles, tool.CommitToArrays(), material: Build(surface == Lens ? Glass : surface));
+            mesh.GenerateLods(60f, 25f, []); // Uzaktaki askerlerin silahı daha az üçgenle çizilir.
+            return mesh.GetMesh();
+        }
+    }
+
+    // ---------------------------------------------------------------- Namlu alevi
+
+    private static ImageTexture? _spark;
+
+    /// <summary>Önden ve yandan görünen yıldız biçimli alev; ateş edince kısa süre açılır.</summary>
+    public static MeshInstance3D CreateFlash(bool near)
+    {
+        if (_spark is null)
+        {
+            const int size = 64;
+            var image = Image.CreateEmpty(size, size, true, Image.Format.Rgba8);
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var p = new Vector2(x + 0.5f - size / 2f, y + 0.5f - size / 2f) / (size / 2f);
+                float star = 0.55f + 0.45f * Mathf.Abs(Mathf.Cos(p.Angle() * 2.5f));
+                image.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Pow(Mathf.Clamp(1f - p.Length() / star, 0f, 1f), 1.4f)));
+            }
+            image.GenerateMipmaps();
+            _spark = ImageTexture.CreateFromImage(image);
+        }
+        var material = new StandardMaterial3D
+        {
+            AlbedoColor = near ? new Color(1f, 0.72f, 0.34f) : new Color(3.4f, 2.1f, 0.9f), AlbedoTexture = _spark,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            BlendMode = BaseMaterial3D.BlendModeEnum.Add, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        };
+        if (near) Held["alev"] = Near(material);
+        float scale = near ? 1f : 1.35f;
+        var flash = new MeshInstance3D { Mesh = new QuadMesh { Size = Vector2.One * 0.20f * scale, Material = material }, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        flash.AddChild(new MeshInstance3D
+        {
+            Mesh = new QuadMesh { Size = new Vector2(0.26f, 0.09f) * scale, Material = material }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            RotationDegrees = new Vector3(0f, 90f, 0f), Position = new Vector3(0f, 0f, -0.09f * scale),
+        });
+        return flash;
+    }
+
+    // ---------------------------------------------------------------- Malzemeler
+
+    private static readonly Dictionary<string, Material> Held = [];
+    private static float _fov = 50f;
+
+    /// <summary>Elde görünen yüzeyin malzemesi: duvara girmez ve kendi görüş açısıyla çizilir.</summary>
+    private static Material Near(string surface, Team team)
+    {
+        string look = surface is not (Sleeve or Glove) ? "" : team == Team.Blue ? "_mavi" : "_kirmizi", key = surface + look;
+        if (Held.TryGetValue(key, out Material? made)) return made;
+        return Held[key] = surface == Lens ? new ShaderMaterial { Shader = new Shader { Code = LensCode } }
+            : Near(Build(surface, look));
+    }
+
+    private static StandardMaterial3D Build(string surface, string look = "")
+    {
+        if (surface == Glass) return new StandardMaterial3D { AlbedoColor = new Color(0.17f, 0.22f, 0.32f), Metallic = 1f, Roughness = 0.12f };
+        Texture2D Load(string end) => GD.Load<Texture2D>($"{Folder}{surface}{end}.jpg");
+        Texture2D pack = Load("_arm");
+        return new StandardMaterial3D
+        {
+            AlbedoTexture = Load(look + "_renk"), NormalEnabled = true, NormalTexture = Load("_normal"),
+            Metallic = 1f, MetallicTexture = pack, MetallicTextureChannel = BaseMaterial3D.TextureChannel.Blue,
+            RoughnessTexture = pack, RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Green,
+            AOEnabled = true, AOTexture = pack, AOTextureChannel = BaseMaterial3D.TextureChannel.Red,
+            TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
+        };
+    }
+
+    private static StandardMaterial3D Near(StandardMaterial3D material)
+    {
+        material.UseZClipScale = true;
+        material.ZClipScale = 0.25f;
+        material.UseFovOverride = true;
+        material.FovOverride = _fov;
+        return material;
+    }
+
+    /// <summary>Eldeki silahın çizildiği görüş açısı.</summary>
+    public static float Fov
+    {
+        get => _fov;
+        set
+        {
+            if (Mathf.IsEqualApprox(value, _fov)) return;
+            _fov = value;
+            foreach (Material material in Held.Values)
+                if (material is StandardMaterial3D solid) solid.FovOverride = value;
+                else ((ShaderMaterial)material).SetShaderParameter("fov", value);
+        }
+    }
+
+    // Kırmızı nokta cama çizilmiş gibi değil, gerçek nişangâhtaki gibi sonsuzda durur: silah sallansa da namlunun baktığı yeri gösterir.
+    private const string LensCode = """
+        shader_type spatial;
+        render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+        uniform float fov = 50.0;
+        varying vec3 spot;
+        varying vec3 eye;
+        void vertex() {
+            float f = sign(PROJECTION_MATRIX[1][1]) / tan(fov * PI / 360.0);
+            float aspect = PROJECTION_MATRIX[1][1] / PROJECTION_MATRIX[0][0];
+            PROJECTION_MATRIX[0][0] = f / aspect;
+            PROJECTION_MATRIX[1][1] = f;
+            Z_CLIP_SCALE = 0.25;
+            spot = VERTEX;
+            eye = (inverse(MODEL_MATRIX) * vec4(INV_VIEW_MATRIX[3].xyz, 1.0)).xyz;
+        }
+        void fragment() {
+            vec3 ray = spot - eye;
+            float r = length(ray.xy / ray.z);
+            float w = max(fwidth(r), 0.00005);
+            float dot_mark = 1.0 - smoothstep(0.0015 - w, 0.0015 + w, r);
+            float ring = 1.0 - smoothstep(0.0007 - w, 0.0007 + w, abs(r - 0.0110));
+            float mark = clamp(max(dot_mark, ring), 0.0, 1.0);
+            ALBEDO = mix(vec3(0.05, 0.09, 0.11), vec3(3.2, 0.16, 0.07), mark);
+            ALPHA = max(mark, 0.05);
+        }
+        """;
+}

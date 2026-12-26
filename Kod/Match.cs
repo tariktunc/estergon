@@ -1,0 +1,603 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace KasabaCephesi;
+
+/// <summary>
+/// Bir maçın kuralları: takımlar, hasar, skor, yeniden doğuş ve süre.
+/// Kararları yalnızca Authority olan verir (tek kişilikte bu bilgisayar, odada oda sahibi);
+/// konuklar kendi askerini yürütür, geri kalanını gelen paketlerden oynatır.
+/// </summary>
+public partial class Match : Node3D
+{
+    public const float RespawnDelay = 4f, SoloRespawnDelay = 3f;
+    private const float WarmupTime = 3f;
+    /// <summary>Deathmatch'te üs yoktur: silah, doğduktan sonra bu kadar saniye değiştirilebilir.</summary>
+    private const float SwapTime = 5f;
+
+    private double _newest = double.NegativeInfinity;
+    private readonly List<Soldier> _soldiers = [];
+    private readonly Dictionary<Soldier, BotController> _bots = [];
+    private readonly Dictionary<Soldier, float> _respawns = [];
+    private readonly Dictionary<Soldier, float> _shotBudget = [];
+    private readonly Dictionary<StreamClock, (ulong Tick, double Time)> _render = [];
+    private readonly int[] _score = new int[2];
+    private Vector3[] _openSpawns = [];
+    /// <summary>Deathmatch doğuş yerlerinin sayısı.</summary>
+    public int OpenSpawnCount => _openSpawns.Length;
+    private Zone[] _zones = [];
+    private Conquest? _conquest;
+    private readonly RandomNumberGenerator _rng = new();
+    private Slot[] _slots = [];
+    private Net? _net;
+    private int _tick;
+
+    public event Action<ShotInfo>? ShotFired;
+    public event Action<DamageInfo>? Damaged;
+    public event Action<ZoneChange>? ZoneChanged;
+    public event Action? Ended;
+
+    public MatchSettings Settings { get; private set; } = null!;
+    public TownMap Map { get; private set; } = null!;
+    public Effects Effects { get; private set; } = null!;
+    public IReadOnlyList<Soldier> Soldiers => _soldiers;
+    public IReadOnlyList<Slot> Slots => _slots;
+    /// <summary>A, B, C bölgeleri; takım savaşında boştur.</summary>
+    public IReadOnlyList<Zone> Zones => _zones;
+    public Soldier? LocalSoldier { get; private set; }
+    public PlayerController? Player { get; private set; }
+
+    /// <summary>Kararları bu bilgisayar mı veriyor?</summary>
+    public bool Authority => _net is not { IsClient: true };
+    public bool Online => _net is { Active: true };
+
+    public float TimeLeft { get; private set; }
+    public float Warmup { get; private set; } = WarmupTime;
+    public bool Over { get; private set; }
+    public bool Frozen => Over || Warmup > 0f;
+    public Team? Winner { get; private set; }
+    /// <summary>Deathmatch'i kazanan; tam eşitlikte boştur.</summary>
+    public Soldier? Champion { get; private set; }
+    /// <summary>Bu bilgisayardaki oyuncu kazandı mı? Beraberlikte boştur.</summary>
+    public bool? Won => Settings.Solo ? Champion is null ? null : Champion == LocalSoldier : Winner is { } team ? team == ViewTeam : null;
+    public Team ViewTeam => LocalSoldier?.Team ?? Team.Blue;
+
+    /// <summary>Test ölçümleri.</summary>
+    public int StuckCount { get; set; }
+    public int Shots { get; private set; }
+    public int Hits { get; private set; }
+    public int Headshots { get; private set; }
+    public int RejectedShots { get; private set; }
+
+    /// <summary>Ateş eden, mermisi yoldayken vurulmuştu; bu atışlar olağandır ve sayılmaz.</summary>
+    public int LateShots { get; private set; }
+
+    /// <summary>Takımın skoru. Deathmatch'te mavi taraf ekran sahibini, kırmızı taraf en iyi rakibi gösterir.</summary>
+    public int ScoreOf(Team team) => !Settings.Solo ? _score[(int)team] : (team == Team.Blue ? LocalSoldier : Rival)?.Kills ?? 0;
+    /// <summary>Deathmatch'te ekran sahibi dışındakilerin en iyisi.</summary>
+    public Soldier? Rival => Ranked.FirstOrDefault(s => !s.IsLocal);
+    /// <summary>En iyiden başlayarak oynayan bütün askerler.</summary>
+    public IEnumerable<Soldier> Ranked => _soldiers.Where(s => s.Active).OrderByDescending(s => s.Points).ThenBy(s => s.Deaths);
+    public int RankOf(Soldier soldier) => 1 + _soldiers.Count(s => s.Active && (s.Points > soldier.Points || (s.Points == soldier.Points && s.Deaths < soldier.Deaths)));
+    /// <summary>Biri ötekine ateş edebilir mi?</summary>
+    public bool Hostile(Soldier a, Soldier b) => a != b && (Settings.Solo || a.Team != b.Team);
+    public float RespawnTime => Settings.Solo ? SoloRespawnDelay : RespawnDelay;
+    public float RespawnLeft(Soldier soldier) => _respawns.GetValueOrDefault(soldier);
+
+    public void Setup(TownMap map, MatchSettings settings, Slot[]? slots = null, Net? net = null)
+    {
+        Map = map;
+        Settings = settings;
+        TimeLeft = settings.TimeLimit;
+        if (settings.Mode == GameMode.Conquest)
+        {
+            _zones = map.CreateZones();
+            _conquest = new Conquest(_zones);
+        }
+        _net = net;
+        _rng.Randomize();
+        _slots = slots ?? BuildSlots(settings, settings.AllBots ? [] : [(1, GameSettings.PlayerName, Team.Blue)]);
+    }
+
+    /// <summary>Oyuncuları takımlarına yerleştirir, kalan yerleri botlarla ya da boş bırakır.</summary>
+    public static Slot[] BuildSlots(MatchSettings settings, IReadOnlyList<(int Peer, string Name, Team Team)> players)
+    {
+        int size = settings.TeamSize, shift = (int)(GD.Randi() % (uint)Names.Bots.Length);
+        var slots = new Slot[size * 2];
+        for (int i = 0; i < slots.Length; i++)
+        {
+            Team team = i < size ? Team.Blue : Team.Red;
+            slots[i] = new Slot(i, team, settings.FillWithBots ? SlotKind.Bot : SlotKind.Empty, 0, Names.Bots[(shift + i) % Names.Bots.Length]);
+        }
+        foreach ((int peer, string name, Team team) in players)
+        {
+            int free = Array.FindIndex(slots, s => s.Team == team && s.Kind != SlotKind.Player);
+            if (free < 0) free = Array.FindIndex(slots, s => s.Kind != SlotKind.Player);
+            if (free >= 0) slots[free] = slots[free] with { Kind = SlotKind.Player, Peer = peer, Name = name };
+        }
+        return slots;
+    }
+
+    public override void _Ready()
+    {
+        Effects = new Effects();
+        Effects.Setup(this);
+        AddChild(Effects);
+
+        int me = _net is { Active: true } ? _net.MyPeer : 1;
+        foreach (Slot slot in _slots)
+        {
+            bool local = slot.Kind == SlotKind.Player && slot.Peer == me;
+            var soldier = new Soldier();
+            // Deathmatch'te takım yalnız görünüştür: her ekranda kendin mavi, bütün rakipler kırmızı.
+            soldier.Setup(this, slot.Id, !Settings.Solo ? slot.Team : local ? Team.Blue : Team.Red, slot.Name, local);
+            AddChild(soldier);
+            _soldiers.Add(soldier);
+            if (local)
+            {
+                LocalSoldier = soldier;
+                Player = new PlayerController();
+                Player.Setup(this, soldier);
+                soldier.AddChild(Player);
+            }
+            Drive(soldier, slot);
+        }
+        if (_zones.Length > 0) AddChild(new ZoneFlags(_zones) { Name = "Bayraklar" });
+        if (Settings.Solo) _openSpawns = OpenSpawns.Find(Map);
+        if (Authority) foreach (Soldier soldier in _soldiers) Respawn(soldier);
+    }
+
+    /// <summary>Botların seviyesini maç sürerken değiştirir.</summary>
+    public void SetDifficulty(Difficulty difficulty)
+    {
+        Settings.Difficulty = difficulty;
+        foreach (BotController bot in _bots.Values) bot.Level = difficulty;
+    }
+
+    /// <summary>Askeri kimin yürüteceğini kurar: bot, bu bilgisayardaki oyuncu ya da ağdaki oyuncu.</summary>
+    private void Drive(Soldier soldier, Slot slot)
+    {
+        soldier.DisplayName = slot.Name;
+        soldier.Active = slot.Kind != SlotKind.Empty;
+        soldier.Remote = !soldier.IsLocal && (!Authority || slot.Kind == SlotKind.Player);
+        soldier.Clock = !soldier.Remote ? null : Authority ? _net!.ClockOf(slot.Peer) : _net!.HostClock;
+        soldier.Buffer.Clear();
+
+        if (_bots.Remove(soldier, out BotController? old)) old.QueueFree();
+        if (!Authority || slot.Kind != SlotKind.Bot) return;
+        var bot = new BotController();
+        bot.Setup(this, soldier, Settings.Difficulty);
+        soldier.AddChild(bot);
+        _bots[soldier] = bot;
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        _tick++;
+        if (_net is { Active: true } && _tick % 2 == 0) SendState();
+        if (Over || !Authority) return;
+
+        float dt = (float)delta;
+        if (Warmup > 0f)
+        {
+            Warmup = Mathf.Max(0f, Warmup - dt);
+            return;
+        }
+
+        TimeLeft -= dt;
+        foreach (Soldier soldier in _soldiers)
+        {
+            if (!_respawns.TryGetValue(soldier, out float left)) continue;
+            if (left - dt > 0f) _respawns[soldier] = left - dt;
+            else Respawn(soldier);
+        }
+
+        _conquest?.Step(dt, _soldiers, _score, OnZone);
+        int top = Settings.Solo ? _soldiers.Max(s => s.Kills) : Mathf.Max(_score[0], _score[1]);
+        if (TimeLeft <= 0f || top >= Settings.ScoreLimit) Finish();
+    }
+
+    public override void _Process(double delta)
+    {
+        // Konuk ekranında geri sayımlar paketler arasında akıcı ilerler.
+        if (Authority || Over) return;
+        if (Warmup > 0f) Warmup = Mathf.Max(0f, Warmup - (float)delta);
+        else TimeLeft -= (float)delta;
+        foreach (Soldier soldier in _soldiers)
+            if (_respawns.TryGetValue(soldier, out float left)) _respawns[soldier] = Mathf.Max(0f, left - (float)delta);
+    }
+
+    // ---------------------------------------------------------------- Atış ve hasar
+
+    /// <summary>Bu bilgisayarda yürütülen bir asker ateş etti.</summary>
+    public void ReportShot(ShotInfo shot, bool headshot)
+    {
+        Shots++;
+        if (_bots.TryGetValue(shot.Shooter, out BotController? bot)) bot.OnFired();
+        ShotFired?.Invoke(shot);
+        bool enemy = shot.Victim is { } v && Hostile(v, shot.Shooter);
+
+        if (!Authority)
+        {
+            // İsabet işareti beklemeden görünür; hasara oda sahibi karar verir.
+            if (enemy && shot.Victim!.Alive) Damaged?.Invoke(new DamageInfo(shot.Shooter, shot.Victim, 0f, headshot, false));
+            _net!.SendShot(shot, enemy ? shot.Victim!.Id : -1, headshot);
+            return;
+        }
+        _net?.QueueShot(shot);
+        if (enemy) ApplyDamage(shot.Shooter, shot.Victim!, shot.Shooter.Weapon.Spec.Damage(shot.From.DistanceTo(shot.To), headshot), headshot);
+    }
+
+    /// <summary>Oda sahibinde: konuktan gelen atışı denetler, herkese gösterir, gerekiyorsa hasar verir.</summary>
+    public void RemoteShot(int peer, Vector3 from, Vector3 to, Vector3 normal, bool hitWorld, int victimId, bool headshot)
+    {
+        Soldier? shooter = SoldierOf(peer);
+        if (shooter is null || Frozen) return;
+        if (!shooter.Alive) { LateShots++; return; }
+        Soldier? victim = victimId >= 0 && victimId < _soldiers.Count ? _soldiers[victimId] : null;
+
+        // Atış hızı denetimi: paketler toplu gelebildiği için küçük bir birikime izin verilir.
+        WeaponSpec gun = shooter.Weapon.Spec;
+        float now = _tick / 60f, next = Mathf.Max(_shotBudget.GetValueOrDefault(shooter), now - Mathf.Min(gun.FireInterval * 8f, 0.75f));
+        bool ok = next <= now + gun.FireInterval && shooter.WasNear(from + Vector3.Down * 1.3f, 2.5f, 60);
+        if (!ok) { RejectedShots++; return; }
+        _shotBudget[shooter] = next + gun.FireInterval * 0.9f;
+
+        Shots++;
+        var shot = new ShotInfo(shooter, from, to, normal, victim, hitWorld);
+        ShotFired?.Invoke(shot);
+        _net!.QueueShot(shot);
+        if (victim is null || !Hostile(victim, shooter) || !victim.Alive) return;
+
+        // Konuk rakibi biraz geçmişten görür; rakip yakın geçmişte orada mıydı ve arada duvar var mı?
+        bool fair = victim.WasNear(to, 1.1f, 45) && ClearShot(from, to);
+        if (!fair) { RejectedShots++; return; }
+        ApplyDamage(shooter, victim, gun.Damage(from.DistanceTo(to), headshot), headshot);
+    }
+
+    private bool ClearShot(Vector3 from, Vector3 to)
+    {
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to, Layers.World));
+        return hit.Count == 0 || hit["position"].AsVector3().DistanceTo(to) < 0.6f;
+    }
+
+    public void ApplyDamage(Soldier attacker, Soldier victim, float amount, bool headshot)
+    {
+        if (!Authority || Over || !victim.Alive || victim.Protected) return;
+        bool fatal = victim.TakeDamage(amount, attacker.GlobalPosition);
+        Hits++;
+        if (headshot) Headshots++;
+        if (fatal) Count(attacker, victim);
+        Damaged?.Invoke(new DamageInfo(attacker, victim, amount, headshot, fatal));
+        _net?.SendDamage(attacker.Id, victim.Id, amount, headshot, fatal, victim.Health);
+    }
+
+    private void Count(Soldier attacker, Soldier victim)
+    {
+        victim.Deaths++;
+        _respawns[victim] = RespawnTime;
+        if (attacker == victim) return;
+        attacker.Kills++;
+        attacker.Weapon.AddReserve(attacker.Weapon.Spec.MagazineSize);
+        if (Authority && Settings.Mode == GameMode.TeamBattle) _score[(int)attacker.Team]++;
+    }
+
+    // ---------------------------------------------------------------- Bölgeler
+
+    private void OnZone(ZoneChange change)
+    {
+        int[] helpers = change.Owner is null ? [] : [.. _soldiers.Where(s => s.Alive && s.Team == change.By && change.Zone.Contains(s.GlobalPosition)).Select(s => s.Id)];
+        foreach (int id in helpers) _soldiers[id].Captures++;
+        _net?.SendZone(change.Zone.Index, change.Owner is { } owner ? (int)owner : -1, (int)change.By, helpers);
+        ZoneChanged?.Invoke(change);
+    }
+
+    /// <summary>Bu bölgeye yönelmiş takım arkadaşı bot sayısı (soran hariç).</summary>
+    public int BotsHeadingTo(Zone zone, BotController asking, Team team)
+    {
+        int count = 0;
+        foreach ((Soldier soldier, BotController bot) in _bots)
+            if (bot != asking && soldier.Team == team && soldier.Alive && bot.Objective == zone) count++;
+        return count;
+    }
+
+    // ---------------------------------------------------------------- Silah seçimi
+
+    /// <summary>Asker silahını hemen değiştirebilir mi? Kendi doğuş bölgesinde; Deathmatch'te doğduktan hemen sonra.</summary>
+    public bool CanSwapWeapon(Soldier soldier) => soldier.Alive && !Over && (Warmup > 0f || (Settings.Solo ? soldier.Age < SwapTime : Map.AtBase(soldier.Team, soldier.GlobalPosition)));
+
+    /// <summary>Oyuncunun seçimi: doğuş bölgesinde hemen, sahada bir sonraki doğuşta geçerli olur.</summary>
+    public void ChooseWeapon(WeaponKind kind)
+    {
+        GameSettings.Weapon = kind;
+        if (LocalSoldier is { } me && me.Weapon.Kind != kind && CanSwapWeapon(me)) me.Weapon.Equip(kind);
+    }
+
+    // ---------------------------------------------------------------- Doğuş
+
+    private void Respawn(Soldier soldier)
+    {
+        _respawns.Remove(soldier);
+        if (!soldier.Active) return;
+        Vector3 spot = Settings.Solo ? PickOpenSpawn(soldier) : PickSpawn(soldier);
+        Place(soldier, spot, Settings.Solo ? YawInto(spot) : Map.SpawnYaw(soldier.Team));
+        _net?.SendSpawn(soldier);
+    }
+
+    /// <summary>Test: askeri verilen yerde yeniden doğurur (ağda herkese bildirilir).</summary>
+    public void Teleport(Soldier soldier, Vector3 spot, float yaw)
+    {
+        _respawns.Remove(soldier);
+        Place(soldier, spot, yaw);
+        _net?.SendSpawn(soldier);
+    }
+
+    private void Place(Soldier soldier, Vector3 spot, float yaw)
+    {
+        bool driven = _bots.TryGetValue(soldier, out BotController? bot);
+        if (driven) soldier.Weapon.Equip(bot!.PickWeapon());
+        else if (soldier.IsLocal) soldier.Weapon.Equip(GameSettings.Weapon);
+        soldier.Spawn(spot, yaw);
+        if (driven) bot!.OnSpawn(yaw);
+        else if (soldier.IsLocal) Player?.OnSpawn(yaw);
+    }
+
+    /// <summary>Kendi bölgesinde, rakiplerden uzak ve boş bir nokta seçer.</summary>
+    private Vector3 PickSpawn(Soldier soldier)
+    {
+        Vector3 best = Map.SpawnsOf(soldier.Team)[0];
+        float bestScore = float.MinValue;
+        foreach (Vector3 spot in Map.SpawnsOf(soldier.Team))
+        {
+            float score = _rng.Randf() * 14f;
+            foreach (Soldier other in _soldiers)
+            {
+                if (other == soldier || !other.Alive) continue;
+                float distance = other.GlobalPosition.DistanceTo(spot);
+                if (distance < 1.5f) score -= 1000f;
+                else if (other.Team != soldier.Team) score -= Mathf.Max(0f, 30f - distance) * 2f;
+            }
+            if (score <= bestScore) continue;
+            bestScore = score;
+            best = spot;
+        }
+        return best;
+    }
+
+    /// <summary>Deathmatch: haritanın her yerinden, rakiplerin uzağında ve göremeyeceği bir nokta seçer.</summary>
+    private Vector3 PickOpenSpawn(Soldier soldier)
+    {
+        Vector3 best = _openSpawns[0];
+        float bestScore = float.MinValue;
+        foreach (Vector3 spot in _openSpawns)
+        {
+            float score = _rng.Randf() * 12f, nearest = 45f, seen = 0f;
+            foreach (Soldier other in _soldiers)
+            {
+                if (other == soldier || !other.Alive) continue;
+                float distance = other.GlobalPosition.DistanceTo(spot);
+                nearest = Mathf.Min(nearest, distance);
+                // Bir rakibin baktığı yer en kötüsüdür; arkası dönük ya da uzaktaysa zararı azdır.
+                if (distance > 60f || !ClearShot(other.EyePosition, spot + Vector3.Up * 1.4f)) continue;
+                bool facing = Mathf.Abs(Mathf.AngleDifference(other.Cmd.Yaw, Mathf.Atan2(other.GlobalPosition.X - spot.X, other.GlobalPosition.Z - spot.Z))) < 1.25f;
+                seen += (70f - distance) * (facing ? 1f : 0.35f);
+            }
+            score += nearest - seen - (nearest < 2f ? 10000f : nearest < 8f ? (8f - nearest) * 40f : 0f);
+            if (score <= bestScore) continue;
+            bestScore = score;
+            best = spot;
+        }
+        return best;
+    }
+
+    /// <summary>Doğan askeri duvara değil, haritanın ortasına giden yola baktırır.</summary>
+    private float YawInto(Vector3 spot)
+    {
+        Vector3 goal = Map.HotSpots.MaxBy(p => Mathf.Min(p.DistanceTo(spot), 30f) + _rng.Randf());
+        float left = 5f;
+        Vector3 from = spot;
+        foreach (Vector3 next in NavigationServer3D.MapGetPath(Map.NavigationMap, spot, goal, true))
+        {
+            left -= from.DistanceTo(next);
+            from = next;
+            if (left <= 0f) break;
+        }
+        Vector3 way = from - spot;
+        return new Vector2(way.X, way.Z).Length() < 0.5f ? _rng.Randf() * Mathf.Tau : Mathf.Atan2(-way.X, -way.Z);
+    }
+
+    private void Finish()
+    {
+        // Deathmatch'te öldürme eşitse az ölen kazanır; o da eşitse berabere.
+        Soldier? champion = Settings.Solo && Ranked.FirstOrDefault() is { } first && _soldiers.Count(s => s.Active && RankOf(s) == 1) == 1 ? first : null;
+        _net?.SendFinish(_score[0], _score[1], champion?.Id ?? -1);
+        End(champion);
+    }
+
+    private void End(Soldier? champion)
+    {
+        Over = true;
+        Champion = champion;
+        Winner = Settings.Solo || _score[0] == _score[1] ? null : _score[0] > _score[1] ? Team.Blue : Team.Red;
+        Ended?.Invoke();
+    }
+
+    // ---------------------------------------------------------------- Ağ: ortak
+
+    /// <summary>Bir saatin bu fizik karesindeki oynatma zamanı (aynı karede hep aynı değer).</summary>
+    public double RenderTime(StreamClock clock)
+    {
+        ulong tick = Engine.GetPhysicsFrames();
+        if (_render.TryGetValue(clock, out var ready) && ready.Tick == tick) return ready.Time;
+        double time = clock.Advance(Net.Now, GetPhysicsProcessDeltaTime());
+        _render[clock] = (tick, time);
+        return time;
+    }
+
+    private Soldier? SoldierOf(int peer)
+    {
+        int i = Array.FindIndex(_slots, s => s.Kind == SlotKind.Player && s.Peer == peer);
+        return i < 0 ? null : _soldiers[i];
+    }
+
+    private void SendState()
+    {
+        if (!Authority)
+        {
+            if (LocalSoldier is { Alive: true } me) _net!.SendMine(me.Capture());
+            return;
+        }
+        var snapshot = new Snapshot { Time = Net.Now, TimeLeft = TimeLeft, Warmup = Warmup, Blue = _score[0], Red = _score[1] };
+        foreach (Zone z in _zones) snapshot.Areas.Add(new Snapshot.Area(z.Owner, z.Contested, z.Progress));
+        foreach (Soldier s in _soldiers)
+            snapshot.Soldiers.Add(new Snapshot.Entry((byte)s.Id, s.Alive, (byte)Mathf.Clamp(Mathf.CeilToInt(s.Health), 0, 255), s.Alive ? s.Capture() : new SoldierState { Life = s.Life }));
+        _net!.SendSnapshot(snapshot);
+    }
+
+    // ---------------------------------------------------------------- Ağ: oda sahibi
+
+    /// <summary>Konuğun yolladığı kendi asker durumu.</summary>
+    public void RemoteState(int peer, double time, SoldierState state)
+    {
+        if (SoldierOf(peer) is not { Alive: true } soldier || state.Life != soldier.Life) return;
+        if (soldier.Weapon.Kind != state.Weapon) soldier.Weapon.Equip(state.Weapon);
+        soldier.Buffer.Add(time, state);
+    }
+
+    /// <summary>Maç sürerken gelen oyuncu bir botun yerini alır.</summary>
+    public bool Seat(int peer, string name, Team wanted)
+    {
+        int size = Settings.TeamSize;
+        int Humans(Team t) => _slots.Count(s => s.Team == t && s.Kind == SlotKind.Player);
+        if (Humans(wanted) >= size) wanted = wanted == Team.Blue ? Team.Red : Team.Blue;
+        int i = Array.FindIndex(_slots, s => s.Team == wanted && s.Kind != SlotKind.Player);
+        if (i < 0) return false;
+        Change(_slots[i] with { Kind = SlotKind.Player, Peer = peer, Name = name });
+        return true;
+    }
+
+    /// <summary>Ayrılan oyuncunun yerine bot geçer (ya da yer boşalır).</summary>
+    public void Unseat(int peer)
+    {
+        if (!Authority || SoldierOf(peer) is not { } soldier) return;
+        Change(_slots[soldier.Id] with { Kind = Settings.FillWithBots ? SlotKind.Bot : SlotKind.Empty, Peer = 0, Name = Names.Bots[soldier.Id % Names.Bots.Length] });
+    }
+
+    private void Change(Slot slot)
+    {
+        _slots[slot.Id] = slot;
+        Soldier soldier = _soldiers[slot.Id];
+        soldier.Kills = soldier.Deaths = soldier.Captures = 0;
+        if (soldier.Alive) soldier.Die(soldier.GlobalPosition);
+        Drive(soldier, slot);
+        _net?.SendSlot(slot);
+        if (!Over) Respawn(soldier);
+    }
+
+    /// <summary>Yeni bağlanan konuğa o anki durumu anlatır.</summary>
+    public void Describe(int peer)
+    {
+        // Yerler önce gider: konuk haritayı yüklerken biri girmiş ya da çıkmış olabilir.
+        foreach (Slot slot in _slots) _net!.SendSlot(slot, peer);
+        foreach (Soldier s in _soldiers) _net!.SendTally(peer, s);
+        foreach (Soldier s in _soldiers) if (s.Alive) _net!.SendSpawn(s, peer);
+        if (Over) _net!.SendFinish(_score[0], _score[1], Champion?.Id ?? -1, peer);
+    }
+
+    // ---------------------------------------------------------------- Ağ: konuk
+
+    public void ShowSnapshot(Snapshot snapshot)
+    {
+        if (Over) return;
+        // Paketler sırasız gelebilir: eskisi süreyi, skoru ve canı geri almasın.
+        bool fresh = snapshot.Time > _newest;
+        if (fresh)
+        {
+            _newest = snapshot.Time;
+            TimeLeft = snapshot.TimeLeft;
+            Warmup = snapshot.Warmup;
+            _score[0] = snapshot.Blue;
+            _score[1] = snapshot.Red;
+            for (int i = 0; i < Mathf.Min(_zones.Length, snapshot.Areas.Count); i++)
+                (_zones[i].Owner, _zones[i].Contested, _zones[i].Progress) = (snapshot.Areas[i].Owner, snapshot.Areas[i].Contested, snapshot.Areas[i].Progress);
+        }
+        foreach (Snapshot.Entry e in snapshot.Soldiers)
+        {
+            if (e.Id >= _soldiers.Count) continue;
+            Soldier soldier = _soldiers[e.Id];
+            if (!soldier.Alive || e.State.Life != soldier.Life) continue;
+            if (!e.Alive)
+            {
+                // Ölüm mesajı yolda kaybolup gecikse de rakip ayakta kalmasın; kimin vurduğu mesajla gelir.
+                if (fresh && !soldier.IsLocal) soldier.Die(soldier.GlobalPosition);
+                continue;
+            }
+            if (fresh) soldier.SetHealth(e.Health);
+            if (!soldier.Remote) continue;
+            if (fresh && soldier.Weapon.Kind != e.State.Weapon) soldier.Weapon.Equip(e.State.Weapon);
+            soldier.Buffer.Add(snapshot.Time, e.State);
+        }
+        foreach (Snapshot.Shot s in snapshot.Shots)
+        {
+            if (s.Shooter >= _soldiers.Count || _soldiers[s.Shooter].IsLocal) continue;
+            ShotFired?.Invoke(new ShotInfo(_soldiers[s.Shooter], s.From, s.To, s.Normal, null, s.HitWorld));
+        }
+    }
+
+    public void ShowSpawn(int id, Vector3 position, float yaw, byte life)
+    {
+        if (id >= _soldiers.Count) return;
+        Soldier soldier = _soldiers[id];
+        _respawns.Remove(soldier);
+        Place(soldier, position, yaw);
+        soldier.AdoptLife(life);
+    }
+
+    public void ShowDamage(int attackerId, int victimId, float amount, bool headshot, bool fatal, float health)
+    {
+        if (attackerId >= _soldiers.Count || victimId >= _soldiers.Count) return;
+        Soldier attacker = _soldiers[attackerId], victim = _soldiers[victimId];
+        victim.SetHealth(health);
+        if (fatal)
+        {
+            if (victim.Alive) victim.Die(attacker.GlobalPosition);
+            Count(attacker, victim);
+        }
+        Damaged?.Invoke(new DamageInfo(attacker, victim, amount, headshot, fatal, Echo: true));
+    }
+
+    public void ShowSlot(Slot slot)
+    {
+        if (slot.Id >= _slots.Length || _slots[slot.Id] == slot) return;
+        _slots[slot.Id] = slot;
+        Soldier soldier = _soldiers[slot.Id];
+        soldier.Kills = soldier.Deaths = soldier.Captures = 0;
+        if (soldier.Alive) soldier.Die(soldier.GlobalPosition);
+        Drive(soldier, slot);
+    }
+
+    public void ShowTally(int id, int kills, int deaths, int captures)
+    {
+        if (id < 0 || id >= _soldiers.Count) return;
+        (_soldiers[id].Kills, _soldiers[id].Deaths, _soldiers[id].Captures) = (kills, deaths, captures);
+    }
+
+    public void ShowZone(int index, int owner, int by, int[] helpers)
+    {
+        if (index < 0 || index >= _zones.Length || Over) return;
+        Zone zone = _zones[index];
+        zone.Owner = owner < 0 ? null : (Team)owner;
+        foreach (int id in helpers) if (id >= 0 && id < _soldiers.Count) _soldiers[id].Captures++;
+        ZoneChanged?.Invoke(new ZoneChange(zone, zone.Owner, (Team)by));
+    }
+
+    public void ShowFinish(int blue, int red, int champion)
+    {
+        if (Over) return;
+        _score[0] = blue;
+        _score[1] = red;
+        End(champion >= 0 && champion < _soldiers.Count ? _soldiers[champion] : null);
+    }
+}
