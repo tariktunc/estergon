@@ -193,7 +193,7 @@ def release(version, notes, live, day):
     (RELEASE / "surum.json").write_text(json.dumps(info, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     lines = [f"- {note}" for note in notes] + ["", f"**Windows:** `{ZIP}` dosyasını indir, klasöre çıkar, `KokBori.exe` dosyasını aç."]
     if "macos" in platforms:
-        lines.append(f"**macOS:** `{MAC_ZIP}` dosyasını indir.")
+        lines.append(f"**macOS:** `{MAC_ZIP}` dosyasını indir. Deneme sürümüdür; gerçek bir Mac'te henüz denenmedi.")
     lines += ["", "`parca-` ile başlayan dosyalar oyunun kendi güncellemesi içindir; elle indirmen gerekmez."]
     (RELEASE / "surum_notu.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     if big := [p.name for p in [*RELEASE.iterdir(), OUT / ZIP] if p.stat().st_size >= LIMIT]:

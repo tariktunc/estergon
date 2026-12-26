@@ -163,7 +163,7 @@ def pictures(folder, docs, game):
         card.paste((20, 17, 12), mask=shade)
         pen, fonts = ImageDraw.Draw(card), ROOT / "Varliklar" / "yazi"
         pen.text((64, 292), game, "#f2f0ea", ImageFont.truetype(fonts / "BarlowCondensed-Bold.ttf", 168), anchor="lm")
-        pen.text((70, 414), "Windows için ücretsiz nişancı oyunu", "#e3cb9c", ImageFont.truetype(fonts / "BarlowCondensed-SemiBold.ttf", 44), anchor="lm")
+        pen.text((70, 414), "Windows ve macOS için ücretsiz nişancı oyunu", "#e3cb9c", ImageFont.truetype(fonts / "BarlowCondensed-SemiBold.ttf", 44), anchor="lm")
         save(card, "og")
 
 
