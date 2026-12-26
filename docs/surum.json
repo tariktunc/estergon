@@ -1,28 +1,25 @@
 {
- "surum": "0.3.0",
+ "surum": "0.4.0",
  "tarih": "2026-12-26",
  "zorunlu": true,
  "notlar": [
-  "Herkese açık ilk sürüm",
-  "Yeni harita ÖTÜKEN: uzun yol, orta kapı, kısa yol, tünel ve üç meydan",
-  "Üç oyun türü, üç silah, kolay, orta ve zor botlar",
-  "Kazanınca ve kaybedince çalan müzikler",
-  "Oyun her açılışta yeni sürüme bakar ve kendini günceller"
+  "Oyunun yeni adı: ESTERGON",
+  "Açılış ekranı yenilendi"
  ],
  "platformlar": {
   "windows": {
    "zip": {
-    "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/KokBori-Windows.zip",
-    "boyut": 551039107,
-    "sha256": "55fa160a227726a17a1e0c39b16a7c49382b3b75de8d984def0606b81b7e9115"
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.4.0/Estergon-Windows.zip",
+    "boyut": 551039477,
+    "sha256": "e77626bbe3c73b66ac57a48b09191ba532181c486201d2893969eb662ab3e8ee"
    },
    "dosyalar": [
     {
      "yol": "Arkadasina-Oku.txt",
-     "boyut": 2052,
-     "sha256": "6482ccdc552a862cae32a658d94396d98cad8d2c311e3d2ad14e2099c36ea0e4",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6482ccdc552a862cae32.gz",
-     "indirme": 1235,
+     "boyut": 2050,
+     "sha256": "35dc2272ab06b8400efc4d3658e2e54d316fc7abe60c8ea38779f3fdb41e876d",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.4.0/parca-35dc2272ab06b8400efc.gz",
+     "indirme": 1230,
      "sikistirma": "gzip"
     },
     {
@@ -108,9 +105,9 @@
     {
      "yol": "data_KasabaCephesi_windows_x86_64/KasabaCephesi.dll",
      "boyut": 1918976,
-     "sha256": "08b7d4eea1a7fe9c05892cad6b01dcd5d1e106d29d88fb659c554848b7fa23bd",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-08b7d4eea1a7fe9c0589.gz",
-     "indirme": 575234,
+     "sha256": "8f54acd597421909ee52dda2dd64eb5510c67a15254863f07e88bf0596b39e24",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.4.0/parca-8f54acd597421909ee52.gz",
+     "indirme": 575228,
      "sikistirma": "gzip"
     },
     {
@@ -1570,19 +1567,19 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "KokBori.exe",
+     "yol": "Estergon.exe",
      "boyut": 104689152,
-     "sha256": "40586e90d595ff51ecf54c7fdb82ed2b76f7a71f2324a52d9cc0cf01f750fd7a",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-40586e90d595ff51ecf5.gz",
-     "indirme": 37593950,
+     "sha256": "7be287019497a4eb636b6c115d9a07409ff8d82731c1fc0e7927bf84fce08178",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.4.0/parca-7be287019497a4eb636b.gz",
+     "indirme": 37593946,
      "sikistirma": "gzip"
     },
     {
-     "yol": "KokBori.pck",
-     "boyut": 1971768,
-     "sha256": "63719f39c9d1098ca4aeb2a8751b54df50c794ddf1913ad5fe59ba27df4b74ed",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-63719f39c9d1098ca4ae",
-     "indirme": 1971768,
+     "yol": "Estergon.pck",
+     "boyut": 1971704,
+     "sha256": "9233faf90aa4f578840e9b9182f4307ce69d1fc14db49a95eaf7098acd16bf25",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.4.0/parca-9233faf90aa4f578840e",
+     "indirme": 1971704,
      "sikistirma": "yok"
     },
     {
@@ -1595,10 +1592,10 @@
     },
     {
      "yol": "Lisanslar.txt",
-     "boyut": 17961,
-     "sha256": "a1cc87af6ad3e853964029adc8f091aa37d5b449238ac6b1851df98491669d0c",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-a1cc87af6ad3e8539640.gz",
-     "indirme": 7213,
+     "boyut": 17958,
+     "sha256": "db2dcd3004a46c9403773fb2ef4d0296dae3d6011fef04f963e7fd3636eecd53",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.4.0/parca-db2dcd3004a46c940377.gz",
+     "indirme": 7209,
      "sikistirma": "gzip"
     },
     {
@@ -1650,13 +1647,16 @@
      "sikistirma": "gzip"
     }
    ],
-   "silinecek": []
+   "silinecek": [
+    "KokBori.exe",
+    "KokBori.pck"
+   ]
   },
   "macos": {
    "zip": {
-    "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/KokBori-macOS.zip",
-    "boyut": 794567650,
-    "sha256": "5c0dee2f90f810a841768e7c1a7bf10e0bfa262a08e715b3e6d50e7903c34d1c"
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.4.0/Estergon-macOS.zip",
+    "boyut": 794568398,
+    "sha256": "c39434bcaa0eea0ed161cb932a269ef6f42e3d8cd77f8ead920cb95d76b2901a"
    },
    "dosyalar": [],
    "silinecek": []
