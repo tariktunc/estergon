@@ -14,21 +14,6 @@ public static class StandIns
     /// <summary>Yeni silahlar WeaponKind sırasıyla: görünüşünü aldığı eski silah ve nişanda dürbün görüntüsü açılıyor mu? Modeli gelenin satırı silinir.</summary>
     private static readonly (WeaponKind Kind, WeaponKind Like, bool Scoped)[] Table =
     [
-        (WeaponKind.Kaplan, WeaponKind.Rifle, false),
-        (WeaponKind.Sahin, WeaponKind.Carbine, false),
-        (WeaponKind.Baykus, WeaponKind.Carbine, false),
-        (WeaponKind.Cakal, WeaponKind.Carbine, false),
-        (WeaponKind.Turna, WeaponKind.Carbine, false),
-        (WeaponKind.Vasak, WeaponKind.Rifle, false),
-        (WeaponKind.Lacin, WeaponKind.Carbine, true),
-        (WeaponKind.Simsek, WeaponKind.Sniper, true),
-        (WeaponKind.Yildirim, WeaponKind.Sniper, true),
-        (WeaponKind.Akinci, WeaponKind.Rifle, true),
-        (WeaponKind.Sipahi, WeaponKind.Rifle, true),
-        (WeaponKind.Kocbasi, WeaponKind.Shotgun, false),
-        (WeaponKind.Gurz, WeaponKind.Shotgun, false),
-        (WeaponKind.Topuz, WeaponKind.Shotgun, false),
-        (WeaponKind.Balyemez, WeaponKind.Lmg, false),
         (WeaponKind.Mehmetcik, WeaponKind.Rifle, false),
         (WeaponKind.Tufan, WeaponKind.Sniper, true),
         (WeaponKind.Tokmak, WeaponKind.Shotgun, false),
