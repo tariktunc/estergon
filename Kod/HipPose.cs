@@ -17,16 +17,16 @@ public static class HipPose
 
     private static readonly Dictionary<WeaponKind, Goal> Goals = new()
     {
-        [WeaponKind.Carbine] = new(60f, 63f, 15.8f, 9.9f, 25.5f),
-        [WeaponKind.Smg] = new(65f, 62f, 18f, 10f, 31f),
-        [WeaponKind.Rifle] = new(62f, 60f, 12.6f, 7f, 21f),
-        [WeaponKind.Lmg] = new(63f, 61.5f, 17.5f, 9.9f, 28.5f),
-        [WeaponKind.Sniper] = new(59f, 62f, 17.8f, 11.7f, 28.5f),
-        [WeaponKind.Shotgun] = new(58f, 61f, 8.8f, 6.5f, 27f),
-        [WeaponKind.Pistol] = new(60f, 61f, 10f, 5.6f, 31f),
-        [WeaponKind.Knife] = new(54f, 63f, 14.9f, 7.8f, 28f, 30f),
+        [WeaponKind.Carbine] = new(63f, 66f, 9f, 8f, 13f),
+        [WeaponKind.Smg] = new(64f, 64f, 10f, 6.5f, 18f),
+        [WeaponKind.Rifle] = new(62f, 65f, 9f, 6.5f, 13f),
+        [WeaponKind.Lmg] = new(63f, 66f, 10f, 10.5f, 17f),
+        [WeaponKind.Sniper] = new(61f, 65f, 9.5f, 10f, 16f),
+        [WeaponKind.Shotgun] = new(60f, 66f, 9f, 6.5f, 13f),
+        [WeaponKind.Pistol] = new(58f, 63f, 6.5f, 6f, 20f),
+        [WeaponKind.Knife] = new(58f, 61f, 11.5f, 9f, 20f, 90f),
     };
-    private static readonly Goal Bomb = new(69f, 68f, 11.4f, 12.6f, 40f, -45f);
+    private static readonly Goal Bomb = new(67f, 61f, 9.5f, 10f, 28f, -40f);
 
     /// <summary>Silah kabzasının üstünden, namlu yüksekliğinden tutulur; bıçak bileğinden. idle: gövdenin duruş kaydındaki yeri.</summary>
     public static Transform3D Of(GunModel gun, Transform3D idle)
