@@ -633,24 +633,26 @@ public partial class Tests
         }
         else
         {
+            // Silahlar azar azar açılır: beklenenler o günkü listeden okunur.
+            WeaponKind sniper = picker.Items.First(x => Arsenal.Of(x.Kind).Class == GunClass.Sniper).Kind, sidearm = Arsenal.Pistols.Any(p => p.Kind == WeaponKind.Balaban) ? WeaponKind.Balaban : WeaponKind.Pistol;
             await Press(Key.Right);
             Check(On(WeaponKind.Rifle), $"sağ ok sıradaki silaha geçer, açıklaması yazar ({About()})");
             await Press(Key.Left, Key.Left, Key.Left, Key.Down);
             Check(picker.Group == GunClass.Sniper && GetViewport().GuiGetFocusOwner() == picker.TabOf(GunClass.Sniper), "sol ok türlere döner, aşağı ok sıradaki türü açar");
             await Press(Key.Right);
-            Check(On(WeaponKind.Tufan), $"sağ ok o türün ilk silahına gider ({About()})");
+            Check(On(sniper), $"sağ ok o türün ilk silahına gider ({About()})");
             await Press(Key.Right, Key.Enter);
             Check(GameSettings.Weapon == WeaponKind.Sniper && !hud.Picking, $"Enter seçer ve sahada ekranı kapatır ({GameSettings.Weapon})");
             picker.Toggle(true);
             await Frames(3);
             picker.TabOf(GunClass.Pistol)!.EmitSignal(BaseButton.SignalName.Pressed);
-            picker.CardOf(WeaponKind.Balaban).EmitSignal(BaseButton.SignalName.Pressed);
+            picker.CardOf(sidearm).EmitSignal(BaseButton.SignalName.Pressed);
             picker.CardOf(WeaponKind.Knife, (byte)KnifeLook.Pala).EmitSignal(BaseButton.SignalName.Pressed);
             await Until(() => !me.Protected, 4f);
             match.ApplyDamage(match.Soldiers[^1], me, 999f, true);
             Check(!me.Alive, "ölünce seçim sonraki yaşama kalır");
             await Until(() => me.Alive, 10f);
-            Check(me.Main is { Kind: WeaponKind.Sniper, Magazine: 5 } && me.Sidearm.Kind == WeaponKind.Balaban && me.Blade.Look == (byte)KnifeLook.Pala, "seçilen ana silah, tabanca ve bıçakla doğulur");
+            Check(me.Main is { Kind: WeaponKind.Sniper, Magazine: 5 } && me.Sidearm.Kind == sidearm && me.Blade.Look == (byte)KnifeLook.Pala, "seçilen ana silah, tabanca ve bıçakla doğulur");
             await Frames(3);
         }
 

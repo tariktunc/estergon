@@ -192,6 +192,15 @@ Ağır tüfek, pompalı ve makineli tüfek
   Bütün silahların diğer askerler için kolsuz bir kopyası ve gösterge için
   yandan siluetleri hazırlandı.
 
+MEHMETÇİK
+  "mpt 76", buh (Sketchfab)
+  https://sketchfab.com/3d-models/mpt-76-bac4f0c8a5cc49288a44651569a88d5a
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: model parçalara ayrıldı, ağ sadeleştirildi, uzaktan görülen
+  hafif sürümü üretildi, dokular ve boya yenilendi, sürgü eklendi. Duruş,
+  yürüme, koşma ve şarjör hareketleri yukarıdaki karabina ve hafif makineli
+  kaynaklarından uyarlandı (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası

@@ -137,6 +137,8 @@ public partial class Tests : Node
                 case "silah": await Hands(); break;
                 case "silahlar": await Arms(); break;
                 case "elde": await Hold(); break;
+                case "modeller": await Models(); break;
+                case "modelyuk": await ModelLoads(); break;
                 case "cephane": await Arsenals(); break;
                 case "gizli": await Hidden(); break;
                 case "secme": await InBoth(PickerLook); break;

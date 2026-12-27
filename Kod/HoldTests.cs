@@ -21,6 +21,7 @@ public partial class Tests
     {
         ["karabina"] = new(63f, 66f), ["makineli"] = new(64f, 64f), ["tufek"] = new(62f, 65f), ["agir"] = new(63f, 66f), ["keskin"] = new(61f, 65f),
         ["pompali"] = new(60f, 66f), ["tabanca"] = new(58f, 63f), ["bicak"] = new(58f, 61f), ["bomba"] = new(67f, 61f),
+        ["mehmetcik"] = new(62f, 65f), ["tufan"] = new(61f, 65f), ["tokmak"] = new(60f, 66f), ["balta"] = new(60f, 66f), ["sesper"] = new(60f, 66f),
     };
 
     /// <summary>Bıçakların uçtan ağız boyu (metre, modelden ölçüldü). Kolun örttüğü bıçakta yalnız ağız sayılır, kabza zaten elin içindedir.</summary>
