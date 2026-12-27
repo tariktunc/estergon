@@ -428,7 +428,8 @@ public partial class SoldierModel : Node3D
         float lean = Lean - pitch * (pitch > 0f ? 0.55f : 0.36f);
         Quaternion chest = new Quaternion(Vector3.Right, lean) * new Quaternion(Vector3.Up, 0.72f - _model.Hold.Twist - _long) * _square * aim;
         Quaternion own = Tip(_rig.Global(_spine2).Basis, _chestTop, lean, 0f).GetRotationQuaternion();
-        chest = Pose.Blend(chest, own, 0.16f * going * (1f - _slide) * (1f - _air));
+        float sway = Mathf.Lerp(0.16f, 0.03f, Mathf.SmoothStep(3.8f, 5.2f, _speed)); // Hızlı adımın dönüşü büyüktür: uzun silahta sol el kabzaya yetişsin.
+        chest = Pose.Blend(chest, own, sway * going * (1f - _slide) * (1f - _air));
         chest = extra.Chest * chest;
         Quaternion hips = _rig.Global(_pelvis).Basis.GetRotationQuaternion();
         Bend(_spine, 0.25f);
