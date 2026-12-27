@@ -216,6 +216,15 @@ BALABAN, DEMİR ve ÇEVİK (oyunda daha açılmadı)
   yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
   (CC BY 4.0).
 
+ALTIPATLAR (oyunda daha açılmadı)
+  ALTIPATLAR: "Revolver .357 Magnum Game Ready 2", -Arthur- (Sketchfab)
+  https://sketchfab.com/3d-models/revolver-357-magnum-game-ready-2-d0d97c39a3204d16a2fc1ebe0ae21204
+  Lisans (hepsi): CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: modeller parçalara ayrıldı, ağlar sadeleştirildi, uzaktan
+  görülen hafif sürümleri üretildi, yazılar silindi, yeniden boyandı. Duruş,
+  yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
+  (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
