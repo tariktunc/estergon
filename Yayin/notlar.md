@@ -28,6 +28,7 @@ Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyun
 
 ### Diğer
 
+- Oyunun ilk açılışta bazen yüklenirken donup kalması düzeltildi
 - Harita yüklenirken yapımcı logoları sırayla görünür
 - Tablolar yalnız görüntüdür: arkasına saklanılmaz, mermiyi durdurmaz
 - ALPAGUT'u yapanın adı künyeye eklendi
