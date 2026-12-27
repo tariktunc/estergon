@@ -15,7 +15,8 @@ public partial class Soldier : CharacterBody3D
     public const float StandHeight = 1.8f * Scale, CrouchHeight = 1.25f * Scale;
     /// <summary>Başın tepesinden göze ve kafa vuruşu sayılan bölgenin altına inen pay (m).</summary>
     public const float EyeDrop = 0.17f * Scale, HeadSize = 0.32f * Scale;
-    public const float RunSpeed = 5.6f, SprintSpeed = 7.8f, AimSpeed = 3.3f, CrouchSpeed = 2.8f;
+    /// <summary>Tuşa basmadan her yöne RunSpeed ile gidilir; Shift basılıyken SilentSpeed ile, adımı duyulmadan.</summary>
+    public const float RunSpeed = 7.8f, SilentSpeed = 5.6f, AimSpeed = 4.6f, CrouchSpeed = 2.8f;
 
     /// <summary>Kayma: süresi (sn), ilk hızı (m/sn) ve bittikten sonra yeniden kayabilmek için beklenecek süre (sn).</summary>
     public const float SlideTime = 0.75f, SlideSpeed = 9.6f, SlideRest = 3f;
@@ -83,7 +84,8 @@ public partial class Soldier : CharacterBody3D
     /// <summary>0: kalçadan, 1: tam nişan.</summary>
     public float AimAmount { get; private set; }
     public bool Crouching => _height < (StandHeight + CrouchHeight) * 0.5f;
-    public bool Sprinting { get; private set; }
+    /// <summary>Shift'e basıp yavaşladı: adımını başkası duymaz. Zıplaması, inişi ve silahı yine duyulur.</summary>
+    public bool Silent { get; private set; }
     public bool Sliding { get; private set; }
     /// <summary>Şu an atılacak merminin sapabileceği açı (derece).</summary>
     public float Spread => Weapon.SpreadDegrees(Unsteady, AimAmount);
@@ -133,7 +135,7 @@ public partial class Soldier : CharacterBody3D
         Health = MaxHealth;
         Wounds.Clear();
         AimAmount = Unsteady = _slideLeft = _slideRest = _slideAsked = 0f;
-        Sprinting = Sliding = false;
+        Silent = Sliding = false;
         _sinceDamage = 99f;
         _protection = _match.Settings.Solo ? SoloProtection : SpawnProtection;
         Age = 0f;
@@ -172,9 +174,9 @@ public partial class Soldier : CharacterBody3D
         bool bomb = HoldBomb(dt);
         Move(dt);
 
-        AimAmount = Mathf.MoveToward(AimAmount, Aiming && !Weapon.Reloading && !Sprinting ? 1f : 0f, dt / Weapon.Spec.AimTime);
+        AimAmount = Mathf.MoveToward(AimAmount, Aiming && !Weapon.Reloading ? 1f : 0f, dt / Weapon.Spec.AimTime);
         if (bomb) Weapon.Rest(dt);
-        else if (Weapon.Tick(dt, Cmd, !Sprinting))
+        else if (Weapon.Tick(dt, Cmd, true))
         {
             if (Weapon.Spec.Melee) Stab();
             else Fire();
@@ -195,9 +197,7 @@ public partial class Soldier : CharacterBody3D
         else if (hop) velocity.Y = JumpVelocity;
 
         Vector2 input = Cmd.Move.LimitLength(1f);
-        Sprinting = !Sliding && Cmd.Sprint && input.Y < -0.5f && !Aiming && !Cmd.Fire && !Crouching && !Weapon.Reloading;
-
-        float speed = (Crouching ? CrouchSpeed : Aiming ? AimSpeed : Sprinting ? SprintSpeed : RunSpeed) * Weapon.Spec.Mobility;
+        float speed = (Crouching ? CrouchSpeed : Aiming ? AimSpeed : Cmd.Silent ? SilentSpeed : RunSpeed) * Weapon.Spec.Mobility;
         Vector3 wish = new Basis(Vector3.Up, Cmd.Yaw) * new Vector3(input.X, 0f, input.Y) * speed;
         var horizontal = new Vector3(velocity.X, 0f, velocity.Z);
         horizontal = Sliding ? _slideWay * SlidePace() : Glide(horizontal, wish, grounded && !hop, dt);
@@ -206,10 +206,11 @@ public partial class Soldier : CharacterBody3D
         MoveAndSlide();
         Unsteady = IsOnFloor() ? Mathf.MoveToward(Unsteady, 0f, dt / SettleTime) : Mathf.MoveToward(Unsteady, 1f, dt * 12f);
         if (Sliding && HorizontalSpeed < 1.5f) StopSlide(); // Duvara dayandı.
+        Silent = Cmd.Silent && !Sliding && HorizontalSpeed < SilentSpeed * Weapon.Spec.Mobility + 0.3f; // Koşarken basan, yavaşlayana dek duyulur.
         Footsteps(dt);
     }
 
-    /// <summary>Kaymayı başlatır ve bitirir. Tuşa havadayken basılırsa yere iner inmez kayar.</summary>
+    /// <summary>Kaymayı başlatır ve bitirir. Tuşa havadayken basılırsa yere iner inmez kayar; sessiz ilerlerken kayılmaz.</summary>
     private void Slide(float dt, bool grounded)
     {
         _slideAsked = Cmd.Slide ? 0.25f : _slideAsked - dt;
@@ -220,7 +221,7 @@ public partial class Soldier : CharacterBody3D
             return;
         }
         _slideRest = Mathf.Max(0f, _slideRest - dt);
-        if (_slideAsked <= 0f || _slideRest > 0f || !grounded || Crouching || Cmd.Move.LengthSquared() < 0.1f) return;
+        if (_slideAsked <= 0f || _slideRest > 0f || !grounded || Crouching || Cmd.Silent || Cmd.Move.LengthSquared() < 0.1f) return;
         _slideWay = (new Basis(Vector3.Up, Cmd.Yaw) * new Vector3(Cmd.Move.X, 0f, Cmd.Move.Y)).Normalized();
         _slideLeft = SlideTime;
         _slideAsked = 0f;
@@ -245,7 +246,7 @@ public partial class Soldier : CharacterBody3D
     {
         if (!Grounded || HorizontalSpeed < 1f) return;
         _stepDistance += HorizontalSpeed * dt;
-        if (_stepDistance < (Sprinting ? 2.1f : HorizontalSpeed < RunSpeed * 0.75f ? 1.25f : 1.7f) * Scale) return; // Modelin adım boylarına yakın
+        if (_stepDistance < (Silent ? 1.7f : HorizontalSpeed < RunSpeed * 0.75f ? 1.25f : 2.1f) * Scale) return; // Modelin adım boylarına yakın
         _stepDistance = 0f;
         if (!Sliding) _match.Effects.Footstep(this);
     }
@@ -312,7 +313,7 @@ public partial class Soldier : CharacterBody3D
         Health = 0f;
         Alive = false;
         AimAmount = 0f;
-        Sprinting = Sliding = false;
+        Silent = Sliding = false;
         Velocity = Vector3.Zero;
         if (Held == HeldSlot.Bomb) Switch(HeldSlot.Main);
         Belt.PutAway();
@@ -332,7 +333,7 @@ public partial class Soldier : CharacterBody3D
     {
         byte flags = 0;
         if (Crouching || Sliding) flags |= SoldierState.CrouchBit;
-        if (Sprinting || Sliding) flags |= SoldierState.SprintBit; // İkisi birden: kayıyor.
+        if (Sliding || (Silent && !Crouching)) flags |= SoldierState.SilentBit; // Eğilmeyle birlikte: kayıyor.
         if (AimAmount > 0.5f || Aiming) flags |= SoldierState.AimBit;
         if (Reloading) flags |= SoldierState.ReloadBit;
         if (Grounded) flags |= SoldierState.GroundBit;
@@ -350,9 +351,9 @@ public partial class Soldier : CharacterBody3D
         Cmd.Yaw = s.Yaw;
         Cmd.Pitch = s.Pitch;
         _remoteFlags = s.Flags;
-        bool low = s.Has(SoldierState.CrouchBit), fast = s.Has(SoldierState.SprintBit);
-        if (low && fast && !Sliding) _match.Effects.Slide(this);
-        (Sliding, Sprinting) = (low && fast, fast && !low);
+        bool low = s.Has(SoldierState.CrouchBit), silent = s.Has(SoldierState.SilentBit);
+        if (low && silent && !Sliding) _match.Effects.Slide(this);
+        (Sliding, Silent) = (low && silent, silent && !low);
         AimAmount = Mathf.MoveToward(AimAmount, s.Has(SoldierState.AimBit) ? 1f : 0f, dt / Weapon.Spec.AimTime);
         UpdateCrouch(dt, low);
         Footsteps(dt);

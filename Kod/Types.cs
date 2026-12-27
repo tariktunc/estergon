@@ -23,7 +23,9 @@ public struct SoldierCommand
     public Vector2 Move;   // X: sağ(+)/sol(-), Y: geri(+)/ileri(-)
     public float Yaw;
     public float Pitch;
-    public bool Jump, Sprint, Crouch, Slide, Fire, Aim, Reload;
+    public bool Jump, Crouch, Slide, Fire, Aim, Reload;
+    /// <summary>Sessiz ilerleme: yavaşlar, adımı duyulmaz.</summary>
+    public bool Silent;
     /// <summary>Seçili bombayı hızlı atma tuşu: basılıyken hazırlanır, bırakınca atılır.</summary>
     public bool Throw;
     /// <summary>Elinde olmasını istediği yuva.</summary>

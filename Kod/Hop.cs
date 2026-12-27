@@ -5,7 +5,7 @@ namespace Estergon;
 /// <summary>Zıplama ve havada yön verme: art arda zıplarken hız korunur, dönerek en çok HopLimit katına çıkar.</summary>
 public partial class Soldier
 {
-    /// <summary>Zıplayarak varılabilecek en yüksek hız, yerdeki yürüyüş ya da koşu hızının katı olarak.</summary>
+    /// <summary>Zıplayarak varılabilecek en yüksek hız, yerdeki hızının katı olarak.</summary>
     public const float HopLimit = 1.1f;
 
     /// <summary>Yere inmeden bu kadar önce basılan zıplama unutulmaz; indikten sonra bu kadar süre fazla hız korunur (sn).</summary>

@@ -712,8 +712,8 @@ public partial class Reticle : Control
 
     private float Open => CrosshairSettings.Current.Moves ? _open.Now : 0f;
 
-    /// <summary>Nişangâhın görünürlüğü: nişan alınca kaybolur, koşarken solar.</summary>
-    private static float CrossOf(Soldier me) => !me.Alive || me.AimAmount >= 0.6f ? 0f : (1f - me.AimAmount / 0.6f) * (me.Sprinting ? 0.37f : 1f);
+    /// <summary>Nişangâhın görünürlüğü: nişan alınca kaybolur.</summary>
+    private static float CrossOf(Soldier me) => !me.Alive || me.AimAmount >= 0.6f ? 0f : 1f - me.AimAmount / 0.6f;
 
     public override void _Draw()
     {

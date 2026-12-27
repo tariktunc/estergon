@@ -65,7 +65,7 @@ public partial class Tests
         ("nişanla sola", new() { Aim = true, Move = new(-1f, 0f) }, 4f, 8f, false),
         ("nişanla geri", new() { Aim = true, Move = new(0f, 1f) }, 2f, 8f, false),
         ("yürüyüş", new() { Move = new(0f, -1f) }, 4f, 10f, true),
-        ("koşu", new() { Move = new(0f, -1f), Sprint = true }, 13f, 17f, true),
+        ("sessiz ilerleme", new() { Move = new(0f, -1f), Silent = true }, 4f, 10f, true),
         ("eğilme", new() { Aim = true, Crouch = true }, 4f, 11f, true),
         ("eğilerek yürüyüş", new() { Crouch = true, Move = new(0f, -1f) }, 8f, 16f, false),
     ];
@@ -77,14 +77,16 @@ public partial class Tests
         {
             bool main = gun.Kind == WeaponKind.Carbine, walks = cmd.Move != Vector2.Zero;
             if (!main && !every) continue;
-            await Strike([soldier], gun.Kind, "", cmd, 0.7f);
+            await Strike([soldier], gun.Kind, "", cmd, 0.7f, street: true);
             Engine.TimeScale = 1;
             List<Stance> seen = [];
             (float Y, string Who) deep = (9f, "");
+            float slowest = 99f;
             for (int i = 0; i < (!walks ? 1 : main ? 44 : 12); i++) // 44 kare: bir tam adım
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 seen.Add(StanceOf(soldier));
+                slowest = Mathf.Min(slowest, soldier.HorizontalSpeed);
                 if (main && i % 2 == 0) deep = Lowest(soldier, deep);
             }
             float Mean(Func<Stance, float> of) => seen.Average(of);
@@ -100,7 +102,8 @@ public partial class Tests
             Check(Most(s => s.Reach) < 3f, $"{who}: iki el silahta ({Most(s => s.Reach):0.0} cm)");
             if (cmd.Aim && gun.Kind != WeaponKind.Knife) Check(Most(s => s.Sight) < 1f, $"{who}: göz nişangâhın arkasında ({Most(s => s.Sight):0.0} cm)");
             if (cmd.Aim && gun.Kind is not (WeaponKind.Knife or WeaponKind.Pistol)) Check(Mean(s => s.Elbow) is > 10f and < 38f, $"{who}: sağ dirsek gövdeye yakın ({Mean(s => s.Elbow):0}°)");
-            if (main && walks && !cmd.Sprint) Check(bob < 3.5f, $"{who}: baş sallanmıyor ({bob:0.0} cm)");
+            if (main && walks) Check(slowest > 0.9f * Pace(cmd), $"{who}: ölçülürken önü açık (en az {slowest:0.0} m/sn, {(soldier.GlobalPosition - Place.Stage).Length():0.0} m)");
+            if (main && walks) Check(bob < 3.5f, $"{who}: baş sallanmıyor ({bob:0.0} cm)");
             if (main) Check(deep.Y > -0.03f, $"{who}: ayak ve diz yere batmıyor ({deep.Who} {deep.Y * 100f:0.0} cm)");
         }
         // Yürürken sıçrayan asker adımın neresinde inerse insin ayağı yere gömülmez.
