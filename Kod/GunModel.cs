@@ -312,6 +312,7 @@ public sealed class GunModel
         Texture2D pack = Load("_arm");
         return new StandardMaterial3D
         {
+            AlbedoColor = surface == Glove ? new Color(0.6f, 0.6f, 0.6f) : Colors.White, // Eldiven güneşin altında da siyah durur.
             AlbedoTexture = Load(look + "_renk"), NormalEnabled = true, NormalTexture = Load("_normal"),
             Metallic = 1f, MetallicTexture = pack, MetallicTextureChannel = BaseMaterial3D.TextureChannel.Blue,
             MetallicSpecular = look.Length > 0 ? 0.2f : 0.5f, // Kumaş ve deri güneşte grileşmez.
