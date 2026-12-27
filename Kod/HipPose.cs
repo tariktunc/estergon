@@ -25,11 +25,37 @@ public static class HipPose
         [WeaponKind.Shotgun] = new(60f, 66f, 9f, 6.5f, 13f),
         [WeaponKind.Pistol] = new(58f, 63f, 6.5f, 6f, 20f),
         [WeaponKind.Knife] = new(58f, 61f, 11.5f, 9f, 20f, 90f),
+        [WeaponKind.Kaplan] = new(62f, 65f, 9f, 6.5f, 13f),
+        [WeaponKind.Sahin] = new(63f, 66f, 9f, 8f, 13f),
+        [WeaponKind.Baykus] = new(63f, 66f, 9f, 8f, 13f),
+        [WeaponKind.Cakal] = new(63f, 66f, 9f, 8f, 13f),
+        [WeaponKind.Turna] = new(63f, 66f, 9f, 8f, 13f),
+        [WeaponKind.Vasak] = new(62f, 65f, 9f, 6.5f, 13f),
+        [WeaponKind.Lacin] = new(63f, 66f, 9f, 8f, 13f),
+        [WeaponKind.Simsek] = new(61f, 65f, 9.5f, 10f, 16f),
+        [WeaponKind.Yildirim] = new(61f, 65f, 9.5f, 10f, 16f),
+        [WeaponKind.Akinci] = new(62f, 65f, 9f, 6.5f, 13f),
+        [WeaponKind.Sipahi] = new(62f, 65f, 9f, 6.5f, 13f),
+        [WeaponKind.Kocbasi] = new(60f, 66f, 9f, 6.5f, 13f),
+        [WeaponKind.Gurz] = new(60f, 66f, 9f, 6.5f, 13f),
+        [WeaponKind.Topuz] = new(60f, 66f, 9f, 6.5f, 13f),
+        [WeaponKind.Balyemez] = new(63f, 66f, 10f, 10.5f, 17f),
         [WeaponKind.Mehmetcik] = new(62f, 65f, 9f, 7.2f, 13f),
         [WeaponKind.Tufan] = new(61f, 65f, 9.5f, 10f, 16f),
         [WeaponKind.Tokmak] = new(60f, 66f, 9f, 6.5f, 13f),
         [WeaponKind.Balta] = new(60f, 66f, 9f, 6.5f, 13f),
         [WeaponKind.Sesper] = new(60f, 66f, 9f, 6.5f, 13f),
+        [WeaponKind.Tazi] = new(63f, 66f, 9f, 8f, 13f),
+        [WeaponKind.Karakulak] = new(63f, 66f, 9f, 8f, 13f),
+        [WeaponKind.Sahbaz] = new(58f, 63f, 6.5f, 6f, 20f),
+        [WeaponKind.Balaban] = new(58f, 63f, 6.5f, 6f, 20f),
+        [WeaponKind.Cavus] = new(58f, 63f, 6.5f, 6f, 20f),
+        [WeaponKind.Kuzgun] = new(58f, 63f, 6.5f, 6f, 20f),
+        [WeaponKind.Demir] = new(58f, 63f, 6.5f, 6f, 20f),
+        [WeaponKind.Altipatlar] = new(58f, 63f, 6.5f, 6f, 20f),
+        [WeaponKind.Ari] = new(64f, 64f, 10f, 6.5f, 18f),
+        [WeaponKind.Cevik] = new(64f, 64f, 10f, 6.5f, 18f),
+        [WeaponKind.Golge] = new(63f, 66f, 9f, 8f, 13f),
     };
     private static readonly Goal Bomb = new(67f, 61f, 9.5f, 10f, 28f, -40f);
 
@@ -37,7 +63,7 @@ public static class HipPose
     public static Transform3D Of(GunModel gun, Transform3D idle)
     {
         Vector3 wrist = gun.Wrist;
-        return Of(Goals.TryGetValue(gun.Kind, out Goal own) ? own : Goals[StandIns.Of(gun.Kind)], gun.HipFov, gun.Kind == WeaponKind.Knife ? wrist : wrist with { X = gun.Muzzle.X, Y = gun.Muzzle.Y }, gun.Muzzle, idle);
+        return Of(Goals[StandIns.Of(gun.Kind)], gun.HipFov, gun.Kind == WeaponKind.Knife ? wrist : wrist with { X = gun.Muzzle.X, Y = gun.Muzzle.Y }, gun.Muzzle, idle);
     }
 
     /// <summary>palm: avucun içi, bombanın durduğu yer.</summary>

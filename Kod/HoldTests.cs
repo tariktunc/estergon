@@ -21,7 +21,12 @@ public partial class Tests
     {
         ["karabina"] = new(63f, 66f), ["makineli"] = new(64f, 64f), ["tufek"] = new(62f, 65f), ["agir"] = new(63f, 66f), ["keskin"] = new(61f, 65f),
         ["pompali"] = new(60f, 66f), ["tabanca"] = new(58f, 63f), ["bicak"] = new(58f, 61f), ["bomba"] = new(67f, 61f),
+        ["kaplan"] = new(62f, 65f), ["sahin"] = new(63f, 66f), ["baykus"] = new(63f, 66f), ["cakal"] = new(63f, 66f), ["turna"] = new(63f, 66f),
+        ["vasak"] = new(62f, 65f), ["lacin"] = new(63f, 66f), ["simsek"] = new(61f, 65f), ["yildirim"] = new(61f, 65f), ["akinci"] = new(62f, 65f),
+        ["sipahi"] = new(62f, 65f), ["kocbasi"] = new(60f, 66f), ["gurz"] = new(60f, 66f), ["topuz"] = new(60f, 66f), ["balyemez"] = new(63f, 66f),
         ["mehmetcik"] = new(62f, 65f), ["tufan"] = new(61f, 65f), ["tokmak"] = new(60f, 66f), ["balta"] = new(60f, 66f), ["sesper"] = new(60f, 66f),
+        ["tazi"] = new(63f, 66f), ["karakulak"] = new(63f, 66f), ["sahbaz"] = new(58f, 63f), ["balaban"] = new(58f, 63f), ["cavus"] = new(58f, 63f), ["kuzgun"] = new(58f, 63f),
+        ["demir"] = new(58f, 63f), ["altipatlar"] = new(58f, 63f), ["ari"] = new(64f, 64f), ["cevik"] = new(64f, 64f), ["golge"] = new(63f, 66f),
     };
 
     /// <summary>Bıçakların uçtan ağız boyu (metre, modelden ölçüldü). Kolun örttüğü bıçakta yalnız ağız sayılır, kabza zaten elin içindedir.</summary>
@@ -69,7 +74,7 @@ public partial class Tests
             up = (gun.Muzzle - gun.Wrist).Normalized();
             palm = up.Dot(gun.Muzzle) - Blades[gun.Name];
         }
-        if (gun is { Kind: WeaponKind.Pistol })
+        if (gun is not null && Arsenal.Of(gun.Kind).Class == GunClass.Pistol)
         {
             var trigger = player.View.FindChildren("tetik", "MeshInstance3D", true, false).Cast<MeshInstance3D>().First(p => p.IsVisibleInTree());
             body = (view * trigger.GetParent<Node3D>().GlobalTransform).AffineInverse();
@@ -270,7 +275,7 @@ public partial class Tests
         Vector3 rootAt = gun is null ? view * bomb!.GlobalTransform * bomb.Mesh.GetAabb().GetCenter() : view * body.GlobalTransform * (gun.Kind == WeaponKind.Knife ? gun.Wrist : gun.Wrist with { Y = gun.Muzzle.Y });
         (Vector2 tip, Vector2 root) = (On(tipAt), On(rootAt));
         GD.Print($"  {name,-9} uç {tip.X:0},{tip.Y:0} dip {root.X:0},{root.Y:0} sol el {Hand("L")} sağ el {Hand("R")} | eğim {Mathf.RadToDeg(Mathf.Atan2((root.Y - tip.Y) * 9f, (root.X - tip.X) * 16f)):0}°, üst sınır y {hip.Top:0} | alt kenar x {hip.Bottom.X:0}-{hip.Bottom.Y:0}, sağ kenar y {hip.Side.X:0}-{hip.Side.Y:0}, kollar x {hip.Sleeves.X:0}-{hip.Sleeves.Y:0} | alan %{hip.All:0.0} (silah {hip.Gun:0.0}), orta %{hip.Middle:0.0}, iç yüz %{hip.Hollow:0.00}, sağ kolun örttüğü silah %{hip.Cover:0} | bilek {-Bone("DEF-hand_R").Z * 100f:0} cm, en yakın {hip.Depth * 100f:0} cm | dirsek sağ {Bend(scene, "R"):0}°, sol {Bend(scene, "L"):0}°");
-        bool stocked = gun is { Kind: not (WeaponKind.Pistol or WeaponKind.Knife) };
+        bool stocked = gun is not null && Arsenal.Of(gun.Kind).Class is not (GunClass.Pistol or GunClass.Knife);
         float room = stocked ? 22f : 14f;
         Check(tip.DistanceTo(TipPlaces[gun is { Kind: WeaponKind.Knife } ? "bicak" : name]) <= 3f, $"{name}: ucu ekranda yerinde ({tip.X:0},{tip.Y:0})");
         Check(hip.Top >= 51f && hip.Middle < 0.5f && hip.All < room, $"{name}: ekranın ortası açık (üst sınır y {hip.Top:0}, alan %{hip.All:0.0})");

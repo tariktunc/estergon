@@ -201,6 +201,21 @@ MEHMETÇİK
   yürüme, koşma ve şarjör hareketleri yukarıdaki karabina ve hafif makineli
   kaynaklarından uyarlandı (CC BY 4.0).
 
+BALABAN, DEMİR ve ÇEVİK (oyunda daha açılmadı)
+  BALABAN: "Desert Eagle", ELIZION (Sketchfab)
+  https://sketchfab.com/3d-models/desert-eagle-cabde59f5cf24effaf80536e35d04e95
+  DEMİR: "CZ 75 Classic and Modern Editions", egorbelous (Sketchfab)
+  https://sketchfab.com/3d-models/cz-75-classic-and-modern-editions-60e9d1a73be84cdbb20a4f606aea3a67
+  ÇEVİK: "MP7A1", EmmyAngulo (Sketchfab)
+  https://sketchfab.com/3d-models/mp7a1-94b502464bda46c88ae9dcdcc7d3dcea
+  ÇEVİK'in nişangâhı: "Benelli M3 Tactical", Amapsis (Sketchfab)
+  https://sketchfab.com/3d-models/benelli-m3-tactical-1eaea0239fdf43ad92eb276fbf9c60dd
+  Lisans (hepsi): CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: modeller parçalara ayrıldı, ağlar sadeleştirildi, uzaktan
+  görülen hafif sürümleri üretildi, yazılar silindi, yeniden boyandı. Duruş,
+  yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
+  (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası

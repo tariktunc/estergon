@@ -123,7 +123,7 @@ public partial class Effects : Node3D
         if (shot.Shooter.IsLocal) Flat(bang, volume - 3f, pitch * (float)GD.RandRange(0.95, 1.05));
         else Voice(bang, muzzle, volume - 2f, 20f * gun.Carry, pitch, 160f * gun.Carry, volume - 3f, shot.Shooter.EyePosition);
 
-        if (shot.From.DistanceSquaredTo(GetViewport().GetCamera3D()?.GlobalPosition ?? shot.From) < 400f)
+        if (GunModel.Of(shot.Kind).ShellSize > 0f && shot.From.DistanceSquaredTo(GetViewport().GetCamera3D()?.GlobalPosition ?? shot.From) < 400f)
             _ejecting.Add((shot.Shooter, shot.Kind, GunModel.Of(shot.Kind).ShellDelay));
         Tracer(muzzle, shot.To);
         if (!shot.HitWorld) return;
