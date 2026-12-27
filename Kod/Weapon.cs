@@ -132,7 +132,7 @@ public static class Arsenal
     /// Modeli ve el duruşu hazır olan yeni silahlar. Buraya yazılan her yerde birden açılır: seçme ekranı, öneriler, botlar, varsayılan silah
     /// ve kayıtlı seçim. Yazılmayan oyuncuya görünmez; listesi daha uzun bir oyundan gelen konuğun elinde yine de çalışır (Loadout.Read).
     /// </summary>
-    private static readonly WeaponKind[] Ready = [];
+    private static readonly WeaponKind[] Ready = [WeaponKind.Mehmetcik];
 
     /// <summary>Denemelerde `--acik`: ısmarlanan bütün modeller gelmiş gibi, yalnız sonraya kalanlar (KAPLAN, TOPUZ, KERKENEZ ve sonrası) gizlidir.</summary>
     public static readonly bool Preview = OS.GetCmdlineUserArgs() is var args && args.Contains("--acik") && args.Any(a => a.StartsWith("--test"));

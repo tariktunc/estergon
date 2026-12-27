@@ -6,7 +6,7 @@ namespace Estergon;
 
 /// <summary>
 /// Bir silahın görünüşü: dosyası, önemli noktaları ve elde duruşu. Hareketleri dosyadaki adlı kayıtlardır (GunRig oynatır).
-/// Ölçüler metre, silahın gövdesinin uzayındadır: sağ +X, yukarı +Y, ileri -Z. Dosyaları Kaynak/silahlar.py ve agir.py üretir.
+/// Ölçüler metre, silahın gövdesinin uzayındadır: sağ +X, yukarı +Y, ileri -Z. Dosyaları Kaynak/silahlar.py, agir.py ve silah/uret.py üretir.
 /// </summary>
 public sealed class GunModel
 {
@@ -18,6 +18,8 @@ public sealed class GunModel
     /// zaman, arka planda yüklenir.
     /// </summary>
     public bool Light { get; init; }
+    /// <summary>Boru biçimli nişangâhın arka camı: gövde uzayındaki ortası ve yarıçapı (w). İçinden bakınca karşısı görünür.</summary>
+    public Vector4? Tube { get; init; }
 
     public required Vector3 Muzzle { get; init; }
     public required Vector3 Port { get; init; }
@@ -35,16 +37,17 @@ public sealed class GunModel
     /// <summary>Geri tepmenin eldeki silahı itişi; alevin ve kovanın büyüklüğü.</summary>
     public required float Kick { get; init; }
     public float FlashSize { get; init; } = 1f;
-    public float ShellSize { get; init; } = 1f;
+    public float ShellSize { get; init; } = 1f; // 0: atışta kovan fırlamaz (namlusu kırılan çifte)
 
     /// <summary>Diğer askerlerin elindeki kopyada gövde bu kadar geridedir; Hold'un noktaları o kopyanın uzayındadır.</summary>
-    private static readonly Vector3 Seat = new(0f, 0f, 0.0753f);
+    public static readonly Vector3 Seat = new(0f, 0f, 0.0753f);
     public required GunHold Hold { get; init; }
     /// <summary>Kabzayı tutan elin bileği.</summary>
     public Vector3 Wrist => Hold.Right.Wrist - Seat;
 
-    public static readonly GunModel[] All =
-    [
+    /// <summary>WeaponKind sırasıyla. Kendi modeli pakette olan silahta o, olmayanda StandIns'in ödünç verdiği durur.</summary>
+    public static readonly GunModel[] All = [.. new[]
+    {
         new GunModel
         {
             Kind = WeaponKind.Carbine, Name = "karabina",
@@ -106,13 +109,12 @@ public sealed class GunModel
                 Magazine = GunHold.Hand(new(-0.200f, 0.100f, 0.000f), new(0.30f, 0.80f, -0.50f), new(1f, 0f, 0f), left: true),
             },
         },
-        .. HeavyModels.All,
-    ];
+    }.Concat(HeavyModels.All).Concat(ArmoryModels.All.Concat(NativeModels.All).Where(gun => ResourceLoader.Exists($"{Folder}{gun.Name}.glb"))).GroupBy(gun => gun.Kind).Select(same => same.Last()).OrderBy(gun => gun.Kind)];
 
     public static GunModel Of(WeaponKind kind) => All[(int)Arsenal.Of(kind).Kind];
 
     private const string Folder = "res://Varliklar/silah/";
-    private const string Sleeve = "kol_kumas", Glove = "kol_eldiven", Lens = "cam", Glass = "mercek", Far = "_uzak";
+    private const string Sleeve = "kol_kumas", Glove = "kol_eldiven", Lens = "cam", TubeLens = "cam_boru", Glass = "mercek", Far = "_uzak";
 
     /// <summary>Tek yüzeyli bir modelin dosyaları: ağı ve üç dokusu.</summary>
     private static string[] FilesOf(string name) => [$"{Folder}{name}.glb", $"{Folder}{name}_renk.jpg", $"{Folder}{name}_normal.jpg", $"{Folder}{name}_arm.jpg"];
@@ -158,9 +160,9 @@ public sealed class GunModel
     public void Release()
     {
         if (!Light || !Held.Remove(Name, out Material? made)) return;
-        var look = (StandardMaterial3D)made;
-        Texture2D[] images = [look.AlbedoTexture, look.NormalTexture, look.RoughnessTexture];
-        look.Dispose();
+        Texture2D[] images = made is StandardMaterial3D look ? [look.AlbedoTexture, look.NormalTexture, look.RoughnessTexture]
+            : [.. new[] { "color_map", "normal_map", "pack_map" }.Select(map => ((ShaderMaterial)made).GetShaderParameter(map).As<Texture2D>())];
+        made.Dispose();
         foreach (Texture2D image in images) image.Dispose(); // C# sarmalayıcısı toplanana kadar bellekte kalmasın.
     }
 
@@ -300,8 +302,26 @@ public sealed class GunModel
     {
         string look = surface is not (Sleeve or Glove) ? "" : team == Team.Blue ? "_mavi" : "_kirmizi", key = surface + look;
         if (Held.TryGetValue(key, out Material? made)) return made;
-        return Held[key] = surface == Lens ? new ShaderMaterial { Shader = new Shader { Code = LensCode } }
-            : Near(Build(surface, look));
+        if (surface is Lens or TubeLens) return Held[key] = LensOf(surface == TubeLens);
+        StandardMaterial3D plain = Build(surface, look);
+        return Held[key] = System.Array.Find(All, gun => gun.Name == surface)?.Tube is { } tube ? Hollow(plain, tube) : Near(plain);
+    }
+
+    /// <summary>Aynı görünüş, ama dürbün borusunun camından bakınca arkada kalan yerleri çizilmez.</summary>
+    private static ShaderMaterial Hollow(StandardMaterial3D plain, Vector4 tube)
+    {
+        var open = new ShaderMaterial { Shader = new Shader { Code = TubeCode } };
+        foreach ((string name, Variant value) in new (string, Variant)[] { ("color_map", plain.AlbedoTexture), ("normal_map", plain.NormalTexture), ("pack_map", plain.RoughnessTexture), ("tube", tube), ("fov", _fov) })
+            open.SetShaderParameter(name, value);
+        return open;
+    }
+
+    private static ShaderMaterial LensOf(bool tube)
+    {
+        var lens = new ShaderMaterial { Shader = new Shader { Code = LensCode } };
+        lens.SetShaderParameter("tube", tube ? 1f : 0f);
+        lens.SetShaderParameter("fov", _fov);
+        return lens;
     }
 
     /// <summary>Yüzeyin adıyla başlayan dokulardan malzeme.</summary>
@@ -353,10 +373,9 @@ public sealed class GunModel
         }
     }
 
-    // Kırmızı nokta cama çizilmiş gibi değil, gerçek nişangâhtaki gibi sonsuzda durur: silah sallansa da namlunun baktığı yeri gösterir.
-    private const string LensCode = """
-        shader_type spatial;
-        render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+    // Eldeki silahın kendi görüş açısı; spot ve eye: yüzeyin ve gözün parça uzayındaki yeri.
+    private const string HeldCode = """
+
         uniform float fov = 50.0;
         varying vec3 spot;
         varying vec3 eye;
@@ -369,6 +388,37 @@ public sealed class GunModel
             spot = VERTEX;
             eye = (inverse(MODEL_MATRIX) * vec4(INV_VIEW_MATRIX[3].xyz, 1.0)).xyz;
         }
+        """;
+
+    private const string TubeCode = """
+        shader_type spatial;
+        uniform sampler2D color_map : source_color, filter_linear_mipmap_anisotropic;
+        uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic;
+        uniform sampler2D pack_map : filter_linear_mipmap_anisotropic;
+        uniform vec4 tube;
+        """ + HeldCode + """
+
+        void fragment() {
+            vec3 ray = spot - eye;
+            float share = (tube.z - eye.z) / ray.z;
+            if (share > 0.0 && share < 1.0 && distance(eye.xy + ray.xy * share, tube.xy) < tube.w) discard;
+            vec3 pack = texture(pack_map, UV).rgb;
+            ALBEDO = texture(color_map, UV).rgb;
+            NORMAL_MAP = texture(normal_map, UV).rgb;
+            AO = pack.r;
+            ROUGHNESS = pack.g;
+            METALLIC = pack.b;
+        }
+        """;
+
+    // Kırmızı nokta cama çizilmiş gibi değil, gerçek nişangâhtaki gibi sonsuzda durur: silah sallansa da namlunun baktığı yeri gösterir.
+    // Boru biçimli dürbünün (tube) içi boştur: arkadan düz bakınca saydam, yandan bakınca koyu camdır.
+    private const string LensCode = """
+        shader_type spatial;
+        render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+        uniform float tube = 0.0;
+        """ + HeldCode + """
+
         void fragment() {
             vec3 ray = spot - eye;
             float r = length(ray.xy / ray.z);
@@ -376,8 +426,9 @@ public sealed class GunModel
             float dot_mark = 1.0 - smoothstep(0.0015 - w, 0.0015 + w, r);
             float ring = 1.0 - smoothstep(0.0007 - w, 0.0007 + w, abs(r - 0.0110));
             float mark = clamp(max(dot_mark, ring), 0.0, 1.0);
-            ALBEDO = mix(vec3(0.05, 0.09, 0.11), vec3(3.2, 0.16, 0.07), mark);
-            ALPHA = max(mark, 0.05);
+            float side = tube * smoothstep(0.16, 0.45, r);
+            ALBEDO = mix(mix(vec3(0.05, 0.09, 0.11), vec3(0.008, 0.011, 0.016), side), vec3(3.2, 0.16, 0.07), mark);
+            ALPHA = max(mark, mix(0.05, 1.0, side));
         }
         """;
 }
