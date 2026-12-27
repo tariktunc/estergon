@@ -227,7 +227,6 @@ public partial class BotController
             Vector3 ahead = new Basis(Vector3.Up, _yaw) * new Vector3(cmd.Move.X, 0f, cmd.Move.Y).Normalized();
             if (!bombs.Burning(here + ahead * 1.2f, 0.75f) && !bombs.Burning(here + ahead * 0.6f, 0.75f)) return;
             cmd.Move = Vector2.Zero;
-            cmd.Sprint = false;
             (_stuckTimer, _stuckFrom) = (0f, here); // Bekliyor, takılmış değil.
         }
     }

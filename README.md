@@ -44,7 +44,7 @@ Boş yerleri botlar doldurur: kolay, orta ya da çetin.
 | Tuş | İş |
 |---|---|
 | W A S D | Yürü |
-| Shift / Boşluk | Koş / zıpla |
+| Shift / Boşluk | Sessiz ilerle / zıpla |
 | Ctrl / C | Eğil / kay |
 | Sol tık / sağ tık / R | Ateş / nişan / şarjör |
 | 1 / 2 / 3 | Ana silah / tabanca / bıçak |

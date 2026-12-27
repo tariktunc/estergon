@@ -20,7 +20,7 @@
    Oyun, kısayolları, ayarların ve kayıtların birlikte silinir.
 
 TUŞLAR
-WASD: yürü   Shift: koş   Boşluk: zıpla   Ctrl: eğil   C: kay
+WASD: yürü   Shift: sessiz ilerle   Boşluk: zıpla   Ctrl: eğil   C: kay
 Sol tık: ateş   Sağ tık: nişan   R: şarjör   E: yerden silah al   M: harita   L: takım değiştir   Tab: skor tablosu   Esc: menü
 1: ana silah   2: ATMACA (tabanca)   3: bıçak   4: bomba   Q: önceki silah   Tekerlek: sıradaki silah
 4: bombayı eline al, yeniden 4: sıradaki bomba, sol tık: at   G: seçili bombayı hızlı at

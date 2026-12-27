@@ -19,25 +19,25 @@ public partial class Tests
 
     private static readonly (string Name, WeaponKind Kind, Act[] Acts)[] Films =
     [
-        ("kosu", WeaponKind.Carbine, [new(0.5f, default), new(1.5f, new() { Move = new(0f, -1f) }), new(1.8f, new() { Move = new(0f, -1f), Sprint = true }), new(0.7f, default)]),
+        ("kosu", WeaponKind.Carbine, [new(0.5f, default), new(1.5f, new() { Move = new(0f, -1f), Silent = true }), new(1.8f, new() { Move = new(0f, -1f) }), new(0.7f, default)]),
         ("yan", WeaponKind.Carbine, [new(0.4f, Aiming), new(1.5f, Aiming with { Move = new(1f, 0f) }), new(1.5f, Aiming with { Move = new(-1f, 0f) }), new(1.2f, Aiming with { Move = new(0f, 1f) }), new(0.4f, Aiming)]),
         ("capraz", WeaponKind.Carbine, [new(1.0f, Aiming with { Move = new(0.7f, -0.7f) }), new(1.0f, new() { Move = new(-0.7f, -0.7f) }), new(1.0f, new() { Move = new(0.7f, 0.7f) })]),
         ("zipla", WeaponKind.Carbine, [new(0.8f, new() { Move = new(0f, -1f) }), new(0.05f, new() { Move = new(0f, -1f), Jump = true }), new(1.5f, new() { Move = new(0f, -1f) }), new(0.4f, default), new(0.05f, new() { Jump = true }), new(1.4f, default)]),
         ("comel", WeaponKind.Carbine, [new(0.4f, Aiming), new(0.9f, Aiming with { Crouch = true }), new(1.5f, new() { Crouch = true, Move = new(0f, -1f) }), new(1.2f, new() { Crouch = true, Move = new(1f, 0f) }), new(0.8f, default)]),
-        ("kayma", WeaponKind.Carbine, [new(0.8f, new() { Move = new(0f, -1f), Sprint = true }), new(0.05f, new() { Move = new(0f, -1f), Sprint = true, Slide = true }), new(1.6f, new() { Move = new(0f, -1f) }), new(0.5f, default)]),
+        ("kayma", WeaponKind.Carbine, [new(0.8f, new() { Move = new(0f, -1f) }), new(0.05f, new() { Move = new(0f, -1f), Slide = true }), new(1.6f, new() { Move = new(0f, -1f) }), new(0.5f, default)]),
         ("ates", WeaponKind.Carbine, [new(0.4f, Aiming), new(0.6f, Aiming with { Fire = true }), new(0.3f, Aiming), new(0.05f, new() { Reload = true }), new(2.9f, default)]),
         ("vurul", WeaponKind.Carbine, [new(0.4f, Aiming), new(0.9f, Aiming, "vur"), new(0.9f, Aiming, "vur")]),
         ("don", WeaponKind.Carbine, [new(0.4f, default), new(1.0f, new() { Yaw = 1.6f }), new(0.8f, new() { Yaw = 1.6f, Pitch = 0.8f }), new(0.8f, new() { Yaw = 1.6f, Pitch = -0.8f })]),
         ("olum1", WeaponKind.Carbine, [new(0.4f, Aiming), new(3.0f, default, "onden")]),
         ("olum2", WeaponKind.Carbine, [new(0.7f, new() { Move = new(0f, -1f) }), new(3.0f, default, "arkadan")]),
         ("olum3", WeaponKind.Carbine, [new(0.4f, Aiming), new(3.0f, default, "yandan")]),
-        ("taramali", WeaponKind.Smg, [new(0.6f, default), new(0.8f, Aiming), new(0.8f, new() { Move = new(0f, -1f), Sprint = true }), new(0.05f, new() { Reload = true }), new(3.2f, default)]),
-        ("nisanci", WeaponKind.Sniper, [new(0.6f, default), new(0.8f, Aiming), new(0.8f, new() { Move = new(0f, -1f), Sprint = true }), new(0.05f, new() { Reload = true }), new(3.2f, default)]),
-        ("tufek", WeaponKind.Rifle, [new(0.6f, default), new(0.6f, Aiming), new(0.05f, new() { Fire = true }), new(0.5f, Aiming), new(0.8f, new() { Move = new(0f, -1f), Sprint = true }), new(0.05f, new() { Reload = true }), new(2.2f, default)]),
-        ("pompali", WeaponKind.Shotgun, [new(0.6f, default), new(0.6f, Aiming), new(0.05f, new() { Fire = true }), new(0.5f, Aiming), new(0.8f, new() { Move = new(0f, -1f), Sprint = true }), new(0.05f, new() { Reload = true }), new(2.2f, default)]),
-        ("agir", WeaponKind.Lmg, [new(0.6f, default), new(0.6f, Aiming), new(0.05f, new() { Fire = true }), new(0.5f, Aiming), new(0.8f, new() { Move = new(0f, -1f), Sprint = true }), new(0.05f, new() { Reload = true }), new(2.2f, default)]),
-        ("tabanca", WeaponKind.Pistol, [new(0.6f, default), new(0.6f, Aiming), new(0.05f, new() { Fire = true }), new(0.5f, Aiming), new(0.8f, new() { Move = new(0f, -1f), Sprint = true }), new(0.05f, new() { Reload = true }), new(2.2f, default)]),
-        ("bicak", WeaponKind.Knife, [new(0.6f, default), new(0.6f, Aiming), new(0.05f, new() { Fire = true }), new(0.5f, Aiming), new(0.8f, new() { Move = new(0f, -1f), Sprint = true }), new(0.05f, new() { Reload = true }), new(2.2f, default)]),
+        ("taramali", WeaponKind.Smg, [new(0.6f, default), new(0.8f, Aiming), new(0.8f, new() { Move = new(0f, -1f) }), new(0.05f, new() { Reload = true }), new(3.2f, default)]),
+        ("nisanci", WeaponKind.Sniper, [new(0.6f, default), new(0.8f, Aiming), new(0.8f, new() { Move = new(0f, -1f) }), new(0.05f, new() { Reload = true }), new(3.2f, default)]),
+        ("tufek", WeaponKind.Rifle, [new(0.6f, default), new(0.6f, Aiming), new(0.05f, new() { Fire = true }), new(0.5f, Aiming), new(0.8f, new() { Move = new(0f, -1f) }), new(0.05f, new() { Reload = true }), new(2.2f, default)]),
+        ("pompali", WeaponKind.Shotgun, [new(0.6f, default), new(0.6f, Aiming), new(0.05f, new() { Fire = true }), new(0.5f, Aiming), new(0.8f, new() { Move = new(0f, -1f) }), new(0.05f, new() { Reload = true }), new(2.2f, default)]),
+        ("agir", WeaponKind.Lmg, [new(0.6f, default), new(0.6f, Aiming), new(0.05f, new() { Fire = true }), new(0.5f, Aiming), new(0.8f, new() { Move = new(0f, -1f) }), new(0.05f, new() { Reload = true }), new(2.2f, default)]),
+        ("tabanca", WeaponKind.Pistol, [new(0.6f, default), new(0.6f, Aiming), new(0.05f, new() { Fire = true }), new(0.5f, Aiming), new(0.8f, new() { Move = new(0f, -1f) }), new(0.05f, new() { Reload = true }), new(2.2f, default)]),
+        ("bicak", WeaponKind.Knife, [new(0.6f, default), new(0.6f, Aiming), new(0.05f, new() { Fire = true }), new(0.5f, Aiming), new(0.8f, new() { Move = new(0f, -1f) }), new(0.05f, new() { Reload = true }), new(2.2f, default)]),
     ];
 
     private async Task Film()

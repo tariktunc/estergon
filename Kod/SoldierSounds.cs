@@ -144,18 +144,19 @@ public partial class Effects
 
     /// <summary>
     /// Asker bir adım attı. Kendi adımın atışından en az 20 dB kısık, arka planda kalır; rakibinki yakında kulağı doldurmaz, uzaktan yönü seçilir.
-    /// Eğilenin adımını yalnız kendisi, çok hafif duyar.
+    /// Eğilenin ve sessiz ilerleyenin adımını yalnız kendisi, çok hafif duyar.
     /// </summary>
     public void Footstep(Soldier soldier)
     {
-        if (soldier.Crouching && !soldier.IsLocal) return;
+        bool hushed = soldier.Crouching || soldier.Silent;
+        if (hushed && !soldier.IsLocal) return;
         Heard was = HeardOf(soldier);
         if (was.SinceLanding < 0.15f) return; // İniş sesi adımı da içerir.
         AudioStream[] takes = Sounds.Steps[(int)Under(soldier)];
         was.Take = (was.Take + GD.RandRange(1, takes.Length - 1)) % takes.Length; // Aynı kayıt art arda çalmaz.
         bool slow = soldier.HorizontalSpeed < Soldier.RunSpeed * 0.75f;
         (float own, float volume, float unit, float reach) =
-            soldier.Crouching ? (-29f, 0f, 0f, 0f) : soldier.Sprinting ? (-18.5f, -5f, 14f, 55f) : slow ? (-24.5f, -12f, 10f, 24f) : (-21.5f, -8f, 12f, 38f);
+            hushed ? (-29f, 0f, 0f, 0f) : slow ? (-24.5f, -12f, 10f, 24f) : (-18.5f, -5f, 14f, 55f);
         From(soldier, takes[was.Take], own, volume, unit, reach);
     }
 

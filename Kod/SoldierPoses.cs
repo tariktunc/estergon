@@ -144,14 +144,14 @@ public partial class SoldierModel
         _square = Rig.Shortest(top.Normalized(), Vector3.Up).GetRotationQuaternion();
     }
 
-    /// <summary>Göğsün öne eğimi (radyan): hazırda 3, nişanda 5, yürürken 7, koşarken 15 derece.</summary>
+    /// <summary>Göğsün öne eğimi (radyan): hazırda 3, nişanda 5, giderken 7 derece.</summary>
     private float Lean
     {
         get
         {
             float going = Mathf.SmoothStep(0.2f, 1.2f, _speed), ahead = _speed > 0.05f ? 0.5f + 0.5f * _pace.Y / _speed : 0.5f; // Geri giderken gövde yatmaz
             float up = Mathf.Lerp(0.05f, 0.08f, _aim) + going * ahead * Mathf.Lerp(0.07f, 0.03f, _aim);
-            return LeanOf(Mathf.Lerp(Mathf.Lerp(up, 0.13f + going * (0.05f + 0.06f * ahead), _crouch), 0.26f, _sprint));
+            return LeanOf(Mathf.Lerp(up, 0.13f + going * (0.05f + 0.06f * ahead), _crouch));
         }
     }
 
@@ -171,8 +171,8 @@ public partial class SoldierModel
         return new Transform3D(turned, at - turned * joints);
     }
 
-    /// <summary>Kalçanın yüksekliği: adımın iniş çıkışı yarıya iner, baş yürürken sallanmaz. Eğilince diz yere yaklaşır; kalça hiç inip çıkmaz ki diz batmasın.</summary>
-    private float Steady(float height) => Mathf.Lerp(_pose.Level, height, Mathf.Lerp(0.5f, 0.75f, _sprint) * (1f - _crouch)) - 0.044f * _crouch * (1f - _slide);
+    /// <summary>Kalçanın yüksekliği: adımın iniş çıkışı yarıya, tam hızda beşte bire iner; baş giderken sallanmaz. Eğilince diz yere yaklaşır; kalça hiç inip çıkmaz ki diz batmasın.</summary>
+    private float Steady(float height) => Mathf.Lerp(_pose.Level, height, Mathf.Lerp(0.5f, 0.2f, Mathf.SmoothStep(2.8f, 3.8f, _speed)) * (1f - _crouch)) - 0.044f * _crouch * (1f - _slide);
 
     /// <summary>Eğilen kaydın gövdesi öne yatıktı; dikleşince ağırlığı geride kalır, asker bu kadar öne alınır.</summary>
     private Vector3 Ahead => new(0f, 0f, 0.075f * _crouch * (1f - _slide));

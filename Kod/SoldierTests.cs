@@ -22,8 +22,11 @@ public partial class Tests
         ("yan", new SoldierCommand { Move = new Vector2(1f, 0f), Aim = true }, 0.5f, 1.0f),
         ("yansol", new SoldierCommand { Move = new Vector2(-1f, 0f), Aim = true }, 0.5f, 1.0f),
         ("geri", new SoldierCommand { Move = new Vector2(0f, 1f), Aim = true }, 0.5f, 1.0f),
-        ("depar", new SoldierCommand { Move = new Vector2(0f, -1f) }, 0.55f, 1.0f),
-        ("kosu", new SoldierCommand { Move = new Vector2(0f, -1f), Sprint = true }, 0.55f, 1.0f),
+        ("sessiz", new SoldierCommand { Move = new Vector2(0f, -1f), Silent = true }, 0.55f, 1.0f),
+        ("kosu", new SoldierCommand { Move = new Vector2(0f, -1f) }, 0.55f, 1.0f),
+        ("kosuyan", new SoldierCommand { Move = new Vector2(1f, 0f) }, 0.4f, 1.0f),
+        ("kosucapraz", new SoldierCommand { Move = new Vector2(0.7f, -0.7f) }, 0.4f, 1.0f),
+        ("kosugeri", new SoldierCommand { Move = new Vector2(0f, 1f) }, 0.4f, 1.0f),
         ("egil", new SoldierCommand { Aim = true, Crouch = true }, 0.8f, 0.7f),
         ("egilyuru", new SoldierCommand { Move = new Vector2(0f, -1f), Crouch = true }, 0.8f, 0.7f),
         ("egilyan", new SoldierCommand { Move = new Vector2(1f, 0f), Crouch = true }, 0.8f, 0.7f),
@@ -111,14 +114,18 @@ public partial class Tests
         return ([match.Soldiers.First(s => s.Team == Team.Blue && !s.IsLocal), match.Soldiers.First(s => s.Team == Team.Red)], camera);
     }
 
-    /// <summary>Askerlere duruşu verir, süresini bekler ve zamanı durdurur.</summary>
-    private async Task Strike(Soldier[] row, WeaponKind kind, string name, SoldierCommand cmd, float wait)
+    /// <summary>Bu komutla gidilen hız (m/sn).</summary>
+    private static float Pace(SoldierCommand cmd) => cmd.Crouch ? Soldier.CrouchSpeed : cmd.Aim ? Soldier.AimSpeed : cmd.Silent ? Soldier.SilentSpeed : Soldier.RunSpeed;
+
+    /// <summary>Askerlere duruşu verir, süresini bekler (giden asker o anda sahnenin ortasındadır) ve zamanı durdurur. street: asker öyle döner ki hangi yöne giderse gitsin sokak boyunca ilerler, duvara çarpmaz.</summary>
+    private async Task Strike(Soldier[] row, WeaponKind kind, string name, SoldierCommand cmd, float wait, bool street = false)
     {
+        float yaw = street && cmd.Move != Vector2.Zero ? East + Mathf.Atan2(cmd.Move.X, -cmd.Move.Y) : East;
         for (int i = 0; i < row.Length; i++)
         {
             row[i].Weapon.Equip(kind);
-            row[i].Spawn((Place.Stage + new Vector3(0f, 0f, i * 1.1f)) - Basis.FromEuler(new Vector3(0f, East, 0f)) * new Vector3(cmd.Move.X, 0f, cmd.Move.Y) * (cmd.Move == Vector2.Zero ? 0f : 2f), East);
-            row[i].Cmd = cmd with { Yaw = East, Fire = cmd.Reload };
+            row[i].Spawn((Place.Stage + new Vector3(0f, 0f, i * 1.1f)) - Basis.FromEuler(new Vector3(0f, yaw, 0f)) * new Vector3(cmd.Move.X, 0f, cmd.Move.Y) * (cmd.Move == Vector2.Zero ? 0f : Pace(cmd) * wait), yaw);
+            row[i].Cmd = cmd with { Yaw = yaw, Fire = cmd.Reload };
         }
         if (cmd.Reload)
         {
@@ -196,7 +203,7 @@ public partial class Tests
         (Soldier[] pair, Camera3D _) = await Parade(2);
         foreach ((string name, SoldierCommand cmd, float _, float _) in Poses.Where(p => p.Cmd.Move != Vector2.Zero))
         {
-            await Strike(pair, WeaponKind.Carbine, name, cmd, 0.3f);
+            await Strike(pair, WeaponKind.Carbine, name, cmd, 0.3f, street: true);
             Engine.TimeScale = 1;
             Skeleton3D skeleton = pair[0].Model.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>().First();
             int[] toes = [skeleton.FindBone("Bip01 L Toe0"), skeleton.FindBone("Bip01 R Toe0")];

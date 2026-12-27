@@ -9,7 +9,7 @@ namespace Estergon;
 public struct SoldierState
 {
     public const int Size = 15; // Write ile yazılan bayt sayısı
-    public const byte CrouchBit = 1, SprintBit = 2, AimBit = 4, ReloadBit = 8, GroundBit = 16;
+    public const byte CrouchBit = 1, SilentBit = 2, AimBit = 4, ReloadBit = 8, GroundBit = 16;
     private const float PositionScale = 256f; // 4 mm hassasiyet, ±128 m
 
     public Vector3 Position;
