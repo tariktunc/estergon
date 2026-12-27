@@ -36,7 +36,7 @@ public partial class ViewModel : Node3D
     private float _kick, _kickVelocity, _roll, _flashLeft, _bob;
     /// <summary>Hareketlerin karışımdaki payı ve kayıtlarındaki yeri (saniye).</summary>
     private float _walk, _sprint, _reload, _breath, _stride, _draw = 10f, _sinceShot = 10f, _reloadAt;
-    private bool _back; // Bıçak bir sağdan, bir soldan savrulur.
+    private bool _back, _landed; // Bıçak bir sağdan, bir soldan savrulur; son savuruş bir şeye değdi mi?
     private Vector2 _sway;
     private float _lastYaw, _lastPitch;
 
@@ -168,11 +168,13 @@ public partial class ViewModel : Node3D
         _lastYaw = _soldier.Cmd.Yaw;
     }
 
-    public void Kick()
+    /// <summary>landed: vuruş bir askere ya da duvara değdi.</summary>
+    public void Kick(bool landed)
     {
         _draw = 10f;
         _sinceShot = 0f;
         _back = !_back;
+        _landed = landed;
         if (_gun.Model.Kind == WeaponKind.Knife) return;
         _kickVelocity += _gun.Model.Kick;
         _roll = (float)GD.RandRange(-0.022, 0.022);
@@ -274,7 +276,12 @@ public partial class ViewModel : Node3D
         else if (drawing) rig.Mix("Draw", _draw);
         else if (weapon.Spec.Melee)
         {
-            if (_sinceShot < KnifeSwing.Time) swing = KnifeSwing.At(_sinceShot / KnifeSwing.Time, _back, _gun.Hip * rig.Body.Transform * _gun.Model.Wrist);
+            if (_gun.Model.Name == Slap.Name)
+            {
+                if (_sinceShot < Slap.Time) swing = Slap.At(_sinceShot / Slap.Time, _soldier.Model.FromRight, _landed, _gun.Hip * rig.Body.Transform * _gun.Model.Wrist);
+                rig.Mix("Fire", 0f, Slap.Flat(_sinceShot / Slap.Time), body: false);
+            }
+            else if (_sinceShot < KnifeSwing.Time) swing = KnifeSwing.At(_sinceShot / KnifeSwing.Time, _back, _gun.Hip * rig.Body.Transform * _gun.Model.Wrist);
             free = 0.4f * Mathf.SmoothStep(0f, 1f, _sprint); // Koşarken bütünüyle ekrandan çıkmasın.
         }
         else if (_sinceShot < rig.Length("Fire")) rig.Shake("Fire", _sinceShot, 1f - 0.65f * aim);

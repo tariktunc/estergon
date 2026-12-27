@@ -502,7 +502,7 @@ public partial class KillFeed : VBoxContainer
         row.Bomb.Kind = info.Cause == DamageCause.Fire ? GrenadeKind.Fire : GrenadeKind.Frag;
         row.Plus.Visible = row.Helper.Visible = row.HelperBot.Visible = false;
         row.Dead = info.Victim;
-        row.Gun.Kind = info.Kind;
+        row.Gun.Show(info.Kind, Slap.Did(info.Attacker, info.Kind) ? (byte)KnifeLook.Tokat : (byte)0);
         row.Head.Visible = info.Headshot && !own;
         row.Fell.Visible = alone;
         row.Mine = info.Attacker.IsLocal || info.Victim.IsLocal;

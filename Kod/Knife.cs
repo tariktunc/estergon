@@ -3,7 +3,7 @@ using Godot;
 
 namespace Estergon;
 
-/// <summary>Herkesin yanında taşıdığı bıçak: yakındaki rakibe savrulur, arkadan tek vuruşta öldürür.</summary>
+/// <summary>Herkesin yanında taşıdığı bıçak: yakındaki rakibe savrulur, arkadan tek vuruşta öldürür. Bıçağın yerine seçilen tokat (Slap) aynı menzille ve hızla, her yandan öldürür.</summary>
 public static class Knife
 {
     /// <summary>Gözden başlayan menzil (metre).</summary>
@@ -31,6 +31,9 @@ public static class Knife
         var facing = new Vector2(-Mathf.Sin(victim.Cmd.Yaw), -Mathf.Cos(victim.Cmd.Yaw));
         return Mathf.Abs(facing.AngleTo(way)) < Mathf.DegToRad((BackArc + slack) * 0.5f);
     }
+
+    /// <summary>Tek vuruşta öldüren isabet: tokatta hepsi, bıçakta arkadan gelen.</summary>
+    public static bool Deadly(Soldier shooter, Vector3 from, Soldier victim, float slack = 0f) => shooter.Slaps || Behind(from, victim, slack);
 
     /// <summary>Oda sahibinin menzil denetimi; ateşli silahlarda uzaklığa bakılmaz.</summary>
     public static bool Reaches(WeaponSpec gun, Vector3 from, Vector3 to) => !gun.Melee || from.DistanceTo(to) < Reach + LagReach;
@@ -60,7 +63,7 @@ public partial class Soldier
             normal = hit.Count > 0 ? hit["normal"].AsVector3() : Vector3.Up;
             wall = hit.Count > 0 && found is null;
         }
-        _match.ReportShot(new ShotInfo(this, from, to, normal, victim, wall, WeaponKind.Knife), victim is not null && Knife.Behind(from, victim));
+        _match.ReportShot(new ShotInfo(this, from, to, normal, victim, wall, WeaponKind.Knife), victim is not null && Knife.Deadly(this, from, victim));
     }
 }
 
@@ -72,6 +75,7 @@ public partial class SoldierModel
     /// <summary>Öbür askerlerin savuruşu: bıçak öne yatar, sağ yukarıdan sola yay çizer. Sol el yerinde kalır.</summary>
     private Transform3D Slash()
     {
+        if (_model.Name == Slap.Name) return Slap.Reach(_slash / Slap.Time, FromRight);
         float t = _slash / SlashTime;
         if (t >= 1f) return Transform3D.Identity;
         float reach = Mathf.Sin(t * Mathf.Pi), sweep = Mathf.SmoothStep(0f, 0.55f, t) * (1f - Mathf.SmoothStep(0.65f, 1f, t));
@@ -106,10 +110,20 @@ public partial class Effects
     private void Slash(ShotInfo shot)
     {
         shot.Shooter.Model.Fire();
+        if (shot.Shooter.Slaps)
+        {
+            Swat(shot);
+            return;
+        }
         if (shot.Shooter.IsLocal) Flat(Sounds.KnifeSwing, -8f, (float)GD.RandRange(0.94, 1.06));
         else Voice(Sounds.KnifeSwing, shot.From, -4f, 2.5f);
         if (!shot.HitWorld) return;
         Voice(Sounds.KnifeWall, shot.To, -5f, 3f);
+        Dust(shot);
+    }
+
+    private void Dust(ShotInfo shot)
+    {
         CpuParticles3D dust = _dust[_dustIndex = (_dustIndex + 1) % DustCount];
         dust.GlobalPosition = shot.To + shot.Normal * 0.03f;
         dust.Direction = shot.Normal;
@@ -119,6 +133,8 @@ public partial class Effects
     /// <summary>Bıçağın ete saplanması; vurulan yerden duyulur.</summary>
     private void Cut(DamageInfo info)
     {
-        if (info.Kind == WeaponKind.Knife && info.Cause == DamageCause.Weapon && !(info.Attacker.IsLocal && info.Echo)) Voice(Sounds.KnifeHit, info.Victim.ChestPosition, -2f, 3f);
+        if (info.Kind != WeaponKind.Knife || info.Cause != DamageCause.Weapon || info.Attacker.IsLocal && info.Echo) return;
+        if (info.Attacker.Slaps) Voice(Sounds.SlapHit, info.Victim.ChestPosition, 2f, 7f, top: 1f); // Şaklaması bıçaktan çok uzağa gider.
+        else Voice(Sounds.KnifeHit, info.Victim.ChestPosition, -2f, 3f);
     }
 }

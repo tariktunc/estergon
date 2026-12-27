@@ -1,4 +1,4 @@
-"""Bıçakların ve bombaların yandan siluetlerini modellerden çıkarır, Kod/KnifeShapes.cs dosyasını yazar.
+"""Bıçakların ve bombaların yandan, tokadın elinin sırtından siluetini modellerden çıkarır, Kod/KnifeShapes.cs dosyasını yazar.
 
     python -I Kaynak/bicak/golge.py
 """
@@ -9,15 +9,18 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tokat
 from glb import Reader, pose, turn
 from uret import HEART, MODELS, OUT, ROOT, TILT
 
 FINE = 20  # Siluetin bir birimi kaç piksel çizilir
-KINDS = {"kelebek": "Kelebek", "pala": "Pala", "caki": "Caki", "elbombasi": "Frag", "yanici": "Fire"}
+KINDS = {"kelebek": "Kelebek", "pala": "Pala", "caki": "Caki", "tokat": "Tokat", "elbombasi": "Frag", "yanici": "Fire"}
 
 
-def outline(name):
-    """Dış çizgi, genişliği 100; bıçağın ucu sağda, bombanın tepesi yukarıdadır. Büyük boşluklar en ince yerinden dışarı bağlanır."""
+def triangles(name):
+    """Modelin yandan görünen üçgenleri; y aşağı artar."""
+    if name == "tokat":
+        return tokat.shadow()
     file = Reader(f"{ROOT}{OUT}{name}.glb")
     back = np.eye(4) if MODELS[name].bomba else np.linalg.inv(pose(turn([1.0, 0, 0], np.radians(90 - TILT)), HEART))
     faces = []
@@ -28,7 +31,12 @@ def outline(name):
             if mesh.joints is None:
                 p = mesh.moved(back).points[mesh.faces]
                 faces.append(np.stack([p[..., 0] if MODELS[name].bomba else -p[..., 2], -p[..., 1]], -1))
-    t = np.concatenate(faces)
+    return np.concatenate(faces)
+
+
+def outline(name):
+    """Dış çizgi, genişliği 100; bıçağın ucu sağda, bombanın tepesi yukarıdadır. Büyük boşluklar en ince yerinden dışarı bağlanır."""
+    t = triangles(name)
     low, high = t.min((0, 1)), t.max((0, 1))
     scale = 100 * FINE / (high[0] - low[0])
     mask = np.zeros((int((high[1] - low[1]) * scale) + 5, 100 * FINE + 5), np.uint8)
@@ -64,7 +72,7 @@ def main():
         out += ["        " + ", ".join(points[k:k + 8]) + "," for k in range(0, len(points), 8)] + ["    ];", ""]
         print(name, len(points), "nokta")
     out += ["    /// <summary>Biçimin silueti; modeli daha gelmemiş olan klasiğinkiyle görünür.</summary>",
-            "    public static Vector2[] Of(KnifeLook look) => look switch { KnifeLook.Kelebek => Kelebek, KnifeLook.Pala => Pala, KnifeLook.Caki => Caki, _ => WeaponShapes.Of(WeaponKind.Knife) };", "",
+            "    public static Vector2[] Of(KnifeLook look) => look switch { KnifeLook.Kelebek => Kelebek, KnifeLook.Pala => Pala, KnifeLook.Caki => Caki, KnifeLook.Tokat => Tokat, _ => WeaponShapes.Of(WeaponKind.Knife) };", "",
             "    /// <summary>Bombanın silueti; flaş ile sisin modeli gelene kadar yoktur.</summary>",
             "    public static Vector2[]? Of(GrenadeKind kind) => kind switch { GrenadeKind.Frag => Frag, GrenadeKind.Fire => Fire, _ => null };", "}", ""]
     open(ROOT + "Kod/KnifeShapes.cs", "w", encoding="utf-8", newline="\r\n").write("\n".join(out))

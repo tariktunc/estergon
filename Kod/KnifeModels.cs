@@ -5,7 +5,7 @@ namespace Estergon;
 
 /// <summary>
 /// Bıçağın biçimlerinin modelleri. Askerin tutuşu, savuruşu ve ekrandaki yeri hepsinde klasiğinkidir; parmaklar dosyada her birinin
-/// kabzasına ayrı oturur. Dosyaları Kaynak/bicak/uret.py üretir, ucun yerini de o yazdırır.
+/// kabzasına ayrı oturur. Dosyaları Kaynak/bicak/uret.py üretir, ucun yerini de o yazdırır. Tokatta bıçak yoktur, dosyası yalnız koldur.
 /// </summary>
 public static class KnifeModels
 {
@@ -14,6 +14,7 @@ public static class KnifeModels
         [KnifeLook.Kelebek] = Blade("kelebek", new(0.002f, 0.079f, -0.048f)),
         [KnifeLook.Pala] = Blade("pala", new(-0.002f, 0.170f, -0.101f)),
         [KnifeLook.Caki] = Blade("caki", new(-0.001f, 0.069f, -0.044f)),
+        [KnifeLook.Tokat] = new() { Kind = WeaponKind.Knife, Name = Slap.Name, Muzzle = Slap.Tip, Port = Vector3.Zero, Kick = 0f, Hold = Slap.Hold },
     };
 
     /// <summary>Biçimin modeli; modeli daha gelmemiş olan klasik bıçakla görünür.</summary>
