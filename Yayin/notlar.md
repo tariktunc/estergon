@@ -3,6 +3,19 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.6.3
+
+### Öne çıkanlar
+
+- Yeni silah: MEHMETÇİK. Yerli tüfek, şarjöründe yirmi sert mermi var
+- İlk kez oynayan MEHMETÇİK ile başlar; kayıtlı silahın değişmez
+- Silah seçme ekranında silahlar artık türlerine göre ayrılır
+- Birlikte oynayacak herkes bu sürüme geçmeli; oyun açılınca kendini günceller
+
+### Diğer
+
+- Silahın modelini yapanın adı künyeye eklendi
+
 ## 0.6.2
 
 ### Öne çıkanlar

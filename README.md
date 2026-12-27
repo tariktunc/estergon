@@ -59,6 +59,7 @@ Boş yerleri botlar doldurur: kolay, orta ya da çetin.
 
 | Ana silah | Türü | Şarjör | Nerede iyi |
 |---|---|---|---|
+| MEHMETÇİK | Yerli tüfek | 20 | Sert mermi, uzakta da güçlü |
 | BOZKURT | Karabina | 30 | Her uzaklıkta dengeli |
 | PARS | Hafif makineli | 32 | Hızlı, yakında güçlü |
 | DOĞAN | Keskin nişancı | 5 | Uzakta tek atış yeter |
