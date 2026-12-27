@@ -73,6 +73,12 @@ Marmara (harita)
   Lisans (hepsi): CC0 (kamu malı),
   https://creativecommons.org/publicdomain/zero/1.0/
 
+Tablolar (haritalarda üslerin duvarında; Varliklar/tablo)
+  İki resmi de (tablo.jpg, tablo2.jpg) oyunun sahibi verdi. Kamu malı ya da
+  serbest lisanslı değildir; bütün hakları saklıdır. Oyundan çıkarılıp başka
+  yerde kullanılamaz, ayrıca dağıtılamaz.
+  Değişiklik: resimlere dokunulmadı; yalnız dosya biçimi ve boyutu değişti.
+
 Asker modeli
   "Soldier", Grab3D
   https://grab3d.com/models/characters/soldier/

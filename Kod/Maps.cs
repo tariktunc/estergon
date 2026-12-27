@@ -43,7 +43,7 @@ public sealed record MapPlan
     /// <summary>Sekmiş ışık pişmiş mi?</summary>
     public bool Baked => ResourceLoader.Exists(Folder + "isik.lmbake");
     /// <summary>Harita kurulmadan önce arka planda yüklenecek dosyalar.</summary>
-    public IEnumerable<string> Files => new[] { "sehir.scn", "carpisma.scn", "isik.lmbake" }.Where(f => f != "isik.lmbake" || Baked).Select(f => Folder + f);
+    public IEnumerable<string> Files => new[] { "sehir.scn", "carpisma.scn", "isik.lmbake" }.Where(f => f != "isik.lmbake" || Baked).Select(f => Folder + f).Concat(TownMap.PaintingFiles);
 }
 
 /// <summary>Oyundaki haritalar. Sıra ağda gider: araya harita girerse ya da sıra değişirse Net.Version artmalı.</summary>

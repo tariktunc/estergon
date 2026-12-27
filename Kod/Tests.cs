@@ -42,6 +42,7 @@ namespace Estergon;
 ///   -- --test=nisangah                         nişangâh seçenekleri, kodları ve ekranı (--klasor verilirse resmini pencere açmadan çizer)
 ///   -- --test=bomba                            dört bomba, botların atışı ve oda sahibinin denetimi (GrenadeTests.cs)
 ///   -- --test=harita2                          harita denetimi ve harita değiştirme (MapTests.cs); --harita=1 her testte başka haritayı seçer
+///   -- --test=tablo                            üslerin duvarındaki tablolar (PaintingTests.cs, --klasor verilirse resimli)
 ///   -- --test=ikibolge                         iki bölgeli kapmaca: puan, ekran, paket, bot maçı (ZoneTests.cs)
 ///   -- --test=nisangahresmi                    crosshair önizlemesinin arkasındaki oyun resimleri (CrosshairTests.cs, pencere ister)
 ///   -- --test=kartresmi                        harita kartlarının resmi (MapPictures.cs, pencere ister)
@@ -115,6 +116,7 @@ public partial class Tests : Node
                 case "durus": await Stances(); break;
                 case "film": await Film(); break;
                 case "gezinti": await Walk(); break;
+                case "tablo": await PaintingCheck(); break;
                 case "harita2": await MapCheck(); break;
                 case "kartresmi": await CardPictures(); break;
                 case "nisangahresmi": await CrosshairGrounds(); break;

@@ -57,6 +57,7 @@ public partial class TownMap : Node3D
         if (Plan.Baked) AddChild(new LightmapGI { LightData = GD.Load<LightmapGIData>(Plan.Folder + "isik.lmbake") }); // Sekmiş ışık; ağların yolu kardeş "Sehir" düğümüne göredir.
 
         Plan.Build(this);
+        HangPaintings();
         BakeNavigation();
         Tune();
     }
