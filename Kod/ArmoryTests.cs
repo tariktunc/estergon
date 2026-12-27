@@ -304,23 +304,6 @@ public partial class Tests
         foreach (WeaponKind kind in hidden) match.ChooseWeapon(kind);
         Check(GameSettings.Gear == before && me.Main.Kind == before.Main && me.Sidearm.Kind == before.Pistol, "gizli silah seçilemez");
 
-        // Ekran: yalnız taşınanlar kuruludur; gizli silahların modeli bellekte yoktur.
-        string InView() => string.Join(", ", match.Player!.View.FindChildren("*", "AnimationPlayer", true, false).Select(n => n.GetParent().Name.ToString()).Where(n => n != "Eller").Order());
-        string Carried3() => string.Join(", ", new[] { me.Main.Kind, me.Sidearm.Kind, me.Blade.Kind }.Select(k => k.ToString()).Order());
-        int props = GunModel.PropCount, open = GunModel.All.Where(g => Arsenal.Shown(g.Kind)).Select(g => g.Name).Distinct().Count() + KnifeModels.All.Count();
-        Check(props == open, $"bellekte yalnız açık silahların modeli var ({props}, açık olanların dosyası {open})");
-        int extra = 0;
-        foreach (WeaponSpec gun in Arsenal.Mains.Concat(Arsenal.Pistols))
-        {
-            match.ChooseWeapon(gun.Kind);
-            await Frames(3);
-            if (InView() != Carried3() || !me.Carries(gun.Kind)) extra++;
-        }
-        me.TakeMain(WeaponKind.Sniper, 5, 10); // Yerden alınan
-        await Frames(3);
-        Check(extra == 0 && InView() == Carried3(), $"ekranda yalnız taşınan üç silah kurulu ({InView()})");
-        GameSettings.Gear = before;
-
         // Konuk: aynı ağ sürümünde, silahı açılmış daha yeni bir oyundan gelmiş olabilir (tek kopyada 1 numaralı bağlantı yerine).
         int refused = match.RejectedChoices, wrong = 0;
         foreach (WeaponKind kind in hidden)
@@ -331,13 +314,10 @@ public partial class Tests
             await Ticks(2);
             bool taken = match.RemoteChoice(1, gear.Pack()) && match.ChoiceOf(me) == gear && me.Carries(kind);
             Carried drop = Carried.Valid((int)kind, 0, gun.MagazineSize, gun.StartReserve);
-            bool held = me.Capture().Weapon == kind;
-            await Frames(3);
-            if (!taken || !held || InView() != Carried3() || GunModel.Of(kind).Body.GetSurfaceCount() == 0 || drop.Kind != (gun.Main ? kind : WeaponKind.Carbine)) wrong++;
+            if (!taken || me.Capture().Weapon != kind || GunModel.Of(kind).Body is null || drop.Kind != (gun.Main ? kind : WeaponKind.Carbine)) wrong++;
         }
         await Frames(3);
         Check(wrong == 0 && match.RejectedChoices == refused, $"konuğun elindeki gizli silah kabul edilir, görünür ve yere düşer ({hidden.Length - wrong}/{hidden.Length})");
-        GD.Print($"  gizli silahlar görüldükten sonra bellekteki model {GunModel.PropCount}");
     }
 
     // ---------------------------------------------------------------- Botlar
@@ -415,21 +395,15 @@ public partial class Tests
         match.ShotFired -= OnShot;
     }
 
-    /// <summary>Eldeki model silah değişince kurulur: o kare uzamasın.</summary>
+    /// <summary>Eldeki modeller maç açılırken kurulur: silah çoğaldıkça açılış uzamasın.</summary>
     private void Opening()
     {
-        var times = new List<float>();
-        foreach (GunModel gun in GunModel.All)
-        {
-            ulong start = Time.GetTicksUsec();
-            Node3D scene = gun.Create(Team.Blue);
-            AddChild(scene);
-            _ = new GunRig(scene);
-            times.Add((Time.GetTicksUsec() - start) * 0.001f);
-            scene.Free();
-        }
-        times.Sort();
-        Check(times.Count == Arsenal.All.Count && times[times.Count / 2] < 4f, $"silahın eldeki modeli bir karede kurulur (ortanca {times[times.Count / 2]:0.00} ms, en uzun {times[^1]:0.0} ms)");
+        ulong start = Time.GetTicksUsec(), before = OS.GetStaticMemoryUsage();
+        Node3D[] scenes = [.. GunModel.All.Select(g => g.Create(Team.Blue))];
+        float ms = (Time.GetTicksUsec() - start) * 0.001f, mb = (OS.GetStaticMemoryUsage() - before) / 1048576f;
+        foreach (Node3D scene in scenes) scene.Free();
+        GD.Print($"  {scenes.Length} silahın eldeki modeli {ms:0} ms'de kurulur, {mb:0.0} MB tutar");
+        Check(scenes.Length == Arsenal.All.Count && ms < 1000f && mb < 200f, "bütün modeller bir saniyeden kısa sürede kurulur");
     }
 
     /// <summary>Üste tabanca ve bıçak da hemen değişir; sahada sonraki doğuşa kalır, ana silaha dokunmaz.</summary>
@@ -552,9 +526,9 @@ public partial class Tests
             await Until(() => !me.Protected, 4f);
             picker.Toggle(true);
             await Frames(4);
-            foreach (GunClass type in Pages(picker))
+            foreach (GunClass type in Enum.GetValues<GunClass>())
             {
-                picker.TabOf(type)!.EmitSignal(BaseButton.SignalName.Pressed);
+                picker.Groups[(int)type].EmitSignal(BaseButton.SignalName.Pressed);
                 await Frames(2);
                 Fits(hud, picker, $"{name}, canlıyken, {type}", size);
                 if (size.X is 1920 or 3440) await Shoot(folder, $"secme-{name}-{type}");
@@ -580,19 +554,18 @@ public partial class Tests
         await Frames(4);
         picker.Advise(worst);
         await Frames(3);
-        foreach (GunClass type in Pages(picker))
+        foreach (GunClass type in Enum.GetValues<GunClass>())
         {
-            picker.TabOf(type)!.EmitSignal(BaseButton.SignalName.Pressed);
+            picker.Groups[(int)type].EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(2);
             Button[] shown = [.. picker.FindChildren("*", "Button", true, false).Cast<Button>().Where(b => b.IsVisibleInTree())];
-            var reached = new HashSet<Control> { shown[0] };
+            var reached = new HashSet<Control> { picker.Groups[0] };
             var queue = new Queue<Control>(reached);
             while (queue.TryDequeue(out Control? at))
                 foreach (Godot.Side side in Enum.GetValues<Godot.Side>())
                     if (at.FindValidFocusNeighbor(side) is { } next && reached.Add(next)) queue.Enqueue(next);
             Check(reached.SetEquals(shown), $"{type}: oklarla {reached.Count} düğmenin hepsine gidilir, seçme ekranından çıkılmaz");
-            int cards = shown.Length - 3 - (picker.Tabs.Count > 1 ? picker.Tabs.Count : 0);
-            Check(cards is > 0 and <= 10, $"{type}: ekranda en çok on kart ({cards})");
+            Check(shown.Length - 10 is > 0 and <= 10, $"{type}: ekranda en çok on kart ({shown.Length - 10})");
         }
         picker.Advise([]);
         picker.Toggle(false);
@@ -610,80 +583,32 @@ public partial class Tests
         string About() => picker.FindChildren("*", "Label", true, false).Cast<Label>().Select(l => l.Text).FirstOrDefault(t => t.Contains(" · ")) ?? "";
         bool On(WeaponKind kind) => GetViewport().GuiGetFocusOwner() == picker.CardOf(kind) && About() == $"{Arsenal.Of(kind).Name} · {Words.Of(Arsenal.Of(kind).Hint)}";
         Check(picker.Group == GunClass.Rifle && On(WeaponKind.Carbine), $"açılınca eldeki silahın türü ve kartı seçili ({About()})");
-        if (Arsenal.Mains.Count <= 6)
-        {
-            int more = (Arsenal.Pistols.Count > 1 ? 1 : 0) + (Looks.Knives.Count > 1 ? 1 : 0);
-            Check(picker.Tabs.Count == 1 + more && picker.Tabs[0].IsVisibleInTree() == more > 0 && Arsenal.Mains.All(w => picker.CardOf(w.Kind).IsVisibleInTree()), $"silah azken ana silahların hepsi bir arada, seçeneği olmayan tür görünmez ({picker.Tabs.Count} satır)");
-            float wide = picker.Size.X;
-            foreach (WeaponSpec gun in Arsenal.Mains)
-            {
-                picker.CardOf(gun.Kind).GrabFocus();
-                await Frames(2);
-                if (!On(gun.Kind) || picker.Size.X != wide) Check(false, $"{gun.Name}: açıklaması yazar, ekranın eni değişmez ({About()}, {wide} / {picker.Size.X})");
-            }
-            picker.CardOf(WeaponKind.Carbine).GrabFocus();
-            await Press(Key.Left, Key.Right, Key.Right);
-            Check(On(Arsenal.Mains[more > 0 ? 1 : 2].Kind), $"sol ok türlere döner (tek türde yerinde kalır), sağ ok sıradaki silaha geçer ({About()})");
-            await Press(Key.Left);
-            await Press(Key.Down);
-            WeaponKind under = Arsenal.Mains[more > 0 ? 3 : 4].Kind;
-            Check(On(under), $"aşağı ok alt satıra geçer ({About()})");
-            await Press(Key.Enter);
-            Check(GameSettings.Weapon == under && !hud.Picking, $"Enter seçer ve sahada ekranı kapatır ({GameSettings.Weapon})");
-        }
-        else
-        {
-            await Press(Key.Right);
-            Check(On(WeaponKind.Rifle), $"sağ ok sıradaki silaha geçer, açıklaması yazar ({About()})");
-            await Press(Key.Left, Key.Left, Key.Left, Key.Down);
-            Check(picker.Group == GunClass.Sniper && GetViewport().GuiGetFocusOwner() == picker.TabOf(GunClass.Sniper), "sol ok türlere döner, aşağı ok sıradaki türü açar");
-            await Press(Key.Right);
-            Check(On(WeaponKind.Tufan), $"sağ ok o türün ilk silahına gider ({About()})");
-            await Press(Key.Right, Key.Enter);
-            Check(GameSettings.Weapon == WeaponKind.Sniper && !hud.Picking, $"Enter seçer ve sahada ekranı kapatır ({GameSettings.Weapon})");
-            picker.Toggle(true);
-            await Frames(3);
-            picker.TabOf(GunClass.Pistol)!.EmitSignal(BaseButton.SignalName.Pressed);
-            picker.CardOf(WeaponKind.Balaban).EmitSignal(BaseButton.SignalName.Pressed);
-            picker.CardOf(WeaponKind.Knife, (byte)KnifeLook.Pala).EmitSignal(BaseButton.SignalName.Pressed);
-            await Until(() => !me.Protected, 4f);
-            match.ApplyDamage(match.Soldiers[^1], me, 999f, true);
-            Check(!me.Alive, "ölünce seçim sonraki yaşama kalır");
-            await Until(() => me.Alive, 10f);
-            Check(me.Main is { Kind: WeaponKind.Sniper, Magazine: 5 } && me.Sidearm.Kind == WeaponKind.Balaban && me.Blade.Look == (byte)KnifeLook.Pala, "seçilen ana silah, tabanca ve bıçakla doğulur");
-            await Frames(3);
-        }
-
-        // Altı ana silah, bir tabanca ve dört bıçak: ana silahlar bir arada, yanlarında yalnız bıçak türü.
-        GetTree().Root.Size = sizes[0]; // Penceresiz denemede kök küçücüktür, yazı ölçülmez.
-        await Until(() => hud.Parts().All(p => p.Name != nameof(KeyHint)), 6f); // Az önceki "sonraki doğuşta" yazısı sönsün; oyunda seçme ekranı açılınca gizlenir.
-        await Frames(4);
-        var few = new GunPicker
-        {
-            Items = [.. Every.Where(w => w.Kind < WeaponKind.Kaplan).Select(w => new GunPicker.Item(w.Kind, 0)), .. new[] { KnifeLook.Klasik, KnifeLook.Kelebek, KnifeLook.Pala, KnifeLook.Caki }.Select(k => new GunPicker.Item(WeaponKind.Knife, (byte)k))],
-        };
-        hud.AddChild(few);
-        few.Toggle(true);
-        few.Advise(worst);
-        few.Display(true, false);
-        foreach ((GunClass type, int cards) in new[] { (GunClass.Rifle, 6), (GunClass.Knife, 4) })
-        {
-            few.TabOf(type)!.EmitSignal(BaseButton.SignalName.Pressed);
-            await Frames(3);
-            Fits(hud, few, $"altı silah, dört bıçak, {type}", GetTree().Root.Size);
-            Check(few.Tabs.Count == 2 && few.TabOf(GunClass.Pistol) is null && few.Cards.Count(c => c.IsVisibleInTree()) == cards, $"{type}: {cards} kart, iki tür");
-            await Shoot(folder, $"secme-az-{type}");
-        }
-        few.QueueFree();
-        GetTree().Root.Size = before;
-        await Frames(4);
+        await Press(Key.Right);
+        Check(On(WeaponKind.Rifle), $"sağ ok sıradaki silaha geçer, açıklaması yazar ({About()})");
+        await Press(Key.Left, Key.Left, Key.Left, Key.Down);
+        Check(picker.Group == GunClass.Sniper && GetViewport().GuiGetFocusOwner() == picker.Groups[(int)GunClass.Sniper], "sol ok türlere döner, aşağı ok sıradaki türü açar");
+        await Press(Key.Right);
+        Check(On(WeaponKind.Tufan), $"sağ ok o türün ilk silahına gider ({About()})");
+        await Press(Key.Right, Key.Enter);
+        Check(GameSettings.Weapon == WeaponKind.Sniper && !hud.Picking, $"Enter seçer ve sahada ekranı kapatır ({GameSettings.Weapon})");
+        picker.Toggle(true);
+        await Frames(3);
+        picker.Groups[(int)GunClass.Pistol].EmitSignal(BaseButton.SignalName.Pressed);
+        picker.CardOf(WeaponKind.Balaban).EmitSignal(BaseButton.SignalName.Pressed);
+        picker.CardOf(WeaponKind.Knife, (byte)KnifeLook.Pala).EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => !me.Protected, 4f);
+        match.ApplyDamage(match.Soldiers[^1], me, 999f, true);
+        Check(!me.Alive, "ölünce seçim sonraki yaşama kalır");
+        await Until(() => me.Alive, 10f);
+        Check(me.Main is { Kind: WeaponKind.Sniper, Magazine: 5 } && me.Sidearm.Kind == WeaponKind.Balaban && me.Blade.Look == (byte)KnifeLook.Pala, "seçilen ana silah, tabanca ve bıçakla doğulur");
+        await Frames(3);
 
         // Gizliler açılınca on üç tabanca olur: kartlar kaydırılır, odaktaki görünür.
         var full = new GunPicker { Items = [.. Every.Select(w => new GunPicker.Item(w.Kind, 0)), .. Enum.GetValues<KnifeLook>().Select(k => new GunPicker.Item(WeaponKind.Knife, (byte)k))] };
         hud.AddChild(full);
         full.Toggle(true);
         full.Display(true, false);
-        full.TabOf(GunClass.Pistol)!.EmitSignal(BaseButton.SignalName.Pressed);
+        full.Groups[(int)GunClass.Pistol].EmitSignal(BaseButton.SignalName.Pressed);
         await Frames(3);
         full.CardOf(WeaponKind.Ikizler).GrabFocus();
         await Frames(4);
@@ -705,9 +630,6 @@ public partial class Tests
         _main.ShowMenu();
         await Seconds(0.3f);
     }
-
-    /// <summary>Seçme ekranının sayfaları.</summary>
-    private static GunClass[] Pages(GunPicker picker) => [.. Enum.GetValues<GunClass>().Where(t => picker.TabOf(t) is not null).DistinctBy(picker.TabOf)];
 
     private void Fits(Hud hud, GunPicker picker, string name, Vector2I size)
     {

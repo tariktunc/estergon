@@ -41,7 +41,7 @@ public partial class Tests
         }
         foreach (GrenadeKind kind in new[] { GrenadeKind.Frag, GrenadeKind.Fire })
         {
-            (int near, int far) = (Faces(GrenadeModels.InHand(kind)) + Faces(GrenadeModels.PinOf(kind)), Faces(GrenadeModels.Of(kind)));
+            (int near, int far) = (Faces(GrenadeModels.InHand(kind)) + Faces(GrenadeModels.PinOf(kind)!), Faces(GrenadeModels.Of(kind)));
             Check(near <= 8000 && far <= 1000, $"{kind}: elde {near}, dünyada {far} üçgen");
         }
         Check(KnifeModels.Of(KnifeLook.Klasik) == GunModel.Of(WeaponKind.Knife) && KnifeModels.Of(KnifeLook.Sungu) == GunModel.Of(WeaponKind.Knife), "modeli gelmeyen biçim klasik bıçakla görünür");
@@ -119,8 +119,8 @@ public partial class Tests
         await Until(() => me.Held == HeldSlot.Bomb, 1f);
         while (me.Belt.Selected != kind) me.Belt.Next();
         await Seconds(folder == "" ? 0.5f : 2.6f);
-        MeshInstance3D? Part(Mesh mesh) => player.View.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().FirstOrDefault(p => p.Mesh == mesh && p.IsVisibleInTree());
-        (Mesh body, Mesh pin) = (GrenadeModels.InHand(kind), GrenadeModels.PinOf(kind));
+        MeshInstance3D? Part(Mesh? mesh) => mesh is null ? null : player.View.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().FirstOrDefault(p => p.Mesh == mesh && p.IsVisibleInTree());
+        (Mesh body, Mesh? pin) = (GrenadeModels.InHand(kind), GrenadeModels.PinOf(kind));
         float Apart() => Part(pin) is { } ring && Part(body) is { } bomb ? ring.GlobalPosition.DistanceTo(bomb.GlobalPosition) : 0f;
         bool rests = Part(body) is not null && Apart() < 0.001f;
         (float near, float root, float loose) = Hugged(player.View, Part(body)!);
@@ -128,17 +128,15 @@ public partial class Tests
         await Shoot(folder, $"{kind}-elde");
         player.Scripted = idle with { Fire = true };
         if (folder != "") Engine.TimeScale = 0.1; // Resim kaydedilirken hareket kaçmasın.
-        float pulled = 0f;
         for (int i = 1; i <= 8; i++)
         {
             await Ticks(folder == "" ? 2 : 20);
-            pulled = Mathf.Max(pulled, Apart());
             await Shoot(folder, $"{kind}-pim-{i}");
         }
         Engine.TimeScale = 1;
-        await Until(() => me.Belt.Now == GrenadeBelt.Step.Ready, 1f);
-        Check(rests && pulled > 0.1f, $"{kind}: pim çekilince {pulled * 100f:0} cm uzaklaşır");
-        await Until(() => me.Belt.Time > 0.25f, 1f); // Sol el pimle birlikte çıksın.
+        await Until(() => me.Belt.Now == GrenadeBelt.Step.Ready && me.Belt.Time > 0.2f, 1f);
+        float pulled = Apart();
+        Check(rests && (pin is null || pulled > 0.1f), $"{kind}: pim çekilince {pulled * 100f:0} cm uzaklaşır");
         player.Scripted = idle;
         await Until(() => me.Belt.Now == GrenadeBelt.Step.Swing, 1f);
         for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); // Eller ekran yenilenirken yerine konur.
@@ -148,30 +146,15 @@ public partial class Tests
 
     /// <summary>
     /// Çizilen sağ eldivenden: boğumların ve elin içinde kalan diplerinin bombanın içindeki en derin noktası, bombaya en uzak parmak ucunun açıklığı.
+    /// Nokta, çevresini saran üçgenlerin açısı tamsa içeridedir.
     /// </summary>
     private static (float Near, float Root, float Loose) Hugged(Node view, MeshInstance3D bomb)
     {
         Skeleton3D bones = view.FindChildren("*", "Node3D", true, false).OfType<GrenadeHand>().First().FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>().First();
+        Transform3D into = bomb.GlobalTransform.AffineInverse() * bones.GlobalTransform;
         Vector3[] faces = bomb.Mesh.GetFaces();
         (float deep, float root) = (0f, 0f);
         var tips = new Dictionary<string, float>();
-        foreach ((Vector3 p, string name) in Skinned(bones, bomb.GlobalTransform.AffineInverse() * bones.GlobalTransform).Where((_, i) => i % 2 == 0))
-        {
-            if (!name.EndsWith("_R") || !(name.Contains("f_") || name.Contains("thumb")) || p.Length() > 0.15f) continue;
-            bool inside = Inside(p, faces), tip = name.EndsWith("03_R");
-            if (!inside && !tip) continue;
-            float near = Away(p, faces);
-            if (tip) tips[name] = Mathf.Min(tips.GetValueOrDefault(name, 1f), inside ? 0f : near);
-            if (inside && name.EndsWith("01_R")) root = Mathf.Max(root, near);
-            else if (inside) deep = Mathf.Max(deep, near);
-        }
-        return (deep, root, tips.Values.Max());
-    }
-
-    /// <summary>Ekranda çizildikleri hâliyle iki kolun üçgen köşeleri ve en çok bağlı oldukları kemik; her üçü bir üçgendir.</summary>
-    private static List<(Vector3 At, string Bone)> Skinned(Skeleton3D bones, Transform3D into)
-    {
-        List<(Vector3, string)> all = [];
         foreach (MeshInstance3D arm in bones.GetParent().FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().Where(m => m.Skin is not null))
         for (int s = 0; s < arm.Mesh.GetSurfaceCount(); s++)
         {
@@ -180,44 +163,34 @@ public partial class Tests
             int[] joints = data[(int)Mesh.ArrayType.Bones].AsInt32Array();
             float[] weights = data[(int)Mesh.ArrayType.Weights].AsFloat32Array();
             int wide = joints.Length / points.Length;
-            string[] names = [.. Enumerable.Range(0, arm.Skin.GetBindCount()).Select(b => arm.Skin.GetBindName(b).ToString())];
-            Transform3D[] poses = [.. Enumerable.Range(0, arm.Skin.GetBindCount()).Select(b => into * bones.GetBoneGlobalPose(bones.FindBone(names[b])) * arm.Skin.GetBindPose(b))];
-            var made = new (Vector3, string)[points.Length];
-            for (int i = 0; i < points.Length; i++)
+            Transform3D[] poses = [.. Enumerable.Range(0, arm.Skin.GetBindCount()).Select(b => into * bones.GetBoneGlobalPose(bones.FindBone(arm.Skin.GetBindName(b))) * arm.Skin.GetBindPose(b))];
+            for (int i = 0; i < points.Length; i += 2)
             {
-                (Vector3 p, int bone, float most) = (Vector3.Zero, 0, 0f);
+                (Vector3 p, string name, float most) = (Vector3.Zero, "", 0f);
                 for (int k = i * wide; k < (i + 1) * wide; k++)
                 {
                     p += poses[joints[k]] * points[i] * weights[k];
-                    if (weights[k] > most) (most, bone) = (weights[k], joints[k]);
+                    if (weights[k] > most) (most, name) = (weights[k], arm.Skin.GetBindName(joints[k]));
                 }
-                made[i] = (p, names[bone]);
+                if (!name.EndsWith("_R") || !(name.Contains("f_") || name.Contains("thumb"))) continue;
+                if (p.Length() > 0.15f) continue;
+                float turn = 0f;
+                for (int f = 0; f < faces.Length; f += 3)
+                {
+                    (Vector3 a, Vector3 b, Vector3 c) = (faces[f] - p, faces[f + 1] - p, faces[f + 2] - p);
+                    (float x, float y, float z) = (a.Length(), b.Length(), c.Length());
+                    turn += 2f * Mathf.Atan2(a.Dot(b.Cross(c)), x * y * z + a.Dot(b) * z + b.Dot(c) * x + c.Dot(a) * y);
+                }
+                bool inside = Mathf.Abs(turn) > Mathf.Tau, tip = name.EndsWith("03_R");
+                if (!inside && !tip) continue;
+                float near = 1f;
+                for (int f = 0; f < faces.Length; f += 3) near = Mathf.Min(near, FromTriangle(faces[f] - p, faces[f + 1] - p, faces[f + 2] - p));
+                if (tip) tips[name] = Mathf.Min(tips.GetValueOrDefault(name, 1f), inside ? 0f : near);
+                if (inside && name.EndsWith("01_R")) root = Mathf.Max(root, near);
+                else if (inside) deep = Mathf.Max(deep, near);
             }
-            int[] order = data[(int)Mesh.ArrayType.Index].AsInt32Array();
-            all.AddRange(order.Length > 0 ? order.Select(i => made[i]) : made);
         }
-        return all;
-    }
-
-    /// <summary>Nokta, çevresini saran üçgenlerin açısı tamsa içeridedir.</summary>
-    private static bool Inside(Vector3 p, Vector3[] faces)
-    {
-        float turn = 0f;
-        for (int f = 0; f < faces.Length; f += 3)
-        {
-            (Vector3 a, Vector3 b, Vector3 c) = (faces[f] - p, faces[f + 1] - p, faces[f + 2] - p);
-            (float x, float y, float z) = (a.Length(), b.Length(), c.Length());
-            turn += 2f * Mathf.Atan2(a.Dot(b.Cross(c)), x * y * z + a.Dot(b) * z + b.Dot(c) * x + c.Dot(a) * y);
-        }
-        return Mathf.Abs(turn) > Mathf.Tau;
-    }
-
-    /// <summary>Noktanın yüzeye uzaklığı.</summary>
-    private static float Away(Vector3 p, Vector3[] faces)
-    {
-        float near = 1f;
-        for (int f = 0; f < faces.Length; f += 3) near = Mathf.Min(near, FromTriangle(faces[f] - p, faces[f + 1] - p, faces[f + 2] - p));
-        return near;
+        return (deep, root, tips.Values.Max());
     }
 
     /// <summary>Üçgenin başlangıç noktasına uzaklığı.</summary>

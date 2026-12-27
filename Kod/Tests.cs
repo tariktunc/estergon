@@ -47,7 +47,6 @@ namespace Estergon;
 ///   -- --test=kartresmi                        harita kartlarının resmi (MapPictures.cs, pencere ister)
 ///   -- --test=guncelleme                       oyunun kendini güncellemesi (--klasor verilirse resimli)
 ///   -- --test=kayit                            hata kaydı: hatalar, donma, gizlilik, dosya düzeni (JournalTests.cs)
-///   -- --test=macuyari                         macOS izin uyarısı, her bilgisayarda zorlanır (MacNoticeTests.cs; --klasor verilirse resimli)
 /// Testlerde kayıt tutulmaz; istenirse --kayit=C:/... klasörüne yazılır.
 ///   -- --test=atissesi                         her silahın ateş sesi: başlaması, gürlüğü, kırpılması, uzaktan ve ağdan duyulması (SoundTests.cs)
 ///   -- --test=dogrula                          dosya doğrulama, ayar sıfırlama, eski ayar dosyası ve kare sınırı
@@ -74,7 +73,6 @@ public partial class Tests : Node
         Quiet = _args["test"] != "girdi";
         if (_args.TryGetValue("kalite", out string? quality)) TownLight.Quality = (Quality)int.Parse(quality); // 0 düşük, 1 orta, 2 yüksek
         GameSettings.ReadOnly = true;
-        if (_args["test"] != "macuyari") EpicAccess.MacMayAsk = false; // Mac'teki bağlantı denemeleri düğme bekleyip takılmasın.
         (GameSettings.Weapon, GameSettings.Pistol) = (WeaponKind.Carbine, WeaponKind.Pistol); // Denemeler BOZKURT ve ATMACA'nın sayılarıyla ölçer.
         GameSettings.Language = _args.GetValueOrDefault("dil") == "gokturk" ? Language.Gokturk : Language.Turkish;
     }
@@ -145,11 +143,9 @@ public partial class Tests : Node
                 case "kare": await Frames(); break;
                 case "guncelleme": await Updating(); break;
                 case "kayit": await Journals(); break;
-                case "macuyari": await MacNotice(); break;
                 case "nisangah": await Crosshairs(); break;
                 case "dogrula": await Checking(); break;
                 case "yuk": await Load(); break;
-                case "sayim": await Costs(); break;
                 case "bomba": await Bombs(); break;
                 case "bombaoda": await BombRoom(); break;
                 case "oda": await Room(); break;
@@ -586,7 +582,7 @@ public partial class Tests : Node
         await Until(() => !match.Frozen, 5f);
         if (only is 0 or 6) await Outside(match, folder);
         foreach (GunModel gun in GunModel.All)
-            if (only == 0 ? Arsenal.Shown(gun.Kind) : only == (int)gun.Kind + 1) await Inside(match, gun, folder);
+            if (only == 0 || only == (int)gun.Kind + 1) await Inside(match, gun, folder);
         await Changing(match);
         Check(true, "silah hareketleri görüntülendi");
     }
@@ -678,7 +674,7 @@ public partial class Tests : Node
         other.Spawn(Open, 0f);
         player.OnSpawn(0f);
         player.Scripted = new SoldierCommand { Aim = true };
-        foreach (GunModel gun in GunModel.All.Where(gun => Arsenal.Shown(gun.Kind)).Reverse().Append(GunModel.Of(WeaponKind.Sniper)))
+        foreach (GunModel gun in GunModel.All.Reverse().Append(GunModel.Of(WeaponKind.Sniper)))
         {
             HeldSlot slot = Give(me, gun.Kind);
             player.Scripted = new SoldierCommand { Aim = true, Slot = slot };
@@ -788,7 +784,7 @@ public partial class Tests : Node
         Rid view = GetViewport().GetViewportRid();
         RenderingServer.ViewportSetMeasureRenderTime(view, true);
         var frames = new List<double>();
-        double card = 0.0, draw = 0.0, worst = 0.0, memory = 0.0, worked = 0.0;
+        double card = 0.0, draw = 0.0, worst = 0.0, memory = 0.0;
         Vector3 worstPlace = default;
         for (float at = 0f; at < length - 6f; at += 12f)
         {
@@ -799,7 +795,6 @@ public partial class Tests : Node
             await Seconds(0.4f); // yeni yere alışma sayılmaz
             double total = 0.0;
             int count = 0;
-            TimeSpan busy = System.Environment.CpuUsage.TotalTime;
             ulong previous = Time.GetTicksUsec(), until = previous + 1_500_000;
             while (previous < until)
             {
@@ -812,13 +807,12 @@ public partial class Tests : Node
                 draw += RenderingServer.ViewportGetMeasuredRenderTimeCpu(view) + RenderingServer.GetFrameSetupTimeCpu();
                 previous = now;
             }
-            worked += (System.Environment.CpuUsage.TotalTime - busy).TotalMilliseconds;
             memory = Math.Max(memory, RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed) / 1048576.0);
             if (total / count > worst) (worst, worstPlace) = (total / count, place);
         }
         frames.Sort();
         double fps = 1000.0 / frames.Average();
-        GD.Print($"{size}v{size}, {GetWindow().Size.X}x{GetWindow().Size.Y}, kalite {TownLight.Quality}: ortalama {fps:0} FPS, en yavaş yer {1000.0 / worst:0} FPS ({worstPlace.X:0}, {worstPlace.Z:0}), en yavaş %1 kare {frames[(int)(frames.Count * 0.99)]:0.0} ms, en uzun {frames[^1]:0.0} ms, ekran kartı {card / frames.Count:0.0} ms, işlemcide bütün iş {worked / frames.Count:0.0} ms, işlemcide çizim {draw / frames.Count:0.0} ms, görüntü belleği {memory:0} MB");
+        GD.Print($"{size}v{size}, {GetWindow().Size.X}x{GetWindow().Size.Y}, kalite {TownLight.Quality}: ortalama {fps:0} FPS, en yavaş yer {1000.0 / worst:0} FPS ({worstPlace.X:0}, {worstPlace.Z:0}), en yavaş %1 kare {frames[(int)(frames.Count * 0.99)]:0.0} ms, en uzun {frames[^1]:0.0} ms, ekran kartı {card / frames.Count:0.0} ms, işlemcide çizim {draw / frames.Count:0.0} ms, görüntü belleği {memory:0} MB");
         Check(fps > 60.0, "en az 60 FPS");
     }
 

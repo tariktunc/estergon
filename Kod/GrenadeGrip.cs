@@ -59,7 +59,7 @@ public sealed class GrenadeGrip
         Aabb box = bomb.GetAabb();
         _low = box.Position.Y;
         _wide = Measure(bomb, (int)(box.Size.Y / Step) + 1);
-        Place = new Transform3D(new Basis(Vector3.Right, -0.25f) * new Basis(Vector3.Up, -1.3f), palm); // Maşa başparmağın altında, halka solda
+        Place = new Transform3D(new Basis(Vector3.Right, -0.25f), palm);
 
         // Avuç: bomba, avucun baktığı yöne doğru elin içinden çıkar.
         Vector3 At(string bone) => pose(bones.FindBone($"DEF-{bone}_R")).Origin;

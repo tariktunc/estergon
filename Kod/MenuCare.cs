@@ -48,14 +48,31 @@ public partial class Menu
     /// <summary>Sıfırlamadan önce sorar; Esc vazgeçer.</summary>
     private void ShowReset(bool inMatch, Action again)
     {
+        Control root = Open(inMatch ? null : "ayarlar", 0.6f);
+        _back = again;
+        PanelContainer panel = Ui.Panel(38, new Color(0.03f, 0.04f, 0.05f, 0.94f), Palette.Accent);
+        panel.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
+        panel.GrowHorizontal = GrowDirection.Both;
+        panel.GrowVertical = GrowDirection.Both;
+        root.AddChild(panel);
+        VBoxContainer column = Ui.Column(12);
+        panel.AddChild(column);
+        column.AddChild(Ui.Text(Words.Of("BÜTÜN AYARLAR SIFIRLANSIN MI?"), 46, Palette.Accent));
+        column.AddChild(Ui.Text(Words.Of("Bütün ayarlar oyunla gelen hâline döner. Adın ve dilin değişmez."), 24));
+        column.AddChild(Ui.Gap(8f));
+        HBoxContainer row = Ui.Row(14);
+        column.AddChild(row);
         Button yes = Ui.Button(Words.Of("SIFIRLA"), 26, () =>
         {
             GameSettings.Reset();
             DifficultyChanged?.Invoke();
             again();
         }), no = Ui.Button(Words.Of("VAZGEÇ"), 26, again, ButtonLook.Primary);
-        // Seçili duran VAZGEÇ'tir: yanlışlıkla Enter'a basınca ayarlar gitmesin.
-        Ask(inMatch ? null : "ayarlar", Words.Of("BÜTÜN AYARLAR SIFIRLANSIN MI?"), Ui.Text(Words.Of("Bütün ayarlar oyunla gelen hâline döner. Adın ve dilin değişmez."), 24), no, yes);
-        _back = again;
+        foreach (Button button in new[] { no, yes })
+        {
+            button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            row.AddChild(button);
+        }
+        no.GrabFocus(); // Yanlışlıkla Enter'a basınca ayarlar gitmesin.
     }
 }

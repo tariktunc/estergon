@@ -81,7 +81,6 @@ public partial class Main : Node
         _menu.LanguageChanged += TranslateHud;
         _menu.CheckRequested += () => Updater.CheckFiles(this);
         _menu.Playing = () => Match;
-        EpicAccess.Warn = _menu.WarnMac;
 
         _menu.ShowLoading();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

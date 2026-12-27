@@ -47,7 +47,6 @@ public partial class Tests
         var frames = new double[count];
         double pause = GC.GetTotalPauseDuration().TotalMilliseconds;
         long bytes = GC.GetTotalAllocatedBytes(true);
-        TimeSpan busy = System.Environment.CpuUsage.TotalTime;
         ulong before = Time.GetTicksUsec();
         for (int i = 0; i < count; i++)
         {
@@ -56,13 +55,12 @@ public partial class Tests
             frames[i] = (now - before) / 1000.0;
             before = now;
         }
-        double worked = (System.Environment.CpuUsage.TotalTime - busy).TotalMilliseconds / count; // Bilgisayarda başka iş varken süreden daha güvenilirdir.
         bytes = GC.GetTotalAllocatedBytes(true) - bytes;
         pause = GC.GetTotalPauseDuration().TotalMilliseconds - pause;
         double average = frames.Average();
         Array.Sort(frames);
         // Ortanca, bilgisayarda başka iş varken de güvenilirdir; ortalama o işlerin beklettiği kareleri de sayar.
-        GD.Print($"  {name}: işlemcide {worked:0.00} ms; kare ortanca {frames[count / 2]:0.00} ms, ortalama {average:0.00} ms, %99 {frames[(int)(count * 0.99)]:0.00} ms, en uzun {frames[^1]:0.0} ms; bellek kare başına {bytes / 1024.0 / count:0.0} KB; çöp toplama {GC.CollectionCount(0) - young} ({GC.CollectionCount(2) - old} büyük), toplam duruş {pause:0} ms");
+        GD.Print($"  {name}: kare ortanca {frames[count / 2]:0.00} ms, ortalama {average:0.00} ms, %99 {frames[(int)(count * 0.99)]:0.00} ms, en uzun {frames[^1]:0.0} ms; bellek kare başına {bytes / 1024.0 / count:0.0} KB; çöp toplama {GC.CollectionCount(0) - young} ({GC.CollectionCount(2) - old} büyük), toplam duruş {pause:0} ms");
         return average;
     }
 }

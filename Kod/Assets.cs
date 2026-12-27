@@ -76,8 +76,8 @@ public static class Assets
         Node body = CreateSoldier(Team.Blue, out Skeleton3D skeleton);
         Moves.Load(new Rig(skeleton));
         body.Free();
-        GunModel.Load();
-        GrenadeHand.Load();
+        StandIns.Keep();
+        foreach (GunModel gun in GunModel.All.Concat(KnifeModels.All)) gun.BuildProp();
         // Maç ortasında takım değiştiren askerin kıyafeti diskten yüklenmesin.
         foreach (Team team in new[] { Team.Blue, Team.Red })
             for (int look = 0; look < Looks; look++) Uniform(team, look);

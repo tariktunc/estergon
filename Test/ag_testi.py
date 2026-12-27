@@ -98,7 +98,7 @@ def main():
     p.add_argument("--takim", type=int, default=4, help="kalabalik: bir takımdaki asker sayısı")
     p.add_argument("--tur", choices=["kapmaca", "deathmatch"], default="kapmaca", help="kalabalik: oyun türü")
     p.add_argument("--kapi", type=int, default=7800)
-    p.add_argument("--sure", type=float, default=240, help="takılan oyunu kapatma süresi; denemelerin kendi süreleri oyun karesiyle sayılır, yüklü bilgisayarda uzar")
+    p.add_argument("--sure", type=float, default=110)
     p.add_argument("--oyun", help="proje yerine dışa aktarılmış oyunla dene")
     p.add_argument("--internet", action="store_true", help="yerel ağ yerine gerçek Epic odası ve oda kodu")
     p.add_argument("--yanlis", action="store_true", help="kod senaryosunda yanlış kodu da dene")
@@ -147,11 +147,9 @@ def main():
         print("\n".join(l[:230] for l in text(log).splitlines() if re.match(r"\[|  \S|SONUÇ|ERROR|SCRIPT", l) and "leaked" not in l and "still in use" not in l and "   at" not in l)[:6000])
     results = {re.search(r"VERI sonuc (.+)", text(l))[1].strip() for l in logs if "VERI sonuc" in text(l)}
     if a.senaryo == "kalabalik":
-        missing = [l.stem for l in logs if "VERI sonuc" not in text(l)]
-        same = len(results) == 1 and not missing
+        same = len(results) == 1 and all("VERI sonuc" in text(l) for l in logs)
         ok &= same
-        if missing: print("[HATA] maçı bitiremeyen oyun var, skor tablosu yok:", ", ".join(missing))
-        if results: print("[+] skor tabloları aynı:" if len(results) == 1 else "[HATA] skor tabloları farklı:", *results, sep="\n  ")
+        print("[+] herkeste aynı skor tablosu:" if same else "[HATA] skor tabloları farklı:", *results, sep="\n  ")
     seconds = time.time() - began
     print(f"bağlantı: gerçek Epic odası; {seconds:.0f} sn" if a.internet else f"bağlantı: {a.gecikme:.0f}±{a.oynama:.0f} ms tek yön, %{a.kayip:g} kayıp; {relay.sent} paket, {relay.dropped} düştü, {relay.bytes / seconds / 1024:.0f} KB/sn; {seconds:.0f} sn")
     print("AĞ TESTİ:", "TAMAM" if ok else "HATA")

@@ -25,7 +25,6 @@ public partial class Match : Node3D
     private readonly Dictionary<Soldier, float> _respawns = [];
     private readonly Dictionary<Soldier, float> _shotBudget = [];
     private readonly Dictionary<StreamClock, (ulong Tick, double Time)> _render = [];
-    private readonly StepClock _sending = new(); // Giden paketlere yazılan zaman
     private readonly int[] _score = new int[2];
     private Vector3[] _openSpawns = [];
     private readonly Dictionary<Soldier, Vector3> _lastSpawns = [];
@@ -207,7 +206,6 @@ public partial class Match : Node3D
     public override void _PhysicsProcess(double delta)
     {
         _tick++;
-        _sending.Step(Net.Now, delta);
         if (_net is { Active: true } && _tick % 2 == 0) SendState();
         if (Over || !Authority) return;
 
@@ -527,10 +525,10 @@ public partial class Match : Node3D
     {
         if (!Authority)
         {
-            if (LocalSoldier is { Alive: true } me) _net!.SendMine(_sending.Time, me.Capture(), Drops.Mine(me));
+            if (LocalSoldier is { Alive: true } me) _net!.SendMine(me.Capture(), Drops.Mine(me));
             return;
         }
-        var snapshot = new Snapshot { Time = _sending.Time, TimeLeft = TimeLeft, Warmup = Warmup, Blue = _score[0], Red = _score[1] };
+        var snapshot = new Snapshot { Time = Net.Now, TimeLeft = TimeLeft, Warmup = Warmup, Blue = _score[0], Red = _score[1] };
         foreach (Zone z in _zones) snapshot.Areas.Add(new Snapshot.Area(z.Owner, z.Contested, z.Progress));
         foreach (Soldier s in _soldiers)
             snapshot.Soldiers.Add(new Snapshot.Entry((byte)s.Id, s.Alive, (byte)Mathf.Clamp(Mathf.CeilToInt(s.Health), 0, 255), s.Alive ? s.Capture() : new SoldierState { Life = s.Life }));

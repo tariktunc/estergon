@@ -10,11 +10,7 @@ namespace Estergon;
 /// </summary>
 public sealed class GunRig
 {
-    /// <summary>Dosyanın kayıtlarında ve iskeletinde aranıp bulunanlar. Aynı dosya yeniden kurulurken aranmaz: silah ele alınınca kare uzamaz.</summary>
-    private sealed record Plan(Dictionary<string, (Animation Clip, int[] Places, int[] Turns)> Clips, (NodePath Node, int Bone)[] Joints, Arm[] Arms);
-    private static readonly Dictionary<string, Plan> Plans = [];
-
-    private readonly Dictionary<string, (Animation Clip, int[] Places, int[] Turns)> _clips;
+    private readonly Dictionary<string, (Animation Clip, int[] Places, int[] Turns)> _clips = [];
     private readonly List<(Node3D Node, int Bone)> _joints = [];
     private readonly Vector3[] _places;
     private readonly Quaternion[] _turns;
@@ -35,41 +31,28 @@ public sealed class GunRig
     {
         var player = scene.FindChildren("*", "AnimationPlayer", true, false).Cast<AnimationPlayer>().First();
         Node root = player.GetNode(player.RootNode);
-        Skeleton3D[] skeletons = [.. scene.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>()];
-        if (!Plans.TryGetValue(scene.SceneFilePath, out Plan? plan)) Plans[scene.SceneFilePath] = plan = Read(player, root, skeletons);
-        _clips = plan.Clips;
-        foreach ((NodePath node, int bone) in plan.Joints) _joints.Add((root.GetNode<Node3D>(node), bone));
-        _places = new Vector3[_joints.Count];
-        _turns = new Quaternion[_joints.Count];
-        _body = _joints.FindIndex(joint => joint.Node.Name == "govde");
-        for (int i = 0; i < plan.Arms.Length; i++) _arms.Add(plan.Arms[i] with { Skeleton = skeletons[i / 2] });
-    }
-
-    private static Plan Read(AnimationPlayer player, Node root, Skeleton3D[] skeletons)
-    {
         Animation first = player.GetAnimation(player.GetAnimationList()[0]);
         NodePath[] paths = Enumerable.Range(0, first.GetTrackCount()).Where(i => first.TrackGetType(i) == Animation.TrackType.Position3D).Select(first.TrackGetPath).ToArray();
-        var joints = new List<(NodePath, int)>();
         foreach (NodePath path in paths)
         {
-            var place = new NodePath(path.GetConcatenatedNames());
-            joints.Add((place, root.GetNode(place) is Skeleton3D skeleton ? skeleton.FindBone(path.GetConcatenatedSubNames()) : -1));
+            Node node = root.GetNode(new NodePath(path.GetConcatenatedNames()));
+            _joints.Add(((Node3D)node, node is Skeleton3D skeleton ? skeleton.FindBone(path.GetConcatenatedSubNames()) : -1));
         }
-        var clips = new Dictionary<string, (Animation, int[], int[])>();
         foreach (string name in player.GetAnimationList())
         {
             Animation clip = player.GetAnimation(name);
             int[] Find(Animation.TrackType type) => paths.Select(path => clip.FindTrack(path, type)).ToArray();
-            clips[name] = (clip, Find(Animation.TrackType.Position3D), Find(Animation.TrackType.Rotation3D));
+            _clips[name] = (clip, Find(Animation.TrackType.Position3D), Find(Animation.TrackType.Rotation3D));
         }
-        var arms = new List<Arm>();
-        foreach (Skeleton3D bones in skeletons)
+        _places = new Vector3[paths.Length];
+        _turns = new Quaternion[paths.Length];
+        _body = _joints.FindIndex(joint => joint.Node.Name == "govde");
+        foreach (Skeleton3D bones in scene.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>())
         foreach ((string side, float sign) in new[] { ("R", 1f), ("L", -1f) })
         {
             int[] Pair(string bone) => [bones.FindBone($"DEF-{bone}_{side}"), bones.FindBone($"DEF-{bone}_{side}_001")];
-            arms.Add(new Arm(bones, Side(bones, side), Pair("upper_arm"), Pair("forearm"), bones.FindBone($"DEF-hand_{side}"), sign));
+            _arms.Add(new Arm(bones, Side(bones, side), Pair("upper_arm"), Pair("forearm"), bones.FindBone($"DEF-hand_{side}"), sign));
         }
-        return new Plan(clips, [.. joints], [.. arms.Select(arm => arm with { Skeleton = null! })]);
     }
 
     public Node3D Body => _joints[_body].Node;

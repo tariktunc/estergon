@@ -94,7 +94,7 @@ Karabina (AR-15) ve şarjör hareketleri
   Değişiklik: yalnızca silah ve hareketler alındı, modeldeki kollar
   kullanılmadı; hareketler aşağıdaki eldivenli kollara aktarıldı, silah
   siyaha boyandı, büyüteç ve susturucu çıkarıldı, nişangâh camı yeniden
-  yazıldı.
+  yazıldı, gövdedeki ve nişangâhtaki amblem ile yazılar silindi.
 
 Hafif makineli (UZI), eldivenli kollar ve hareketleri
   "UZI | First Person Animations (2026 Remake)", 1Matzh (Sketchfab)
@@ -121,6 +121,8 @@ Keskin nişancı tüfeği (M24)
   Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
   Değişiklik: susturucu, lazer ve ikinci nişangâh çıkarıldı, dürbün camı
   yeniden boyandı, hareketler bölümlere ayrılıp eldivenli kollara aktarıldı.
+  Tüfeğin ve dürbünün boyası yenilendi: aşınma izleri ve üstündeki yazılar
+  silindi.
 
 Ağır tüfek, pompalı ve makineli tüfek
   "Rifle Animated", DJMaesen / bumstrum (Sketchfab)

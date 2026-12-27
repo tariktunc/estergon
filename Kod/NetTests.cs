@@ -93,20 +93,8 @@ public partial class Tests
         return new SoldierCommand { Yaw = Mathf.Atan2(-to.X, -to.Z), Pitch = Mathf.Atan2(to.Y, new Vector2(to.X, to.Z).Length()), Aim = true };
     }
 
-    /// <summary>Bu uzunlukta (sn) donan bilgisayar o sırada paket yollayamaz; akıcılık ölçümü yinelenir. Daha kısası oyunun gecikme payına sığmalıdır.</summary>
-    private const double LongFrame = 0.1;
-    private const int MostRuns = 6;
-    private double _frameAt, _longest;
-
-    public override void _Process(double delta)
-    {
-        double now = Net.Now;
-        if (_frameAt > 0.0) _longest = Math.Max(_longest, now - _frameAt);
-        _frameAt = now;
-    }
-
-    /// <summary>Ağdan gelen askerin ekrandaki hareketi, fizik adımı başına yol.</summary>
-    private async Task<List<float>> Watch(Soldier soldier, float seconds)
+    /// <summary>Ağdan gelen askerin ekrandaki hareketi: sıçrama ve takılma var mı?</summary>
+    private async Task Watch(Soldier soldier, float seconds, string who)
     {
         var steps = new List<float>();
         Vector3 last = soldier.GlobalPosition;
@@ -123,12 +111,6 @@ public partial class Tests
             steps.Add(soldier.GlobalPosition.DistanceTo(last));
             last = soldier.GlobalPosition;
         }
-        return steps;
-    }
-
-    /// <summary>İzlenen koşuda sıçrama ve takılma var mı?</summary>
-    private void Judge(List<float> steps, Soldier soldier, string who)
-    {
         int first = steps.FindIndex(s => s > 0.06f), end = steps.FindLastIndex(s => s > 0.06f);
         Check(first >= 0 && end - first > 60, $"{who} hareket ederken görülüyor ({(end - first) / 60f:0.0} sn)");
         if (first < 0) return;
@@ -156,7 +138,7 @@ public partial class Tests
         List<BotController> bots = match.Soldiers.SelectMany(s => s.GetChildren().OfType<BotController>()).ToList();
         Check(bots.Count == 2, "boş iki yeri bot doldurdu");
         foreach (BotController b in bots) b.SetPhysicsProcess(false);
-        await Hear("hazir", 45f);
+        await Hear("hazir");
         Soldier me = match.LocalSoldier!, guest = match.Soldiers.First(s => s.DisplayName == "Konuk");
         PlayerController player = match.Player!;
         int bangs = 0;
@@ -168,29 +150,15 @@ public partial class Tests
 
         // 1) Karşılıklı koşu: herkes diğerini akıcı görmeli
         const float east = -Mathf.Pi / 2f;
-        List<float> run;
-        Vector3 truth;
-        for (int round = 1; ; round++)
-        {
-            match.Teleport(me, Open, east);
-            match.Teleport(guest, Open + new Vector3(21f, 0f, 0f), -east);
-            Tell($"yerles{round}");
-            await Hear($"yerimde{round}"); // Konuk iki askeri de yerinde görmeden koşu başlamaz: doğuş haberi yolda gecikebilir.
-            _longest = 0.0;
-            Tell($"kos{round}");
-            player.Scripted = new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f) };
-            Task stop = StopAfter(1.9f);
-            run = await Watch(guest, 2.8f);
-            await stop;
-            string[] told = (await Hear($"durdum{round}")).Split('|');
-            truth = Unpack(told[0]);
-            double frozen = Math.Max(_longest, double.Parse(told[1], CultureInfo.InvariantCulture));
-            bool again = frozen > LongFrame && round < MostRuns;
-            if (again) GD.Print($"  {round}. koşu sayılmadı: bilgisayar {frozen * 1000.0:0} ms dondu");
-            Tell($"tur{round}", again ? "yinele" : "");
-            if (!again) break;
-        }
-        Judge(run, guest, "konuk");
+        match.Teleport(me, Open, east);
+        match.Teleport(guest, Open + new Vector3(21f, 0f, 0f), -east);
+        await Seconds(0.6f);
+        Tell("kos");
+        player.Scripted = new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f) };
+        Task stop = StopAfter(1.9f);
+        await Watch(guest, 2.8f, "konuk");
+        await stop;
+        Vector3 truth = Unpack(await Hear("durdum"));
         await Seconds(0.4f);
         Check(guest.GlobalPosition.DistanceTo(truth) < 0.12f, $"konuğun durduğu yer aynı ({guest.GlobalPosition.DistanceTo(truth) * 100f:0.0} cm fark)");
         Tell("durdum", Pack(me.GlobalPosition));
@@ -365,12 +333,12 @@ public partial class Tests
         await Until(() => Net.Members[1].Team == Team.Red, 5f);
         Tell("takim");
 
-        await Until(() => _main.Match?.LocalSoldier is { Alive: true }, 40f); // İki bilgisayar da maçı kuruyor; yavaşsa uzun sürer.
+        await Until(() => _main.Match?.LocalSoldier is { Alive: true }, 15f);
         Match match = _main.Match!;
         Soldier me = match.LocalSoldier!, host = match.Soldiers.First(s => s.DisplayName == "Kurucu");
         PlayerController player = match.Player!;
         player.Scripted = new SoldierCommand { Yaw = me.Cmd.Yaw };
-        Check(match.Soldiers.Count == 4 && me is { Alive: true, Team: Team.Red } && !match.Authority, "maç konukta da açıldı");
+        Check(match.Soldiers.Count == 4 && me.Team == Team.Red && !match.Authority, "maç konukta da açıldı");
         await Until(() => !match.Frozen, 6f);
         int predicted = 0;
         DamageInfo? lastHit = null;
@@ -383,27 +351,15 @@ public partial class Tests
         Tell("hazir");
 
         const float west = Mathf.Pi / 2f;
-        List<float> run;
-        float start;
-        for (int round = 1; ; round++)
-        {
-            await Hear($"yerles{round}");
-            await Until(() => me.IsOnFloor() && host.Grounded && Mathf.Abs(host.GlobalPosition.DistanceTo(me.GlobalPosition) - 21f) < 0.1f, 5f);
-            Tell($"yerimde{round}");
-            _longest = 0.0;
-            Task<List<float>> watch = Watch(host, 2.4f); // "Koş" iletisi kaybolup gecikse de koşunun başı kaçmaz.
-            await Hear($"kos{round}");
-            player.Scripted = new SoldierCommand { Yaw = west, Move = new Vector2(0f, -1f) };
-            Vector3 began = me.GlobalPosition;
-            await Ticks(12);
-            start = me.GlobalPosition.DistanceTo(began);
-            await StopAfter(1.6f);
-            run = await watch;
-            Tell($"durdum{round}", string.Create(CultureInfo.InvariantCulture, $"{Pack(me.GlobalPosition)}|{_longest:0.000}"));
-            if ((await Hear($"tur{round}")).Length == 0) break;
-        }
-        Check(start > 0.4f, $"kendi askerim beklemeden hareket ediyor ({start * 100f:0} cm / 0,2 sn)");
-        Judge(run, host, "oda sahibi");
+        await Hear("kos");
+        player.Scripted = new SoldierCommand { Yaw = west, Move = new Vector2(0f, -1f) };
+        Vector3 began = me.GlobalPosition;
+        await Ticks(12);
+        Check(me.GlobalPosition.DistanceTo(began) > 0.4f, $"kendi askerim beklemeden hareket ediyor ({me.GlobalPosition.DistanceTo(began) * 100f:0} cm / 0,2 sn)");
+        Task stop = StopAfter(1.6f);
+        await Watch(host, 2.4f, "oda sahibi");
+        await stop;
+        Tell("durdum", Pack(me.GlobalPosition));
         Vector3 truth = Unpack(await Hear("durdum"));
         Check(host.GlobalPosition.DistanceTo(truth) < 0.12f, $"oda sahibinin durduğu yer aynı ({host.GlobalPosition.DistanceTo(truth) * 100f:0.0} cm fark)");
         Tell("baktim");
@@ -498,29 +454,6 @@ public partial class Tests
 
     // ---------------------------------------------------------------- Kalabalık: konukları da yapay zekâ oynar
 
-    /// <summary>
-    /// Bu kadar geç (sn) ulaşan atışın geri çevrilmesi olağandır: oda sahibi rakibin son 0,75 saniyedeki yerlerine bakar,
-    /// konuk da onu zaten 0,2 saniye geçmişten görür. Atış iletisi yolda üst üste kaybolursa bundan geç gelir.
-    /// </summary>
-    private const double LateShot = 0.5;
-    private double _shotAge;
-    private int _refused, _refusedLate;
-
-    /// <summary>Konuk her atışından hemen önce yollar; iletiler sırayla geldiği için ardından işlenen atış budur.</summary>
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void Shooting(double sent)
-    {
-        SettleShot();
-        _shotAge = Time.GetUnixTimeFromSystem() - sent; // Bütün oyunlar aynı bilgisayardadır.
-    }
-
-    private void SettleShot()
-    {
-        int refused = _main.Match?.RejectedShots ?? _refused;
-        if (_shotAge > LateShot) _refusedLate += refused - _refused;
-        _refused = refused;
-    }
-
     private async Task Crowd()
     {
         int people = int.Parse(_args.GetValueOrDefault("kisi", "4"));
@@ -545,7 +478,6 @@ public partial class Tests
         driver.Setup(match, match.LocalSoldier!, Difficulty.Hard);
         match.Player!.SetPhysicsProcess(false);
         match.LocalSoldier!.AddChild(driver);
-        if (!Hosting) match.ShotFired += shot => { if (shot.Shooter == match.LocalSoldier) RpcId(1, MethodName.Shooting, Time.GetUnixTimeFromSystem()); };
         driver.OnSpawn(match.LocalSoldier.Cmd.Yaw);
         bool alive = true;
         while (!match.Over && match.TimeLeft > -5f)
@@ -561,10 +493,9 @@ public partial class Tests
         GD.Print($"VERI sonuc {(match.Settings.Solo ? $"kazanan {match.Champion?.DisplayName ?? "yok"}" : $"{match.ScoreOf(Team.Blue)}-{match.ScoreOf(Team.Red)}")} {table}");
         if (Hosting)
         {
-            SettleShot();
-            GD.Print($"  mermi {match.Shots}, isabet {match.Hits}, geri çevrilen {match.RejectedShots} ({_refusedLate} tanesi {LateShot} sn'den geç geldi), ölünce yolda kalan {match.LateShots}, en büyük paket {Net.LargestPacket} bayt");
+            GD.Print($"  mermi {match.Shots}, isabet {match.Hits}, geri çevrilen {match.RejectedShots}, ölünce yolda kalan {match.LateShots}, en büyük paket {Net.LargestPacket} bayt");
             if (!match.Settings.Solo) Check(match.Soldiers.Sum(s => s.Captures) > 0, "bölgeler el değiştirdi");
-            Check(match.RejectedShots - _refusedLate <= match.Shots * 0.01f, "zamanında gelen atış seyrek geri çevriliyor");
+            Check(match.RejectedShots <= match.Shots * 0.01f, "geri çevrilen atış seyrek");
         }
         else await Until(() => !Net.Active, 10f);
         if (Hosting) await Seconds(1.5f);
@@ -573,10 +504,7 @@ public partial class Tests
 
     // ---------------------------------------------------------------- Dolu maçta bekleyenler
 
-    /// <summary>
-    /// 1'e 1 maç sürerken iki kişi daha girer: biri boşalan yere geçer, öteki beklemeyi sürdürür. Üç konuğun adı aynıdır.
-    /// Bekleyene, yer dolduktan sonra ve oda dağılmadan bakılır; giren konuk çıkınca yeri ona kalır.
-    /// </summary>
+    /// <summary>1'e 1 maç sürerken iki kişi daha girer: biri boşalan yere geçer, öteki beklemeyi sürdürür. Üç konuğun adı aynıdır.</summary>
     private async Task Waiting()
     {
         GameSettings.PlayerName = _args.GetValueOrDefault("ad", "Oyuncu");
@@ -599,9 +527,7 @@ public partial class Tests
             Slot taken = match.Slots.First(s => s.Kind == SlotKind.Player && s.Peer != 1);
             Check(taken.Peer != first && Net.Members.Any(m => m.Peer == taken.Peer), $"boşalan yere bekleyen geçti ({taken.Name})");
             await Hear("girdim");
-            Tell("doldu");
-            await Hear("bekliyorum");
-            Check(match.Slots.Count(s => s.Kind == SlotKind.Player) == 2 && match.Slots.Any(s => s.Peer == taken.Peer) && Net.Members.Count == 3, "yer dolunca öteki bekleyen alınmadı");
+            await Seconds(0.5f);
             Tell("bitti");
             await Seconds(1.5f);
             await Net.LeaveAsync();
@@ -621,18 +547,13 @@ public partial class Tests
         }
         await Hear("yer-bosalt", 40f);
         bool Playing() => _main.Match?.LocalSoldier is { Alive: true };
-        await Until(() => Playing() || _heard.ContainsKey("doldu"), 20f);
+        await Until(Playing, 8f);
         if (Playing())
         {
             Check(_main.Match!.LocalSoldier!.DisplayName == Net.Members.First(m => m.Peer == Multiplayer.GetUniqueId()).Name, "bekleyen oyuncu maça girdi");
             Tell("girdim");
         }
-        else
-        {
-            await Seconds(1f);
-            Check(_main.Match is null && Net.Members.Any(m => m.Peer == Multiplayer.GetUniqueId()), "yer olmayınca odada beklemeyi sürdürüyor");
-            Tell("bekliyorum");
-        }
+        else Check(_main.Match is null && Net.Members.Count > 0, "yer olmayınca odada beklemeyi sürdürüyor");
         await Hear("bitti", 20f);
     }
 

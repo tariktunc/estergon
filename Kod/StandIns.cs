@@ -57,6 +57,14 @@ public static class StandIns
     ];
     private static readonly Dictionary<WeaponKind, WeaponKind> Likes = Table.ToDictionary(t => t.Kind, t => t.Like);
 
+    private static PackedScene[] _kept = [];
+
+    /// <summary>Aynı dosya onlarca silah için ardı ardına açılır; Godot'nun C# nesnesi arada toplanıp hata vermesin diye elde tutulur.</summary>
+    public static void Keep()
+    {
+        if (_kept.Length == 0) _kept = [.. Models.Select(m => m.Name).Distinct().Select(name => GD.Load<PackedScene>($"res://Varliklar/silah/{name}.glb"))];
+    }
+
     /// <summary>Görünüşü ödünç alınan silah; modeli olan silahta kendisi.</summary>
     public static WeaponKind Of(WeaponKind kind) => Likes.GetValueOrDefault(kind, kind);
 

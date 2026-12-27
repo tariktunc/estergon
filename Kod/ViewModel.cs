@@ -11,21 +11,10 @@ public partial class ViewModel : Node3D
     private sealed record Gun(GunModel Model, Node3D Scene, GunRig Rig, Transform3D Hip)
     {
         public Node3D Body => Rig.Body;
-        /// <summary>En son gerektiği kare (_frame).</summary>
-        public ulong Wanted { get; set; }
     }
 
-    private static readonly HeldSlot[] Slots = [HeldSlot.Main, HeldSlot.Pistol, HeldSlot.Knife];
-
-    /// <summary>Yerdeki ağır dosyalı silahlardan bu uzaklıktakiler (m), en çok bu kadarı, alınmadan önce yüklenir.</summary>
-    private const float Nearby = 8f;
-    private const int MostNearby = 3;
-
-    /// <summary>Kurulu silahlar: yalnız taşınanlar ve az sonra ele alınabilecek ağır dosyalılar (Prepare).</summary>
+    /// <summary>Kurulu silahlar: hepsi ve seçilen bıçak.</summary>
     private readonly List<Gun> _guns = [];
-    /// <summary>Ağır dosyası arka planda yüklenenler.</summary>
-    private readonly List<GunModel> _coming = [];
-    private ulong _frame;
     private Gun _gun = null!;
     private Scope _scope = null!;
     private Soldier _soldier = null!;
@@ -49,8 +38,7 @@ public partial class ViewModel : Node3D
     public override void _Ready()
     {
         AddChild(_pivot = new Node3D());
-        Loadout gear = GameSettings.Gear; // İlk doğuşta takılacaklar maç açılırken kurulur.
-        foreach (GunModel model in Slots.Select(slot => Looks.Model(gear.In(slot).Kind, gear.In(slot).Look)).Append(_soldier.InHand).Distinct()) Build(model);
+        foreach (GunModel model in GunModel.All.Append(KnifeModels.Of(_soldier.KnifeLook)).Distinct()) _guns.Add(Build(model));
         _gun = Built(_soldier.InHand)!;
         _gun.Scene.Visible = true;
         GunModel.Fov = _gun.Model.HipFov;
@@ -61,8 +49,8 @@ public partial class ViewModel : Node3D
         _pivot.AddChild(_light);
         AddChild(_scope = new Scope());
         VisibilityChanged += () => { if (!Visible) _scope.Close(); };
-        Plain(_bomb);
-        Plain(_pivot);
+
+        Plain(this);
     }
 
     /// <summary>Eldekiler gölge düşürmez, kareler arasında kendi hareketini yumuşatmaz.</summary>
@@ -75,7 +63,6 @@ public partial class ViewModel : Node3D
         }
     }
 
-    /// <summary>Silahı gizli olarak kurar.</summary>
     private Gun Build(GunModel model)
     {
         Node3D scene = model.Create(_soldier.Team);
@@ -84,71 +71,25 @@ public partial class ViewModel : Node3D
         var rig = new GunRig(scene) { OneHanded = model.Kind == WeaponKind.Knife };
         rig.Mix("Idle", 0f);
         rig.Apply();
-        Plain(scene);
-        var gun = new Gun(model, scene, rig, HipPose.Of(model, rig.Body.Transform)) { Wanted = _frame };
-        _guns.Add(gun);
-        return gun;
+        return new Gun(model, scene, rig, HipPose.Of(model, rig.Body.Transform));
     }
 
-    private Gun? Built(GunModel model)
-    {
-        foreach (Gun gun in _guns) if (gun.Model == model) return gun;
-        return null;
-    }
+    private Gun? Built(GunModel model) => _guns.Find(gun => gun.Model == model);
 
-    /// <summary>
-    /// Taşınan silahlar (ana, tabanca, bıçak) gizli kurulu durur, elden bırakılan kalkar. Dosyası açılışta yüklenmiş olan hemen kurulur; ağır
-    /// dosyalı olan seçilince ya da yakınına gelinince arka planda yüklenir, ele alınınca beklenmez. Bir karede en çok bir ağır silah kurulur.
-    /// </summary>
-    private void Prepare()
+    /// <summary>Seçilen bıçağın ağır dosyası arka planda yüklenip kurulur, elden bırakılan eskisi bellekten kalkar.</summary>
+    private void Sharpen()
     {
-        _frame++;
-        if (_coming.Find(model => model.Fetch()) is { } ready)
+        GunModel knife = KnifeModels.Of(_soldier.KnifeLook);
+        if (_guns.Find(gun => gun.Model is { Light: true, Kind: WeaponKind.Knife } && gun.Model != knife && gun != _gun) is { } old)
         {
-            _coming.Remove(ready);
-            Build(ready);
+            _guns.Remove(old);
+            old.Scene.Free();
+            old.Model.Release();
         }
-        Loadout gear = GameSettings.Gear;
-        foreach (HeldSlot slot in Slots)
-        {
-            Weapon carried = _soldier.In(slot);
-            Want(Looks.Model(carried.Kind, carried.Look));
-            if (Looks.Model(gear.In(slot).Kind, gear.In(slot).Look) is { Light: true } chosen) Want(chosen); // Bir sonraki doğuşta takılacak.
-        }
-        IReadOnlyList<Drop> drops = _soldier.GetParent<Match>().Drops.All;
-        for (int i = drops.Count - 1, near = 0; i >= 0 && near < MostNearby; i--)
-        {
-            if (GunModel.Of(drops[i].Gun.Kind) is not { Light: true } model) continue;
-            float reach = Built(model) is null ? Nearby : Nearby * 1.5f; // Sınırda gidip gelirken yeniden yüklenmesin.
-            if (drops[i].Spot.DistanceSquaredTo(_soldier.GlobalPosition) > reach * reach) continue;
-            Want(model);
-            near++;
-        }
-        for (int i = _guns.Count - 1; i >= 0; i--)
-            if (_guns[i].Wanted != _frame && _guns[i].Model != _gun.Model) Remove(_guns[i]);
-    }
-
-    private void Want(GunModel model)
-    {
-        if (Built(model) is { } gun) gun.Wanted = _frame;
-        else if (!model.Light) Build(model);
-        else if (!_coming.Contains(model))
-        {
-            _coming.Add(model);
-            model.Fetch();
-        }
-    }
-
-    private void Remove(Gun gun)
-    {
-        _guns.Remove(gun);
-        gun.Scene.Free();
-        gun.Model.Release();
-    }
-
-    public override void _ExitTree()
-    {
-        foreach (Gun gun in _guns) gun.Model.Release(); // Maç bitince ağır dokular bellekte kalmasın.
+        if (Built(knife) is not null || !knife.Fetch()) return;
+        Gun made = Build(knife);
+        Plain(made.Scene);
+        _guns.Add(made);
     }
 
     private Vector3 OnScreen(Vector3 world)
@@ -184,8 +125,7 @@ public partial class ViewModel : Node3D
     /// <summary>Askerin elindeki silahı görünür yapar; değiştiyse true döner. Dosyası daha yükleniyorsa eskisi kalır.</summary>
     private bool Select()
     {
-        if (_soldier.InHand is var model && model == _gun.Model) return false;
-        if ((Built(model) ?? (model.Light ? null : Build(model))) is not { } next) return false;
+        if (_soldier.InHand == _gun.Model || Built(_soldier.InHand) is not { } next) return false;
         _gun.Scene.Visible = false;
         _gun = next;
         _gun.Scene.Visible = true;
@@ -194,8 +134,8 @@ public partial class ViewModel : Node3D
 
     public override void _Process(double delta)
     {
-        Prepare();
         if (!Visible) return;
+        Sharpen();
         if (Select()) Draw();
         bool bomb = _bomb.Pose(_breath, out bool thrown);
         if (thrown)

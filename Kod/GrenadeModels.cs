@@ -29,8 +29,8 @@ public static class GrenadeModels
     /// <summary>Eldeki bomba: silah gibi kendi görüş açısıyla çizilir.</summary>
     public static ArrayMesh InHand(GrenadeKind kind) => _hand[(int)kind] ??= Names.TryGetValue(kind, out string? name) ? Read(name, "govde", near: true) : Build(kind, near: true);
 
-    /// <summary>Eldeki bombadan çekilen pim ve halkası.</summary>
-    public static ArrayMesh PinOf(GrenadeKind kind) => _pins[(int)kind] ??= Names.TryGetValue(kind, out string? name) ? Read(name, "pim", near: true) : Build(kind, near: true, pin: true);
+    /// <summary>Eldeki bombadan çekilen pim ve halkası; kodla kurulanlarda ayrılmaz.</summary>
+    public static ArrayMesh? PinOf(GrenadeKind kind) => _pins[(int)kind] ??= Names.TryGetValue(kind, out string? name) ? Read(name, "pim", near: true) : null;
 
     private static ArrayMesh Read(string name, string part, bool near)
     {
@@ -42,8 +42,7 @@ public static class GrenadeModels
         return mesh;
     }
 
-    /// <summary>Eldekinin pimi ayrı ağdır: pin yalnız onu verir.</summary>
-    private static ArrayMesh Build(GrenadeKind kind, bool near, bool pin = false)
+    private static ArrayMesh Build(GrenadeKind kind, bool near)
     {
         var parts = new Dictionary<string, SurfaceTool>();
         SurfaceTool In(string look)
@@ -64,18 +63,18 @@ public static class GrenadeModels
                     Disc(In("siyah"), new Transform3D(turn * new Basis(Vector3.Right, Mathf.Pi * 0.5f), turn * new Vector3(0f, -0.026f + row * 0.023f, 0.0178f)), 0.0055f);
                 }
                 Lathe(In("beyaz"), [(0.0178f, 0.0285f), (0.0180f, 0.0286f), (0.0180f, 0.0325f), (0.0178f, 0.0326f)]);
-                Fuze(In("celik"), In("koyu"), In("pim"), 0.048f, 0.076f, 0.021f);
+                Fuze(In("celik"), In("koyu"), 0.048f, 0.076f, 0.021f);
                 break;
             case GrenadeKind.Smoke:
                 Lathe(In("zeytin"), [(0f, -0.060f), (0.027f, -0.060f), (0.029f, -0.0585f), (0.029f, -0.056f), (0.028f, -0.055f), (0.028f, 0.045f), (0.029f, 0.046f), (0.029f, 0.049f), (0.027f, 0.0505f), (0.013f, 0.052f), (0.012f, 0.056f)]);
                 Lathe(In("beyaz"), [(0.0281f, -0.010f), (0.0284f, -0.0098f), (0.0284f, 0.0095f), (0.0281f, 0.0097f)]);
                 for (int i = 0; i < 4; i++)
                     Disc(In("siyah"), new Transform3D(Basis.Identity, new Basis(Vector3.Up, Mathf.Tau * (i + 0.5f) / 4f) * new Vector3(0f, 0.0518f, 0.019f)), 0.0032f);
-                Fuze(In("celik"), In("zeytin"), In("pim"), 0.055f, 0.083f, 0.030f);
+                Fuze(In("celik"), In("zeytin"), 0.055f, 0.083f, 0.030f);
                 break;
         }
         var mesh = new ArrayMesh();
-        foreach ((string look, SurfaceTool tool) in parts.Where(part => !near || part.Key == "pim" == pin))
+        foreach ((string look, SurfaceTool tool) in parts)
         {
             tool.Commit(mesh);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, Look(look, near));
@@ -84,7 +83,7 @@ public static class GrenadeModels
     }
 
     /// <summary>Tapa, gövde boyunca inen maşa, pim ve halka. from: gövdenin üstü, top: tapanın tepesi, wide: maşanın gövdeden uzaklığı.</summary>
-    private static void Fuze(SurfaceTool steel, SurfaceTool paint, SurfaceTool pin, float from, float top, float wide)
+    private static void Fuze(SurfaceTool steel, SurfaceTool paint, float from, float top, float wide)
     {
         float tall = top - from;
         Lathe(steel, [(0.0115f, from), (0.0118f, from + 0.002f), (0.0095f, from + 0.003f), (0.0095f, from + tall * 0.55f), (0.0082f, from + tall * 0.6f), (0.0082f, top - 0.002f), (0.0070f, top), (0f, top + 0.0004f)]);
@@ -92,8 +91,8 @@ public static class GrenadeModels
         Vector3[] bend = [new(-0.009f, top + 0.0012f, 0f), new(0.012f, top + 0.0016f, 0f), new(0.019f, top - 0.002f, 0f), new(wide + 0.0045f, from - 0.004f, 0f), new(wide + 0.0055f, from - 0.030f, 0f), new(wide + 0.0035f, from - 0.052f, 0f)];
         for (int i = 0; i + 1 < bend.Length; i++) Strap(paint, bend[i], bend[i + 1], i == 0 ? 0.0135f : 0.0115f, 0.0014f);
         // Pim ve halkası
-        Strap(pin, new Vector3(0f, from + tall * 0.72f, -0.0125f), new Vector3(0f, from + tall * 0.72f, 0.0125f), 0.0018f, 0.0018f);
-        Ring(pin, new Transform3D(new Basis(Vector3.Up, 0.35f) * new Basis(Vector3.Right, 0.2f), new Vector3(0.002f, from + tall * 0.72f - 0.0125f, 0.0145f)), 0.0125f, 0.0009f);
+        Strap(steel, new Vector3(0f, from + tall * 0.72f, -0.0125f), new Vector3(0f, from + tall * 0.72f, 0.0125f), 0.0018f, 0.0018f);
+        Ring(steel, new Transform3D(new Basis(Vector3.Up, 0.35f) * new Basis(Vector3.Right, 0.2f), new Vector3(0.002f, from + tall * 0.72f - 0.0125f, 0.0145f)), 0.0125f, 0.0009f);
     }
 
     // ---------------------------------------------------------------- Parçalar
@@ -199,7 +198,7 @@ public static class GrenadeModels
         (string color, float metal, float rough) = name switch
         {
             "zeytin" => ("4a4f33", 0.15f, 0.62f),
-            "celik" or "pim" => ("8d8f8c", 0.9f, 0.38f),
+            "celik" => ("8d8f8c", 0.9f, 0.38f),
             "koyu" => ("33363a", 0.55f, 0.5f),
             "siyah" => ("0c0c0d", 0f, 0.95f),
             _ => ("c9c8c0", 0f, 0.6f),

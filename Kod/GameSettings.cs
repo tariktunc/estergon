@@ -40,8 +40,6 @@ public static class GameSettings
     public static Difficulty Difficulty = Difficulty.Normal;
     public static bool FillWithBots = true;
     public static string PlayerName = "";
-    /// <summary>macOS'ta internete başarıyla bağlanan son sürüm; bu sürümle bir daha uyarılmaz (EpicAccess.MacMayAsk). Ayarlar sıfırlanınca o da silinir.</summary>
-    public static string SignedIn = "";
 
     /// <summary>Oyuncunun değiştirebildiği bütün alanların oyunla gelen değerleri. Sonradan eklenen ayar da kendiliğinden buraya girer.</summary>
     private static (FieldInfo Field, object? Value)[]? _defaults;
@@ -97,7 +95,6 @@ public static class GameSettings
             TeamSize = (int)file.GetValue("mac", "takim", TeamSize);
             FillWithBots = (bool)file.GetValue("mac", "bot", FillWithBots);
             PlayerName = (string)file.GetValue("oyuncu", "ad", "");
-            SignedIn = (string)file.GetValue("oyuncu", "internet_surumu", "");
             Difficulty = (Difficulty)Mathf.Clamp((int)file.GetValue("mac", "zorluk", (int)Difficulty), 0, 2);
             CrosshairSettings.Load(file);
         }
@@ -156,7 +153,6 @@ public static class GameSettings
         file.SetValue("oyuncu", "kare_siniri", (int)FrameLimit);
         file.SetValue("oyuncu", "netlik", (int)Sharpness);
         file.SetValue("oyuncu", "ad", PlayerName);
-        file.SetValue("oyuncu", "internet_surumu", SignedIn);
         file.SetValue("oyuncu", "silah", (int)Weapon);
         file.SetValue("oyuncu", "silah_desen", (int)WeaponSkin);
         file.SetValue("oyuncu", "tabanca", (int)Pistol);

@@ -105,14 +105,11 @@ public partial class Net : Node
     /// <summary>
     /// Aynı ağda ENet'in kısması kapatılır. Gecikme sıfıra yakınken ENet birkaç milisaniyelik oynamayı tıkanıklık sanıp
     /// durum paketlerinin çoğunu yollamadan atıyor, askerler sıçrıyordu. Ayar karşı tarafa da gider; internet odası ENet kullanmaz.
-    /// Harita kurulurken donan bilgisayarı da ENet yavaş ağ sanır ve kaybolan iletiyi (doğuş, hasar) saniyeler sonra yineler;
-    /// sık yoklama gerçek gecikmeyi iki tarafa da çabuk öğretir.
     /// </summary>
     private void KeepAll(long peer)
     {
-        if (Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer enet || enet.GetPeer((int)peer) is not { } link) return;
-        link.PingInterval(50);
-        if (Multiplayer.IsServer()) link.ThrottleConfigure(5000, 2, 0); // İlk ikisi ENet'in kendi değeri; 0: hiç yavaşlama.
+        if (Multiplayer.IsServer() && Multiplayer.MultiplayerPeer is ENetMultiplayerPeer enet)
+            enet.GetPeer((int)peer)?.ThrottleConfigure(5000, 2, 0); // İlk ikisi ENet'in kendi değeri; 0: hiç yavaşlama.
     }
 
     // ---------------------------------------------------------------- Oda
@@ -643,12 +640,12 @@ public partial class Net : Node
 
     // ---------------------------------------------------------------- Maç: konuktan oda sahibine
 
-    public void SendMine(double time, SoldierState state, Carried gun)
+    public void SendMine(SoldierState state, Carried gun)
     {
         if (!IsClient) return;
         var stream = new System.IO.MemoryStream(32);
         var w = new System.IO.BinaryWriter(stream);
-        w.Write(time);
+        w.Write(Now);
         w.Write(StreamClock.Order(Engine.GetPhysicsFrames()));
         state.Write(w);
         gun.Write(w);
