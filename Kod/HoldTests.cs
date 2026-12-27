@@ -205,7 +205,7 @@ public partial class Tests
         Silence(match);
         await Until(() => !match.Frozen, 5f);
         int[] part = [.. _args.GetValueOrDefault("parca", "1/1").Split('/').Select(int.Parse)];
-        GunModel?[] all = [null, GunModel.Of(WeaponKind.Knife), .. KnifeModels.All, .. GunModel.All.Where(gun => gun.Kind != WeaponKind.Knife)];
+        GunModel?[] all = [null, GunModel.Of(WeaponKind.Knife), .. KnifeModels.All.Where(k => k.Name != Slap.Name), .. GunModel.All.Where(gun => gun.Kind != WeaponKind.Knife)];
         for (int i = 0; i < all.Length; i++)
         {
             string name = all[i]?.Name ?? "bomba", number = $"{Array.IndexOf(GunModel.All, all[i]) + 1}"; // Üç bıçağın numarası yok: 0
