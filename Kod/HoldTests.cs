@@ -264,7 +264,7 @@ public partial class Tests
         Vector3 Bone(string bone) => view * skeleton.GlobalTransform * skeleton.GetBoneGlobalPose(skeleton.FindBone(bone)).Origin;
         Vector2 On(Vector3 at) => new Vector2(at.X * 9f / 16f, -at.Y) / -at.Z / Mathf.Tan(Mathf.DegToRad(GunModel.Fov * 0.5f)) * 50f + Vector2.One * 50f;
         string Hand(string side) => On((Bone($"DEF-hand_{side}") + Bone($"DEF-f_middle_01_{side}")) * 0.5f) is var at ? $"{at.X:0},{at.Y:0}" : "";
-        Node3D body = (Node3D)scene.FindChild("govde", true, false);
+        Node3D body = gun is null ? scene : Shown(player); // Kollar gövdenin altında olabilir: sahnenin içinde gövde aranmaz.
         MeshInstance3D? bomb = gun is null ? scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().First(m => m.IsVisibleInTree() && m.Skin is null && m.Mesh is not null) : null;
         Vector3 tipAt = gun is null ? view * bomb!.GlobalTransform * (bomb.Mesh.GetAabb() is var box ? box.GetCenter() with { Y = box.End.Y } : default) : view * body.GlobalTransform * gun.Muzzle;
         Vector3 rootAt = gun is null ? view * bomb!.GlobalTransform * bomb.Mesh.GetAabb().GetCenter() : view * body.GlobalTransform * (gun.Kind == WeaponKind.Knife ? gun.Wrist : gun.Wrist with { Y = gun.Muzzle.Y });
