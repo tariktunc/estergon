@@ -20,6 +20,7 @@ bin/
 *.dll
 *.pdb
 ham/
+Varliklar/asker/hareket.ehr
 
 # Paketler
 *.exe

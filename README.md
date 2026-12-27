@@ -104,6 +104,24 @@ godot --headless --path . --import
 godot --path .
 ```
 
+### Mac'te geliştirme
+
+Apple işlemcili Mac içindir. Hiçbir şey sisteme kurulmaz; araçlar depo klasörünün **yanındaki** `Araclar/` klasöründe durur:
+
+| Nereye | Ne |
+|---|---|
+| `Araclar/Godot_4.8/Godot_mono.app` | [Godot 4.8](https://godotengine.org/download/macos/), .NET sürümü. Yanına `_sc_` adlı boş bir dosya koyarsan Godot ayarlarını da o klasörde tutar |
+| `Araclar/dotnet/` | [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), macOS Arm64 "Binaries" paketinin içindekiler |
+| `Araclar/Godot_4.8/sablonlar/macos.zip` | Godot 4.8 .NET dışa aktarma şablonlarının içindeki `macos.zip`. Yalnız paket yapmak için |
+| `addons/epic-online-services-godot/bin/macos` (depo klasörünün içinde) | EOSG 3.1.0'ın adı `-macos-` geçen zip'inden |
+
+İki betik var; Finder'da çift tıkla ya da Terminal'de çalıştır:
+
+- **`Oyna.command`** oyunu kaynaktan açar. Değişen kodu derler, değişen dosyaları içe aktarır; kod derlenmezse hatayı yazar, eski kodu açmaz. İlk açılış birkaç dakika sürer. Eklediklerin Godot'ya geçer: `./Oyna.command --headless -- --test=kurallar` testi koşar, `./Oyna.command --editor` düzenleyiciyi açar.
+- **`MacSurumCikar.command`** `Dagitim/Estergon-macOS.zip` paketini yapar. Sonra paketi geçici bir klasöre açar, imzasını denetler ve içindeki oyunla `kurallar` testini koşar. Kod derlenmezse ya da bunlardan biri tutmazsa zip'i bırakmaz.
+
+`epic.cfg` ve `Varliklar/asker/hareket.ehr` depoda yoktur (aşağıdaki tablo); başka bilgisayardaki kopyandan elle taşı. `epic.cfg` yoksa `MacSurumCikar.command` durur. `hareket.ehr` yoksa paket yine çıkar ama askerler yalnız `hareket_acik.ehr` içindeki hareketleri kullanır; betik bunu sonda yazar. Windows kurulum dosyası Mac'te yapılamaz: `SurumCikar.cmd` Windows ister.
+
 ### Depoda olmayan parçalar
 
 Oyunun birkaç parçası başkalarına ait ve yalnız oyunla birlikte dağıtılabiliyor; bu yüzden burada yoklar. İndirilen oyunda hepsi vardır.
@@ -144,7 +162,7 @@ macOS 14 ve yenisi; Apple işlemcili ve Intel Mac'ler (tek paket). Görüntü Ap
 - İlk açılışta görüntü kalitesi Orta'dır.
 - Ayarlar `~/Library/Application Support/Godot/app_userdata/Estergon` içindedir.
 
-**Paketi hazırlamak (Windows'ta, Mac gerekmez)**
+**Paketi hazırlamak.** Mac'te `MacSurumCikar.command` yapar ([Mac'te geliştirme](#macte-geliştirme)). Windows'ta Mac gerekmez:
 1. Godot 4.8 mono dışa aktarma şablonlarından `macos.zip`'i `Araclar/Godot_4.8/sablonlar/` içine koy.
 2. Epic Online Services Godot 3.1.0'ın macOS sürümünden `bin/macos` klasörünü `addons/epic-online-services-godot/bin/` içine koy.
 3. `MacSurumCikar.cmd`'yi çalıştır. Sonuç: `Dagitim/Estergon-macOS.zip`.
