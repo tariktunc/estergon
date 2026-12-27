@@ -10,6 +10,8 @@ namespace Estergon;
 /// Seçilebilen karakterlerin görünüş denemesi. Modeli hazır her karakterin iskeletini, dokusunu, takım ayrımını ve üçgen sayısını yoklar.
 ///   -- --test=karakterler                                        yalnız denetler
 ///   -- --test=karakterler --klasor=C:/... [--karakter=tolga]     resimlerini de çeker (--cekim=ceri,tek,hareket,portre ile yalnız bunlar)
+///   -- --test=karakterler --klasor=C:/... --cekim=ek              kayma, zıplama, bıçak, bomba ve bütün silahların tutuşu
+///   -- --test=karakterler --takilma=1                            her karakter ilk kez doğarken en uzun kareyi ölçer (pencereli)
 /// </summary>
 public partial class Tests
 {
@@ -40,6 +42,34 @@ public partial class Tests
                 foreach (Soldier s in all) s.Model.Visible = seen.Contains(s);
             }
             camera.CullMask = ~(TagLayer | PortraitLayer);
+            if (SealedModel.Has(look.File))
+            {
+                ulong start = Time.GetTicksUsec();
+                (Mesh body, Texture2D[] skin) = SealedModel.Open(look.File);
+                GD.Print($"    korumalı dosya {(Time.GetTicksUsec() - start) / 1000f:0} ms'de açıldı");
+                Check(body.GetSurfaceCount() == 1 && skin.Length == 3 && skin.All(t => t.GetImage() is { } i && i.IsCompressed() && i.HasMipmaps()), $"{look.Name}: korumalı dosyada ağ ve üç sıkıştırılmış doku");
+                Check(!ResourceLoader.Exists($"res://Varliklar/asker/{look.File}.res") && !ResourceLoader.Exists($"res://Varliklar/asker/{look.File}_renk.jpg"), $"{look.Name}: düz dosyası yok");
+            }
+            if (_args.ContainsKey("takilma"))
+            {
+                async Task<float> Worst(int frames)
+                {
+                    float worst = 0f;
+                    ulong last = Time.GetTicksUsec();
+                    for (int i = 0; i < frames; i++)
+                    {
+                        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                        ulong now = Time.GetTicksUsec();
+                        worst = Mathf.Max(worst, (now - last) / 1000f);
+                        last = now;
+                    }
+                    return worst;
+                }
+                float calm = await Worst(120);
+                foreach (Soldier s in new[] { blue[1], red[0] }) Wear(s, look.Kind);
+                GD.Print($"    en uzun kare: doğmadan önce {calm:0.0} ms, doğarken {await Worst(60):0.0} ms");
+                continue;
+            }
 
             // ÇERİ'nin yanında: mavi ÇERİ, mavi karakter, kırmızı karakter, kırmızı ÇERİ
             Soldier[] row = [blue[0], blue[1], red[0], red[1]], pair = [blue[1], red[0]];
@@ -77,13 +107,24 @@ public partial class Tests
                     Vector3 at = soldier.GetGlobalTransformInterpolated().Origin;
                     foreach ((string view, Vector3 from) in views)
                     {
-                        camera.Fov = name == "olum" ? 40f : 33f;
-                        camera.LookAtFromPosition(at + from * Soldier.Scale, at + new Vector3(0f, height * Soldier.Scale, 0f), Vector3.Up);
+                        Vector3 middle = at + new Vector3(0f, height * Soldier.Scale, 0f), eye = at + from * Soldier.Scale;
+                        float fov = name == "olum" ? 40f : 33f;
+                        // Arada duvar varsa kamera önüne alınır, kadraj aynı kalsın diye görüş açısı büyür.
+                        var hit = camera.GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(middle, eye, Layers.World));
+                        if (hit.Count > 0)
+                        {
+                            float full = middle.DistanceTo(eye), near = middle.DistanceTo((Vector3)hit["position"]) - 0.3f;
+                            eye = middle.MoveToward(eye, near);
+                            fov = Mathf.RadToDeg(2f * Mathf.Atan(Mathf.Tan(Mathf.DegToRad(fov / 2f)) * full / near));
+                        }
+                        camera.Fov = fov;
+                        camera.LookAtFromPosition(eye, middle, Vector3.Up);
                         await Shoot(folder, $"{look.File}-{name}{(view.Length > 0 ? "-" + view : "")}-{(soldier.Team == Team.Blue ? "mavi" : "kirmizi")}");
                     }
                 }
                 Engine.TimeScale = 1;
             }
+            if (shots.Contains("ek")) await Extras(pair[0], look, camera, folder, Only);
             if (!Wants("portre")) continue;
             await Strike(pair, WeaponKind.Carbine, "", default, 0.8f);
             foreach (Soldier soldier in pair)
@@ -94,6 +135,49 @@ public partial class Tests
             Engine.TimeScale = 1;
         }
         camera.QueueFree();
+    }
+
+    /// <summary>Kayma, zıplama, bıçak ve bomba duruşları; ardından silahlar. Her silahı bir karakter tutar, her karakter silahların dokuzda birini.</summary>
+    private async Task Extras(Soldier soldier, Characters.Look look, Camera3D camera, string folder, Action<Soldier[]> only)
+    {
+        only([soldier]);
+        var run = new SoldierCommand { Move = new Vector2(0f, -1f) };
+        // Adı, duruş boyunca verilen komut, bir an basılan komut, basılınca beklenen adım
+        (string Name, SoldierCommand Keep, SoldierCommand Press, int Wait)[] moves =
+        [
+            ("kayma", run, run with { Slide = true }, 24), ("zipla", run, run with { Jump = true }, 16),
+            ("bicak", new SoldierCommand { Slot = HeldSlot.Knife }, new SoldierCommand { Slot = HeldSlot.Knife, Fire = true }, 6),
+            ("bomba", new SoldierCommand { Throw = true }, new SoldierCommand { Throw = true }, 6), ("atis", new SoldierCommand { Throw = true }, default, 8),
+        ];
+        foreach ((string name, SoldierCommand keep, SoldierCommand press, int wait) in moves)
+        {
+            soldier.Spawn(soldier.GlobalPosition, East); // Ana silah ele gelir; yoksa Strike karabinayı bıçağın yuvasına koyar.
+            await Strike([soldier], WeaponKind.Carbine, "", keep, 0.8f);
+            Engine.TimeScale = 1;
+            soldier.Cmd = press with { Yaw = East };
+            await Ticks(2);
+            soldier.Cmd = (name == "atis" ? press : keep) with { Yaw = East };
+            await Ticks(wait);
+            Engine.TimeScale = 0;
+            await Look(name, new(3.2f, 1.3f, 2.4f), name == "kayma" ? 0.6f : 1f, 33f);
+            Engine.TimeScale = 1;
+        }
+        int own = Array.FindIndex([.. Estergon.Characters.All.Where(c => c.Ready)], c => c.Kind == look.Kind), count = Estergon.Characters.All.Count(c => c.Ready);
+        WeaponKind[] guns = [.. Enum.GetValues<WeaponKind>().Where(k => k != WeaponKind.Knife)];
+        for (int i = own; i < guns.Length; i += count)
+        {
+            await Strike([soldier], guns[i], "", new SoldierCommand { Aim = true }, 0.8f);
+            await Look($"silah{i:00}", new(0.9f, 1.45f, 2.6f), 1.3f, 26f);
+            Engine.TimeScale = 1;
+        }
+
+        async Task Look(string name, Vector3 from, float height, float fov)
+        {
+            Vector3 at = soldier.GetGlobalTransformInterpolated().Origin;
+            camera.Fov = fov;
+            camera.LookAtFromPosition(at + from * Soldier.Scale, at + new Vector3(0f, height * Soldier.Scale, 0f), Vector3.Up);
+            await Shoot(folder, $"{look.File}-{name}");
+        }
     }
 
     /// <summary>Karakter ortak iskelete uyuyor mu, iki takımı ayrı mı, ayrıntı düzeyleri sınırın altında mı?</summary>

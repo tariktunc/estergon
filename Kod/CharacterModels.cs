@@ -21,9 +21,10 @@ public static class CharacterModels
     private static readonly Dictionary<CharacterKind, Fit> Fits = new()
     {
         [CharacterKind.Ceri] = Usual,
+        [CharacterKind.Alpagut] = Usual with { Pocket = Usual.Pocket + new Vector3(0f, 0f, 0.025f) }, // Göğüs zırhı kalın
     };
 
-    private static readonly Dictionary<CharacterKind, Mesh> Meshes = [];
+    private static readonly Dictionary<CharacterKind, (Mesh Body, Texture2D[] Skin)> Parts = [];
     private static readonly Dictionary<(CharacterKind, Team), Material> Cloths = [];
     private static Shader? _shader;
 
@@ -35,14 +36,15 @@ public static class CharacterModels
     private static IEnumerable<Characters.Look> Extra => Characters.All.Where(c => c.Ready && c.Kind != CharacterKind.Ceri);
 
     /// <summary>Açılışta arka planda yüklenecek dosyalar.</summary>
-    public static IEnumerable<string> Files => Extra.SelectMany(c => new[] { $"{Folder}{c.File}.res", $"{Folder}{c.File}_renk.jpg", $"{Folder}{c.File}_normal.jpg", $"{Folder}{c.File}_orm.jpg" });
+    public static IEnumerable<string> Files => Extra.Where(c => !SealedModel.Has(c.File)).SelectMany(c => FilesOf(c.File));
+
+    private static string[] FilesOf(string file) => [$"{Folder}{file}.res", $"{Folder}{file}_renk.jpg", $"{Folder}{file}_normal.jpg", $"{Folder}{file}_orm.jpg"];
 
     /// <summary>Maç ortasında diskten yükleme olmasın diye hepsini önden kurar.</summary>
     public static void Load()
     {
         foreach (Characters.Look look in Extra)
         {
-            BodyOf(look.Kind);
             foreach (Team team in new[] { Team.Blue, Team.Red }) ClothOf(look.Kind, team);
         }
     }
@@ -52,25 +54,29 @@ public static class CharacterModels
     {
         kind = Known(kind);
         if (kind == CharacterKind.Ceri) return false;
-        body.Mesh = BodyOf(kind);
+        body.Mesh = PartsOf(kind).Body;
         body.MaterialOverride = ClothOf(kind, team);
         return true;
     }
 
-    private static Mesh BodyOf(CharacterKind kind)
+    /// <summary>Ağ ve sırayla renk, normal, yüzey dokusu.</summary>
+    private static (Mesh Body, Texture2D[] Skin) PartsOf(CharacterKind kind)
     {
-        if (!Meshes.TryGetValue(kind, out Mesh? mesh)) Meshes[kind] = mesh = GD.Load<Mesh>($"{Folder}{Characters.Of(kind).File}.res");
-        return mesh;
+        if (Parts.TryGetValue(kind, out (Mesh, Texture2D[]) ready)) return ready;
+        string file = Characters.Of(kind).File;
+        if (SealedModel.Has(file)) return Parts[kind] = SealedModel.Open(file);
+        string[] files = FilesOf(file);
+        return Parts[kind] = (GD.Load<Mesh>(files[0]), [.. files.Skip(1).Select(f => GD.Load<Texture2D>(f))]);
     }
 
     private static Material ClothOf(CharacterKind kind, Team team)
     {
         if (Cloths.TryGetValue((kind, team), out Material? ready)) return ready;
-        string file = Folder + Characters.Of(kind).File;
+        Texture2D[] skin = PartsOf(kind).Skin;
         var cloth = new ShaderMaterial { Shader = _shader ??= new Shader { Code = Code } };
-        cloth.SetShaderParameter("renk", GD.Load<Texture2D>(file + "_renk.jpg"));
-        cloth.SetShaderParameter("yuzey", GD.Load<Texture2D>(file + "_orm.jpg"));
-        cloth.SetShaderParameter("ayrinti", GD.Load<Texture2D>(file + "_normal.jpg"));
+        cloth.SetShaderParameter("renk", skin[0]);
+        cloth.SetShaderParameter("yuzey", skin[2]);
+        cloth.SetShaderParameter("ayrinti", skin[1]);
         (string dark, string light, string gear, string band) = team == Team.Blue ? ("1e2734", "5c6c82", "0d182d", "1450cc") : ("1c1e22", "565a61", "2a0e15", "c8161b");
         cloth.SetShaderParameter("koyu", new Color(dark));
         cloth.SetShaderParameter("acik", new Color(light));
