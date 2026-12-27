@@ -3,6 +3,19 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.6.2
+
+### Öne çıkanlar
+
+- Eller baştan yapıldı: siyah eldiven, takımının renginde kol. Parmaklar silahları, dört bıçağı ve bombaları sarar
+- Silah artık göze daha yakın durur
+- BOZKURT yeniden boyandı: çizik ve aşınma yok, tek renk mat koyu
+- Bıçağın iki vuruşu da sağ alttan gelir; bombanın pimi çekilirken kol nişangâhı kapatmaz
+
+### Diğer
+
+- El modelinin yapımcısı künyeye eklendi
+
 ## 0.6.1
 
 ### Öne çıkanlar
