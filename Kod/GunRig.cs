@@ -21,8 +21,8 @@ public sealed class GunRig
     private readonly int _body;
     private readonly List<Arm> _arms = [];
 
-    /// <summary>Bir kolun iskeletteki kemikleri: hepsi, üst kol, ön kol ve bilek. Side: sağda 1, solda -1.</summary>
-    private sealed record Arm(Skeleton3D Skeleton, int[] All, int[] Upper, int[] Lower, int Hand, float Side);
+    /// <summary>Bir kolun iskeletteki kemikleri: hepsi, üst kol, ön kol, bilek ve orta parmağın kökü. Side: sağda 1, solda -1.</summary>
+    private sealed record Arm(Skeleton3D Skeleton, int[] All, int[] Upper, int[] Lower, int Hand, int Knuckle, float Side);
 
     /// <summary>Tek elle tutulan (bıçak): sol kol hiç görünmez.</summary>
     public bool OneHanded { get; init; }
@@ -67,7 +67,7 @@ public sealed class GunRig
         foreach ((string side, float sign) in new[] { ("R", 1f), ("L", -1f) })
         {
             int[] Pair(string bone) => [bones.FindBone($"DEF-{bone}_{side}"), bones.FindBone($"DEF-{bone}_{side}_001")];
-            arms.Add(new Arm(bones, Side(bones, side), Pair("upper_arm"), Pair("forearm"), bones.FindBone($"DEF-hand_{side}"), sign));
+            arms.Add(new Arm(bones, Side(bones, side), Pair("upper_arm"), Pair("forearm"), bones.FindBone($"DEF-hand_{side}"), bones.FindBone($"DEF-f_middle_01_{side}"), sign));
         }
         return new Plan(clips, [.. joints], [.. arms.Select(arm => arm with { Skeleton = null! })]);
     }
@@ -115,17 +115,19 @@ public sealed class GunRig
         }
     }
 
-    /// <summary>Sağ omzun göze göre yeri ve kolun en çok ne kadar uzandığı (1: dümdüz). Uzaktaki silaha omuz da biraz uzanır.</summary>
-    private static readonly Vector3 Shoulder = new(0.19f, -0.30f, 0.08f);
-    private const float Stretch = 0.90f;
+    /// <summary>Göz uzayında ön kolun dirsekten bileğe yönü: silaha aşağıdan ve yandan gelir. Fark: el ile ön kol arasında kalabilen açı (radyan);
+    /// kabzayı tutan sağ bilek düzdür, silahın üstünde gezinen sol bilek bükülebilir.</summary>
+    private static readonly (Vector3 Way, float Bend) Right = (new Vector3(-0.28f, 0.30f, -0.91f).Normalized(), 0.26f), Left = (new Vector3(0.38f, 0.45f, -0.81f).Normalized(), 0.87f);
+    /// <summary>Sağ dirsekten omza yön (solda aynadaki eşi): üst kol kameranın arkasında kalır.</summary>
+    private static readonly Vector3 Upper = new Vector3(-0.20f, 0.35f, 0.90f).Normalized();
 
     /// <summary>
-    /// Eller silahta kalır, omuzlar gözün altındaki yerine konur, dirsekler aşağı ve dışa bükülür: silah nereye taşınırsa taşınsın
-    /// kol uzanmış görünmez, kesik ucu ekrana girmez. eye: göz uzayını taşıyan düğüm.
+    /// Eller silahta kalır, dirsekler elin altına ve arkasına konur: silah nereye taşınırsa taşınsın kol silahın üstünden
+    /// geçmez, uzanmış görünmez, kesik ucu ekrana girmez. eye: göz uzayını taşıyan düğüm.
     /// </summary>
     public void Reach(Node3D eye)
     {
-        foreach ((Skeleton3D bones, int[] all, int[] upper, int[] lower, int hand, float side) in _arms)
+        foreach ((Skeleton3D bones, int[] all, int[] upper, int[] lower, int hand, int knuckle, float side) in _arms)
         {
             Transform3D view = eye.GlobalTransform.AffineInverse() * bones.GlobalTransform, back = view.AffineInverse();
             if (OneHanded && side < 0f)
@@ -134,17 +136,13 @@ public sealed class GunRig
                 continue;
             }
             Vector3 At(int bone) => view * bones.GetBonePosePosition(bone);
-            Vector3 oldShoulder = At(upper[0]), oldElbow = At(lower[0]), wrist = At(hand);
-            float a = oldElbow.DistanceTo(wrist), b = oldShoulder.DistanceTo(oldElbow);
-            Vector3 line = new Vector3(Shoulder.X * side, Shoulder.Y, Shoulder.Z) - wrist;
-            float most = (a + b) * Stretch, flat = line.X * line.X + line.Y * line.Y;
-            line.Z = Mathf.Min(line.Z, Mathf.Sqrt(Mathf.Max(0f, most * most - flat))); // Öne uzanır, alçakta kalır.
-            float far = Mathf.Clamp(line.Length(), Mathf.Abs(a - b) + 0.01f, most), along = (a * a - b * b + far * far) / (2f * far);
-            line = line.Normalized();
-            Vector3 shoulder = wrist + line * far, down = side > 0f ? new(1f, -0.8f, 0.2f) : new(-0.5f, -1f, 0.3f);
-            Vector3 elbow = wrist + line * along + (down - line * down.Dot(line)).Normalized() * Mathf.Sqrt(Mathf.Max(0f, a * a - along * along));
-            Turn(upper, oldShoulder, oldElbow, shoulder, elbow);
-            Turn(lower, oldElbow, wrist, elbow, wrist);
+            Vector3 shoulder = At(upper[0]), elbow = At(lower[0]), wrist = At(hand), palm = At(knuckle) - wrist;
+            (Vector3 way, float bend) = side > 0f ? Right : Left;
+            float extra = way.AngleTo(palm) - bend;
+            if (extra > 0f) way = way.Rotated(way.Cross(palm).Normalized(), extra);
+            Vector3 joint = wrist - way * elbow.DistanceTo(wrist);
+            Turn(upper, shoulder, elbow, joint + Upper * new Vector3(side, 1f, 1f) * shoulder.DistanceTo(elbow), joint);
+            Turn(lower, elbow, wrist, joint, wrist);
 
             void Turn(int[] pair, Vector3 oldStart, Vector3 oldEnd, Vector3 start, Vector3 end)
             {

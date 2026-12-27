@@ -108,7 +108,7 @@ public partial class Effects
         if (!now) return;
         float before = was.Reload, share = was.Reload += dt / gun.ReloadTime;
         bool At(float moment) => before < moment && share >= moment;
-        WeaponKind kind = gun.Kind, moves = StandIns.Of(kind); // Anlar, silahın doldurma kaydına göredir.
+        WeaponKind kind = gun.Kind, moves = NativeModels.MovesOf(kind); // Anlar, silahın doldurma kaydına göredir.
         // Çıkarma, takma ve kurma kolu: ReloadTime'ın payı olarak. Başkalarının eli SoldierModel'deki hareketi yapar.
         (float pulled, float seated, float cocked) = !soldier.IsLocal ? (0.22f, 0.74f, moves == WeaponKind.Sniper ? 0.8f : 9f) : moves switch
         {

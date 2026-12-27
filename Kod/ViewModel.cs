@@ -281,7 +281,7 @@ public partial class ViewModel : Node3D
         }
         else if (_sinceShot < rig.Length("Fire")) rig.Shake("Fire", _sinceShot, 1f - 0.65f * aim);
         rig.Apply();
-        _gun.Scene.Transform = _gun.Hip.InterpolateWith(Transform3D.Identity, free); // Nişan çizgisi kayıttaki gibi tam ortada kalır.
+        _gun.Scene.Transform = _gun.Hip.InterpolateWith(new Transform3D(Basis.Identity, Vector3.Back * _gun.Model.AimNear), free); // Nişan çizgisi kayıttaki gibi tam ortada kalır.
         rig.Reach(_pivot);
     }
 }
