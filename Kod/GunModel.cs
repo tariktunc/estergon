@@ -37,7 +37,7 @@ public sealed class GunModel
     /// <summary>Geri tepmenin eldeki silahı itişi; alevin ve kovanın büyüklüğü.</summary>
     public required float Kick { get; init; }
     public float FlashSize { get; init; } = 1f;
-    public float ShellSize { get; init; } = 1f; // 0: atışta kovan fırlamaz (namlusu kırılan çifte)
+    public float ShellSize { get; init; } = 1f; // 0: atışta kovan fırlamaz (namlusu kırılan çifte, toplu tabanca)
 
     /// <summary>Diğer askerlerin elindeki kopyada gövde bu kadar geridedir; Hold'un noktaları o kopyanın uzayındadır.</summary>
     public static readonly Vector3 Seat = new(0f, 0f, 0.0753f);
@@ -109,7 +109,7 @@ public sealed class GunModel
                 Magazine = GunHold.Hand(new(-0.200f, 0.100f, 0.000f), new(0.30f, 0.80f, -0.50f), new(1f, 0f, 0f), left: true),
             },
         },
-    }.Concat(HeavyModels.All).Concat(ArmoryModels.All.Concat(NativeModels.All).Where(gun => ResourceLoader.Exists($"{Folder}{gun.Name}.glb"))).GroupBy(gun => gun.Kind).Select(same => same.Last()).OrderBy(gun => gun.Kind)];
+    }.Concat(HeavyModels.All).Concat(ArmoryModels.All.Concat(NativeModels.All).Concat(SmallModels.All).Where(gun => StandIns.Of(gun.Kind) == gun.Kind)).GroupBy(gun => gun.Kind).Select(same => same.Last()).OrderBy(gun => gun.Kind)];
 
     public static GunModel Of(WeaponKind kind) => All[(int)Arsenal.Of(kind).Kind];
 

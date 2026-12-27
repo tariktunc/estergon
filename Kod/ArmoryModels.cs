@@ -76,6 +76,14 @@ public static class ArmoryModels
         Missing(WeaponKind.Sipahi), Missing(WeaponKind.Kocbasi), Missing(WeaponKind.Gurz), Missing(WeaponKind.Topuz), Missing(WeaponKind.Balyemez),
     ];
 
+    /// <summary>Doldurma kaydı hangi eski silahınkinden uyarlandı? Seslerin anları onunkidir. Modeli ödünç olanda ödünç alınanınki.</summary>
+    public static WeaponKind MovesOf(WeaponKind kind) => StandIns.Of(kind) switch
+    {
+        WeaponKind.Mehmetcik or WeaponKind.Tokmak or WeaponKind.Tazi or WeaponKind.Karakulak or WeaponKind.Ari or WeaponKind.Cevik or WeaponKind.Golge => WeaponKind.Carbine,
+        WeaponKind.Tufan => WeaponKind.Sniper,
+        var like => like,
+    };
+
     private static GunModel Missing(WeaponKind kind) => new()
     {
         Kind = kind, Name = "karabina", Muzzle = new(0f, 0.034f, -0.430f), Port = new(0.026f, 0.036f, -0.100f), Kick = 0.55f,

@@ -36,7 +36,7 @@ public partial class Tests
                 player.OnSpawn(yaw);
                 player.Scripted = cmd;
             }
-            var idle = new SoldierCommand { Yaw = yaw };
+            var idle = new SoldierCommand { Yaw = yaw, Slot = Arsenal.Of(gun.Kind).Slot };
             Restart(idle);
             await Until(() => player.View.FindChild(gun.Kind.ToString(), true, false) is Node3D { Visible: true }, 3f);
             await Seconds(1.6f);

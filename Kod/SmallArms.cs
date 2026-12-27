@@ -121,7 +121,7 @@ public static class SmallArms
         new()
         {
             Kind = WeaponKind.Altipatlar, Class = GunClass.Pistol, Name = Names.Altipatlar, Hint = "Altı fişek, yavaş ve çok sert",
-            MagazineSize = 6, StartReserve = 24, FireInterval = 0.6f, ReloadTime = 2.83f, ShellTime = 0.38f, DrawTime = 0.55f,
+            MagazineSize = 6, StartReserve = 24, FireInterval = 0.6f, ReloadTime = 2.83f, ShellTime = 0.30f, ShellEntry = 0.73f, DrawTime = 0.55f,
             NearDamage = 68f, FarDamage = 52f, FalloffStart = 22f, FalloffEnd = 60f, HeadMultiplier = 2f,
             AimTime = 0.22f, AimZoom = 0.76f, Mobility = 0.99f, Sound = (0.62f, 1.5f), Voice = WeaponKind.Pistol,
         },

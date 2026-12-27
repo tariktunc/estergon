@@ -5,9 +5,6 @@ namespace Estergon;
 /// <summary>Türkiye'de üretilen beş uzun silahın görünüşü ve elde duruşu; oyunun ana silahlarıdır. Satırları Kaynak/silah/guns_yerli.py'dedir, ölçüleri uret.py yazdırır.</summary>
 public static class NativeModels
 {
-    /// <summary>Doldurma hareketi hangi eski silahın kaydından geliyor? Sesin anları ona uyar.</summary>
-    public static WeaponKind MovesOf(WeaponKind kind) => kind == WeaponKind.Mehmetcik ? WeaponKind.Carbine : StandIns.Of(kind);
-
     public static readonly GunModel[] All =
     [
         new GunModel

@@ -42,6 +42,8 @@ public sealed record WeaponSpec
     public required float ReloadTime { get; init; }
     /// <summary>Fişek fişek doldurulan silahta bir fişeğin girme süresi (saniye); şarjörlüde 0.</summary>
     public float ShellTime { get; init; }
+    /// <summary>İlk fişekten önceki açılış (saniye): tüfekte yan yatma, toplu tabancada topun açılıp kovanların dökülmesi. Kayıttaki süreyle aynıdır.</summary>
+    public float ShellEntry { get; init; } = Weapon.ShellEntry;
     /// <summary>Bir atışta çıkan saçma sayısı; hasar tek saçmanındır.</summary>
     public int Pellets { get; init; } = 1;
     /// <summary>Saçma deseninin genişliği (1: Blast.Pattern'deki açılar).</summary>
@@ -130,7 +132,7 @@ public static class Arsenal
 
     /// <summary>
     /// Modeli ve el duruşu hazır olan yeni silahlar. Buraya yazılan her yerde birden açılır: seçme ekranı, öneriler, botlar, varsayılan silah
-    /// ve kayıtlı seçim. Yazılmayan oyuncuya görünmez; listesi daha uzun bir oyundan gelen konuğun elinde yine de çalışır (Loadout.Read).
+    /// ve kayıtlı seçim. Yazılmayan ya da modeli pakette olmayan oyuncuya görünmez; listesi daha uzun bir oyundan gelen konuğun elinde yine de çalışır (Loadout.Read).
     /// </summary>
     private static readonly WeaponKind[] Ready = [WeaponKind.Mehmetcik];
 
@@ -144,7 +146,7 @@ public static class Arsenal
 
     /// <summary>Bu silah seçilebilir mi?</summary>
     public static bool Shown(WeaponKind kind) =>
-        kind < WeaponKind.Kaplan || Ready.Contains(kind) || (Preview && kind < WeaponKind.Kerkenez && kind is not (WeaponKind.Kaplan or WeaponKind.Topuz));
+        kind < WeaponKind.Kaplan || (Ready.Contains(kind) && StandIns.Of(kind) == kind) || (Preview && kind < WeaponKind.Kerkenez && kind is not (WeaponKind.Kaplan or WeaponKind.Topuz));
 
     /// <summary>Oyunla gelen silah: yerlisi açıldıysa o, yoksa eskisi.</summary>
     public static WeaponKind Start(WeaponKind native, WeaponKind old) => Shown(native) ? native : old;
