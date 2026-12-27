@@ -26,7 +26,7 @@ public static class HipPose
         [WeaponKind.Pistol] = new(58f, 63f, 6.5f, 6f, 20f),
         [WeaponKind.Knife] = new(58f, 61f, 11.5f, 9f, 20f, 90f),
         [WeaponKind.Kaplan] = new(62f, 65f, 9f, 6.5f, 13f),
-        [WeaponKind.Sahin] = new(63f, 66f, 9f, 8f, 13f),
+        [WeaponKind.Sahin] = new(63f, 68f, 9f, 10f, 14f, 8f),
         [WeaponKind.Baykus] = new(63f, 66f, 9f, 8f, 13f),
         [WeaponKind.Cakal] = new(63f, 66f, 9f, 8f, 13f),
         [WeaponKind.Turna] = new(63f, 66f, 9f, 8f, 13f),

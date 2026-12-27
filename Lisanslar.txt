@@ -216,6 +216,15 @@ BALABAN, DEMİR ve ÇEVİK (oyunda daha açılmadı)
   yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
   (CC BY 4.0).
 
+Uzun silahlar, ikinci bölüm (oyunda daha açılmadı)
+  ŞAHİN: "AR-15 style rifle", Mateusz Woliński / SpatialNeglect (jeandiz, Sketchfab)
+  https://sketchfab.com/3d-models/ar-15-style-rifle-50d33435445e439c95e3b36e9d4bd798
+  Lisans (hepsi): CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: modeller parçalara ayrıldı, ağlar sadeleştirildi, uzaktan
+  görülen hafif sürümleri üretildi, yazılar silindi, yeniden boyandı. Duruş,
+  yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
+  (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
