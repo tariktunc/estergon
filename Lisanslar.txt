@@ -108,7 +108,8 @@ Seçilebilen asker modelleri
   Değişiklik: modeller oyunun iskeletine ve boyuna uyduruldu, ağlar
   sadeleştirildi, kaplamalar tek dokuda toplandı, yazı ve amblemler silindi,
   kumaş ve teçhizat takımlara göre yeniden boyandı. TOLGA ve ALPAGUT'un
-  modelindeki silahlar alınmadı.
+  modelindeki silahlar alınmadı. ALPAGUT ile BARLAS siyah-beyaz robot
+  giysisiyle yeniden boyandı; cepleri ve kayışlarının çoğu kaldırıldı.
 
 Askerlerin yürüme, koşma, nişan, ateş, şarjör, vurulma ve ölüm hareketleri
   "Human Soldier Animations FREE", Kevin Iglesias
