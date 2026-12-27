@@ -223,6 +223,8 @@ Uzun silahlar, ikinci bölüm (oyunda daha açılmadı)
   https://sketchfab.com/3d-models/famas-f1-604fb1cbdced48028c736b3eac6e0c4f
   TURNA'nın halka nişangâhı: "Galil Model ARM", kino (linx_567, Sketchfab)
   https://sketchfab.com/3d-models/galil-model-arm-196bbe819bcd41668503404736c5c2e3
+  LAÇİN: "Steyr AUG A3", Dmitriev Evgeny (mobzver3d, Sketchfab)
+  https://sketchfab.com/3d-models/steyr-aug-a3-62ca412c88a64c0287774496b7f351fc
   Lisans (hepsi): CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
   Değişiklik: modeller parçalara ayrıldı, ağlar sadeleştirildi, uzaktan
   görülen hafif sürümleri üretildi, yazılar silindi, yeniden boyandı. Duruş,
