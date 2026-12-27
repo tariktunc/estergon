@@ -368,8 +368,8 @@ Kaybetme müziği
   Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
   (Şubat 2026 ve öncesinde yayımlanan parçalar için:
   https://peritune.com/about/)
-  Değişiklik: kısaltıldı (sondaki 34 saniyelik bölümü kesildi), sonu
-  kısıldı, yüksekliği ayarlandı.
+  Değişiklik: kısaltıldı (yalnız sondaki 34 saniyelik bölümü alındı),
+  sonu kısıldı, yüksekliği ayarlandı.
 
 ==========================================================================
 2. PROGRAMLAR
