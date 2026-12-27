@@ -129,7 +129,7 @@ Apple işlemcili Mac içindir. Hiçbir şey sisteme kurulmaz; araçlar depo klas
 python3.11 -X utf8 -I Yayin/hazirla.py
 ```
 
-Bunun için `Araclar/Godot_4.8/sablonlar/` içinde `windows_release_x86_64.exe`, `addons/epic-online-services-godot/bin/` içinde Windows dosyaları da olmalı. Kurulum dosyası (`Estergon-Kurulum.exe`) Mac'te yapılamaz; sayfada son yapılan kalır, onunla kurulan oyun kendini günceller. Windows'a hazırlanan dosyalar Mac'te açılıp denenemez. Mac'te sürüm hazırlama yolu baştan sona henüz çalıştırılmadı.
+Bunun için `Araclar/Godot_4.8/sablonlar/` içinde `windows_release_x86_64.exe`, `addons/epic-online-services-godot/bin/` içinde Windows dosyaları da olmalı. Kurulum dosyası (`Estergon-Kurulum.exe`) Mac'te yapılamaz; sayfada son yapılan kalır, onunla kurulan oyun kendini günceller. Windows'a hazırlanan dosyalar Mac'te açılıp denenemez.
 
 ### Depoda olmayan parçalar
 
