@@ -112,10 +112,12 @@ public partial class Main
     /// <summary>Dosyaları arka planda yükler; oyun bu sırada kare çizmeyi ve ağa yanıt vermeyi sürdürür.</summary>
     private async Task<List<Resource>> FetchAsync(string[] files, Action<float> progress)
     {
-        foreach (string file in files) ResourceLoader.LoadThreadedRequest(file);
+        // Hepsi birden istenirse motorun bütün iş parçacıkları yüklemeyle dolar; gölgelendirici derlemesine yer kalmaz ve ilk açılış donar.
+        int together = Math.Max(1, OS.GetProcessorCount() / 2), asked = 0;
         var kept = new List<Resource>();
         for (int done = 0; done < files.Length;)
         {
+            for (; asked < Math.Min(files.Length, done + together); asked++) ResourceLoader.LoadThreadedRequest(files[asked]);
             if (ResourceLoader.LoadThreadedGetStatus(files[done]) == ResourceLoader.ThreadLoadStatus.InProgress)
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
