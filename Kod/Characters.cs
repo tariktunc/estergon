@@ -10,6 +10,7 @@ public static class Characters
     /// <param name="Ready">Modeli henüz girmemiş karakter listede görünmez, botlara da verilmez.</param>
     public readonly record struct Look(CharacterKind Kind, string Name, string File, bool Ready);
 
+    // ÇAKIR ve DEMİRKAN kapalı: dosyaları klasörde olsa da listeye ve pakete girmez (export_presets.cfg).
     public static readonly Look[] All =
     [
         new(CharacterKind.Ceri, "ÇERİ", "asker", true),
@@ -18,9 +19,9 @@ public static class Characters
         new(CharacterKind.Tunga, "TUNGA", "tunga", true),
         new(CharacterKind.Barlas, "BARLAS", "barlas", true),
         new(CharacterKind.Toygar, "TOYGAR", "toygar", true),
-        new(CharacterKind.Cakir, "ÇAKIR", "cakir", SealedModel.Has("cakir")),
+        new(CharacterKind.Cakir, "ÇAKIR", "cakir", false),
         new(CharacterKind.Alpagut, "ALPAGUT", "alpagut", true),
-        new(CharacterKind.Demirkan, "DEMİRKAN", "demirkan", SealedModel.Has("demirkan")),
+        new(CharacterKind.Demirkan, "DEMİRKAN", "demirkan", false),
     ];
 
     /// <summary>Tanınmayan ya da modeli olmayan karakterin yerine ÇERİ gelir.</summary>

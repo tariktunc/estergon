@@ -68,7 +68,7 @@ Boş yerleri botlar doldurur: kolay, orta ya da çetin.
 
 Herkesin yanında ATMACA tabanca, bıçak ve birer el, flaş, yanıcı ve sis bombası olur. Bıçağın dört görünüşü vardır: KLASİK, KELEBEK, PALA ve ÇAKI.
 
-Altı karakterden biri üst menüdeki **YİĞİT** (karakter) ekranında seçilir: ÇERİ, TOLGA, YAMAN, TUNGA, BARLAS ve TOYGAR. Karakter yalnız görünüştür; boy, hız, can ve vuruş herkeste aynıdır. Botlar karakterini rastgele alır.
+Yedi karakterden biri üst menüdeki **YİĞİT** (karakter) ekranında seçilir: ÇERİ, TOLGA, YAMAN, TUNGA, BARLAS, TOYGAR ve ALPAGUT. Karakter yalnız görünüştür; boy, hız, can ve vuruş herkeste aynıdır. Botlar karakterini rastgele alır.
 
 ## Arkadaşınla oynama
 

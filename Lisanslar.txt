@@ -110,16 +110,6 @@ Seçilebilen asker modelleri
   kumaş ve teçhizat takımlara göre yeniden boyandı. TOLGA ve ALPAGUT'un
   modelindeki silahlar alınmadı.
 
-Seçilebilen asker modelleri (Fab Standart)
-  ÇAKIR: "Quantum Modular Character Free Sample", Quantum Assets (Fab)
-  https://www.fab.com/listings/8e200050-3158-4762-b297-f785b5b1533d
-  DEMİRKAN: "Cyborg Cop", SpatialNeglect (Fab)
-  https://www.fab.com/listings/7b7e80bb-52ed-407a-a509-43d30c3f2da7
-  Lisans: Fab Standart Lisansı, https://www.fab.com/eula; oyun içinde ücretsiz
-  ve ticari kullanılabilir, dosyaları ayrıca paylaşılamaz ve satılamaz.
-  Değişiklik: yukarıdaki modellerle aynı. Bu iki model yalnız oyun
-  paketindedir, açık kaynak deposunda yoktur.
-
 Askerlerin yürüme, koşma, nişan, ateş, şarjör, vurulma ve ölüm hareketleri
   "Human Soldier Animations FREE", Kevin Iglesias
   https://kevdev.itch.io/human-soldier-animations-free

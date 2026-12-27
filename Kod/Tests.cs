@@ -183,6 +183,11 @@ public partial class Tests : Node
 
     private async Task Rules()
     {
+        // Paketleme betikleri bu denemeyi paketten çıkan oyunda koşar.
+        if (OS.HasFeature("template"))
+            foreach (Characters.Look shut in Estergon.Characters.All.Where(c => !c.Ready))
+                Check(!SealedModel.Has(shut.File) && !ResourceLoader.Exists($"res://Varliklar/asker/{shut.File}.res") && !ResourceLoader.Exists($"res://Varliklar/ekran/karakter/{shut.File}.webp"), $"{shut.Name} kapalı, dosyaları pakette yok");
+
         SpeedUp(8);
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
         Soldier me = match.LocalSoldier!, enemy = match.Soldiers[1];

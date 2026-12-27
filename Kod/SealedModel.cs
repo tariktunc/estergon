@@ -10,7 +10,7 @@ namespace Estergon;
 
 /// <summary>
 /// Dosyası tek başına dağıtılamayan karakterin ağı ve üç kaplaması, oyunun kendi düzeninde tek dosyada (hareket.ehr gibi). Düz hâlleri ne pakette
-/// ne açık depoda bulunur; dosya yoksa karakter listeye girmez, yerine ÇERİ gelir. Karıştırma dosyanın sıradan araçlarla açılmasını önler,
+/// ne açık depoda bulunur; karakter ancak Characters.cs içinde açılınca listeye girer. Karıştırma dosyanın sıradan araçlarla açılmasını önler,
 /// gizli bir anahtara dayanmaz.
 /// Düzen: "EHR2", ardından AES'ten geçmiş gzip: ağın yüzeyleri, renk, normal ve yüzey dokusu. Kaynak/asker/karakter/kapat.gd yazar.
 /// </summary>

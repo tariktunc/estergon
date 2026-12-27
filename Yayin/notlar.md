@@ -3,6 +3,17 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.6.1
+
+### Öne çıkanlar
+
+- Yeni karakter: ALPAGUT. Üst menüdeki YİĞİT (karakter) ekranından seç; botlar da giyer
+- TOLGA yenilendi: boynunu saran yakalık kalktı, sırt çantası inceldi, dizi ve dirseği daha düzgün bükülür
+
+### Diğer
+
+- ALPAGUT'u yapanın adı künyeye eklendi
+
 ## 0.6.0
 
 ### Öne çıkanlar
