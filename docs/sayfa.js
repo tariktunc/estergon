@@ -10,42 +10,53 @@ const size = (bytes) => {
   return `${value.toLocaleString("tr-TR", { maximumFractionDigits: unit === "GB" ? 1 : 0 })} ${unit}`;
 };
 
-const valid = (zip) => zip?.url?.startsWith(RELEASES) && /^[0-9a-f]{64}$/i.test(zip.sha256) && zip.boyut > 0;
+const valid = (file) => file?.url?.startsWith(RELEASES) && /^[0-9a-f]{64}$/i.test(file.sha256) && file.boyut > 0;
+
+// Windows'ta kurulum dosyası; eski sürümlerde ve macOS'ta zip.
+const download = (pack) => [pack?.kurulum, pack?.zip].find(valid);
 
 function show(data) {
-  const { windows, macos } = data.platformlar ?? {};
-  const packages = { windows, macos };
+  const parts = data.platformlar ?? {};
+  const windows = download(parts.windows), macos = download(parts.macos);
 
-  for (const [name, pack] of Object.entries(packages)) {
-    if (!valid(pack?.zip)) continue;
+  for (const [name, file] of Object.entries({ windows, macos })) {
+    if (!file) continue;
     for (const link of all(`[data-indir="${name}"]`)) {
-      link.href = pack.zip.url;
+      link.href = file.url;
       link.hidden = false;
     }
     for (const box of all(`[data-sha="${name}"]`)) {
       const code = document.createElement("code");
-      code.textContent = pack.zip.sha256.toLowerCase();
+      code.textContent = file.sha256.toLowerCase();
       box.replaceChildren(code);
     }
   }
-  const mac = valid(macos?.zip);
-  if (mac) for (const part of all("[data-mac]")) part.hidden = false;
-  if (!valid(windows?.zip)) return;
+  if (macos) for (const part of all("[data-mac]")) part.hidden = false;
+  if (!windows) return;
+
+  const zip = windows === parts.windows.zip;
+  for (const part of all("[data-kurulum]")) part.hidden = zip;
+  for (const part of all("[data-zip]")) part.hidden = !zip;
+  const name = windows.url.split("/").pop();
+  for (const link of all("[data-dosya]")) link.textContent = name;
+  for (const code of all("[data-komut]")) code.textContent = `Get-FileHash "$HOME\\Downloads\\${name}"`;
 
   const date = new Date(`${data.tarih}T12:00:00`);
   const day = isNaN(date) ? "" : date.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
-  const sizes = mac ? `Windows ${size(windows.zip.boyut)}, macOS ${size(macos.zip.boyut)}` : size(windows.zip.boyut);
-  for (const line of all("[data-surum]")) line.textContent = [`Sürüm ${data.surum}`, day, sizes, "kurulum ve hesap gerekmez"].filter(Boolean).join("  ·  ");
+  const sizes = macos ? `Windows ${size(windows.boyut)}, macOS ${size(macos.boyut)}` : size(windows.boyut);
+  for (const line of all("[data-surum]")) line.textContent = [`Sürüm ${data.surum}`, day, sizes, "hesap gerekmez"].filter(Boolean).join("  ·  ");
 
-  const open = (windows.dosyalar ?? []).reduce((sum, file) => sum + (file.boyut || 0), 0);
+  const open = (parts.windows.dosyalar ?? []).reduce((sum, file) => sum + (file.boyut || 0), 0);
   for (const row of all("[data-disk]")) {
-    row.querySelector("dd").textContent = `İnen dosya ${size(windows.zip.boyut)}` + (open > windows.zip.boyut ? `, açılınca ${size(open)}.` : ".");
+    row.querySelector("dd").textContent = `İnen dosya ${size(windows.boyut)}` + (open > windows.boyut ? `, ${zip ? "açılınca" : "kurulunca"} ${size(open)}.` : ".");
     row.hidden = false;
   }
 
+  // Sayfada oyunun güncelleme ekranı gibi ilk beş madde görünür, gerisi GitHub'daki sürüm sayfasındadır.
   if (data.notlar?.length) {
+    if (/^\d+\.\d+\.\d+$/.test(data.surum)) for (const link of all("[data-surum-notu]")) link.href = `${RELEASES}tag/v${data.surum}`;
     for (const box of all("[data-notlar]")) {
-      box.querySelector("ul").replaceChildren(...data.notlar.map((note) => {
+      box.querySelector("ul").replaceChildren(...data.notlar.slice(0, 5).map((note) => {
         const item = document.createElement("li");
         item.textContent = note;
         return item;

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESTERGON – Windows ve macOS için ücretsiz nişancı oyunu</title>
-<meta name="description" content="Ötüken adlı çöl kasabasında botlara karşı ya da oda koduyla arkadaşlarınla, 16 kişiye kadar oynanan ücretsiz birinci şahıs nişancı oyunu. Windows için indir; macOS sürümü deneme aşamasında.">
+<meta name="description" content="2045 yılında geçen, botlara karşı ya da oda koduyla arkadaşlarınla 16 kişiye kadar oynanan ücretsiz birinci şahıs nişancı oyunu. İki harita, üç oyun türü, altı ana silah. Windows için indir; macOS sürümü deneme aşamasında.">
 <link rel="canonical" href="https://tariktunc.github.io/estergon/">
-<meta name="theme-color" content="#14110c">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f3f6f8">
+<meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="ESTERGON">
@@ -17,12 +17,11 @@
 <meta property="og:image" content="https://tariktunc.github.io/estergon/resim/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ESTERGON yazısı ve oyundan bir görüntü: Mavi giyimli iki asker, tahta sandıklı bir çöl meydanında nişan alıyor">
+<meta property="og:image:alt" content="ESTERGON yazısı ve oyundan bir görüntü: BOZKIR haritasında lacivert giyimli iki asker, beyaz ve yuvarlak köşeli yapıların önünde: biri nişan alıyor, öteki yolda ilerliyor">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="simge-180.png">
-<link rel="preload" href="yazi/BarlowCondensed-Medium.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="yazi/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="stil.css">
 <script src="sayfa.js" defer></script>
@@ -33,9 +32,9 @@
 <header class="ust">
   <a class="marka" href="#kapak">ESTERGON</a>
   <nav aria-label="Sayfa bölümleri">
+    <a href="#haritalar">Haritalar</a>
     <a href="#turler">Oyun türleri</a>
     <a href="#silahlar">Silahlar</a>
-    <a href="#harita">Harita</a>
     <a href="#arkadas">Arkadaşınla</a>
     <a href="#kurulum">Kurulum</a>
   </nav>
@@ -43,190 +42,246 @@
 
 <main id="icerik">
 
-<section class="kapak" id="kapak">
-  <picture>
-    <source media="(max-width: 47.99rem)" srcset="resim/kapak-dik.jpg" width="900" height="1100">
-    <img src="resim/kapak.jpg" width="1920" height="1080" alt="Mavi giyimli iki asker, tahta sandıklı bir çöl meydanında nişan alıyor" fetchpriority="high">
-  </picture>
+<section class="kapak bolum" id="kapak">
+  <h1>ESTERGON</h1>
   <div class="kapak-yazi">
-    <h1>ESTERGON</h1>
-    <p class="ozet">Ötüken adlı çöl kasabasında, tek başına botlara karşı ya da oda koduyla arkadaşlarınla 16 kişiye kadar oynadığın birinci şahıs nişancı oyunu.</p>
+    <p class="ozet">Yıl 2045. Tek başına botlara karşı ya da oda koduyla arkadaşlarınla, 16 kişiye kadar oynadığın birinci şahıs nişancı oyunu.</p>
     <div class="indir" id="indir">
       <a class="dugme ana" data-indir="windows" href="https://github.com/tariktunc/estergon/releases/latest">Windows için indir</a>
-      <a class="dugme" data-indir="macos" href="https://github.com/tariktunc/estergon/releases/latest" hidden>macOS için indir (deneme)</a>
-      <p class="surum" data-surum aria-live="polite">Ücretsiz. Kurulum ve hesap gerekmez.</p>
-      <p class="telefon">Oyun bilgisayarda çalışır. İndirmek için bu sayfayı bilgisayarında aç.</p>
+      <a class="dugme" data-indir="macos" href="https://github.com/tariktunc/estergon/releases/latest" hidden>macOS için indir (denenmedi)</a>
     </div>
-    <p class="kucuk">Windows oyunu tanımayıp uyarı verebilir. <a href="#uyari">Neden ve ne yapmalı?</a><br>
+    <p class="surum" data-surum aria-live="polite">Ücretsiz. Hesap gerekmez.</p>
+    <p class="telefon">Oyun bilgisayarda çalışır. İndirmek için bu sayfayı bilgisayarında aç.</p>
+    <p class="kucuk">Windows ilk açılışta uyarı verebilir. <a href="#uyari">Neden ve ne yapmalı?</a><br>
       İndirerek <a href="Lisanslar.txt">kullanım koşullarını</a> kabul etmiş olursun.</p>
+  </div>
+  <picture>
+    <source media="(max-width: 47.99rem)" srcset="resim/kapak-dik.jpg" width="900" height="1100">
+    <img src="resim/kapak.jpg" width="1920" height="1080" alt="BOZKIR haritasında lacivert giyimli iki asker, beyaz ve yuvarlak köşeli yapıların önünde: biri nişan alıyor, öteki yolda ilerliyor" fetchpriority="high">
+  </picture>
+</section>
+
+<section class="bolum" id="haritalar">
+  <h2>İki harita</h2>
+  <p class="giris">İkisi de açık havada ve küçüktür: üç ana yol, A ve B adında iki bölge. Birkaç turda ezberlersin.</p>
+  <div class="ikili">
+    <article class="kart harita">
+      <img src="resim/harita-bozkir.jpg" width="1600" height="900" loading="lazy" alt="BOZKIR: kum renkli ve beyaz, yuvarlak köşeli yapılar arasından geçen orta yol">
+      <img src="resim/harita-bozkir-2.jpg" width="1280" height="720" loading="lazy" alt="BOZKIR: duvarında A harfi yazan beyaz teras ve ortasındaki siper">
+      <h3>BOZKIR</h3>
+      <p>Bozkırın ortasında bir güneş enerjisi yerleşkesi. A bölgesi beyaz terasta, B bölgesi kum renkli avludadır. Doğudaki uzun yol keskin nişancıya, dar sokak yakın dövüşe uygundur.</p>
+    </article>
+    <article class="kart harita">
+      <img src="resim/harita-marmara.jpg" width="1600" height="900" loading="lazy" alt="MARMARA: beyaz mahallenin ortasındaki geniş meydan ve kıvrımlı siper">
+      <img src="resim/harita-marmara-2.jpg" width="1280" height="720" loading="lazy" alt="MARMARA: deniz kıyısındaki A bölgesi, arkada deniz">
+      <h3>MARMARA</h3>
+      <p>Deniz kıyısında beyaz bir mahalle. A bölgesi kıyıda, B bölgesi kuzeydeki avludadır; geniş orta meydan ikisini bağlar. Bir üs deniz düzeyinde, öteki yamacın üstündedir.</p>
+    </article>
   </div>
 </section>
 
 <section class="bolum" id="turler">
-  <h2>Oyun türleri</h2>
-  <article class="tur bas">
-    <figure class="cerceve"><img src="resim/tur-kapmaca.jpg" width="1280" height="720" loading="lazy" alt="Oyuncunun gözünden bölge kapmaca: ekranın üstünde A bölgesinin alındığı yazıyor, yerde bölgeyi çeviren mavi halka var"></figure>
-    <div>
-      <h3>YURT KAPMACA</h3>
-      <p class="asil">Bölge kapmaca</p>
-      <p>Haritada A, B ve C bölgeleri var. İçinde yalnız sizin takım durursa boş bölge 5 saniyede sizin olur; rakibinkini almak 10 saniye sürer. İki takım birden içerideyse durur.</p>
-      <p>Her bölge 2 saniyede 1 puan getirir. 200 puana ilk ulaşan kazanır.</p>
-    </div>
-  </article>
-  <div class="ikili">
-    <article class="tur">
-      <figure class="cerceve"><img src="resim/tur-savas.jpg" width="1280" height="720" loading="lazy" alt="Oyuncunun gözünden takım savaşı: iki takım arkadaşıyla dar sokakta iki rakibe ateş ediliyor"></figure>
-      <h3>ALAY SAVAŞI</h3>
-      <p class="asil">Takım savaşı</p>
-      <p>Gök Alay ile Kızıl Alay karşı karşıya. Her öldürme takıma 1 puan; sınıra ilk ulaşan takım kazanır.</p>
+  <h2>Üç oyun türü</h2>
+  <div class="uclu">
+    <article class="kart">
+      <img src="resim/tur-kapmaca.jpg" width="1280" height="720" loading="lazy" alt="Oyuncunun gözünden bölge kapmaca: ekranın üstünde A bölgesinin alındığı yazıyor, yerde bölgeyi çeviren mavi halka var">
+      <h3>Bölge Kapmaca</h3>
+      <p class="oyunda">Oyundaki adı: Yurt Kapmaca</p>
+      <p>A ve B bölgelerini takımınla al, elinde tut. Boş bölge 5 saniyede alınır. Tuttuğunuz her bölge 2 saniyede 1, her öldürme de 1 puan getirir. 200 puana ilk ulaşan kazanır.</p>
     </article>
-    <article class="tur">
-      <figure class="cerceve"><img src="resim/tur-meydan.jpg" width="1280" height="720" loading="lazy" alt="Oyuncunun gözünden herkesin tek başına olduğu tür: sokakta bir rakip, solda sıralama"></figure>
-      <h3>ER MEYDANI</h3>
-      <p class="asil">Deathmatch</p>
-      <p>Takım yok, 2–16 kişi. Öldürme sınırına ilk ulaşan kazanır: 2 kişide 10, 4 kişide 15, 8 kişide 25, daha kalabalıkta 30.</p>
+    <article class="kart">
+      <img src="resim/tur-savas.jpg" width="1280" height="720" loading="lazy" alt="Oyuncunun gözünden takım savaşı: iki takım arkadaşıyla yolda iki rakibe ateş ediliyor">
+      <h3>Takım Savaşı</h3>
+      <p class="oyunda">Oyundaki adı: Alay Savaşı</p>
+      <p>Bölge yok, iki takım karşı karşıya. Her öldürme takıma 1 puan getirir. Sınıra ilk ulaşan takım kazanır.</p>
+    </article>
+    <article class="kart">
+      <img src="resim/tur-meydan.jpg" width="1280" height="720" loading="lazy" alt="Oyuncunun gözünden herkesin tek başına olduğu tür: yolda bir rakip, solda sıralama">
+      <h3>Deathmatch</h3>
+      <p class="oyunda">Oyundaki adı: Er Meydanı</p>
+      <p>Takım yok, herkes rakibin. Her seferinde haritanın başka bir yerinde doğarsın. Sınıra ilk ulaşan tek başına kazanır.</p>
     </article>
   </div>
-  <p class="genis">Boş yerleri botlar doldurur. Bot gücünü sen seçersin: <b>KOLAY</b>, <b>ORTA</b> ya da <b>ÇETİN</b> (zor).</p>
+  <p class="genis">Boş yerleri botlar doldurur; adlarının yanında BOT yazar. Güçlerini sen seçersin: <b>KOLAY</b>, <b>ORTA</b> ya da <b>ÇETİN</b> (zor). Kimi keskin nişancıdır, kimi arkadan dolanır, kimi de acemidir.</p>
 </section>
 
-<section class="silahlar" id="silahlar">
-  <fieldset>
-    <legend><h2>Silahlar</h2><span>Birini seç, elinde gör.</span></legend>
+<section class="bolum" id="silahlar">
+  <h2>Silahlar</h2>
+  <fieldset class="silahlar">
+    <legend>Altı ana silahtan birini seç, elinde gör.</legend>
     <input type="radio" name="silah" id="s1" checked>
     <input type="radio" name="silah" id="s2">
     <input type="radio" name="silah" id="s3">
+    <input type="radio" name="silah" id="s4">
+    <input type="radio" name="silah" id="s5">
+    <input type="radio" name="silah" id="s6">
     <div class="gorus">
       <img class="g1" src="resim/silah-karabina.jpg" width="1600" height="900" loading="lazy" alt="BOZKURT karabina, oyuncunun gözünden">
       <img class="g2" src="resim/silah-makineli.jpg" width="1600" height="900" loading="lazy" alt="PARS hafif makineli, oyuncunun gözünden">
       <img class="g3" src="resim/silah-nisanci.jpg" width="1600" height="900" loading="lazy" alt="DOĞAN keskin nişancı tüfeği, oyuncunun gözünden">
+      <img class="g4" src="resim/silah-tufek.jpg" width="1600" height="900" loading="lazy" alt="KARTAL tüfek, oyuncunun gözünden">
+      <img class="g5" src="resim/silah-pompali.jpg" width="1600" height="900" loading="lazy" alt="ARSLAN pompalı tüfek, oyuncunun gözünden">
+      <img class="g6" src="resim/silah-agir.jpg" width="1600" height="900" loading="lazy" alt="ŞAHİ makineli tüfek, oyuncunun gözünden">
     </div>
     <div class="serit">
-      <label for="s1" class="k1"><span class="sira" aria-hidden="true">1</span><b>BOZKURT</b><span class="cins">Karabina</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="100,10.1 97.6,9.8 97.6,6.7 61.9,6.7 61.8,4.3 59.8,3 58.3,3.4 57.2,0 52.6,0 51.1,4.9 45.8,4.9 45.7,7.2 36.4,6.7 34.8,8.5 7.1,8.4 7.1,12.8 2.2,9.4 2.2,8.4 0.4,8.4 0,26.8 5.6,27 5.6,24.8 4.1,23.6 3.8,18.7 5.6,15.7 12.4,15.6 13.8,16.4 13,18.2 6.1,24.6 6.1,27 7.1,27 17.2,18.5 22,17.4 23.7,18.2 23.9,17 27.7,16.2 27.8,14.4 32,14.4 32,15.7 34.5,15.7 36.2,17.4 36.6,19.7 31.1,29.6 39.2,33.2 39,31.4 42.8,22.9 47.3,23.5 47.3,22.6 44.4,21.5 44.4,19 46.3,18.1 46.9,20.2 47.9,18 50.1,18 51.1,21.4 47.8,22.6 47.8,23.4 52.2,22.8 54.1,34.2 56.3,39.1 64.6,36.3 61.6,22 62,16.2 63.1,14.8 69.9,14.3 71.4,15.6 74,22.4 75.4,23.6 76.4,21.7 80.9,18.9 82.7,18.8 84.7,16.5 89.3,16.4 91.1,18.2 92.3,15.1 97,15.5 97.6,12.1 99.8,11.9"/></svg><span class="ozellik">Her uzaklıkta dengeli</span><span class="satir"><span>Şarjör</span> 30 mermi</span><span class="satir"><span>Atış</span> dakikada 650</span><span class="satir"><span>Doldurma</span> 2,1 saniye</span></label>
-      <label for="s2" class="k2"><span class="sira" aria-hidden="true">2</span><b>PARS</b><span class="cins">Hafif makineli</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="0,21.2 0.8,22 2.4,22.3 2.4,16.2 3.5,16.2 8.2,10.9 12.5,8.8 29.4,8.8 29.6,10.4 30.6,11.2 46,11 46,12 48,12 48.1,13.2 48.8,13.3 49.5,14.3 49.7,25.7 51.2,28.1 52.8,28.3 52.8,40.2 58.1,40.2 58.1,28.3 58.7,28.2 58.4,17.9 58.8,17.8 58.8,13.6 60.8,13.3 60.8,15.4 61.4,15.4 61.5,14 62.2,13.3 82.8,13.2 82.9,12.8 86.1,12.8 86.2,11.4 90.1,11.3 90.4,10.1 100,10.1 100,7.7 90.4,7.7 90.1,6.4 87.2,6.4 87.2,3.4 85.7,3.4 85.5,1.5 83.8,0.6 82.4,0.8 81.4,1.5 81.1,4 72.6,3.9 72.7,1.2 70.2,1.2 70.1,3.8 51.8,3.4 40.8,4.2 39,3.9 38.9,1.7 38.1,0.6 35.4,0 34,0.6 33.3,1.5 33.1,3.7 32.5,3.8 32.5,5.8 1.5,5.7 0,7.4"/></svg><span class="ozellik">Hızlı, yakında güçlü</span><span class="satir"><span>Şarjör</span> 32 mermi</span><span class="satir"><span>Atış</span> dakikada 900</span><span class="satir"><span>Doldurma</span> 1,8 saniye</span></label>
-      <label for="s3" class="k3"><span class="sira" aria-hidden="true">3</span><b>DOĞAN</b><span class="cins">Keskin nişancı</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="0.4,22.1 12.7,22.7 13.9,20.4 23,19.4 29.6,21.1 30.9,16 32.8,14.5 34,14.6 35,17.1 35.6,17.1 35.8,15 39.1,14.6 39.4,17 40.3,17 40.4,15.4 41,15.4 41,17.9 48.3,17.4 48.4,13.9 73,13.3 74.8,13.8 74.9,13.2 80.1,12.9 80.3,10.8 100,10.9 100,8.4 53.3,8.2 52.8,7.1 47.6,7.1 47.5,8.4 41.8,8.4 41.8,7.6 47.3,7.6 47.4,6.2 64.6,6.7 64.6,2.2 52.2,2.2 51.6,2.8 51,0.7 48.9,0.6 48.6,2.4 36.1,2.4 35.3,0.1 32.1,0.1 31.6,2 28.9,2.2 28.9,6.7 38.6,6.8 39.8,6.1 40,7.1 38.4,7.1 38.4,8.5 34.3,8.9 34.2,10.5 29.5,11.8 26.2,14.1 25.1,14 23.7,12.5 24.2,9.6 9.2,9.6 9.2,10.4 0.5,10.6 0,11.8"/></svg><span class="ozellik">Uzakta tek atış yeter</span><span class="satir"><span>Şarjör</span> 5 mermi</span><span class="satir"><span>Atış</span> 1,4 saniyede bir</span><span class="satir"><span>Doldurma</span> 2,9 saniye</span></label>
+      <label for="s1" class="k1"><span class="silah-ad"><b>BOZKURT</b> Karabina</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="100,10.1 97.6,9.8 97.6,6.7 61.9,6.7 61.8,4.3 59.8,3 58.3,3.4 57.2,0 52.6,0 51.1,4.9 45.8,4.9 45.7,7.2 36.4,6.7 34.8,8.5 7.1,8.4 7.1,12.8 2.2,9.4 2.2,8.4 0.4,8.4 0,26.8 5.6,27 5.6,24.8 4.1,23.6 3.8,18.7 5.6,15.7 12.4,15.6 13.8,16.4 13,18.2 6.1,24.6 6.1,27 7.1,27 17.2,18.5 22,17.4 23.7,18.2 23.9,17 27.7,16.2 27.8,14.4 32,14.4 32,15.7 34.5,15.7 36.2,17.4 36.6,19.7 31.1,29.6 39.2,33.2 39,31.4 42.8,22.9 47.3,23.5 47.3,22.6 44.4,21.5 44.4,19 46.3,18.1 46.9,20.2 47.9,18 50.1,18 51.1,21.4 47.8,22.6 47.8,23.4 52.2,22.8 54.1,34.2 56.3,39.1 64.6,36.3 61.6,22 62,16.2 63.1,14.8 69.9,14.3 71.4,15.6 74,22.4 75.4,23.6 76.4,21.7 80.9,18.9 82.7,18.8 84.7,16.5 89.3,16.4 91.1,18.2 92.3,15.1 97,15.5 97.6,12.1 99.8,11.9"/></svg><span class="ozellik">Her uzaklıkta dengeli</span><span class="satir"><span>Şarjör</span> 30 mermi</span><span class="satir"><span>Atış</span> dakikada 650</span><span class="satir"><span>Doldurma</span> 2,1 saniye</span></label>
+      <label for="s2" class="k2"><span class="silah-ad"><b>PARS</b> Hafif makineli</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="0,21.2 0.8,22 2.4,22.3 2.4,16.2 3.5,16.2 8.2,10.9 12.5,8.8 29.4,8.8 29.6,10.4 30.6,11.2 46,11 46,12 48,12 48.1,13.2 48.8,13.3 49.5,14.3 49.7,25.7 51.2,28.1 52.8,28.3 52.8,40.2 58.1,40.2 58.1,28.3 58.7,28.2 58.4,17.9 58.8,17.8 58.8,13.6 60.8,13.3 60.8,15.4 61.4,15.4 61.5,14 62.2,13.3 82.8,13.2 82.9,12.8 86.1,12.8 86.2,11.4 90.1,11.3 90.4,10.1 100,10.1 100,7.7 90.4,7.7 90.1,6.4 87.2,6.4 87.2,3.4 85.7,3.4 85.5,1.5 83.8,0.6 82.4,0.8 81.4,1.5 81.1,4 72.6,3.9 72.7,1.2 70.2,1.2 70.1,3.8 51.8,3.4 40.8,4.2 39,3.9 38.9,1.7 38.1,0.6 35.4,0 34,0.6 33.3,1.5 33.1,3.7 32.5,3.8 32.5,5.8 1.5,5.7 0,7.4"/></svg><span class="ozellik">Hızlı, yakında güçlü</span><span class="satir"><span>Şarjör</span> 32 mermi</span><span class="satir"><span>Atış</span> dakikada 900</span><span class="satir"><span>Doldurma</span> 1,8 saniye</span></label>
+      <label for="s3" class="k3"><span class="silah-ad"><b>DOĞAN</b> Keskin nişancı</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="0.4,22.1 12.7,22.7 13.9,20.4 23,19.4 29.6,21.1 30.9,16 32.8,14.5 34,14.6 35,17.1 35.6,17.1 35.8,15 39.1,14.6 39.4,17 40.3,17 40.4,15.4 41,15.4 41,17.9 48.3,17.4 48.4,13.9 73,13.3 74.8,13.8 74.9,13.2 80.1,12.9 80.3,10.8 100,10.9 100,8.4 53.3,8.2 52.8,7.1 47.6,7.1 47.5,8.4 41.8,8.4 41.8,7.6 47.3,7.6 47.4,6.2 64.6,6.7 64.6,2.2 52.2,2.2 51.6,2.8 51,0.7 48.9,0.6 48.6,2.4 36.1,2.4 35.3,0.1 32.1,0.1 31.6,2 28.9,2.2 28.9,6.7 38.6,6.8 39.8,6.1 40,7.1 38.4,7.1 38.4,8.5 34.3,8.9 34.2,10.5 29.5,11.8 26.2,14.1 25.1,14 23.7,12.5 24.2,9.6 9.2,9.6 9.2,10.4 0.5,10.6 0,11.8"/></svg><span class="ozellik">Uzakta tek atış yeter</span><span class="satir"><span>Şarjör</span> 5 mermi</span><span class="satir"><span>Atış</span> 1,4 saniyede bir</span><span class="satir"><span>Doldurma</span> 2,9 saniye</span></label>
+      <label for="s4" class="k4"><span class="silah-ad"><b>KARTAL</b> Tüfek</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="100,4 98.2,3.9 98,5.4 97.2,5.2 97.2,3.9 96,3.9 95.8,5.4 95,5.2 95,3.9 81.7,4.2 81.5,0 80.2,0 80,4.2 78.7,4.2 78.5,3.2 75.5,3.2 75.4,4 74.8,4 74.8,3.2 73,3.2 72.9,4 72.3,4 72.3,3.2 70.5,3.2 70.5,4 69.8,4 69.8,3.2 68.1,3.2 68,4 67.3,4 67.3,3.2 65.7,3.2 65.5,4 64.8,4 64.8,3.2 63.1,3.2 63,4 62.4,4 62.4,3.2 60.7,3.2 60.5,4 59.9,4 59.9,3.2 58.2,3.2 58.2,4 57.5,4 57.5,3.2 54.3,3.1 54.3,2 55.5,2 55.5,1.6 53.6,1.6 53.5,2.2 38.7,1.9 38.4,0.3 38.8,2.9 37.3,3.5 33.2,3.5 27.4,8 25.4,8.7 23.6,8.3 22.1,6.8 2.6,6.8 2.5,5.6 0.5,5.6 0,6.1 0.5,18.6 2.8,19.9 3,18.5 11,14.4 20,14.3 23.1,15.4 24.9,16.8 27.6,16.9 30.5,12.8 33.9,10.2 35,10.7 36.2,12.8 37.8,13.4 39.8,13.2 42,11.8 41.8,13.5 43,12.8 43,17.2 43.8,17.4 51.9,16 52.9,10.1 55.7,10.1 55.9,11.1 58.9,10.6 73,10.6 76,11.1 76.2,10 80.1,10 80.3,11.3 81,11.6 81.7,10 81.7,6.7 99.9,7"/></svg><span class="ozellik">Yavaş, uzakta sert vurur</span><span class="satir"><span>Şarjör</span> 20 mermi</span><span class="satir"><span>Atış</span> dakikada 330</span><span class="satir"><span>Doldurma</span> 2,6 saniye</span></label>
+      <label for="s5" class="k5"><span class="silah-ad"><b>ARSLAN</b> Pompalı</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="0,10.6 1.2,13.4 3.7,14.8 5.5,14.1 10.4,10.2 14.8,9.2 15.8,9.4 16.7,12.1 18.8,12.9 22.9,12.3 25,10.8 26.8,10.6 28.9,8.7 53.4,9.2 53.5,10.7 55.2,11.2 79.3,10.9 79.5,9.2 87.8,9.4 88.5,8.5 88.5,6.4 87.8,6.1 87.9,5.2 88.7,5.8 100,5.6 100,1.7 98.3,1.7 98,3.6 97.5,3.5 97.4,1.7 95.6,1.7 95.6,3.1 95,3.6 94.7,1.7 88.7,1.5 87.9,2.1 87.8,0.1 85.8,2.1 82.8,2.1 82.7,1 20.6,1.5 20.2,0 20.2,1.5 17.5,1.6 9.6,5.2 1.8,7.2 0.3,8.5"/></svg><span class="ozellik">Burun buruna tek atış</span><span class="satir"><span>Şarjör</span> 6 mermi</span><span class="satir"><span>Atış</span> 0,9 saniyede bir</span><span class="satir"><span>Doldurma</span> fişek başına 0,5 saniye</span></label>
+      <label for="s6" class="k6"><span class="silah-ad"><b>ŞAHİ</b> Makineli tüfek</span><svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="100,7.5 86.2,7.8 86.1,6 85.7,6 85.8,0 83.9,0 84.2,6 83.8,6 83.7,7.8 60.9,7.7 60.8,6.4 56,6.7 56,5.8 57,5.8 57,4.8 29.4,5 29.2,3.8 27.8,2.9 27.8,0.5 27.1,0.5 26.8,4.5 24.1,4.6 24.1,5.7 23.2,6 23.2,7.2 21.9,7.2 21.5,7.8 3.1,7.6 3.1,6.1 0.3,6.1 0,19 1.9,19.2 3.1,15.1 3.2,10.8 21.5,10.6 21.9,11.2 23.2,11.2 23.4,12.7 29.1,12.7 30.5,13.5 30.6,15.9 25.6,23.9 31.1,25.2 31,23.9 32.6,20.8 33.8,20.5 33.4,19.4 34,18.1 41,18 41,15.3 41.5,14.7 44.1,14.1 44.2,22.8 51.7,22.8 51.9,14 53.6,14 54.4,13.3 66,13 66,14.2 65.5,14.6 65.8,17.6 65.3,24.9 66,25.6 68.3,25.6 69,24.9 68.5,17.9 68.9,14.6 68.3,14.2 68.3,13 86.1,13 86.2,9.9 100,10.4"/></svg><span class="ozellik">Ağır, bol atışlı</span><span class="satir"><span>Şarjör</span> 100 mermi</span><span class="satir"><span>Atış</span> dakikada 750</span><span class="satir"><span>Doldurma</span> 4,2 saniye</span></label>
     </div>
   </fieldset>
-  <p class="genis">Oyunda 1, 2 ve 3 tuşlarıyla seçilir. Kendi doğuş bölgende hemen değişir; sahadaysan bir sonraki doğuşta gelir.</p>
+  <p class="genis">Oyunda <kbd>B</kbd> ile seçilir. Kendi üssünde hemen değişir, sahadaysan bir sonraki doğuşta gelir. Ölünce oyun sana uygun silahları önerir.</p>
+  <h3>Herkesin yanında</h3>
+  <ul class="yaninda">
+    <li><b>ATMACA</b> 15 mermilik tabanca.</li>
+    <li><b>Bıçak</b> Arkadan tek vuruşta öldürür.</li>
+    <li><b>El bombası</b> Yaklaşık 7 metre içinde hasar verir.</li>
+    <li><b>Flaş</b> Bakanı kısa süre kör eder.</li>
+    <li><b>Yanıcı</b> Yolu 6 saniye ateşle keser.</li>
+    <li><b>Sis</b> Görüşü 12 saniye kapatır.</li>
+  </ul>
+  <p class="genis">Her doğuşta her bombadan bir tane alırsın. Düşen askerin silahı 10 saniye yerde kalır; yaklaşıp <kbd>E</kbd> ile alabilirsin.</p>
 </section>
 
-<section class="bolum" id="harita">
-  <div class="yanyana">
-    <h2>ÖTÜKEN</h2>
-    <div>
-      <p>Taş evleri, mavi kapıları ve palmiyeleriyle bir çöl kasabası. Üslerden çıkan uzun yol, orta ve tünel üç meydana iner; ortadan ayrılan basamaklı kısa yol iki meydanı bağlar. İki takımın yolları birbirinin aynasıdır. YURT KAPMACA türünde üç bölge için savaşılır:</p>
-      <ul class="bolgeler">
-        <li><span aria-hidden="true">A</span> Orhun</li>
-        <li><span aria-hidden="true">B</span> Altay</li>
-        <li><span aria-hidden="true">C</span> Selenge</li>
-      </ul>
-    </div>
-  </div>
-  <div class="galeri">
-    <img src="resim/harita-1.jpg" width="1600" height="900" loading="lazy" alt="Doğu meydanı: tahta sandıklar, palmiyeler, mavi panjurlu evler ve elektrik direkleri">
-    <img src="resim/harita-2.jpg" width="1280" height="720" loading="lazy" alt="Basamaklarla çıkılan kısa yol; solda paslı dükkân kepengi, sağda mavi kapı">
-    <img src="resim/harita-3.jpg" width="1280" height="720" loading="lazy" alt="Ortadaki çift kemerli kapı ve ardına kadar açık mavi tahta kanatları">
-    <img src="resim/harita-4.jpg" width="1280" height="720" loading="lazy" alt="Ahşap dikmeli, lambalı tünel">
-    <img src="resim/harita-5.jpg" width="1280" height="720" loading="lazy" alt="Asfalt uzun yol: tabelalı dükkânlar, direkler, sarı kaldırım taşları ve siperler">
-  </div>
-</section>
-
-<section class="kum" id="arkadas">
-  <div class="bolum">
-    <h2>Arkadaşınla oyna</h2>
-    <ol class="adimlar">
-      <li>
-        <h3>Oda kur</h3>
-        <p><b>OTAĞ KUR</b> (oda kur) › <b>İNTERNETTEN OYNA</b> düğmesine bas. Ekranda şöyle 6 karakterlik bir kod çıkar:</p>
-        <p class="kod"><span class="gizli">Örneğin K7MPX4</span><span aria-hidden="true"><b>K</b><b>7</b><b>M</b><b>P</b><b>X</b><b>4</b></span></p>
-      </li>
-      <li>
-        <h3>Kodu yolla</h3>
-        <p>Arkadaşın <b>OTAĞA KATIL</b> (odaya katıl) ekranına kodu yazıp <b>KATIL</b> düğmesine basar.</p>
-      </li>
-      <li>
-        <h3>Başlat</h3>
-        <p>Herkes gelince odayı kuran <b>BAŞLAT</b> der. Maç sürerken de girip çıkılabilir.</p>
-      </li>
-    </ol>
-    <div class="notlar">
-      <p><strong>Aynı evdeyseniz</strong> internet de gerekmez: <b>AYNI EV / AYNI AĞ</b> seçeneğiyle oda kur, arkadaşın kod yerine ekrandaki adresi yazsın. Windows Güvenlik Duvarı sorarsa özel ağlar için izin ver.</p>
-      <p><strong>Ayrı bir sunucu yok.</strong> Maçı odayı kuran bilgisayar yönetir, oda kapanırsa maç biter. İnternetten oynarken Epic Online Services kullanılır; giriş anonimdir, Epic hesabı açmazsın.</p>
-      <p><strong>Yazılar öz Türkçedir:</strong> otağ (oda), alay (takım), yurt (bölge), er (oyuncu). Günlük Türkçe için <b>AYARLAR</b> › DİL satırından TÜRKÇE’yi seç.</p>
-    </div>
+<section class="bolum" id="arkadas">
+  <h2>Arkadaşınla oyna</h2>
+  <ol class="uclu adimlar">
+    <li class="kart">
+      <h3>Oda kur</h3>
+      <p><b>OTAĞ KUR</b> (oda kur) ekranında haritayı ve türü seç, <b>İNTERNETTEN OYNA</b> düğmesine bas. Şöyle 6 karakterlik bir kod çıkar:</p>
+      <p class="kod"><span class="gizli">Örneğin K7MPX4</span><span aria-hidden="true"><b>K</b><b>7</b><b>M</b><b>P</b><b>X</b><b>4</b></span></p>
+    </li>
+    <li class="kart">
+      <h3>Kodu yolla</h3>
+      <p>Arkadaşın <b>OTAĞA KATIL</b> (odaya katıl) ekranına kodu yazıp <b>KATIL</b> düğmesine basar. Modem ayarı gerekmez.</p>
+    </li>
+    <li class="kart">
+      <h3>Başlat</h3>
+      <p>Herkes gelince odayı kuran <b>BAŞLAT</b> der. Maç sürerken de girip çıkılabilir, <kbd>L</kbd> ile takım değiştirilebilir.</p>
+    </li>
+  </ol>
+  <div class="notlar">
+    <p><b>Aynı evdeyseniz</b> internet gerekmez: <b>AYNI EV / AYNI AĞ</b> seçeneğiyle oda kur, arkadaşın kod yerine ekrandaki adresi yazsın. Windows Güvenlik Duvarı sorarsa özel ağlar için izin ver.</p>
+    <p><b>Ayrı bir sunucu yok.</b> Maçı odayı kuran bilgisayar yönetir, oda kapanırsa maç biter. İnternetten oynarken Epic Online Services kullanılır; giriş anonimdir, Epic hesabı açmazsın.</p>
+    <p><b>Oyundaki yazılar öz Türkçedir:</b> otağ (oda), alay (takım), yurt (bölge), pusat (silah). Günlük Türkçe için <b>AYARLAR</b> › DİL satırından TÜRKÇE’yi seç.</p>
   </div>
 </section>
 
 <section class="bolum" id="tuslar">
-  <h2>Kontroller</h2>
-  <dl class="tuslar">
-    <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Yürü</dd></div>
-    <div><dt><kbd>Shift</kbd></dt><dd>Koş</dd></div>
-    <div><dt><kbd>Boşluk</kbd></dt><dd>Zıpla</dd></div>
-    <div><dt><kbd>Ctrl</kbd> <i>veya</i> <kbd>C</kbd></dt><dd>Eğil</dd></div>
-    <div><dt><kbd>Sol tık</kbd></dt><dd>Ateş</dd></div>
-    <div><dt><kbd>Sağ tık</kbd></dt><dd>Nişan</dd></div>
-    <div><dt><kbd>R</kbd></dt><dd>Şarjör değiştir</dd></div>
-    <div><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>Silah seç</dd></div>
-    <div><dt><kbd>Tab</kbd></dt><dd>Skor tablosu</dd></div>
-    <div><dt><kbd>Esc</kbd></dt><dd>Menü ve ayarlar</dd></div>
-  </dl>
+  <h2>Tuşlar</h2>
+  <div class="uclu tuslar">
+    <div class="kart">
+      <h3>Hareket</h3>
+      <dl>
+        <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Yürü</dd></div>
+        <div><dt><kbd>Shift</kbd></dt><dd>Koş</dd></div>
+        <div><dt><kbd>Boşluk</kbd></dt><dd>Zıpla</dd></div>
+        <div><dt><kbd>Ctrl</kbd></dt><dd>Eğil</dd></div>
+        <div><dt><kbd>C</kbd></dt><dd>Kay</dd></div>
+      </dl>
+    </div>
+    <div class="kart">
+      <h3>Silah</h3>
+      <dl>
+        <div><dt><kbd>Sol tık</kbd></dt><dd>Ateş</dd></div>
+        <div><dt><kbd>Sağ tık</kbd></dt><dd>Nişan</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Şarjör değiştir</dd></div>
+        <div><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>Ana silah, tabanca, bıçak</dd></div>
+        <div><dt><kbd>4</kbd></dt><dd>Bomba; yeniden basınca sıradaki</dd></div>
+        <div><dt><kbd>G</kbd></dt><dd>Seçili bombayı at</dd></div>
+        <div><dt><kbd>Q</kbd></dt><dd>Önceki silah</dd></div>
+      </dl>
+    </div>
+    <div class="kart">
+      <h3>Maç</h3>
+      <dl>
+        <div><dt><kbd>B</kbd></dt><dd>Ana silahı seç</dd></div>
+        <div><dt><kbd>E</kbd></dt><dd>Yerden silah al</dd></div>
+        <div><dt><kbd>M</kbd></dt><dd>Büyük harita</dd></div>
+        <div><dt><kbd>L</kbd></dt><dd>Takım değiştir</dd></div>
+        <div><dt><kbd>Tab</kbd></dt><dd>Skor tablosu</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Menü ve ayarlar</dd></div>
+      </dl>
+    </div>
+  </div>
 </section>
 
-<section class="koyu" id="kurulum">
-  <div class="bolum">
-    <h2>Kurulum</h2>
-    <div class="kurulum">
-      <div>
-        <ol class="kur-adim">
-          <li><p><a data-indir="windows" href="https://github.com/tariktunc/estergon/releases/latest">Estergon-Windows.zip</a> dosyasını indir.</p></li>
-          <li><p>Zip’e sağ tıkla, <b>Tümünü ayıkla</b> de. Çıkan dosyaları birbirinden ayırma, oyun hepsine ihtiyaç duyar.</p></li>
-          <li><p>Klasördeki <b>Estergon.exe</b> dosyasını aç. Başka bir şey kurman gerekmez.</p></li>
-        </ol>
-        <div data-mac hidden>
-          <h3>macOS</h3>
-          <p><b>Deneme sürümüdür:</b> henüz gerçek bir Mac’te uzun süre oynanmadı. macOS 14 ya da yenisi gerekir, Apple işlemcili ve Intel Mac’lerde tek dosyadır.</p>
-          <ol class="kur-adim">
-            <li><p><a data-indir="macos" href="https://github.com/tariktunc/estergon/releases/latest">Estergon-macOS.zip</a> dosyasını aç, çıkan <b>Estergon</b>’yi <b>Uygulamalar</b> klasörüne taşı.</p></li>
-            <li><p>Oyunu aç. Apple’ın ücretli onayı olmadığı için macOS uyarı verir; <b>Bitti</b>’ye bas.</p></li>
-            <li><p>Oyunu bu sayfadan indirdiysen ve açmak istiyorsan <b>Sistem Ayarları › Gizlilik ve Güvenlik</b> sayfasının altındaki <b>Yine de Aç</b> düğmesine bas.</p></li>
-          </ol>
-          <p>Eğilme tuşu Mac’te <b>Option</b> ya da <b>C</b>’dir.</p>
-          <p>Dosyanın SHA-256 değeri:</p>
-          <p class="komut" data-sha="macos"></p>
-        </div>
-        <h3>Güncellemeler</h3>
-        <p>Oyun her açılışta yeni sürüme bakar; varsa yalnız değişen dosyaları indirir, sonra başlar. Maç sırasında seni kesmez: uyarı maç bitince çıkar ve yeniden oynamak için güncellemen gerekir, çünkü aynı odadaki herkesin sürümü aynı olmalı.</p>
-        <div data-notlar hidden>
-          <h3>Bu sürümde</h3>
-          <ul class="yenilikler"></ul>
-        </div>
+<section class="bolum" id="kurulum">
+  <h2>Kurulum</h2>
+  <div class="ikili kurulum">
+    <div class="kart">
+      <h3>Windows</h3>
+      <ol class="kur-adim">
+        <li><a data-indir="windows" data-dosya href="https://github.com/tariktunc/estergon/releases/latest">Estergon-Kurulum.exe</a> dosyasını indir.</li>
+        <li data-kurulum>Dosyayı aç, <b>Kur</b>’a bas. Yönetici izni istemez.</li>
+        <li data-kurulum>Oyunu masaüstündeki ya da Başlat menüsündeki <b>Estergon</b>’dan aç.</li>
+        <li data-zip hidden>Zip’e sağ tıkla, <b>Tümünü ayıkla</b> de. Çıkan dosyaları birbirinden ayırma.</li>
+        <li data-zip hidden>Klasördeki <b>Estergon.exe</b> dosyasını aç.</li>
+      </ol>
+      <h3>Güncelleme</h3>
+      <p>Oyunu bir kez indirmen yeter. Her açılışta yeni sürüme bakar, yalnız değişen dosyaları indirir. Maç sırasında seni kesmez. Aynı odadaki herkesin sürümü aynı olmalıdır.</p>
+      <div data-kurulum>
+        <h3>Kaldırma</h3>
+        <p>Başlat menüsündeki <b>Estergon’u kaldır</b>’a bas. Oyun, kısayolları, ayarların ve kayıtların birlikte silinir.</p>
       </div>
+    </div>
 
-      <div class="uyari" id="uyari">
-        <h3>“Windows bilgisayarınızı korudu” yazısı çıkarsa</h3>
-        <p>Oyunun ücretli dijital imzası yok. Windows, imzasız ve az kişinin indirdiği programları tanımaz, bu yüzden onları açarken durdurur. Bu uyarı dosyada virüs bulunduğu anlamına gelmez; dosyanın temiz olduğunu da söylemez.</p>
-        <p><b>Önce dosyayı doğrula.</b> Başlat menüsünden PowerShell’i aç ve şunu yaz:</p>
-        <p class="komut"><code>Get-FileHash "$HOME\Downloads\Estergon-Windows.zip"</code><button type="button" data-kopyala>Kopyala</button></p>
-        <p>Çıkan değer bununla aynı olmalı (büyük küçük harf fark etmez):</p>
-        <p class="komut" data-sha="windows"><code>Değer şu an okunamadı. Sayfayı yenile.</code></p>
-        <p>Aynıysa elindeki, bizim yayımladığımız dosyadır. Bize güveniyorsan uyarıda <b>Ek bilgi</b>, sonra <b>Yine de çalıştır</b> de. Değer farklıysa ya da dosya başka yerden geldiyse açma.</p>
-        <p>Akıllı Uygulama Denetimi açık olan bilgisayarlarda Windows oyunu hiç açtırmayabilir. Bu korumayı oyun için kapatmanı önermeyiz.</p>
-      </div>
+    <div class="kart uyari" id="uyari">
+      <h3>“Windows bilgisayarınızı korudu” yazısı çıkarsa</h3>
+      <p>Oyunun ücretli dijital imzası yok. Windows, imzasız ve az kişinin indirdiği programları tanımadığı için açarken durdurur. Bu uyarı dosyada virüs bulunduğu anlamına gelmez; temiz olduğunu da söylemez. Tarayıcın da indirirken benzer bir uyarı verebilir.</p>
+      <p><b>Önce dosyayı doğrula.</b> Başlat menüsünden PowerShell’i aç ve şunu yaz:</p>
+      <p class="komut"><code data-komut>Get-FileHash "$HOME\Downloads\Estergon-Kurulum.exe"</code><button type="button" data-kopyala>Kopyala</button></p>
+      <p>Çıkan değer bununla aynı olmalı (büyük küçük harf fark etmez):</p>
+      <p class="komut" data-sha="windows"><code>Değer şu an okunamadı. Sayfayı yenile.</code></p>
+      <p>Aynıysa elindeki, bizim yayımladığımız dosyadır. Bize güveniyorsan uyarıda <b>Ek bilgi</b>, sonra <b>Yine de çalıştır</b> de. Değer farklıysa ya da dosya başka yerden geldiyse açma.</p>
+      <p>Akıllı Uygulama Denetimi açık olan bilgisayarlarda Windows oyunu hiç açtırmayabilir. Bu korumayı oyun için kapatmanı önermeyiz.</p>
+    </div>
+
+    <div class="kart" data-mac hidden>
+      <h3>macOS (deneme)</h3>
+      <p><b>Bu sürüm hiçbir Mac’te denenmedi.</b> Açılmayabilir ya da hatalı çalışabilir. macOS 14 ya da yenisi için hazırlandı; Apple işlemcili ve Intel Mac’lerde aynı dosyadır.</p>
+      <ol class="kur-adim">
+        <li><a data-indir="macos" href="https://github.com/tariktunc/estergon/releases/latest">Estergon-macOS.zip</a> dosyasını aç, çıkan <b>Estergon</b>’u <b>Uygulamalar</b> klasörüne taşı.</li>
+        <li>Oyunu aç. Apple’ın ücretli onayı olmadığı için macOS uyarı verir; <b>Bitti</b>’ye bas.</li>
+        <li>Dosyayı bu sayfadan indirdiysen ve açmak istiyorsan <b>Sistem Ayarları › Gizlilik ve Güvenlik</b> sayfasındaki <b>Yine de Aç</b> düğmesine bas.</li>
+      </ol>
+      <p>Eğilme tuşu Mac’te <b>Option</b>’dır. Dosyanın SHA-256 değeri:</p>
+      <p class="komut" data-sha="macos"></p>
+    </div>
+
+    <div class="kart" data-notlar hidden>
+      <h3>Bu sürümde</h3>
+      <ul class="yenilikler"></ul>
+      <p><a data-surum-notu href="https://github.com/tariktunc/estergon/releases/latest">Sürüm notunun tamamı</a></p>
     </div>
   </div>
 </section>
 
 <section class="bolum" id="sistem">
-  <h2>Sistem</h2>
-  <dl class="sistem">
-    <div><dt>İşletim sistemi</dt><dd>64 bit Windows. Windows 11’de denendi.<span data-mac hidden> macOS sürümü (14 ve yenisi) deneme aşamasında.</span></dd></div>
-    <div><dt>Ekran kartı</dt><dd>Vulkan destekleyen bir kart.</dd></div>
-    <div data-disk hidden><dt>Disk</dt><dd></dd></div>
-    <div><dt>İnternet</dt><dd>İndirme, güncelleme ve internetten oynama için. Botlara karşı ve aynı evde gerekmez.</dd></div>
-    <div><dt>Ölçülen hız</dt><dd>RTX 3070 ve Ryzen 5 5600X’te, 1920×1080, en yüksek görüntü ayarı, 8’e 8 maç: ortalama 154 FPS, 1,3 GB görüntü belleği (26 Aralık 2026).</dd></div>
-    <div><dt>Daha zayıf bilgisayar</dt><dd>Henüz denenmedi. Oyun takılırsa <b>AYARLAR</b> › <b>GÖRÜNTÜ</b> satırından <b>ORTA</b> ya da <b>DÜŞÜK</b> seç.</dd></div>
-  </dl>
+  <div class="ikili">
+    <div>
+      <h2>Sistem</h2>
+      <dl class="sistem">
+        <div><dt>İşletim sistemi</dt><dd>64 bit Windows 10 ya da 11. Windows 11’de denendi.<span data-mac hidden> macOS sürümü hiçbir Mac’te denenmedi.</span></dd></div>
+        <div><dt>Ekran kartı</dt><dd>Vulkan destekleyen bir kart.</dd></div>
+        <div data-disk hidden><dt>Disk</dt><dd></dd></div>
+        <div><dt>İnternet</dt><dd>İndirme, güncelleme ve internetten oynama için. Botlara karşı ve aynı evde gerekmez.</dd></div>
+        <div><dt>Oyun takılırsa</dt><dd><b>AYARLAR</b> › <b>GÖRÜNTÜ</b> satırından <b>DÜŞÜK</b> seç, sonra <b>DURULUK</b> (netlik) satırını <b>DENGELİ</b> yap.</dd></div>
+      </dl>
+    </div>
+    <div id="sorun">
+      <h2>Sorun bildir</h2>
+      <ol class="kur-adim">
+        <li>Oyunu yeniden aç. <b>AYARLAR</b> ekranında <b>AKSAKLIK KAYDI</b> (hata kaydı) satırında <b>GÖSTER</b> düğmesine bas.</li>
+        <li>Açılan klasörde <b>estergon-kayit.txt</b> seçili gelir.</li>
+        <li><a href="https://github.com/tariktunc/estergon/issues/new">GitHub’da yeni kayıt aç</a>, ne yaparken ne olduğunu yaz ve dosyayı ekle. GitHub hesabı gerekir; yazdıkların herkese açıktır.</li>
+      </ol>
+      <p>Dosya kendiliğinden hiçbir yere gitmez. İçinde adın, adresin ya da oda kodun yazmaz; işlemcinin ve ekran kartının adı yazar.</p>
+      <p>Oyun eksik ya da bozuk görünüyorsa <b>AYARLAR</b> ekranındaki <b>DOSYALARI DOĞRULA</b> bozuk dosyaları bulup yeniden indirir.</p>
+    </div>
+  </div>
 </section>
 
 </main>
@@ -234,10 +289,10 @@
 <footer>
   <div class="bolum">
     <p class="marka">ESTERGON</p>
-    <div class="kunye">
-      <p>Oyunun kodu bu oyun için yazıldı. Harita parçaları, asker ve silah modelleri, dokular, motor ve yazı tipi başkalarına aittir; kimden alındıkları ve lisansları <a href="Lisanslar.txt">Lisanslar.txt</a> dosyasındadır. Yazı tipi Barlow Condensed, <a href="yazi/OFL.txt">SIL Open Font License</a> ile.</p>
+    <div>
+      <p>Oyunun kodu bu oyun için yazıldı. Asker ve silah modelleri, dokular, sesler, müzikler, motor ve yazı tipinin sahipleri ile lisansları <a href="Lisanslar.txt">Lisanslar.txt</a> dosyasındadır. Yazı tipi Barlow Condensed, <a href="yazi/OFL.txt">SIL Open Font License</a> ile.</p>
       <p>Oyunun hiçbir ticari oyunla ya da adı geçen kişi ve şirketlerle bağı yoktur; onlar tarafından onaylanmış da değildir.</p>
-      <p>Bu sayfadaki bütün görüntüler oyunun içinden alındı. Sayfa çerez ve izleyici kullanmaz.</p>
+      <p>Bu sayfadaki görüntüler oyunun içinden alındı. Sayfa çerez ve izleyici kullanmaz.</p>
       <p><a href="https://github.com/tariktunc/estergon">GitHub’daki kaynak kodu</a> · <a href="https://github.com/tariktunc/estergon/releases">Bütün sürümler</a></p>
     </div>
   </div>
