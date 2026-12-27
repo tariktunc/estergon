@@ -243,11 +243,21 @@ public partial class Tests
         player.Scripted = LookAt(me, drop.Spot);
         await Until(() => match.Drops.Target == drop, 3f);
         match.Drops.Take();
-        await Until(() => me.InHand.Kind == WeaponKind.Rifle && Wears(Held(), Karbon), 4f);
+        await Until(() => me.InHand.Kind == WeaponKind.Rifle && Wears(Held(), Karbon) && Wears(me.Model, Karbon), 4f); // Askerin modeli bir kare sonra değişir.
         Check(me.Main is { Kind: WeaponKind.Rifle, Look: Karbon } && Wears(Held(), Karbon) && Wears(me.Model, Karbon), "yerden alınan silah deseniyle ele gelir");
         Check(GameSettings.WeaponSkin == 0, "yerden alınan desen oyuncunun seçimini değiştirmez");
         Drop mine = match.Drops.All[^1];
         Check(mine.Gun.Look == 0 && Wears(mine.Shape, 0), "bırakılan düz silah düz görünür");
+
+        // Takım değişince kolların kumaşı yenilenir, silahın deseni kalır
+        GameSettings.Gear = new Loadout(WeaponKind.Carbine, Neon, WeaponKind.Pistol, 0, 0);
+        me.Give(WeaponKind.Carbine, Neon);
+        await Until(() => Wears(Held(), Neon), 3f);
+        Team before = me.Team;
+        Check(match.AskSwitch() == SwitchAnswer.Done && me.Team != before, "takım değişti");
+        await Until(() => me.Alive, 10f);
+        await Frames(3);
+        Check(me.Alive && me.Main is { Kind: WeaponKind.Carbine, Look: Neon } && Wears(Held(), Neon) && Wears(me.Model, Neon), "takım değişince silahın deseni kalır");
         _main.ShowMenu();
         await Seconds(0.3f);
     }
