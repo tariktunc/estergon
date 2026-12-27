@@ -23,7 +23,7 @@ public static class NativeModels
         {
             Kind = WeaponKind.Tokmak, Name = "tokmak", Light = true,
             Muzzle = new(0f, 0.036f, -0.652f), Port = new(0.024f, 0.035f, -0.118f), Kick = 0.85f, FlashSize = 1.9f, ShellSize = 1.9f,
-            Hold = Hold(butt: new(0f, -0.015f, 0.332f), sight: 0.094f, grip: new(0f, -0.025f, 0.038f), fore: new(0f, 0.013f, -0.286f), magazine: new(-0.010f, -0.102f, -0.106f)),
+            Hold = Hold(butt: new(0f, -0.015f, 0.332f), sight: 0.100f, grip: new(0f, -0.025f, 0.038f), fore: new(0f, 0.013f, -0.286f), magazine: new(-0.010f, -0.102f, -0.106f)),
         },
         new GunModel
         {
