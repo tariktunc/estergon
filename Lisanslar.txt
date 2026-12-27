@@ -216,6 +216,16 @@ BALABAN, DEMİR ve ÇEVİK (oyunda daha açılmadı)
   yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
   (CC BY 4.0).
 
+AKINCI (oyunda daha açılmadı)
+  "Low-Poly FN SCAR-H PR", notcplkerry (Sketchfab)
+  https://sketchfab.com/3d-models/low-poly-fn-scar-h-pr-336291d429fd40958d1e460d9f04cbc1
+  Dürbünü: "AWM", kennysergoff (Sketchfab)
+  https://sketchfab.com/3d-models/awm-e6f53c256bf844dabaa51a370b4496c6
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: model parçalara ayrıldı, ağ sadeleştirildi, uzaktan görülen
+  hafif sürümü üretildi, yazılar ve amblemler silindi, yeniden boyandı.
+  Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
