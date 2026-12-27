@@ -1,6 +1,6 @@
 """Dağıtılacak oyunu hazırlar. Hiçbir şeyi internete yüklemez; onu yukle.py yapar.
 
-    python -X utf8 -I Yayin/hazirla.py [--denemesiz] [--zip]
+    python -X utf8 -I Yayin/hazirla.py [--denemesiz] [--zip] [--kurulumsuz]
 
 Girdi: proje, epic.cfg, Yayin/notlar.md, docs/surum.json (yayında olan sürüm; ilk sürümde yoktur).
 Varsa Dagitim/Estergon-macOS.zip de sürüme eklenir.
@@ -8,14 +8,20 @@ Varsa Dagitim/Estergon-macOS.zip de sürüme eklenir.
        Dagitim/Arkadasina-Oku.txt (kurulum dosyasının SHA-256 özetiyle),
        Dagitim/yayin (güncelleme parçaları, yeni surum.json ve sürüm notu).
 Kurulum dosyasını Inno Setup, Yayin/kurulum.iss betiğiyle yapar. --zip verilirse Estergon-Windows.zip de çıkar.
+
+--kurulumsuz: yeni kurulum dosyası yapılmaz, sayfada yayındaki eski kurulum dosyası kalır. Onunla kuran oyun ilk
+açılışta kendini yeni sürüme günceller. Mac'te bu hep böyledir: Inno Setup orada çalışmaz, Estergon.exe de denenemez.
+Godot başka yerdeyse yolu ESTERGON_GODOT ortam değişkenine yaz.
 """
-import argparse, concurrent.futures, datetime, hashlib, json, pathlib, plistlib, re, shutil, subprocess, sys, zipfile, zlib
+import argparse, concurrent.futures, datetime, hashlib, json, os, pathlib, plistlib, re, shutil, subprocess, sys, zipfile, zlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import denetim, paket
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-GODOT = ROOT.parent / "Araclar/Godot_4.8/Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe"
+MAC = sys.platform == "darwin"
+GODOT = pathlib.Path(os.environ.get("ESTERGON_GODOT") or ROOT.parent / "Araclar/Godot_4.8" / (
+    "Godot_mono.app/Contents/MacOS/Godot" if MAC else "Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe"))
 ISCC = ROOT.parent / "Araclar/InnoSetup/ISCC.exe"
 OUT = ROOT / "Dagitim"
 GAME, NEW, RELEASE = OUT / "Estergon", OUT / "yeni", OUT / "yayin"
@@ -236,13 +242,15 @@ def mac_sealed(path):
         return seal is not None and b"anchor apple" not in source.read(seal)
 
 
-def release(version, notes, live, day, with_zip):
+def release(version, notes, live, day, with_zip, with_setup=True):
     """Dagitim/yayin klasörünü kurar: parçalar, surum.json, sürüm notu."""
     shutil.rmtree(RELEASE, ignore_errors=True)
     RELEASE.mkdir()
     files = [(p.relative_to(GAME).as_posix(), p.read_bytes) for p in sorted(GAME.rglob("*")) if p.is_file()]
-    windows = {"kurulum": OUT / SETUP} | ({"zip": OUT / ZIP} if with_zip else {})
+    windows = ({"kurulum": OUT / SETUP} if with_setup else {}) | ({"zip": OUT / ZIP} if with_zip else {})
     platforms = {"windows": platform("windows", windows, files, version, live)}
+    if not with_setup:
+        platforms["windows"] = {"kurulum": live["platformlar"]["windows"]["kurulum"]} | platforms["windows"]
     if (OUT / MAC_ZIP).exists():
         if mac_ready(OUT / MAC_ZIP, version):
             if not mac_sealed(OUT / MAC_ZIP):
@@ -253,7 +261,9 @@ def release(version, notes, live, day, with_zip):
             print(f"      DİKKAT: {MAC_ZIP} {version} sürümü değil, eklenmedi.")
     info = {"surum": version, "tarih": day.isoformat(), "zorunlu": True, "notlar": notes, "platformlar": platforms}
     (RELEASE / "surum.json").write_text(json.dumps(info, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    lines = [f"- {note}" for note in notes] + ["", f"**Windows:** `{SETUP}` dosyasını indir ve aç. Yönetici izni gerekmez; sonraki sürümleri oyun kendisi indirir.",
+    setup = f"`{SETUP}` dosyasını indir ve aç." if with_setup else (
+        f"[{SETUP}]({platforms['windows']['kurulum']['url']}) dosyasını indir ve aç. Dosya önceki sürümündür; oyun ilk açılışta kendini {version} sürümüne günceller.")
+    lines = [f"- {note}" for note in notes] + ["", f"**Windows:** {setup} Yönetici izni gerekmez; sonraki sürümleri oyun kendisi indirir.",
                                                f"SHA-256: `{platforms['windows']['kurulum']['sha256']}`"]
     if "macos" in platforms:
         lines.append(f"**macOS:** `{MAC_ZIP}` dosyasını indir. Deneme sürümüdür; tek bir Mac'te denendi (Apple M2, macOS 27.2.1), Intel işlemcili Mac'te denenmedi.")
@@ -291,10 +301,12 @@ def main():
     parser = argparse.ArgumentParser(description="Dağıtılacak oyunu hazırlar.")
     parser.add_argument("--denemesiz", action="store_true", help="paketten çıkan oyunu açıp sınama")
     parser.add_argument("--zip", action="store_true", help=f"{ZIP} de hazırlansın")
+    parser.add_argument("--kurulumsuz", action="store_true", help="yeni kurulum dosyası yapma, yayındaki kalsın (Mac'te hep böyledir)")
     args = parser.parse_args()
+    setup = not (args.kurulumsuz or MAC)
     if not GODOT.exists():
         raise Stop(f"Godot bulunamadı: {GODOT}")
-    if not ISCC.exists():
+    if setup and not ISCC.exists():
         raise Stop(f"Inno Setup bulunamadı: {ISCC}\njrsoftware.org adresinden indirip bu klasöre kur.")
     if missing := [name for name in EXTRAS if not (ROOT / name).exists()]:
         raise Stop(f"Bu dosya yok: {missing[0]}")
@@ -306,12 +318,16 @@ def main():
     version, day = read_version(), datetime.date.today()
     notes = read_notes(version)
     live = read_live()
+    if not setup and not live:
+        raise Stop(f"{PAGE} içinde yayındaki sürüm yok; ilk kurulum dosyası Windows'ta yapılmalı.")
     print(f"Estergon {version}")
     OUT.mkdir(exist_ok=True)
     stamp_preset(version)
 
     game = build()
-    if not args.denemesiz:
+    if MAC:
+        print("[4/6] ATLANDI: Estergon.exe Mac'te açılamaz. Yayımlamadan önce Dagitim/Estergon klasörünü bir Windows bilgisayarda dene.")
+    elif not args.denemesiz:
         print("[4/6] Paketten çıkan oyun deneniyor...")
         try_out(game)
     for name in EXTRAS:
@@ -322,10 +338,11 @@ def main():
         raise Stop("Paket denetimden geçmedi:\n" + "\n".join(problems[:20]))
     shutil.rmtree(GAME, ignore_errors=True)
     game.rename(GAME)
-    print("[6/6] Kurulum dosyası ve güncelleme parçaları hazırlanıyor...")
-    make_setup(GAME, OUT / SETUP, version, draw_art(NEW / "simge"))
+    print(f"[6/6] {'Kurulum dosyası ve güncelleme' if setup else 'Güncelleme'} parçaları hazırlanıyor...")
+    if setup:
+        make_setup(GAME, OUT / SETUP, version, draw_art(NEW / "simge"))
+        write_readme(digest(OUT / SETUP))
     shutil.rmtree(NEW)
-    write_readme(digest(OUT / SETUP))
     (OUT / ZIP).unlink(missing_ok=True)  # Eski sürümden kalan zip yanlışlıkla gönderilmesin.
     if args.zip:
         make_zip(GAME, OUT / ZIP, day)
@@ -334,8 +351,11 @@ def main():
         print(f"      {live['surum']} zaten yayında; güncelleme parçaları hazırlanmadı.")
         print("      Yeni sürüm yayımlayacaksan önce project.godot içindeki config/version numarasını artır.")
     else:
-        summary(release(version, notes, live, day, args.zip), live)
-    print(f"\nHazır. Arkadaşına gönderebileceğin dosyalar:\n  {OUT / SETUP}\n  {OUT / README}")
+        summary(release(version, notes, live, day, args.zip, setup), live)
+    if setup:
+        print(f"\nHazır. Arkadaşına gönderebileceğin dosyalar:\n  {OUT / SETUP}\n  {OUT / README}")
+    else:
+        print(f"\nHazır. Yeni kurulum dosyası yapılmadı; sayfada {live['platformlar']['windows']['kurulum']['url'].split('/')[-2]} sürümününki kalır.")
     if not denetim.epic_ready(ROOT / "epic.cfg"):
         print("\nDİKKAT: epic.cfg içindeki Epic bilgileri eksik.\n"
               "Bu sürümle internetten oda kurulamaz, yalnızca yerel ağ çalışır. Adımlar README.md içinde.")
