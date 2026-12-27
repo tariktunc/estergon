@@ -377,10 +377,11 @@ public partial class Tests : Node
         await Ticks(4);
         Press(Key.R, false);
         Check(me.Weapon.Reloading, "R şarjör değiştirir");
-        Press(Key.Ctrl, true);
+        Key crouch = OS.HasFeature("macos") ? Key.Alt : Key.Ctrl; // GameSettings.RegisterInput
+        Press(crouch, true);
         await Ticks(20);
-        Check(me.Crouching, "Ctrl eğilir");
-        Press(Key.Ctrl, false);
+        Check(me.Crouching, $"{crouch} eğilir");
+        Press(crouch, false);
         await Ticks(20);
         Press(Key.W, true);
         Press(Key.C, true);

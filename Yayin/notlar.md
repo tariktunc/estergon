@@ -3,6 +3,19 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.5.2
+
+### Öne çıkanlar
+
+- Mac paketi onarıldı: 0.5.1 paketinin imzası bozuktu, Mac'te açılmayabilirdi. Mac'te oynayan yeni paketi indirsin
+- Aynı evde ya da aynı ağda oynarken askerlerin sıçraması büyük ölçüde azaldı
+- Ana menünün arkasında artık oyunun kendi BOZKIR görüntüsü var
+
+### Diğer
+
+- Mac'te güncellemeden sonra oyunun açılış seçenekleri korunur
+- Künye ekranındaki lisans bilgileri tamamlandı
+
 ## 0.5.1
 
 ### Öne çıkanlar

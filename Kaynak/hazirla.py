@@ -1,17 +1,17 @@
 """İndirilen kaynakları oyunun kullandığı küçük dosyalara çevirir.
 Çalıştırma (proje klasöründe): python Kaynak/hazirla.py
-Girdi: Kaynak/indirilen, Kaynak/the-lowland-front   Çıktı: Varliklar/
+Girdi: Kaynak/indirilen   Çıktı: Varliklar/
+Menü resimleri oyunun kendi haritalarının görüntüsüdür, burada üretilmez; ana menününkini menu.py hazırlar.
 """
 import os
 import shutil
 
 import cv2
 import numpy as np
-from PIL import Image
 
 import silahlar
 
-IN, SET, OUT = "Kaynak/indirilen/", "Kaynak/the-lowland-front/", "Varliklar/"
+IN, OUT = "Kaynak/indirilen/", "Varliklar/"
 
 TEXTURE = """[remap]
 
@@ -45,14 +45,6 @@ def save(path, image, kind="renk", quality=90, fine=False):
     screen = kind == "ekran"
     with open(OUT + path + ".import", "w", encoding="utf-8", newline="\n") as f:
         f.write(TEXTURE.format(path=OUT + path, mode=1 if screen else 2, normal=1 if kind == "normal" else 2, fine=str(fine).lower(), mips="false" if screen else "true"))
-
-
-def load(path):
-    if path.endswith(".tga"):
-        return cv2.cvtColor(np.asarray(Image.open(path).convert("RGB")), cv2.COLOR_RGB2BGR)
-    image = cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_COLOR)
-    assert image is not None, path
-    return image
 
 
 def fit(image, size):
@@ -153,41 +145,9 @@ def guns():
             save(f"silah/{texture}_normal.jpg", fit(normal, 2048), "normal", 93)
 
 
-# ------------------------------------------------------------------ Ekran görselleri
-
-def erase(image, boxes, blur=(), bright=()):
-    """Görsele gömülü yazıları siler. Kutular 1200x675 ölçeğindedir."""
-    k = image.shape[1] / 1200
-    small = cv2.resize(image, (1200, 675), interpolation=cv2.INTER_AREA)
-    mask = np.zeros(small.shape[:2], np.uint8)
-    for x0, y0, x1, y1 in boxes:
-        part = small[y0:y1, x0:x1].astype(np.int32)
-        around = cv2.medianBlur(small[y0:y1, x0:x1], 61 if min(x1 - x0, y1 - y0) > 61 else 21).astype(np.int32)
-        mask[y0:y1, x0:x1] |= ((np.abs(part - around).max(-1) > 34) * 255).astype(np.uint8)
-    for x0, y0, x1, y1 in bright:  # İri harfler: çevresi koyu olduğu için parlaklıkla ayrılır.
-        part = small[y0:y1, x0:x1].astype(np.int32)
-        mask[y0:y1, x0:x1] |= ((part.max(-1) > 105) * 255).astype(np.uint8)
-    mask = cv2.dilate(mask, np.ones((7, 7), np.uint8))
-    clean = cv2.resize(cv2.inpaint(small, mask, 5, cv2.INPAINT_TELEA), image.shape[1::-1], interpolation=cv2.INTER_CUBIC)
-    soft = cv2.GaussianBlur(cv2.resize(mask, image.shape[1::-1]).astype(np.float32) / 255, (0, 0), 3)[..., None]
-    out = image * (1 - soft) + clean * soft
-    for x0, y0, x1, y1 in blur:
-        zone = np.zeros(image.shape[:2], np.float32)
-        zone[max(0, int(y0 * k)):int(y1 * k), max(0, int(x0 * k)):int(x1 * k)] = 1
-        zone = cv2.GaussianBlur(zone, (0, 0), 14)[..., None]
-        out = out * (1 - zone) + cv2.GaussianBlur(out, (0, 0), 38) * zone
-    return np.clip(out, 0, 255).astype(np.uint8)
-
-
-def screens():
-    """Ana menünün arka planı. Öteki menü resimleri oyunun kendi haritalarının görüntüsüdür, burada üretilmez. Kalan izleri menu_temizle.py siler."""
-    menu = erase(load(SET + "main-menu.webp"), [(50, 328, 480, 408), (50, 618, 335, 648), (50, 64, 145, 84)], [(-20, -20, 1220, 60), (40, 412, 1160, 620), (955, 540, 1160, 650)])
-    save("ekran/menu.webp", menu, "ekran")
-
-
 if __name__ == "__main__":
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(4) as pool:
-        for job in [pool.submit(f) for f in (common, guns, screens)]:
+        for job in [pool.submit(f) for f in (common, guns)]:
             job.result()
     print("tamam", sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(OUT) for f in fs) // 10**6, "MB")

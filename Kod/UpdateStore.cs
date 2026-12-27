@@ -36,6 +36,9 @@ public sealed class UpdateStore(string root, bool bundle = false)
 
     public string Root => root;
 
+    /// <summary>macOS: oyun tek tek dosya değil, bütün bir uygulama paketidir (.app); indirme de doğrulama da buna göre yapılır.</summary>
+    public bool Bundle => bundle;
+
     /// <summary>İnen bayt; önceki denemeden kalan da sayılır.</summary>
     public long Got => _got.Sum();
     /// <summary>İnecek toplam bayt.</summary>
@@ -52,7 +55,7 @@ public sealed class UpdateStore(string root, bool bundle = false)
     {
         string folder = Path.GetDirectoryName(Path.GetFullPath(Godot.OS.GetExecutablePath()))!;
         int app = folder.IndexOf(".app/", StringComparison.Ordinal);
-        return app < 0 ? new UpdateStore(folder) : new UpdateStore(Path.GetDirectoryName(folder[..(app + 4)])!, true) { _bundle = Path.GetFileName(folder[..(app + 4)]) };
+        return app < 0 ? new UpdateStore(folder, Godot.OS.HasFeature("macos")) : new UpdateStore(Path.GetDirectoryName(folder[..(app + 4)])!, true) { _bundle = Path.GetFileName(folder[..(app + 4)]) };
     }
 
     private string _bundle = "";

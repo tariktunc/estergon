@@ -16,7 +16,8 @@ Gecikme tek yönlüdür (60 = gidiş dönüş 120 ms). Yalnızca kendi başlatt�
 import argparse, heapq, pathlib, random, re, select, socket, subprocess, sys, threading, time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-GODOT = ROOT.parent / "Araclar/Godot_4.8/Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe"
+MAC = sys.platform == "darwin"
+GODOT = ROOT.parent / "Araclar/Godot_4.8" / ("Godot_mono.app/Contents/MacOS/Godot" if MAC else "Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe")
 
 
 class Relay(threading.Thread):
@@ -71,14 +72,15 @@ class Relay(threading.Thread):
                     pass
 
 
-GAME = None  # --oyun ile verilen, dışa aktarılmış .exe
+GAME = None  # --oyun ile verilen, dışa aktarılmış oyun (.exe ya da Estergon.app/Contents/MacOS/Estergon)
 
 
 def start(log, *args):
     # Ekran çıktısı okunur: yayın sürümü kayıt dosyasını ancak kapanırken yazar.
     command = [GAME, "--headless"] if GAME else [str(GODOT), "--headless", "--path", str(ROOT)]
+    if GAME and MAC: command = ["script", "-q", "/dev/null", *command]  # Yayın sürümü dosyaya giden çıktıyı biriktirir; uçbirim sanınca hemen yazar.
     folder = pathlib.Path(GAME).parent if GAME else ROOT
-    return subprocess.Popen([*command, "--", *args], stdout=open(log, "w", encoding="utf-8"), stderr=subprocess.STDOUT, cwd=folder)
+    return subprocess.Popen([*command, "--", *args], stdin=subprocess.DEVNULL, stdout=open(log, "w", encoding="utf-8"), stderr=subprocess.STDOUT, cwd=folder)
 
 
 def text(log):
@@ -96,7 +98,7 @@ def main():
     p.add_argument("--tur", choices=["kapmaca", "deathmatch"], default="kapmaca", help="kalabalik: oyun türü")
     p.add_argument("--kapi", type=int, default=7800)
     p.add_argument("--sure", type=float, default=110)
-    p.add_argument("--oyun", help="proje yerine dışa aktarılmış Estergon.exe ile dene")
+    p.add_argument("--oyun", help="proje yerine dışa aktarılmış oyunla dene")
     p.add_argument("--internet", action="store_true", help="yerel ağ yerine gerçek Epic odası ve oda kodu")
     p.add_argument("--yanlis", action="store_true", help="kod senaryosunda yanlış kodu da dene")
     a = p.parse_args()
@@ -133,7 +135,8 @@ def main():
         for g in games:
             if g.poll() is None:
                 print(f"süre doldu, {g.pid} kapatılıyor")
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(g.pid)], capture_output=True)
+                if MAC: g.kill()
+                else: subprocess.run(["taskkill", "/T", "/F", "/PID", str(g.pid)], capture_output=True)
         if relay: relay.running = False
 
     checked = games[1:] if a.senaryo == "kopma" else games  # Çöken kurucu bilerek hatalı kapanır.

@@ -90,14 +90,26 @@ public partial class Net : Node
         Multiplayer.MultiplayerPeer = null;
         if (Multiplayer is SceneMultiplayer scene) scene.ServerRelay = false;
         Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
+        Multiplayer.PeerConnected += KeepAll;
         HMultiplayer.PeerLeft += OnPeerLeft;
         HMultiplayer.Ended += OnEnded;
     }
 
     public override void _ExitTree()
     {
+        Multiplayer.PeerConnected -= KeepAll;
         HMultiplayer.PeerLeft -= OnPeerLeft;
         HMultiplayer.Ended -= OnEnded;
+    }
+
+    /// <summary>
+    /// Aynı ağda ENet'in kısması kapatılır. Gecikme sıfıra yakınken ENet birkaç milisaniyelik oynamayı tıkanıklık sanıp
+    /// durum paketlerinin çoğunu yollamadan atıyor, askerler sıçrıyordu. Ayar karşı tarafa da gider; internet odası ENet kullanmaz.
+    /// </summary>
+    private void KeepAll(long peer)
+    {
+        if (Multiplayer.IsServer() && Multiplayer.MultiplayerPeer is ENetMultiplayerPeer enet)
+            enet.GetPeer((int)peer)?.ThrottleConfigure(5000, 2, 0); // İlk ikisi ENet'in kendi değeri; 0: hiç yavaşlama.
     }
 
     // ---------------------------------------------------------------- Oda

@@ -126,6 +126,26 @@ public partial class Tests
     private static bool Holds(string folder, Dictionary<string, byte[]> game) =>
         game.All(f => File.Exists(Path.Combine(folder, f.Key)) && File.ReadAllBytes(Path.Combine(folder, f.Key)).AsSpan().SequenceEqual(f.Value)) && File.Exists(Path.Combine(folder, "gitti.txt")) == game.ContainsKey("gitti.txt");
 
+    /// <summary>Yolu yerinden oynatılamaz yapar. Windows'ta dosyayı açık tutmak yeter; macOS açık dosyanın adını değiştirtir, orada Finder'ın "Kilitli" işareti (uchg) konur.</summary>
+    private sealed class HeldFile : IDisposable
+    {
+        private readonly FileStream? _open;
+        private readonly string _path;
+
+        public HeldFile(string path, FileShare share)
+        {
+            _path = path;
+            if (OS.HasFeature("macos")) OS.Execute("/usr/bin/chflags", ["uchg", path]);
+            else _open = new FileStream(path, FileMode.Open, System.IO.FileAccess.Read, share);
+        }
+
+        public void Dispose()
+        {
+            if (_open is null) OS.Execute("/usr/bin/chflags", ["-R", "nouchg", Path.GetDirectoryName(_path)!]); // İşaret yedeğe de geçer.
+            else _open.Dispose();
+        }
+    }
+
     private static async Task<string> Fail(Func<Task> work)
     {
         try { await work(); return ""; }
@@ -216,7 +236,7 @@ public partial class Tests
         Check(store.Pending && server.Asked.Count(a => a.Path != "/surum.json") <= 1, "sağlam inenler yeniden inmez");
 
         // Ya hep ya hiç: tutulan dosya
-        using (new FileStream(Path.Combine(folder, "Estergon.exe"), FileMode.Open, System.IO.FileAccess.Read, FileShare.None))
+        using (new HeldFile(Path.Combine(folder, "Estergon.exe"), FileShare.None))
             problem = await Fail(() => { store.Apply(); return Task.CompletedTask; });
         Check(problem.Contains("yerine konamadı") && Holds(folder, OldGame) && store.Pending, $"tek dosya bile konamazsa hepsi geri alınır: \"{problem}\"");
         store = new UpdateStore(folder);
@@ -251,7 +271,7 @@ public partial class Tests
         }
         File.WriteAllText(Path.Combine(work, "hazir.json"), """{"Version":"0.4.0","Backup":"b","Files":["Estergon.app"],"Removed":[]}""");
         store = new UpdateStore(folder, true);
-        using (new FileStream(Path.Combine(app, inside), FileMode.Open, System.IO.FileAccess.Read, FileShare.Read))
+        using (new HeldFile(OS.HasFeature("macos") ? app : Path.Combine(app, inside), FileShare.Read)) // Windows'ta içindeki açık dosya klasörü tutar.
             try { store.Apply(); Check(false, "engellenen paket fark edilmeliydi"); }
             catch (UpdateException e) { Check(e.Folder && File.ReadAllText(Path.Combine(app, inside)) == "eski", $"paket değiştirilemezse eskisi kalır, indirme sayfası önerilir: \"{e.Message}\""); }
         store.Apply();

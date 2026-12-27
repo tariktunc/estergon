@@ -288,6 +288,7 @@ public partial class Tests
             await Seconds(0.3f);
             await Look(name + "-tablo");
             Input.ActionRelease("tablo");
+            await Exposed(me); // Bölgeye ışınlanmak da korumayı yeniler.
             Soldier killer = match.Soldiers.Last(s => s != me && s.Alive);
             match.ApplyDamage(killer, me, 999f, true);
             await Seconds(0.8f);
