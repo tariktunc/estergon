@@ -21,6 +21,9 @@ public partial class Tests
     {
         ["karabina"] = new(63f, 66f), ["makineli"] = new(64f, 64f), ["tufek"] = new(62f, 65f), ["agir"] = new(63f, 66f), ["keskin"] = new(61f, 65f),
         ["pompali"] = new(60f, 66f), ["tabanca"] = new(58f, 63f), ["bicak"] = new(58f, 61f), ["bomba"] = new(67f, 61f),
+        ["kaplan"] = new(62f, 65f), ["sahin"] = new(63f, 66f), ["baykus"] = new(63f, 66f), ["cakal"] = new(63f, 66f), ["turna"] = new(63f, 66f),
+        ["vasak"] = new(62f, 65f), ["lacin"] = new(63f, 66f), ["simsek"] = new(61f, 65f), ["yildirim"] = new(61f, 65f), ["akinci"] = new(62f, 65f),
+        ["sipahi"] = new(62f, 65f), ["kocbasi"] = new(60f, 66f), ["gurz"] = new(60f, 66f), ["topuz"] = new(60f, 66f), ["balyemez"] = new(63f, 66f),
         ["mehmetcik"] = new(62f, 65f), ["tufan"] = new(61f, 65f), ["tokmak"] = new(60f, 66f), ["balta"] = new(60f, 66f), ["sesper"] = new(60f, 66f),
         ["tazi"] = new(63f, 66f), ["karakulak"] = new(63f, 66f), ["sahbaz"] = new(58f, 63f), ["balaban"] = new(58f, 63f), ["cavus"] = new(58f, 63f), ["kuzgun"] = new(58f, 63f),
         ["demir"] = new(58f, 63f), ["altipatlar"] = new(58f, 63f), ["ari"] = new(64f, 64f), ["cevik"] = new(64f, 64f), ["golge"] = new(63f, 66f),
