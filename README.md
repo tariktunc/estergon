@@ -120,7 +120,15 @@ Apple işlemcili Mac içindir. Hiçbir şey sisteme kurulmaz; araçlar depo klas
 - **`Oyna.command`** oyunu kaynaktan açar. Değişen kodu derler, değişen dosyaları içe aktarır; kod derlenmezse hatayı yazar, eski kodu açmaz. İlk açılış birkaç dakika sürer. Eklediklerin Godot'ya geçer: `./Oyna.command --headless -- --test=kurallar` testi koşar, `./Oyna.command --editor` düzenleyiciyi açar.
 - **`MacSurumCikar.command`** `Dagitim/Estergon-macOS.zip` paketini yapar. Sonra paketi geçici bir klasöre açar, imzasını denetler ve içindeki oyunla `kurallar` testini koşar. Kod derlenmezse ya da bunlardan biri tutmazsa zip'i bırakmaz.
 
-`epic.cfg` ve `Varliklar/asker/hareket.ehr` depoda yoktur (aşağıdaki tablo); başka bilgisayardaki kopyandan elle taşı. `epic.cfg` yoksa `MacSurumCikar.command` durur. `hareket.ehr` yoksa paket yine çıkar ama askerler yalnız `hareket_acik.ehr` içindeki hareketleri kullanır; betik bunu sonda yazar. Windows kurulum dosyası Mac'te yapılamaz: `SurumCikar.cmd` Windows ister.
+`epic.cfg` ve `Varliklar/asker/hareket.ehr` depoda yoktur (aşağıdaki tablo); başka bilgisayardaki kopyandan elle taşı. Biri yoksa `MacSurumCikar.command` durur.
+
+**Yeni sürüm hazırlamak.** Önce `MacSurumCikar.command`, sonra Windows güncelleme parçalarını, `surum.json`'u ve sürüm notunu yapan betik (Python 3.11 ya da yenisi):
+
+```
+python3.11 -X utf8 -I Yayin/hazirla.py
+```
+
+Bunun için `Araclar/Godot_4.8/sablonlar/` içinde `windows_release_x86_64.exe`, `addons/epic-online-services-godot/bin/` içinde Windows dosyaları da olmalı. Kurulum dosyası (`Estergon-Kurulum.exe`) Mac'te yapılamaz; sayfada son yapılan kalır, onunla kurulan oyun kendini günceller. Windows'a hazırlanan dosyalar Mac'te açılıp denenemez. Mac'te sürüm hazırlama yolu baştan sona henüz çalıştırılmadı.
 
 ### Depoda olmayan parçalar
 

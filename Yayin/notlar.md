@@ -9,9 +9,14 @@ Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyun
 
 - Yeni karakter: ALPAGUT. Üst menüdeki YİĞİT (karakter) ekranından seç; botlar da giyer
 - TOLGA yenilendi: boynunu saran yakalık kalktı, sırt çantası inceldi, dizi ve dirseği daha düzgün bükülür
+- Oyun yeni bir açılışla başlıyor: logolar ve iki resim sırayla gelir. Bir tuşa ya da fareye basınca geçilir
+- ESTERGON'un yeni logosu ve simgesi var. Başlıkta yeni söz: YİNE DENE. YİNE YENİL. DAHA İYİ YENİL.
+- BOZKIR ve MARMARA'da üslerin duvarlarına tablolar asıldı
 
 ### Diğer
 
+- Harita yüklenirken yapımcı logoları sırayla görünür
+- Tablolar yalnız görüntüdür: arkasına saklanılmaz, mermiyi durdurmaz
 - ALPAGUT'u yapanın adı künyeye eklendi
 
 ## 0.6.0

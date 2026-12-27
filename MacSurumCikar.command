@@ -1,10 +1,11 @@
 #!/bin/bash
 # Estergon: macOS paketini bu Mac'te hazırlar ve dener. Windows'taki karşılığı MacSurumCikar.cmd.
-# Sonuç: Dagitim/Estergon-macOS.zip
+# Sonuç: Dagitim/Estergon-macOS.zip; Yayin/hazirla.py bunu sürüme ekler, o yüzden önce bu çalışır.
+# Godot başka yerdeyse: ESTERGON_GODOT=/yol/Godot ./MacSurumCikar.command
 # Zip'i açıp yeniden sıkıştırma: çalıştırma izni ve imza bozulabilir.
 cd "$(dirname "$0")" || exit 1
 ARACLAR="$PWD/../Araclar"
-GODOT="$ARACLAR/Godot_4.8/Godot_mono.app/Contents/MacOS/Godot"
+GODOT="${ESTERGON_GODOT:-$ARACLAR/Godot_4.8/Godot_mono.app/Contents/MacOS/Godot}"
 SABLON="$ARACLAR/Godot_4.8/sablonlar/macos.zip"
 export DOTNET_ROOT="$ARACLAR/dotnet"
 export PATH="$DOTNET_ROOT:$PATH"
@@ -35,7 +36,7 @@ temizle() {
 }
 trap temizle EXIT
 
-for DOSYA in "$GODOT" "$DOTNET_ROOT/dotnet" "$SABLON" epic.cfg Lisanslar.txt "$EPIC"; do
+for DOSYA in "$GODOT" "$DOTNET_ROOT/dotnet" "$SABLON" epic.cfg Lisanslar.txt Varliklar/asker/hareket.ehr "$EPIC"; do
   [ -f "$DOSYA" ] || hata "Bulunamadı: $DOSYA
 Nereden alınacağı README.md içinde yazar."
 done
@@ -96,7 +97,5 @@ for AD in product_id sandbox_id deployment_id client_id client_secret; do
   echo "DİKKAT: epic.cfg içindeki Epic bilgileri eksik. Bu paketle internetten oda kurulamaz."
   break
 done
-[ -f Varliklar/asker/hareket.ehr ] ||
-  echo "DİKKAT: Varliklar/asker/hareket.ehr yok. Pakette askerler yalnız hareket_acik.ehr içindeki hareketleri kullanır."
 bekle
 exit 0

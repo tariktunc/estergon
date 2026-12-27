@@ -26,3 +26,14 @@ Varliklar/asker/hareket.ehr
 *.exe
 *.pck
 *.zip
+
+# Lisansı yalnız oyun paketinde dağıtmaya izin veren dosyalar: hiçbir zaman depoya girmez.
+Varliklar/asker/hareket.ehr*
+Varliklar/asker/cakir*
+Varliklar/asker/demirkan*
+Varliklar/ekran/karakter/cakir*
+Varliklar/ekran/karakter/demirkan*
+
+# Yalnız yayımlayanın araçları
+Yayin/depo_hazirla.py
+Yayin/depo/
