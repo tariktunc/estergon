@@ -107,7 +107,8 @@ Hafif makineli (UZI), eldivenli kollar ve hareketleri
   Değişiklik: yalnızca silah, kollar ve hareketler alındı; kol kumaşı ve
   eldiven takımlara göre yeniden boyandı, sol kola da uzun kol takıldı, gez
   deliği büyütüldü, bazı hareketler kısaltıldı. Kollar ile duruş, yürüme,
-  koşma ve tepme hareketleri öteki silahlarda da kullanıldı.
+  koşma ve tepme hareketleri öteki silahlarda da kullanıldı. Silahın
+  boyası yenilendi: aşınma izleri ve üstündeki yazılar silindi.
 
 Keskin nişancı tüfeği (M24)
   "M24 Sniper Rifle - Custom Scope", M37_R / ahmettanju.2013 (Sketchfab)

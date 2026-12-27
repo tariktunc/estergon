@@ -2,6 +2,7 @@
 Çalıştırma (proje klasöründe): python Kaynak/hazirla.py
 Girdi: Kaynak/indirilen   Çıktı: Varliklar/
 Menü resimleri oyunun kendi haritalarının görüntüsüdür, burada üretilmez; ana menününkini menu.py hazırlar.
+PARS'ın kaplamaları (makineli*) buradan sonra Kaynak/indirilen/silah_ham klasörüne konur; aşınmayı oradan silah/polimer.py siler.
 """
 import os
 import shutil

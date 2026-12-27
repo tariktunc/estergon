@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Godot;
 
 namespace Estergon;
@@ -102,9 +103,8 @@ public partial class Drops : Node3D
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
         Assets.Load();
         for (int i = 0; i < Max; i++) _free.Push(Shape());
-        foreach (GunModel gun in GunModel.All)
+        foreach (GunModel gun in GunModel.All.Where(gun => Arsenal.Of(gun.Kind).Main && Arsenal.Shown(gun.Kind)).DistinctBy(gun => gun.Name))
         {
-            if (!Arsenal.Of(gun.Kind).Main) continue;
             Node3D sample = Shape();
             Dress(sample, gun.Kind);
             Fade(sample, 0.99f);

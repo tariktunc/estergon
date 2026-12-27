@@ -106,10 +106,26 @@ public sealed class StreamClock
     public double Advance(double local, double dt)
     {
         if (!_started) return 0;
-        double wanted = local - _offset - Delay, error = wanted - _render - dt;
-        _render = Math.Abs(error) > 0.4 ? wanted : _render + dt + Math.Clamp(error * 0.1, -dt * 0.2, dt * 0.2);
-        return _render;
+        return _render = Glide(_render, local - _offset - Delay, dt);
     }
+
+    /// <summary>Saati bir adım ilerletir ve istenene yaklaştırır; çok sapmışsa doğrudan ona geçer.</summary>
+    public static double Glide(double time, double wanted, double dt)
+    {
+        double error = wanted - time - dt;
+        return Math.Abs(error) > 0.4 ? wanted : time + dt + Math.Clamp(error * 0.1, -dt * 0.2, dt * 0.2);
+    }
+}
+
+/// <summary>
+/// Giden paketlere yazılan zaman, her fizik adımında bir kez ilerler. Kare uzayınca birikmiş adımlar aynı anda koşar;
+/// gerçek saat yazılsaydı asker karşı ekranda önce yavaşlar, sonra sıçrardı.
+/// </summary>
+public sealed class StepClock
+{
+    public double Time { get; private set; } = double.NegativeInfinity;
+
+    public void Step(double now, double dt) => Time = StreamClock.Glide(Time, now, dt);
 }
 
 /// <summary>Bir askerin gelen durumları; istenen andaki konum iki durum arasından hesaplanır.</summary>

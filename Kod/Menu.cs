@@ -757,6 +757,31 @@ public partial class Menu : Control
         return column;
     }
 
+    /// <summary>Ortada soru penceresi: başlık, açıklama, yan yana düğmeler. İlk düğme seçili durur. Düğmelerin satırını döner.</summary>
+    private HBoxContainer Ask(string? picture, string title, Label text, params Button[] buttons)
+    {
+        Control root = Open(picture, 0.6f);
+        PanelContainer panel = Ui.Panel(38, new Color(0.03f, 0.04f, 0.05f, 0.94f), Palette.Accent);
+        panel.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
+        panel.GrowHorizontal = GrowDirection.Both;
+        panel.GrowVertical = GrowDirection.Both;
+        root.AddChild(panel);
+        VBoxContainer column = Ui.Column(12);
+        panel.AddChild(column);
+        column.AddChild(Ui.Text(title, 46, Palette.Accent));
+        column.AddChild(text);
+        column.AddChild(Ui.Gap(8f));
+        HBoxContainer row = Ui.Row(14);
+        column.AddChild(row);
+        foreach (Button button in buttons)
+        {
+            button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            row.AddChild(button);
+        }
+        buttons[0].GrabFocus();
+        return row;
+    }
+
     private VBoxContainer Corner(Control root, LayoutPreset preset, int separation)
     {
         VBoxContainer column = Ui.Column(separation);

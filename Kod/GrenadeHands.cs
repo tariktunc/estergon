@@ -80,9 +80,18 @@ public partial class GrenadeHand : Node3D
 
     public GrenadeHand(Soldier soldier) => _soldier = soldier;
 
+    /// <summary>Tutuşları oyun yüklenirken hesaplar; ilk maçın açılışı uzamasın.</summary>
+    public static void Load()
+    {
+        var hand = new GrenadeHand();
+        hand._Ready();
+        hand.Free();
+    }
+
     public override void _Ready()
     {
-        Node3D scene = GunModel.Of(WeaponKind.Smg).Create(_soldier.Team);
+        Node3D scene = GunModel.Of(WeaponKind.Smg).Create(_soldier is null ? Team.Blue : _soldier.Team);
+        scene.Name = "Eller";
         AddChild(scene);
         _rig = new GunRig(scene);
         _skeleton = scene.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>().First();

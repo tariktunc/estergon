@@ -115,12 +115,29 @@ public sealed class GunModel
     /// <summary>Tek yüzeyli bir modelin dosyaları: ağı ve üç dokusu.</summary>
     private static string[] FilesOf(string name) => [$"{Folder}{name}.glb", $"{Folder}{name}_renk.jpg", $"{Folder}{name}_normal.jpg", $"{Folder}{name}_arm.jpg"];
 
+    /// <summary>Oyunda seçilebilen silahlar ve bıçak biçimleri. Gizli silah hiçbir şey yüklemez; modeli, konuğun elinde görülürse o an kurulur.</summary>
+    private static IEnumerable<GunModel> Shown => All.Where(gun => Arsenal.Shown(gun.Kind)).Concat(KnifeModels.All);
+
     /// <summary>Açılışta yüklenecek dosyalar; ayrı hafif dosyası olanın yalnız o sürümü.</summary>
     public static IEnumerable<string> Files =>
-        All.Select(gun => $"{Folder}{gun.Name}.glb").Distinct()
+        Shown.Where(gun => !gun.Light).Select(gun => $"{Folder}{gun.Name}.glb").Distinct()
             .Concat(new[] { "karabina_ust", "karabina_alt", "makineli", "makineli_sarjor", "keskin", "keskin_durbun", "tabanca", "bicak", "tufek", "pompali", "agir" }.SelectMany(name => new[] { "renk", "normal", "arm" }, (name, end) => $"{Folder}{name}_{end}.jpg"))
             .Concat(new[] { "mavi_renk", "kirmizi_renk", "normal", "arm" }.SelectMany(end => new[] { Sleeve, Glove }, (end, name) => $"{Folder}{name}_{end}.jpg"))
-            .Concat(KnifeModels.All.SelectMany(knife => FilesOf(knife.Name + Far)));
+            .Concat(Shown.Where(gun => gun.Light).SelectMany(gun => FilesOf(gun.Name + Far)));
+
+    /// <summary>Açık silahların uzak modellerini ve eldeki malzemelerini açılışta kurar; maçta ele alınınca diskten bir şey okunmaz.</summary>
+    public static void Load()
+    {
+        foreach (GunModel gun in Shown)
+        {
+            _ = gun.Body;
+            if (gun.Light) continue;
+            Node3D scene = gun.Open(gun.Name);
+            Dress(scene, Team.Blue);
+            _ = new GunRig(scene);
+            scene.Free();
+        }
+    }
 
     // ---------------------------------------------------------------- Birinci şahıs
 
@@ -170,19 +187,34 @@ public sealed class GunModel
             part.SetSurfaceOverrideMaterial(i, Near(part.Mesh.SurfaceGetMaterial(i).ResourceName, team));
     }
 
-    private static Node3D Open(string name) => GD.Load<PackedScene>($"{Folder}{name}.glb").Instantiate<Node3D>();
+    private static readonly Dictionary<string, PackedScene> Scenes = [];
+
+    /// <summary>Dosyadaki sahne. Tek dosyalı silahınki bellekte kalır: ele alınınca beklemeden kurulur. Ağır ve uzak dosyalar kullanılıp bırakılır.</summary>
+    private Node3D Open(string name)
+    {
+        if (!Scenes.TryGetValue(name, out PackedScene? file)) file = GD.Load<PackedScene>($"{Folder}{name}.glb");
+        if (!Light) Scenes[name] = file;
+        return file.Instantiate<Node3D>();
+    }
 
     private static IEnumerable<MeshInstance3D> Parts(Node scene) => scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>();
 
     // ---------------------------------------------------------------- Diğer askerlerin elindeki silah
 
-    /// <summary>Kolsuz silahın gövdesi ve şarjörü; açılışta bir kez kurulur, bütün askerler paylaşır.</summary>
-    public ArrayMesh Body { get; private set; } = null!;
-    public ArrayMesh Magazine { get; private set; } = null!;
+    private static readonly Dictionary<string, (ArrayMesh Body, ArrayMesh Magazine)> Props = [];
+    private (ArrayMesh Body, ArrayMesh Magazine)? _prop;
+
+    /// <summary>Kolsuz silahın gövdesi ve şarjörü; ilk istendiğinde bir kez kurulur, bütün askerler ve aynı dosyayı kullanan silahlar paylaşır.</summary>
+    public ArrayMesh Body => Prop.Body;
+    public ArrayMesh Magazine => Prop.Magazine;
+    private (ArrayMesh Body, ArrayMesh Magazine) Prop => _prop ??= Props.TryGetValue(Name, out var ready) ? ready : Props[Name] = BuildProp();
+    /// <summary>Bellekteki uzak model sayısı.</summary>
+    public static int PropCount => Props.Count;
+
     public Vector3 PropMuzzle => Seat + Muzzle;
     public Vector3 PropPort => Seat + Port;
 
-    public void BuildProp()
+    private (ArrayMesh Body, ArrayMesh Magazine) BuildProp()
     {
         Node3D scene = Open(Light ? Name + Far : Name);
         if (!Light)
@@ -205,7 +237,7 @@ public sealed class GunModel
             }
         }
         scene.Free();
-        (Body, Magazine) = (Finish(fixedParts), Finish(loose));
+        return (Finish(fixedParts), Finish(loose));
 
         static ArrayMesh Finish(Dictionary<string, SurfaceTool> parts)
         {
