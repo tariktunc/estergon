@@ -245,6 +245,20 @@ GÜRZ (oyunda daha açılmadı)
   hafif sürümü üretildi, yazılar ve amblemler silindi, yeniden boyandı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
+TOPUZ (oyunda daha açılmadı)
+  "Sawed-Off Double-Barrel Hammer Shotgun - Game Ready 3D Model",
+  ablaradi (Fab)
+  https://www.fab.com/listings/5e2ace4d-660c-4c36-bd2e-b973b6694e55
+  Nişangâhı: "Galil Model ARM", kino (Sketchfab)
+  https://sketchfab.com/3d-models/galil-model-arm-196bbe819bcd41668503404736c5c2e3
+  Fişekleri: "Benelli M3 Tactical", Amapsis (Sketchfab)
+  https://sketchfab.com/3d-models/benelli-m3-tactical-1eaea0239fdf43ad92eb276fbf9c60dd
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: model parçalara ayrıldı, ağ sadeleştirildi, uzaktan görülen
+  hafif sürümü üretildi, yazılar ve amblemler silindi, yeniden boyandı,
+  nişangâh rayı yükseltildi.
+  Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
