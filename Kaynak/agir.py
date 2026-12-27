@@ -2,6 +2,7 @@
 
 Çalıştırma: python -X utf8 -I Kaynak/agir.py <silahlar.py'nin klasörü> <Kaynak/indirilen> <yeni modellerin klasörü> <Varliklar> [ad ...]
 Kollar, ödünç duruş ve yürüyüş hareketleri silahlar.py'deki makineliden gelir; yöntem ve dosya düzeni onunkiyle aynıdır.
+Yazdığı kaplamalar Kaynak/indirilen/silah_ham klasörüne konur; ahşabı ve haki boyayı oradan silah/polimer.py temizler.
 """
 import os
 import re

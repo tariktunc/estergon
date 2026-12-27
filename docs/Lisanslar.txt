@@ -132,7 +132,8 @@ Ağır tüfek, pompalı ve makineli tüfek
   Değişiklik: yalnızca silahlar ve hareketler alındı, modellerdeki kollar
   kullanılmadı; hareketler bölümlere ayrıldı, süreleri değiştirildi ve
   eldivenli kollara aktarıldı, gez delikleri büyütüldü, kaplamaları
-  matlaştırıldı.
+  matlaştırıldı, ahşap ve haki parçaları koyu polimere çevrildi, metaldeki
+  aşınma izleri azaltıldı.
 
   Bütün silahların diğer askerler için kolsuz bir kopyası ve gösterge için
   yandan siluetleri hazırlandı.

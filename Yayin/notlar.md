@@ -11,6 +11,7 @@ Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyun
 - Botlar da artık birbirine benzemez: her maç başında rastgele karakter alırlar
 - Üç yeni bıçak: KELEBEK, PALA ve ÇAKI. Maçta B'ye basınca açılan ekrandan seçilir
 - El bombası ve yanıcı bomba yenilendi; el artık bombayı gerçekten kavrar ve pimini çeker
+- ARSLAN, KARTAL ve ŞAHİ yenilendi: ahşap ve haki parçaların yerini koyu, mat polimer aldı
 - Birlikte oynayacak herkes bu sürüme geçmeli; oyun açılınca kendini günceller
 
 ### Diğer
