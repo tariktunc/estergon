@@ -8,7 +8,7 @@ namespace Estergon;
 
 /// <summary>
 /// Bombaların testleri.
-///   -- --test=bomba                            dört türün etkisi, uçuş, el, botlar, oda sahibi denetimi ve 5 dakikalık bot maçı (--bolum=mac: yalnız maç, --tohum=7)
+///   -- --test=bomba                            dört türün etkisi, uçuş, el, botlar, oda sahibi denetimi ve 5 dakikalık bot maçı (--bolum=mac: yalnız maç, --tohum=7; --bolum=eller: yalnız pimi çeken eller)
 ///   -- --test=bombaoda --rol=…                 iki kopyayla ağ (Test/ag_testi.py bombaoda)
 /// </summary>
 public partial class Tests
@@ -26,6 +26,11 @@ public partial class Tests
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 2 }, captureMouse: false);
         Silence(match);
         await Until(() => !match.Frozen, 5f);
+        if (_args.GetValueOrDefault("bolum") == "eller")
+        {
+            await HandsApart(match);
+            return;
+        }
         Grenades bombs = match.Grenades;
         Soldier me = match.LocalSoldier!, friend = match.Soldiers[1], foe = match.Soldiers[2], other = match.Soldiers[3];
         Vector3 away = match.Map.SpawnsOf(Team.Red)[0];
@@ -56,6 +61,7 @@ public partial class Tests
 
         Laws();
         await Flights(match);
+        await HandsApart(match);
         await InHands(match, bursts);
 
         // El bombası
@@ -245,6 +251,44 @@ public partial class Tests
         Check(unlike == 0, "aynı başlangıç her seferinde aynı yolu izler");
         Check(hovering == 0, $"havada asılı kalan yok ({hovering})");
         Check(moving < count / 20, "bombalar kendiliğinden durur");
+    }
+
+    /// <summary>Pim çekilirken sol el ne sağ elin ne de bombanın içinden geçer: çizilen eldivenler kare kare ölçülür.</summary>
+    private async Task HandsApart(Match match)
+    {
+        Soldier me = match.LocalSoldier!;
+        match.Player!.Scripted = new SoldierCommand { Yaw = BombEast, Slot = HeldSlot.Bomb };
+        await Until(() => me.Held == HeldSlot.Bomb && me.Belt.Now == GrenadeBelt.Step.Hold, 2f);
+        GrenadeHand hand = match.Player.View.FindChildren("*", "Node3D", true, false).OfType<GrenadeHand>().First();
+        Skeleton3D bones = hand.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>().First();
+        foreach (GrenadeKind kind in Enum.GetValues<GrenadeKind>())
+        {
+            me.Belt.Take(quick: false);
+            me.Belt.Select(kind);
+            hand.Pose(0f, out _);
+            me.Belt.Take(quick: true);
+            MeshInstance3D bomb = hand.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().First(m => m.Mesh == GrenadeModels.InHand(kind));
+            (float deepest, int worst, string where) = (0f, 0, "");
+            const int frames = 28;
+            for (int frame = 0; frame < frames; frame++)
+            {
+                hand.Pose(1f + frame / 60f, out _);
+                if (frame % 2 == 0)
+                {
+                    List<(Vector3 At, string Bone)> skin = Skinned(bones, bones.GlobalTransform);
+                    bool Right(int i) => skin[i].Bone is var bone && bone.EndsWith("_R") && !bone.Contains("arm");
+                    Vector3[] solid = [.. Enumerable.Range(0, skin.Count).Where(i => Right(i / 3 * 3) && Right(i / 3 * 3 + 1) && Right(i / 3 * 3 + 2)).Select(i => skin[i].At), .. bomb.Mesh.GetFaces().Select(p => bomb.GlobalTransform * p)];
+                    Aabb box = solid.Aggregate(new Aabb(solid[0], Vector3.Zero), (b, p) => b.Expand(p));
+                    foreach ((Vector3 at, string bone) in skin.Where(s => s.Bone.Contains("_L") && box.HasPoint(s.At)).DistinctBy(s => (Vector3I)(s.At / 0.003f).Round()))
+                        if (Inside(at, solid) && Away(at, solid) is var deep && deep > deepest) (deepest, worst, where) = (deep, frame, bone);
+                }
+                me.Belt.Tick(1f / 60f, true);
+            }
+            Check(deepest < 0.004f, $"{kind}: pim çekilirken iki el iç içe geçmez (en derin {deepest * 1000f:0.0} mm{(where == "" ? "" : $", {worst}. kare, {where}")})");
+        }
+        me.Belt.PutAway();
+        match.Player.Scripted = new SoldierCommand { Yaw = BombEast };
+        await Ticks(60);
     }
 
     /// <summary>Tuşlar: 4 ele alır ve türü değiştirir, sol tık ve G atar, sonra önceki silaha dönülür.</summary>

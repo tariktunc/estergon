@@ -54,6 +54,7 @@ public partial class Tests
             foreach (Soldier s in pair) Measure(s, name, cmd.Slide, sliding, grounded);
             Engine.TimeScale = 1;
         }
+        await Upstanding(pair[0]);
 
         Material Worn(Team team, int look)
         {
@@ -87,7 +88,7 @@ public partial class Tests
         GD.Print($"durus {who}: kalça {hip.Y:0.00}, sol ayak {left.Y:0.00}/{left.Z:0.00}, sağ ayak {right.Y:0.00}/{right.Z:0.00}, baş {head.Y:0.00}/{head.Z:0.00}, gövde {low:0.00}-{high:0.00} m, yukarıda {soldier.GlobalPosition.Y:0.00}, hız {soldier.HorizontalSpeed:0.0}, yer {soldier.GlobalPosition.X:0.0} {soldier.GlobalPosition.Z:0.0}");
         if (name != "olum")
         {
-            GunHold hold = GunModel.Of(soldier.Weapon.Kind).Hold;
+            GunHold hold = Looks.Model(soldier.Weapon.Kind, soldier.Weapon.Look).Hold;
             Transform3D gun = skeleton.GlobalTransform.AffineInverse() * soldier.Model.GetNode<Node3D>("Silah").GlobalTransform;
             float off = Mathf.Max(Bone("R Hand").DistanceTo(gun * hold.Right.Wrist), Bone("L Hand").DistanceTo(gun * hold.Left.Wrist));
             Check(off < 0.03f, $"{who}: iki el silahta ({off * 100f:0.0} cm)");

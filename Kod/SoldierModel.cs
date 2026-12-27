@@ -27,6 +27,8 @@ public partial class SoldierModel : Node3D
     private readonly Vector3[] _knee = new Vector3[2]; // Dizlerin baktığı yön
     private readonly Vector3[] _slip = new Vector3[2], _lastToe = new Vector3[2]; // Yere basan ayağı yerinde tutan düzeltme (dünya yönünde, iskelet ölçeğinde)
     private Vector3 _pocket, _pouch, _eye;
+    private Vector3 _hipTop, _chestTop; // Kalça ve göğüs kemiğinin dik dururken yukarı bakan ekseni
+    private Quaternion _square; // Nişan kaydındaki öne kapanmış göğsü dikleştirir
     private readonly int[] _thigh = new int[2], _calf = new int[2], _foot = new int[2], _toe = new int[2];
 
     private readonly Pose _pose = new(), _last = new(); // Bu karenin karışımı; ölürken son canlı duruş
@@ -88,6 +90,8 @@ public partial class SoldierModel : Node3D
         _pocket = _rig.GlobalRest(_clavicle[1]).AffineInverse() * fit.Pocket;
         _pouch = _rig.GlobalRest(_spine1).AffineInverse() * fit.Pouch;
         _eye = fit.Eye - _rig.GlobalRest(_head).Origin;
+        MeasureStance();
+        MeasureSoles();
 
         AddChild(_gun = new Node3D { Name = "Silah" });
         _gun.AddChild(_body = new MeshInstance3D { Name = "Govde" });
@@ -127,6 +131,8 @@ public partial class SoldierModel : Node3D
         _look = weapon.Look;
         GunModel model = _model = Looks.Model(weapon.Kind, weapon.Look);
         (_body.Mesh, _magazine.Mesh, Muzzle.Position) = (model.Body, model.Magazine, model.PropMuzzle);
+        _long = 1.6f * Mathf.Clamp(model.Hold.Butt.Z - model.Hold.Left.Wrist.Z - 0.56f, 0f, 0.12f);
+        _short = Mathf.Clamp(model.Hold.Butt.Z - model.Body.GetAabb().End.Z, 0f, 0.12f);
         for (int i = 0; i < _rig.Local.Length; i++) _rig.Local[i] = _rig.Rest(i);
         Wrap("L", model.Hold.Left, GunHold.LeftThumb, [30f, 55f, 35f], [30f, 55f, 35f]);
         Wrap("R", model.Hold.Right, GunHold.RightThumb, [26f, 30f, 20f], [40f, 66f, 62f]);
@@ -252,6 +258,7 @@ public partial class SoldierModel : Node3D
         _kick *= Mathf.Exp(-22f * dt);
         _firedFor += dt;
         _hurtFor += dt;
+        _rest = Mathf.Lerp(_rest, _firedFor > 0.5f ? 1f : 0f, 1f - Mathf.Exp((_firedFor > 0.5f ? -5f : -30f) * dt));
         if (_soldier.Health < _health - 0.5f && _hurtFor > 0.18f) (_hurtFor, _hurt) = (0f, 1 - _hurt); // Can azaldı: vuruldu.
         _health = _soldier.Health;
         if (_flash is not null) _flash.Visible = _flashLeft > 0f; // Süre sonra düşer: yavaş bilgisayarda da en az bir kare görünür.
@@ -274,10 +281,11 @@ public partial class SoldierModel : Node3D
         AimBody(extra);
         Transform3D gun = GunPose(extra);
         AimHead(ref gun, extra);
+        Draw(ref gun);
         Transform3D left = Reload(gun);
         _left.Solve(gun * left, new Vector3(0.45f, -1f, 0f));
         if (_model.Kind == WeaponKind.Knife) gun *= Slash();
-        _right.Solve(Toss(gun * _model.Hold.Right.Frame), new Vector3(-0.62f, -1f, -0.12f));
+        _right.Solve(Toss(gun * _model.Hold.Right.Frame), new Vector3(-0.45f - 0.25f * _aim, -1f, -0.12f));
         if (_model.Kind == WeaponKind.Knife) gun.Origin += _rig.Global(_hand).Origin - gun * _model.Hold.Right.Wrist; // Kol yetişmezse bıçak elle kalır.
         _rig.Apply(_driven);
         _gun.Transform = Flip * gun;
@@ -367,20 +375,23 @@ public partial class SoldierModel : Node3D
         for (int i = 0; i < 2; i++)
         {
             Transform3D foot = _rig.Global(_foot[i]);
-            Vector3 toe = turn * _rig.Global(_toe[i]).Origin;
-            _plant[i] = new Transform3D(turn * foot.Basis, turn * foot.Origin);
+            Vector3 toe = turn * _rig.Global(_toe[i]).Origin + Ahead;
+            _plant[i] = new Transform3D(turn * foot.Basis, turn * foot.Origin + Ahead);
             _plant[i].Origin += Hold(i, toe, toe.Y - _rig.GlobalRest(_toe[i]).Origin.Y, dt);
             if (step > i && step < i + 1) _plant[i].Origin.Y += 0.055f * Mathf.Sin((step - i) * Mathf.Pi);
             _knee[i] = _plant[i].Basis * Vector3.Back;
         }
         var hips = new Basis(Vector3.Up, slideWay);
         PlaceFeet(hips);
+        for (int i = 0; i < 2; i++) _plant[i].Origin.Y += Sunk(i);
         float down = Mathf.Max(0f, -_soldier.Cmd.Pitch) * (1f - _sprint);
-        Vector3 at = turn * pelvis.Origin + extra.Hips + new Vector3(0f, -0.10f * Bounce * (1f - _crouch), -0.05f * down);
-        _rig.SetGlobal(_pelvis, Seat(new Transform3D(new Basis(extra.HipTurn) * turn * pelvis.Basis, at), hips));
+        pelvis.Origin.Y = Steady(pelvis.Origin.Y);
+        Vector3 at = turn * pelvis.Origin + Ahead + extra.Hips + new Vector3(0f, -0.10f * Bounce * (1f - _crouch), -0.05f * down);
+        _rig.SetGlobal(_pelvis, Seat(Hinge(new Transform3D(turn * pelvis.Basis, at), extra.HipTurn), hips));
         for (int i = 0; i < 2; i++)
         {
             _rig.Pull(_thigh[i], _calf[i], _foot[i], _plant[i].Origin, _knee[i], _slide);
+            OpenKnee(i);
             _rig.SetGlobal(_foot[i], new Transform3D(_plant[i].Basis, _rig.Global(_foot[i]).Origin));
         }
     }
@@ -400,8 +411,8 @@ public partial class SoldierModel : Node3D
     }
 
     /// <summary>
-    /// Göğüs, nişan kaydındaki gibi silaha göre durur ve bakış yönünü izler; koşunun salınımından yalnız bir pay alır.
-    /// Kalçayla aradaki dönüş bel omurlarına dağılır.
+    /// Göğüs silaha göre yan durur ve bakış yönünü izler; koşarken yalnız sağa sola dönüşünden bir pay alır.
+    /// Eğim kalçadan gelir (Hinge), sırt düz kalır; kalan dönüş bel omurlarına dağılır.
     /// </summary>
     private void AimBody(in Nudge.Frame extra)
     {
@@ -410,21 +421,23 @@ public partial class SoldierModel : Node3D
         stand.Find(_idle / stand.Length + _seed, out int a, out int b, out float mix);
         Quaternion aim = Quaternion.Identity;
         for (int i = 0; i < 4; i++) aim *= Pose.Blend(stand.Turn[a][i], stand.Turn[b][i], mix); // Kalça ve üç bel omuru
-        Quaternion own = _rig.Global(_spine2).Basis.GetRotationQuaternion();
-        // Koşarken ve eğilince gövde öne yatar; yukarı bakarken bel, aşağı bakarken daha çok omuz ve boyun çalışır.
-        float lean = LeanOf(0.10f * going * (1f - _crouch) + (0.10f + 0.14f * going) * _crouch + 0.30f * _sprint) - pitch * (pitch > 0f ? 0.55f : 0.42f);
-        Quaternion chest = new Quaternion(Vector3.Up, 0.34f * _sprint + (0.52f - _model.Hold.Twist) * (1f - _sprint)) * aim;
-        chest = Pose.Blend(new Quaternion(Vector3.Right, lean) * chest, own, 0.16f * going * (1f - _slide) * (1f - _air) + 0.22f * _sprint);
+        // Yukarı bakarken bel, aşağı bakarken daha çok omuz ve boyun çalışır.
+        float lean = Lean - pitch * (pitch > 0f ? 0.55f : 0.36f);
+        Quaternion chest = new Quaternion(Vector3.Right, lean) * new Quaternion(Vector3.Up, 0.34f * _sprint + (0.72f - _model.Hold.Twist - _long) * (1f - _sprint)) * _square * aim;
+        Quaternion own = Tip(_rig.Global(_spine2).Basis, _chestTop, lean, 0f).GetRotationQuaternion();
+        chest = Pose.Blend(chest, own, 0.16f * going * (1f - _slide) * (1f - _air) + 0.22f * _sprint);
         chest = extra.Chest * chest;
         Quaternion hips = _rig.Global(_pelvis).Basis.GetRotationQuaternion();
         Bend(_spine, 0.25f);
         Bend(_spine1, 0.62f);
         Bend(_spine2, 1f);
-        // Omuzlar da nişan kaydındaki gibi dipçiğin çevresinde toplanır.
+        // Omuzlar geride ve açık durur; kayıttaki öne kapanışın yalnız bir payı kalır.
         for (int i = 0; i < 2; i++)
         {
             int at = i == 0 ? LeftClavicle : RightClavicle;
-            _rig.SetGlobal(_clavicle[i], _rig.Global(_spine2) * new Transform3D(new Basis(Pose.Blend(stand.Turn[a][at], stand.Turn[b][at], mix)), _rig.Rest(_clavicle[i]).Origin));
+            Quaternion open = _rig.Rest(_clavicle[i]).Basis.GetRotationQuaternion(), closed = Pose.Blend(stand.Turn[a][at], stand.Turn[b][at], mix);
+            _rig.SetGlobal(_clavicle[i], _rig.Global(_spine2) * new Transform3D(new Basis(Pose.Blend(open, closed, i == 0 ? 0.60f : 0.30f)), _rig.Rest(_clavicle[i]).Origin));
+            if (i == 1) _rig.Rotate(_clavicle[i], new Basis(Vector3.Back, -0.12f * _aim * (1f - _sprint))); // Dipçiği karşılayan omuz bir parmak kalkar.
         }
 
         void Bend(int bone, float share) => _rig.SetGlobal(bone, new Transform3D(new Basis(Pose.Blend(hips, chest, share)), _rig.Global(bone).Origin));
@@ -439,8 +452,9 @@ public partial class SoldierModel : Node3D
         float loose = (1f - _aim) * (1f - _sprint);
         var up = new Basis(Vector3.Right, -_soldier.Cmd.Pitch * (1f - 0.6f * _sprint));
         // Koşarken namlu sola ve aşağı bakar.
-        Basis hold = new Basis(Vector3.Up, 0.95f * _sprint) * new Basis(Vector3.Right, 0.45f * _sprint + 0.05f * loose);
+        Basis hold = new Basis(Vector3.Up, 0.95f * _sprint) * new Basis(Vector3.Right, 0.45f * _sprint + 0.14f * loose * _rest);
         Basis basis = up * hold * Flip.Basis;
+        basis *= new Basis(Vector3.Back, 0.12f * _aim * (1f - _sprint)); // Nişanda silahın üstü biraz yüze yatar, dipçik omuza açılır.
         Vector3 offset = new Vector3(0f, -0.035f, 0f) * loose + new Vector3(-0.07f, -0.06f, 0.03f) * _sprint;
         basis *= new Basis(Vector3.Right, 0.025f * _kick);
         offset += basis * new Vector3(0f, 0f, 0.018f * _kick);
@@ -453,23 +467,25 @@ public partial class SoldierModel : Node3D
         return gun;
     }
 
-    /// <summary>Baş hedefe bakar; nişanda sağ göz nişangâhın arkasına gelecek kadar dipçiğe yatar.</summary>
+    /// <summary>Baş omuzların üstünde dik durur ve hedefe bakar. Nişanda baş silaha inmez, silah göze kalkar; boyun yalnız biraz dipçiğe yatar.</summary>
     private void AimHead(ref Transform3D gun, in Nudge.Frame extra)
     {
-        float cheek = _aim * (1f - _sprint) * (1f - _reload);
-        var view = new Basis(Vector3.Right, 0.04f - _soldier.Cmd.Pitch * 0.9f) * new Basis(Vector3.Back, 0.05f + 0.20f * cheek);
+        float cheek = _aim * (1f - _sprint) * (1f - _reload), pitch = _soldier.Cmd.Pitch;
+        var view = new Basis(Vector3.Right, 0.04f + 0.12f * cheek - pitch * 0.9f) * new Basis(Vector3.Back, 0.03f + 0.27f * cheek);
         view = new Basis(extra.Head) * view;
-        Vector3 eye = view * _eye, target = gun * _model.Hold.Eye - eye;
+        Vector3 eye = view * _eye;
 
+        // Boyun göğsün doğrultusundan ayrılmaz: koşarken ve bakarken payı küçüktür.
         Transform3D neck = _rig.Global(_neck);
-        Vector3 have = (_rig.Global(_head).Origin - neck.Origin).Normalized(), want = (target - neck.Origin).Normalized();
-        Vector3 axis = have.Cross(want);
-        float angle = Mathf.Min(have.AngleTo(want), 0.75f) * (0.25f + 0.75f * cheek);
-        if (axis.LengthSquared() > 1e-6f) _rig.Rotate(_neck, new Basis(axis.Normalized(), angle));
+        Vector3 spine = _rig.Global(_spine2).Basis * _chestTop, up = (spine.Lerp(Vector3.Up, 0.45f) + new Vector3(0f, 0f, 0.02f - 0.12f * pitch)).Normalized();
+        Vector3 toGun = gun * _model.Hold.Eye - eye - neck.Origin, side = up.Cross(toGun);
+        if (side.LengthSquared() > 1e-6f) up = new Basis(side.Normalized(), Mathf.Min(up.AngleTo(toGun), 0.125f) * cheek) * up;
+        _rig.Rotate(_neck, Rig.Shortest((_rig.Global(_head).Origin - neck.Origin).Normalized(), up));
         Vector3 head = _rig.Global(_head).Origin;
         _rig.SetGlobal(_head, new Transform3D(view * _rig.GlobalRest(_head).Basis, head));
-        // Kalan küçük farkı tüfek kapatır.
-        gun.Origin += (head - target).LimitLength(0.045f) * cheek;
+        // Silah nişangâhı gözün önüne getirecek kadar kalkar ve omuza çekilir.
+        Vector3 rise = gun.Basis.Transposed() * (head + eye - gun * _model.Hold.Eye);
+        gun.Origin += gun.Basis * (rise + new Vector3(0f, -0.007f, -0.25f * rise.Z)) * cheek;
     }
 
     /// <summary>Sol elin tüfek uzayındaki yeri. Şarjör değişirken eski şarjörü çeker, cepten yenisini alıp takar.</summary>

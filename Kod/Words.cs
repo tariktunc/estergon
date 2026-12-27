@@ -112,6 +112,7 @@ public static class Words
         ["HAFİF MAKİNELİ"] = "HIZLI ATAR",
         ["POMPALI"] = "SAÇMALI",
         ["MAKİNELİ"] = "AĞIR ATAR",
+        ["ANA SİLAH"] = "ANA PUSAT",
         ["TABANCA"] = "YAN PUSAT",
         ["KOLAY"] = "KOLAY",
         ["ORTA"] = "ORTA",
@@ -169,6 +170,12 @@ public static class Words
         ["Aynı ağdaysanız kod yerine 192.168… ile başlayan adresi yaz."] = "Aynı evdeyseniz kod yerine 192.168… ile başlayan adresi yaz.",
         ["Odaya bağlanılıyor…"] = "Otağa giriliyor…",
         ["KATIL"] = "KATIL",
+
+        // macOS'ta internete ilk girişten önceki uyarı
+        ["macOS İZİN SORABİLİR"] = "macOS İZİN SORABİLİR",
+        ["macOS, internet odası için parolanı sorabilir. Sorarsa Her Zaman İzin Ver'i seç. Yanıtlayana kadar oyun bekler."] = "macOS, internet otağı için parolanı sorabilir. Sorarsa Her Zaman İzin Ver'i seç. Yanıtlayana dek oyun bekler.",
+        ["DEVAM"] = "SÜRDÜR",
+        ["İnternete bağlanılıyor…"] = "İnternete bağlanılıyor…",
 
         // Oda
         ["ODA"] = "OTAĞ",

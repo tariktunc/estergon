@@ -7,27 +7,33 @@ namespace Estergon;
 
 /// <summary>
 /// Silah seçme ekranı: maçın her anında B ile açılır, ölünce kendiliğinden gelir ve sağında öneriler olur.
-/// Solda türler, yanında yalnız seçili türün kartları durur; üstüne gelinen silahın kısa açıklaması başlığın yanında yazar.
+/// Solda türler, yanında yalnız seçili türün kartları durur (silah azken ana silahlar tek türdür); üstüne gelinenin kısa açıklaması başlığın yanında yazar.
 /// Fareyle ya da ok ve Enter ile seçilir. Fareyi serbest bırakmak ve geri almak Main'in işidir (Toggled).
 /// </summary>
 public partial class GunPicker : PanelContainer
 {
     private const int Columns = 5, Gap = 6;
-    private const float Wide = 126f, Tall = 135f, Row = 36f, List = 176f, Side = 200f, TipTall = 78f;
+    private const float Wide = 126f, Wider = 200f, Tall = 135f, Row = 36f, List = 176f, Side = 200f, TipTall = 78f;
     /// <summary>Kartların yeri iki satırdır; daha çok kartı olan tür kaydırılır.</summary>
     private const float Height = Tall * 2f + Gap;
 
     /// <summary>Bir kart: silah ve görünüşü (silahta desen, bıçakta biçim).</summary>
     public readonly record struct Item(WeaponKind Kind, byte Look);
 
-    /// <summary>Soldaki türler ve başlıkları.</summary>
-    private static readonly (GunClass Class, string Title)[] Classes =
+    /// <summary>Soldaki bir satır: başlığı ve kartlarını gösterdiği türler.</summary>
+    private readonly record struct Page(string Title, params GunClass[] Types);
+
+    private static readonly Page[] Classes =
     [
-        (GunClass.Rifle, "TÜFEK"), (GunClass.Sniper, "KESKİN NİŞANCI"), (GunClass.Smg, "HAFİF MAKİNELİ"), (GunClass.Shotgun, "POMPALI"),
-        (GunClass.Lmg, "MAKİNELİ"), (GunClass.Pistol, "TABANCA"), (GunClass.Knife, "BIÇAK"),
+        new("TÜFEK", GunClass.Rifle), new("KESKİN NİŞANCI", GunClass.Sniper), new("HAFİF MAKİNELİ", GunClass.Smg), new("POMPALI", GunClass.Shotgun),
+        new("MAKİNELİ", GunClass.Lmg), new("TABANCA", GunClass.Pistol), new("BIÇAK", GunClass.Knife),
     ];
+    /// <summary>Silah azken ana silahların tek satırı.</summary>
+    private static readonly Page Mains = new("ANA SİLAH", GunClass.Rifle, GunClass.Smg, GunClass.Sniper, GunClass.Shotgun, GunClass.Lmg);
 
     private Button[] _groups = [], _cards = [];
+    private Page[] _pages = Classes;
+    private int _columns = Columns;
     private readonly List<(Button Card, RifleIcon Icon, Label Reason)> _advice = [];
     private List<GunTip> _tips = [];
     private ScrollContainer _scroll = null!;
@@ -43,10 +49,15 @@ public partial class GunPicker : PanelContainer
     public IReadOnlyList<GunTip> Tips => _tips;
     /// <summary>Bütün kartlar, Items sırasıyla; yalnız seçili türünkiler görünür.</summary>
     public IReadOnlyList<Button> Cards => _cards;
-    /// <summary>Türlerin düğmeleri, GunClass sırasıyla.</summary>
-    public IReadOnlyList<Button> Groups => [.. Classes.Select((c, i) => (c.Class, _groups[i])).OrderBy(g => g.Class).Select(g => g.Item2)];
+    /// <summary>Soldaki düğmeler, yukarıdan aşağıya.</summary>
+    public IReadOnlyList<Button> Tabs => _groups;
     public event Action<bool>? Toggled;
     public event Action<WeaponKind, byte>? Picked;
+
+    /// <summary>Türün düğmesi; tek seçeneği olduğu için gösterilmeyen türde null.</summary>
+    public Button? TabOf(GunClass type) => PageOf(type) is >= 0 and var at ? _groups[at] : null;
+
+    private int PageOf(GunClass type) => Array.FindIndex(_pages, p => p.Types.Contains(type));
 
     public Button CardOf(WeaponKind kind, byte look = 0) => _cards[Items.ToList().IndexOf(new Item(kind, look))];
 
@@ -58,6 +69,12 @@ public partial class GunPicker : PanelContainer
         GrowVertical = GrowDirection.Begin;
         OffsetTop = OffsetBottom = -HudLook.Edge - Vitals.Tall - 8f; // Can ve mermi panosunun üstü
         Visible = false;
+
+        // Altıya kadar ana silah tek satırda toplanır, tek seçenekli tür hiç görünmez; yenileri açıldıkça türler ayrılır.
+        int Choices(HeldSlot slot) => Items.Count(x => Arsenal.Of(x.Kind).Slot == slot);
+        bool few = Choices(HeldSlot.Main) <= 6;
+        if (few) (_pages, _columns) = ([Mains, .. Classes.Where(p => p.Types[0] is GunClass.Pistol or GunClass.Knife && Items.Count(x => ClassOf(x) == p.Types[0]) > 1)], 3);
+        float wide = few ? Wider : Wide;
 
         VBoxContainer all = Ui.Column(8);
         AddChild(all);
@@ -71,8 +88,9 @@ public partial class GunPicker : PanelContainer
         HBoxContainer line = Ui.Row(14);
         all.AddChild(line);
         VBoxContainer groups = Ui.Column(4);
+        groups.Visible = _pages.Length > 1;
         line.AddChild(groups);
-        _groups = Take(Ui.Choice([.. Classes.Select(c => Words.Of(c.Title))], 0, i => Turn(Classes[i].Class)));
+        _groups = Take(Ui.Choice([.. _pages.Select(p => Words.Of(p.Title))], 0, i => Turn(_pages[i].Types[0])));
         foreach (Button group in _groups)
         {
             Shape(group, new Vector2(List, Row), 12f, 2f, 2f);
@@ -80,9 +98,9 @@ public partial class GunPicker : PanelContainer
             groups.AddChild(group);
         }
 
-        _scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(Wide * Columns + Gap * (Columns - 1), Height) };
+        _scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(wide * _columns + Gap * (_columns - 1), Height) };
         line.AddChild(_scroll);
-        var grid = new GridContainer { Columns = Columns };
+        var grid = new GridContainer { Columns = _columns };
         foreach (string side in new[] { "h_separation", "v_separation" }) grid.AddThemeConstantOverride(side, Gap);
         _scroll.AddChild(grid);
         _cards = Take(Ui.Choice([.. Items.Select(x => Looks.Title(x.Kind, x.Look))], -1, i => Choose(Items[i])));
@@ -90,7 +108,7 @@ public partial class GunPicker : PanelContainer
         {
             Item item = Items[i];
             _cards[i].ButtonGroup = null; // Ana silah, tabanca ve bıçak aynı anda seçilidir.
-            Fill(_cards[i], item);
+            Fill(_cards[i], item, wide);
             Explain(_cards[i], () => item);
             grid.AddChild(_cards[i]);
         }
@@ -111,7 +129,7 @@ public partial class GunPicker : PanelContainer
         }
         for (int i = 0; i < _groups.Length; i++)
         {
-            GunClass type = Classes[i].Class;
+            GunClass type = _pages[i].Types[0];
             _groups[i].FocusEntered += () => Turn(type);
         }
         Advise([]);
@@ -145,9 +163,9 @@ public partial class GunPicker : PanelContainer
     }
 
     /// <summary>Silah kartının içi: ortada siluet, altta ad; yerli silahın köşesinde işareti.</summary>
-    private static void Fill(Button card, Item item)
+    private static void Fill(Button card, Item item, float wide)
     {
-        Shape(card, new Vector2(Wide, Tall), 4f, 96f, 6f);
+        Shape(card, new Vector2(wide, Tall), 4f, 96f, 6f);
         var icon = new RifleIcon(item.Kind, 108f, tall: 44f, look: item.Look);
         card.AddChild(icon);
         icon.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
@@ -206,12 +224,13 @@ public partial class GunPicker : PanelContainer
         DescribeChosen();
     }
 
-    /// <summary>Bir türün kartlarını gösterir.</summary>
+    /// <summary>Bir türün kartlarını gösterir; ana silahlar tek satırdaysa hepsini.</summary>
     private void Turn(GunClass type)
     {
         Group = type;
-        for (int i = 0; i < _groups.Length; i++) _groups[i].SetPressedNoSignal(Classes[i].Class == type);
-        for (int i = 0; i < _cards.Length; i++) _cards[i].Visible = ClassOf(Items[i]) == type;
+        int page = PageOf(type);
+        for (int i = 0; i < _groups.Length; i++) _groups[i].SetPressedNoSignal(i == page);
+        for (int i = 0; i < _cards.Length; i++) _cards[i].Visible = _pages[page].Types.Contains(ClassOf(Items[i]));
         _scroll.ScrollVertical = 0;
         Link();
         DescribeChosen();
@@ -222,18 +241,18 @@ public partial class GunPicker : PanelContainer
     {
         Button[] cards = [.. _cards.Where(c => c.Visible)], tips = [.. _advice.Select(a => a.Card).Where(c => c.Visible)];
         if (cards.Length == 0) return;
-        Button group = _groups[Array.FindIndex(Classes, c => c.Class == Group)], chosen = cards.FirstOrDefault(c => c.ButtonPressed) ?? cards[0];
+        Button group = _groups[PageOf(Group)], chosen = cards.FirstOrDefault(c => c.ButtonPressed) ?? cards[0];
         static void Near(Button at, Button left, Button right, Button up, Button down) =>
             (at.FocusNeighborLeft, at.FocusNeighborRight, at.FocusNeighborTop, at.FocusNeighborBottom) = (at.GetPathTo(left), at.GetPathTo(right), at.GetPathTo(up), at.GetPathTo(down));
         for (int i = 0; i < _groups.Length; i++) Near(_groups[i], _groups[i], chosen, _groups[Math.Max(0, i - 1)], _groups[Math.Min(_groups.Length - 1, i + 1)]);
         for (int i = 0; i < cards.Length; i++)
         {
-            int row = i / Columns, last = (cards.Length - 1) / Columns;
-            bool ends = i % Columns == Columns - 1 || i == cards.Length - 1;
-            Near(cards[i], i % Columns == 0 ? group : cards[i - 1], !ends ? cards[i + 1] : tips.Length > 0 ? tips[Math.Min(row, tips.Length - 1)] : cards[i],
-                cards[row > 0 ? i - Columns : i], row < last ? cards[Math.Min(i + Columns, cards.Length - 1)] : cards[i]);
+            int row = i / _columns, last = (cards.Length - 1) / _columns;
+            bool ends = i % _columns == _columns - 1 || i == cards.Length - 1;
+            Near(cards[i], i % _columns > 0 ? cards[i - 1] : _groups.Length > 1 ? group : cards[i], !ends ? cards[i + 1] : tips.Length > 0 ? tips[Math.Min(row, tips.Length - 1)] : cards[i],
+                cards[row > 0 ? i - _columns : i], row < last ? cards[Math.Min(i + _columns, cards.Length - 1)] : cards[i]);
         }
-        for (int i = 0; i < tips.Length; i++) Near(tips[i], cards[Math.Min(Columns, cards.Length) - 1], tips[i], tips[Math.Max(0, i - 1)], tips[Math.Min(tips.Length - 1, i + 1)]);
+        for (int i = 0; i < tips.Length; i++) Near(tips[i], cards[Math.Min(_columns, cards.Length) - 1], tips[i], tips[Math.Max(0, i - 1)], tips[Math.Min(tips.Length - 1, i + 1)]);
     }
 
     /// <summary>Sağdaki öneriler; yoksa başlığıyla birlikte görünmez.</summary>

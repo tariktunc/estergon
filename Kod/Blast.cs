@@ -90,10 +90,12 @@ public partial class Match
         if (shooter is null || Frozen) return;
         if (!shooter.Alive) { LateShots++; return; }
         WeaponSpec gun = Arsenal.Of(kind);
-        float now = _tick / 60f, next = Mathf.Max(_shotBudget.GetValueOrDefault(shooter), now - Mathf.Min(gun.FireInterval * 8f, 0.75f));
-        bool ok = gun.Pellets > 1 && shooter.Carries(gun.Kind) && next <= now + gun.FireInterval && shooter.WasNear(from + Vector3.Down * 1.3f * Soldier.Scale, 2.5f, 60)
-            && direction.IsFinite() && direction.LengthSquared() > 0.5f && spots.Length <= gun.Pellets && hits.Length == spots.Length * 3;
-        if (!ok) { RejectedShots++; return; }
+        double now = RateTime, next = Math.Max(_shotBudget.GetValueOrDefault(shooter), now - Mathf.Min(gun.FireInterval * 8f, 0.75f));
+        bool sound = gun.Pellets > 1 && direction.IsFinite() && direction.LengthSquared() > 0.5f && spots.Length <= gun.Pellets && hits.Length == spots.Length * 3;
+        if (!sound) { Refuse(Refusal.Malformed); return; }
+        if (next > now + gun.FireInterval) { Refuse(Refusal.Rate); return; }
+        if (!shooter.WasNear(from + Vector3.Down * 1.3f * Soldier.Scale, 2.5f, 60)) { Refuse(Refusal.Place); return; }
+        if (!shooter.Carries(gun.Kind)) { Refuse(Refusal.Unarmed); return; }
         _shotBudget[shooter] = next + gun.FireInterval * 0.9f;
 
         Shots++;
@@ -104,12 +106,13 @@ public partial class Match
         for (int i = 0; i < spots.Length; i++)
         {
             (int id, int count, int heads) = (hits[i * 3], hits[i * 3 + 1], hits[i * 3 + 2]);
-            if (id >= _soldiers.Count || count < 1 || heads > count || (left -= count) < 0) { RejectedShots++; return; }
+            if (id >= _soldiers.Count || count < 1 || heads > count || (left -= count) < 0) { Refuse(Refusal.Malformed); return; }
             Soldier victim = _soldiers[id];
             if (!Hostile(victim, shooter) || !victim.Alive) continue;
             // Konuk rakibi biraz geçmişten görür: orada mıydı, saçmanın yolu üstünde miydi, arada duvar var mı?
-            bool fair = victim.WasNear(spots[i], Soldier.Radius + 0.74f, 45) && (spots[i] - from).AngleTo(direction) < Mathf.DegToRad(4f * Soldier.Scale * Mathf.Max(1f, gun.Spray)) && ClearShot(from, spots[i]);
-            if (!fair) { RejectedShots++; continue; }
+            if (!victim.WasNear(spots[i], Soldier.Radius + 0.74f, 45)) { Refuse(Refusal.Target); continue; }
+            if ((spots[i] - from).AngleTo(direction) >= Mathf.DegToRad(4f * Soldier.Scale * Mathf.Max(1f, gun.Spray))) { Refuse(Refusal.Malformed); continue; }
+            if (!ClearShot(from, spots[i])) { Refuse(Refusal.Wall); continue; }
             var group = new Group(victim, spots[i], count, heads);
             ApplyDamage(shooter, victim, group.Damage(gun, from), group.Headshot, gun.Kind);
         }

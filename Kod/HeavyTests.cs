@@ -304,7 +304,7 @@ public partial class Tests
             Tell("vur");
             await Hear("vurdum");
             await Seconds(0.5f);
-            Check(!me.Alive && other.Kills == 1 && match.RejectedShots == 0, $"konuğun pompalısı tek atışta vurdu ({match.RejectedShots} geri çevrilen)");
+            Check(!me.Alive && other.Kills == 1 && match.RejectedShots == 0, $"konuğun pompalısı tek atışta vurdu (geri çevrilen: {Reasons(match.Refused)})");
             Check(seen == 1 && cause == WeaponKind.Balta, $"konuğun atışı bir kez, kendi silahıyla göründü ({seen}, {cause})");
             await Until(() => me.Alive, 8f);
             match.Teleport(me, Open, east);
@@ -445,7 +445,7 @@ public partial class Tests
         var screen = new Rect2(Vector2.Zero, hud.GetViewportRect().Size);
         float spare = cards.SelectMany(b => b.GetChildren().OfType<Label>().Select(l => (l.Text, l.GetThemeFont("font"), l.GetThemeFontSize("font_size"))).Append((b.Text, b.GetThemeFont("font"), b.GetThemeFontSize("font_size")))
             .Select(x => b.Size.X - x.Item2.GetStringSize(x.Item1, fontSize: x.Item3).X)).DefaultIfEmpty(-1f).Min();
-        Check(cards.Length == Arsenal.Mains.Count(w => w.Class == picker.Group) + 7 + 3 && spare >= 4f && cards.All(b => screen.Encloses(b.GetGlobalRect())), $"seçme ekranı: eldeki silahın türü ve üç öneri sığıyor ({cards.Length} kart, en dar yerde {spare:0} piksel boşluk)");
+        Check(cards.Length == picker.Cards.Count(c => c.Visible) + (picker.Tabs.Count > 1 ? picker.Tabs.Count : 0) + 3 && picker.CardOf(GameSettings.Weapon).IsVisibleInTree() && spare >= 4f && cards.All(b => screen.Encloses(b.GetGlobalRect())), $"seçme ekranı: eldeki silahın türü ve üç öneri sığıyor ({cards.Length} kart, en dar yerde {spare:0} piksel boşluk)");
         picker.Toggle(false);
     }
 

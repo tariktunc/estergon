@@ -112,7 +112,7 @@ public partial class Menu
 public partial class CharacterStage : TextureRect
 {
     private const float Pace = 0.45f; // Dönüş hızı (radyan/sn)
-    private const float Back = 0.18f; // Asker dönme ekseninin bu kadar gerisinde durur: silahı sahneden taşmaz (m).
+    private const float Back = 0.21f; // Asker dönme ekseninin bu kadar gerisinde durur: silahı sahneden taşmaz (m).
     private const int Settle = 12; // Portrenin çizildiği kare sayısı
 
     private readonly SubViewport _view = new() { OwnWorld3D = true, TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };

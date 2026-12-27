@@ -8,6 +8,7 @@
     python Test/ag_testi.py bekleyen   (dolu maçta sıra bekleyenler)
     python Test/ag_testi.py yerdeki    (yere düşen silahları iki kişi alıyor)
     python Test/ag_testi.py kopma      (oda sahibinin oyunu birden kapanırsa)
+    python Test/ag_testi.py donma      (oda sahibi sık sık donarken konuk tam hızda ateş eder)
     python Test/ag_testi.py sacma      (pompalı: konuk ile oda sahibi birbirini vurur)
     python Test/ag_testi.py kod        (gerçek Epic odası: kod ne kadar sürede bulunuyor)
     python Test/ag_testi.py oda --internet   (gerçek Epic odası; epic.cfg dolu olmalı, gecikme eklenmez)
@@ -90,7 +91,7 @@ def text(log):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("senaryo", choices=["oda", "takim", "karakter", "bombaoda", "kalabalik", "bekleyen", "yerdeki", "kopma", "sacma", "kod"])
+    p.add_argument("senaryo", choices=["oda", "takim", "karakter", "bombaoda", "kalabalik", "bekleyen", "yerdeki", "kopma", "donma", "sacma", "kod"])
     p.add_argument("--gecikme", type=float, default=60)
     p.add_argument("--oynama", type=float, default=20)
     p.add_argument("--kayip", type=float, default=3)
@@ -98,7 +99,7 @@ def main():
     p.add_argument("--takim", type=int, default=4, help="kalabalik: bir takımdaki asker sayısı")
     p.add_argument("--tur", choices=["kapmaca", "deathmatch"], default="kapmaca", help="kalabalik: oyun türü")
     p.add_argument("--kapi", type=int, default=7800)
-    p.add_argument("--sure", type=float, default=110)
+    p.add_argument("--sure", type=float, default=240, help="takılan oyunu kapatma süresi; denemelerin kendi süreleri oyun karesiyle sayılır, yüklü bilgisayarda uzar")
     p.add_argument("--oyun", help="proje yerine dışa aktarılmış oyunla dene")
     p.add_argument("--internet", action="store_true", help="yerel ağ yerine gerçek Epic odası ve oda kodu")
     p.add_argument("--yanlis", action="store_true", help="kod senaryosunda yanlış kodu da dene")
@@ -126,7 +127,7 @@ def main():
             port = int(m[1].split(":")[1]) if ":" in m[1] else 7777
             relay = Relay(a.kapi, ("127.0.0.1", port), a.gecikme / 1000, a.oynama / 1000, a.kayip / 100)
             relay.start()
-        count = {"oda": 1, "takim": 1, "karakter": 1, "bombaoda": 1, "yerdeki": 1, "kopma": 1, "sacma": 1, "kod": 0, "bekleyen": 3}.get(a.senaryo, a.kisi - 1)
+        count = {"oda": 1, "takim": 1, "karakter": 1, "bombaoda": 1, "yerdeki": 1, "kopma": 1, "donma": 1, "sacma": 1, "kod": 0, "bekleyen": 3}.get(a.senaryo, a.kisi - 1)
         for i in range(count):
             logs.append(folder / f"ag_{a.senaryo}_{a.kapi}_konuk{i + 1}.log")
             games.append(start(logs[-1], f"--test={a.senaryo}", "--rol=konuk", f"--ad={'Konuk1' if a.senaryo == 'oda' else 'AyniUzunAdlar1'}", f"--sira={i + 1}", f"--adres={m[1] if a.internet else f'127.0.0.1:{a.kapi}'}", f"--kisi={a.kisi}", *epic))
@@ -147,9 +148,11 @@ def main():
         print("\n".join(l[:230] for l in text(log).splitlines() if re.match(r"\[|  \S|SONUÇ|ERROR|SCRIPT", l) and "leaked" not in l and "still in use" not in l and "   at" not in l)[:6000])
     results = {re.search(r"VERI sonuc (.+)", text(l))[1].strip() for l in logs if "VERI sonuc" in text(l)}
     if a.senaryo == "kalabalik":
-        same = len(results) == 1 and all("VERI sonuc" in text(l) for l in logs)
+        missing = [l.stem for l in logs if "VERI sonuc" not in text(l)]
+        same = len(results) == 1 and not missing
         ok &= same
-        print("[+] herkeste aynı skor tablosu:" if same else "[HATA] skor tabloları farklı:", *results, sep="\n  ")
+        if missing: print("[HATA] maçı bitiremeyen oyun var, skor tablosu yok:", ", ".join(missing))
+        if results: print("[+] skor tabloları aynı:" if len(results) == 1 else "[HATA] skor tabloları farklı:", *results, sep="\n  ")
     seconds = time.time() - began
     print(f"bağlantı: gerçek Epic odası; {seconds:.0f} sn" if a.internet else f"bağlantı: {a.gecikme:.0f}±{a.oynama:.0f} ms tek yön, %{a.kayip:g} kayıp; {relay.sent} paket, {relay.dropped} düştü, {relay.bytes / seconds / 1024:.0f} KB/sn; {seconds:.0f} sn")
     print("AĞ TESTİ:", "TAMAM" if ok else "HATA")

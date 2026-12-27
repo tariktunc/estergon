@@ -6,6 +6,12 @@ using Godot;
 namespace Estergon;
 
 /// <summary>
+/// Oda sahibi konuğun atışını neden geri çevirdi: çok sık, atan orada değil, silahı taşımıyor, bıçak uzakta, hedef orada değildi,
+/// arada duvar var, bildirimin kendisi tutarsız.
+/// </summary>
+public enum Refusal { Rate, Place, Unarmed, Reach, Target, Wall, Malformed }
+
+/// <summary>
 /// Bir maçın kuralları: takımlar, hasar, skor, yeniden doğuş ve süre.
 /// Kararları yalnızca Authority olan verir (tek kişilikte bu bilgisayar, odada oda sahibi);
 /// konuklar kendi askerini yürütür, geri kalanını gelen paketlerden oynatır.
@@ -23,8 +29,9 @@ public partial class Match : Node3D
     private readonly List<Soldier> _soldiers = [];
     private readonly Dictionary<Soldier, BotController> _bots = [];
     private readonly Dictionary<Soldier, float> _respawns = [];
-    private readonly Dictionary<Soldier, float> _shotBudget = [];
+    private readonly Dictionary<Soldier, double> _shotBudget = [];
     private readonly Dictionary<StreamClock, (ulong Tick, double Time)> _render = [];
+    private readonly StepClock _sending = new(); // Giden paketlere yazılan zaman
     private readonly int[] _score = new int[2];
     private Vector3[] _openSpawns = [];
     private readonly Dictionary<Soldier, Vector3> _lastSpawns = [];
@@ -36,6 +43,8 @@ public partial class Match : Node3D
     private Slot[] _slots = [];
     private Net? _net;
     private int _tick;
+    private readonly double _began = Net.Now;
+    private readonly int[] _refused = new int[Enum.GetValues<Refusal>().Length];
 
     public event Action<ShotInfo>? ShotFired;
     public event Action<DamageInfo>? Damaged;
@@ -77,7 +86,8 @@ public partial class Match : Node3D
     public int Shots { get; private set; }
     public int Hits { get; private set; }
     public int Headshots { get; private set; }
-    public int RejectedShots { get; private set; }
+    public int RejectedShots => _refused.Sum();
+    public IReadOnlyList<int> Refused => _refused;
 
     /// <summary>Ateş eden, mermisi yoldayken vurulmuştu; bu atışlar olağandır ve sayılmaz.</summary>
     public int LateShots { get; private set; }
@@ -206,6 +216,7 @@ public partial class Match : Node3D
     public override void _PhysicsProcess(double delta)
     {
         _tick++;
+        _sending.Step(Net.Now, delta);
         if (_net is { Active: true } && _tick % 2 == 0) SendState();
         if (Over || !Authority) return;
 
@@ -260,6 +271,14 @@ public partial class Match : Node3D
         if (enemy) ApplyDamage(shot.Shooter, shot.Victim!, Arsenal.Of(shot.Kind).Damage(shot.From.DistanceTo(shot.To), headshot, shot.Victim!.IsLeg(shot.To)), headshot, shot.Kind);
     }
 
+    /// <summary>
+    /// Konuğun atış ve bomba sıklığı bu saatle (sn) denetlenir. Uzun karede en çok 8 fizik adımı koşar, artan süre kaybolur; konuk ise
+    /// gerçek saatle ateş eder. Yalnız adımlar sayılsaydı donan oda sahibi geçerli atışı geri çevirirdi. Hızlandırılmış denemede adımlar öndedir.
+    /// </summary>
+    public double RateTime => Math.Max(_tick / 60.0, Net.Now - _began);
+
+    private void Refuse(Refusal reason) => _refused[(int)reason]++;
+
     /// <summary>Oda sahibinde: konuktan gelen atışı denetler, herkese gösterir, gerekiyorsa hasar verir. Bıçakta headshot arkadan vuruş demektir.</summary>
     public void RemoteShot(int peer, Vector3 from, Vector3 to, Vector3 normal, bool hitWorld, int victimId, bool headshot, WeaponKind kind)
     {
@@ -270,9 +289,11 @@ public partial class Match : Node3D
 
         // Atış hızı denetimi: paketler toplu gelebildiği için küçük bir birikime izin verilir.
         WeaponSpec gun = Arsenal.Of(kind);
-        float now = _tick / 60f, next = Mathf.Max(_shotBudget.GetValueOrDefault(shooter), now - Mathf.Min(gun.FireInterval * 8f, 0.75f));
-        bool ok = next <= now + gun.FireInterval && shooter.WasNear(from + Vector3.Down * 1.3f * Soldier.Scale, 2.5f, 60) && shooter.Carries(gun.Kind) && Knife.Reaches(gun, from, to);
-        if (!ok) { RejectedShots++; return; }
+        double now = RateTime, next = Math.Max(_shotBudget.GetValueOrDefault(shooter), now - Mathf.Min(gun.FireInterval * 8f, 0.75f));
+        if (next > now + gun.FireInterval) { Refuse(Refusal.Rate); return; }
+        if (!shooter.WasNear(from + Vector3.Down * 1.3f * Soldier.Scale, 2.5f, 60)) { Refuse(Refusal.Place); return; }
+        if (!shooter.Carries(gun.Kind)) { Refuse(Refusal.Unarmed); return; }
+        if (!Knife.Reaches(gun, from, to)) { Refuse(Refusal.Reach); return; }
         _shotBudget[shooter] = next + gun.FireInterval * 0.9f;
 
         Shots++;
@@ -282,8 +303,8 @@ public partial class Match : Node3D
         if (victim is null || !Hostile(victim, shooter) || !victim.Alive) return;
 
         // Konuk rakibi biraz geçmişten görür; rakip yakın geçmişte orada mıydı ve arada duvar var mı?
-        bool fair = victim.WasNear(to, Soldier.Radius + 0.74f, 45) && ClearShot(from, to);
-        if (!fair) { RejectedShots++; return; }
+        if (!victim.WasNear(to, Soldier.Radius + 0.74f, 45)) { Refuse(Refusal.Target); return; }
+        if (!ClearShot(from, to)) { Refuse(Refusal.Wall); return; }
         if (gun.Melee) headshot = headshot && Knife.Behind(from, victim, Knife.LagArc);
         ApplyDamage(shooter, victim, gun.Damage(from.DistanceTo(to), headshot, victim.IsLeg(to)), headshot, gun.Kind);
     }
@@ -525,10 +546,10 @@ public partial class Match : Node3D
     {
         if (!Authority)
         {
-            if (LocalSoldier is { Alive: true } me) _net!.SendMine(me.Capture(), Drops.Mine(me));
+            if (LocalSoldier is { Alive: true } me) _net!.SendMine(_sending.Time, me.Capture(), Drops.Mine(me));
             return;
         }
-        var snapshot = new Snapshot { Time = Net.Now, TimeLeft = TimeLeft, Warmup = Warmup, Blue = _score[0], Red = _score[1] };
+        var snapshot = new Snapshot { Time = _sending.Time, TimeLeft = TimeLeft, Warmup = Warmup, Blue = _score[0], Red = _score[1] };
         foreach (Zone z in _zones) snapshot.Areas.Add(new Snapshot.Area(z.Owner, z.Contested, z.Progress));
         foreach (Soldier s in _soldiers)
             snapshot.Soldiers.Add(new Snapshot.Entry((byte)s.Id, s.Alive, (byte)Mathf.Clamp(Mathf.CeilToInt(s.Health), 0, 255), s.Alive ? s.Capture() : new SoldierState { Life = s.Life }));

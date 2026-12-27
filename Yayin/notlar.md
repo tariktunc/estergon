@@ -8,13 +8,18 @@ Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyun
 ### Öne çıkanlar
 
 - Beş yeni karakter geldi: TOLGA, YAMAN, TUNGA, BARLAS ve TOYGAR. Üst menüdeki YİĞİT (karakter) ekranından seç; odadaki herkes görür
-- Botlar da artık birbirine benzemez: her maç başında rastgele karakter alırlar
 - Üç yeni bıçak: KELEBEK, PALA ve ÇAKI. Maçta B'ye basınca açılan ekrandan seçilir
 - El bombası ve yanıcı bomba yenilendi; el artık bombayı gerçekten kavrar ve pimini çeker
+- ARSLAN, KARTAL, ŞAHİ, PARS ve DOĞAN yenilendi: ahşap, haki ve aşınmış boyanın yerini koyu, mat bir görünüş aldı
 - Birlikte oynayacak herkes bu sürüme geçmeli; oyun açılınca kendini günceller
 
 ### Diğer
 
+- Botlar da artık birbirine benzemez: her maç başında rastgele karakter alırlar
+- Askerler artık kambur durmaz: sırtları dik, nişanda göz nişangâhın arkasında
+- Odayı kuranın bilgisayarı takılınca askerler karşı ekranda artık sıçramaz
+- Odayı kuranın bilgisayarı takıldığında zamanında yapılan atış ve atılan bomba artık boşa gitmez
+- Mac: internet odasına ilk girişten önce oyun, macOS'in izin sorabileceğini söyler
 - Karakter ve bıçak yalnız görünüştür: boy, hız, can ve vuruş herkeste aynıdır
 - Yeni modelleri yapanların adları künyeye eklendi
 

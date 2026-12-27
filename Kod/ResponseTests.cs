@@ -439,22 +439,29 @@ public partial class Tests
         double Gauss() => Math.Sqrt(-2.0 * Math.Log(1.0 - random.NextDouble())) * Math.Cos(Math.Tau * random.NextDouble());
 
         // Karşı taraf 7 m/sn ile düz koşuyor; paketler gecikmeli, düzensiz ve kayıplı geliyor.
-        (double Delay, double Worst, int Stalls, double Loss) Play(double jitter, double loss)
+        // slow: karşı bilgisayarda 40-90 ms süren karelerin payı; birikmiş fizik adımları o karenin sonunda birden koşar.
+        (double Delay, double Worst, int Stalls, double Loss) Play(double jitter, double loss, double slow = 0.0)
         {
             var clock = new StreamClock();
+            var steps = new StepClock();
             var buffer = new StateBuffer();
-            var road = new PriorityQueue<double, double>();
-            double worst = 0.0, last = double.NaN, delay = 0.0;
-            int stalls = 0;
+            var road = new PriorityQueue<(double Time, int Step), double>();
+            double worst = 0.0, last = double.NaN, delay = 0.0, frame = 0.0;
+            int stalls = 0, made = 0;
             for (int tick = 0; tick < 60 * 40; tick++)
             {
                 double now = tick * tickTime;
-                if (tick % 2 == 0 && random.NextDouble() >= loss) road.Enqueue(now, now + 0.06 + Math.Max(-0.05, Gauss() * jitter));
-                while (road.TryPeek(out double sent, out double due) && due <= now)
+                for (; frame < now + 1e-6; frame += slow > 0.0 && random.NextDouble() < slow ? 0.04 + 0.05 * random.NextDouble() : tickTime)
+                    for (; made * tickTime < frame + 1e-6; made++)
+                    {
+                        steps.Step(frame, tickTime);
+                        if (made % 2 == 0 && random.NextDouble() >= loss) road.Enqueue((steps.Time, made), frame + 0.06 + Math.Max(-0.05, Gauss() * jitter));
+                    }
+                while (road.TryPeek(out var sent, out double due) && due <= now)
                 {
                     road.Dequeue();
-                    clock.Observe(sent, now, StreamClock.Order((ulong)Math.Round(sent * 60.0)));
-                    buffer.Add(sent, new SoldierState { Position = new Vector3((float)(sent * 7.0), 0f, 0f), Velocity = new Vector2(7f, 0f) });
+                    clock.Observe(sent.Time, now, StreamClock.Order((ulong)sent.Step));
+                    buffer.Add(sent.Time, new SoldierState { Position = new Vector3((float)(sent.Step * tickTime * 7.0), 0f, 0f), Velocity = new Vector2(7f, 0f) });
                 }
                 if (buffer.Empty) continue;
                 double shown = buffer.Sample(clock.Advance(now, tickTime)).Position.X, step = shown - last;
@@ -469,11 +476,16 @@ public partial class Tests
             return (delay * 1000.0, worst * 100.0, stalls, clock.Loss);
         }
 
-        foreach ((string name, double jitter, double loss) in new[] { ("temiz bağlantı", 0.002, 0.0), ("ev interneti", 0.004, 0.01), ("düzensiz, %3 kayıp", 0.010, 0.03), ("düzensiz, %5 kayıp", 0.010, 0.05) })
+        foreach ((string name, double jitter, double loss, double slow) in new[]
         {
-            var seen = Play(jitter, loss);
+            ("temiz bağlantı", 0.002, 0.0, 0.0), ("ev interneti", 0.004, 0.01, 0.0), ("düzensiz, %3 kayıp", 0.010, 0.03, 0.0), ("düzensiz, %5 kayıp", 0.010, 0.05, 0.0),
+            ("karşı bilgisayar takılıyor", 0.004, 0.01, 0.05), ("takılıyor, %3 kayıp", 0.010, 0.03, 0.05),
+        })
+        {
+            var seen = Play(jitter, loss, slow);
             GD.Print($"  {name}: gecikme payı {seen.Delay:0} ms; en büyük adım {seen.Worst:0.0} cm (düzgün adım 11,7), takılan kare {seen.Stalls}");
             Check(Math.Abs(seen.Loss - loss) < 0.05, $"{name}: ölçülen kayıp %{seen.Loss * 100.0:0}");
+            Check(seen.Worst < 18.0 && seen.Stalls == 0, $"{name}: asker sıçramadan, takılmadan ilerliyor");
         }
 
         // Sırasını şaşıran paket yerine konur.

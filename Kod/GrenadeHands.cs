@@ -58,27 +58,40 @@ public partial class GrenadeHand : Node3D
 {
     /// <summary>Elin görünmediği yer; kalkışın başı ve savruluşun sonu.</summary>
     private static readonly Vector3 Low = new(0.04f, -0.30f, 0.12f);
+    /// <summary>Sol elin halkaya göre yolu (göz uzayı): ekranın dışı, halkaya varmadan geçtiği yer, tuttuğu yer, pimi çekişi; sonunda çıktığı yer ve parmaklarının baktığı yön.</summary>
+    private static readonly Vector3 Entry = new(-0.30f, -0.20f, 0.10f), Above = new(-0.12f, 0.03f, 0.04f), Edge = new(-0.018f, 0.007f, -0.007f), Draw = new(-0.10f, -0.04f, 0.02f), Exit = new(-0.30f, -0.50f, 0.10f);
+    private static readonly Basis Reaching = Basis.LookingAt(new Vector3(-0.67f, 0f, -0.72f), Vector3.Up) * new Basis(Vector3.Back, 0.45f) * new Basis(Vector3.Right, -1.10f);
 
     private readonly Soldier _soldier;
     private readonly MeshInstance3D[] _bombs = new MeshInstance3D[GrenadeRules.Kinds], _pins = new MeshInstance3D[GrenadeRules.Kinds];
-    private readonly Vector3?[] _rings = new Vector3?[GrenadeRules.Kinds]; // Halkanın sola ve göze en yakın noktası; sol el oradan tutar.
+    private readonly Vector3[] _rings = new Vector3[GrenadeRules.Kinds]; // Halkanın ekranda en soldaki noktası; sol el oradan tutar.
     private static readonly GrenadeGrip?[] _grips = new GrenadeGrip?[GrenadeRules.Kinds]; // Bir kez hesaplanır, her maçta aynıdır.
     private readonly Transform3D[] _homes = new Transform3D[GrenadeRules.Kinds];
     private readonly List<MeshInstance3D> _arms = [];
     private GunRig _rig = null!;
     private Skeleton3D _skeleton = null!;
-    private int[] _left = [];
-    private Vector3 _pull, _place, _start; // Pimi tutan parmaklar; elin duruştan ayrılığı ve adımın başındaki hâli.
+    private PinHand _pull = null!;
+    private Vector3 _place, _start; // Elin duruştan ayrılığı ve adımın başındaki hâli.
     private GrenadeBelt.Step _step;
+    private float _pinned = -1f; // Pimin çekilmeye başladığı an
     private bool _held;
 
     public GrenadeHand() : this(null!) { }
 
     public GrenadeHand(Soldier soldier) => _soldier = soldier;
 
+    /// <summary>Tutuşları oyun yüklenirken hesaplar; ilk maçın açılışı uzamasın.</summary>
+    public static void Load()
+    {
+        var hand = new GrenadeHand();
+        hand._Ready();
+        hand.Free();
+    }
+
     public override void _Ready()
     {
-        Node3D scene = GunModel.Of(WeaponKind.Smg).Create(_soldier.Team);
+        Node3D scene = GunModel.Of(WeaponKind.Smg).Create(_soldier is null ? Team.Blue : _soldier.Team);
+        scene.Name = "Eller";
         AddChild(scene);
         _rig = new GunRig(scene);
         _skeleton = scene.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>().First();
@@ -86,12 +99,11 @@ public partial class GrenadeHand : Node3D
         foreach (MeshInstance3D part in scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())
             if (part.Skin is null) part.Mesh = null;
             else _arms.Add(part);
-        _left = GunRig.Side(_skeleton, "L");
         _rig.Mix("Idle", 0f);
         _rig.Apply();
         Vector3 Middle(params string[] bones) => bones.Aggregate(Vector3.Zero, (sum, bone) => sum + _skeleton.GetBonePosePosition(_skeleton.FindBone(bone))) / bones.Length;
         Vector3 palm = Middle("DEF-f_middle_02_R", "DEF-f_ring_02_R", "DEF-palm_02_R", "DEF-thumb_02_R");
-        _pull = Middle("DEF-f_index_03_L", "DEF-thumb_03_L", "DEF-thumb_03_L"); // Başparmağa yakın
+        _pull = new PinHand(_skeleton, GunRig.Side(_skeleton, "L"));
         var fingers = new Dictionary<int, Transform3D>(); // Tetik parmağı da bombayı sarsın: orta parmak gibi kapanır.
         Transform3D PoseOf(int bone) => fingers.TryGetValue(bone, out Transform3D pose) ? pose : new Transform3D(new Basis(_skeleton.GetBonePoseRotation(bone)), _skeleton.GetBonePosePosition(bone));
         Basis Bind(int bone) => _arms[0].Skin.GetBindPose(Enumerable.Range(0, _arms[0].Skin.GetBindCount()).First(b => _arms[0].Skin.GetBindName(b) == _skeleton.GetBoneName(bone))).Basis;
@@ -113,7 +125,8 @@ public partial class GrenadeHand : Node3D
         {
             _pins[i] = new MeshInstance3D { Mesh = GrenadeModels.PinOf((GrenadeKind)i), Visible = false, ExtraCullMargin = 4f };
             _rig.Body.AddChild(_pins[i]);
-            _rings[i] = _pins[i].Mesh?.GetFaces().MaxBy(p => p.Z - p.X);
+            Transform3D seen = _homes[i] * _rig.Body.Transform * _bombs[i].Transform;
+            _rings[i] = _pins[i].Mesh.GetFaces().MinBy(p => (seen * p).X);
         }
         Visible = false;
     }
@@ -145,7 +158,12 @@ public partial class GrenadeHand : Node3D
         float Part(float length) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp(belt.Time / length, 0f, 1f));
         // Duruşun üstüne eklenen hareket (göz uzayı): bomba aşağıdan kalkar, pim çekilirken biraz yükselir, geride bekler, atarken öne savrulur.
         Vector3 pin = new(-0.03f, 0.03f, 0f), back = new(0.05f, 0.05f, 0.12f), front = new(-0.08f, 0.04f, -0.14f);
-        if (_step != belt.Now) (_step, _start) = (belt.Now, _place);
+        if (_step != belt.Now)
+        {
+            (_step, _start) = (belt.Now, _place);
+            if (_step != GrenadeBelt.Step.Ready && _step != GrenadeBelt.Step.Swing) _pinned = _step == GrenadeBelt.Step.Pin ? time - belt.Time : -1f;
+        }
+        float since = _pinned < 0f ? 9f : time - _pinned, pull = since < GrenadeBelt.PinTime ? since / GrenadeBelt.PinTime : Mathf.Min(2f, 1f + (since - GrenadeBelt.PinTime) / 0.2f); // 1: pim çıktı, 2: sol el gitti
         (_place, float tilt) = belt.Now switch
         {
             GrenadeBelt.Step.Raise => (Low.Lerp(Vector3.Zero, Part(GrenadeBelt.RaiseTime)), 0.5f * (1f - Part(GrenadeBelt.RaiseTime))),
@@ -158,29 +176,26 @@ public partial class GrenadeHand : Node3D
         Vector3 palm = home * body * grip.Origin;
         Transform = new Transform3D(new Basis(Vector3.Right, tilt), palm + _place) * new Transform3D(Basis.Identity, -palm) * home;
 
-        for (int i = 0; i < _bombs.Length; i++) _bombs[i].Visible = _pins[i].Visible = i == kind && belt.Now != GrenadeBelt.Step.Swing;
+        for (int i = 0; i < _bombs.Length; i++)
+        {
+            _bombs[i].Visible = i == kind && belt.Now != GrenadeBelt.Step.Swing;
+            _pins[i].Visible = i == kind && (_pinned < 0f || pull < 2f);
+        }
         _pins[kind].Transform = grip;
 
-        // Sol el yalnız pimi çekerken görünür: pim de elle birlikte bombadan ayrılır.
-        bool pulling = belt.Now is GrenadeBelt.Step.Pin or GrenadeBelt.Step.Ready;
-        float pull = belt.Now == GrenadeBelt.Step.Pin ? Mathf.Clamp(belt.Time / GrenadeBelt.PinTime, 0f, 1f) : belt.Now == GrenadeBelt.Step.Ready ? 1f + Mathf.Min(belt.Time / 0.2f, 1f) : 2f;
-        Vector3 rest = _rings[kind] is { } edge ? Transform * body * grip * edge : palm + _place + new Vector3(-0.015f, 0.05f, 0f);
-        Vector3 ring = rest + new Vector3(-0.05f, 0.02f, 0.02f) * Mathf.SmoothStep(0.55f, 1f, Mathf.Min(pull, 1f));
-        if (pull > 1f) ring = ring.Lerp(new Vector3(-0.30f, -0.50f, 0.10f), pull - 1f);
-        Move(_left, (Transform * body).AffineInverse() * new Transform3D(Basis.Identity, ring - body * _pull) * body);
-        _rig.Reach(GetParent<Node3D>());
-        if (pulling) _pins[kind].Position += (Transform * body).Basis.Inverse() * (ring - rest);
-        return true;
-    }
-
-    /// <summary>Kemikler iskelete tek tek bağlıdır; bir kolun tamamı aynı hareketle taşınır.</summary>
-    private void Move(int[] bones, Transform3D move)
-    {
-        foreach (int bone in bones)
+        // Sol el yalnız pimi çekerken görünür: soldan açık gelir, halkayı iki parmağıyla tutar, pimle birlikte sola aşağı çekilip çıkar.
+        Vector3 rest = Transform * body * grip * _rings[kind], ring = rest + Entry;
+        if (pull < 2f)
         {
-            _skeleton.SetBonePosePosition(bone, move * _skeleton.GetBonePosePosition(bone));
-            _skeleton.SetBonePoseRotation(bone, (move.Basis.GetRotationQuaternion() * _skeleton.GetBonePoseRotation(bone)).Normalized());
+            float near = Mathf.SmoothStep(0f, 0.5f, pull);
+            ring = (rest + Entry).Lerp(rest + Above, near).Lerp((rest + Above).Lerp(rest + Edge, near), near) + Draw * Mathf.SmoothStep(0.55f, 1f, pull);
+            if (pull > 1f) ring = ring.Lerp(Exit, pull - 1f);
         }
+        _pull.Apply((Transform * body).AffineInverse() * new Transform3D(Reaching, ring), 1f - Mathf.SmoothStep(0.25f, 0.5f, pull));
+        _rig.Reach(GetParent<Node3D>());
+        // Çekiş başlarken halka parmakların arasına gelir, sonra elle gider.
+        if (pull is > 0.5f and < 2f) _pins[kind].Position += (Transform * body).Basis.Inverse() * (ring - rest - Edge * (1f - Mathf.SmoothStep(0.5f, 0.65f, pull)));
+        return true;
     }
 }
 

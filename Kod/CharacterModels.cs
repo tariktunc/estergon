@@ -16,7 +16,7 @@ public static class CharacterModels
     /// <summary>Dinlenme pozunda (iskelet uzayı, +Z ileri) dipçiğin oturduğu omuz çukuru, şarjörün alındığı cep ve sağ göz.</summary>
     public readonly record struct Fit(Vector3 Pocket, Vector3 Pouch, Vector3 Eye);
 
-    private static readonly Fit Usual = new(new(-0.150f, 1.385f, 0.105f), new(0.105f, 1.20f, 0.23f), new(-0.034f, 1.650f, 0.118f));
+    private static readonly Fit Usual = new(new(-0.125f, 1.395f, 0.078f), new(0.105f, 1.20f, 0.23f), new(-0.034f, 1.650f, 0.118f));
 
     private static readonly Dictionary<CharacterKind, Fit> Fits = new()
     {

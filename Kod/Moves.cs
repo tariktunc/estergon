@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Godot;
 
 namespace Estergon;
@@ -14,6 +15,8 @@ public enum Move
 public sealed class Pose
 {
     public Vector3 Root;
+    /// <summary>Kalçanın adımlar boyunca ortalama yüksekliği.</summary>
+    public float Level;
     public readonly Quaternion[] Turn = new Quaternion[Moves.Bones.Length];
     /// <summary>Şimdiye kadar katılan ağırlıkların toplamı.</summary>
     public float Total { get; private set; }
@@ -29,6 +32,8 @@ public sealed class Pose
         clip.Find(at, out int a, out int b, out float mix);
         Vector3 root = clip.Root[a].Lerp(clip.Root[b], mix);
         Root = part >= 1f ? root : Root.Lerp(root, part);
+        float level = clip.Loop ? clip.Level : root.Y;
+        Level = part >= 1f ? level : Mathf.Lerp(Level, level, part);
         Quaternion[] from = clip.Turn[a], to = clip.Turn[b];
         for (int i = 0; i < Turn.Length; i++)
         {
@@ -55,6 +60,8 @@ public sealed class Clip
     /// <summary>Bir adım döngüsünde alınan yol (m, iskelet ölçeğinde).</summary>
     public required float Stride { get; init; }
     public float Speed => Stride / Length;
+    /// <summary>Kalçanın ortalama yüksekliği.</summary>
+    public required float Level { get; init; }
     /// <summary>Ölüm kayıtlarında gövdenin düştüğü yön.</summary>
     public Vector3 Falls { get; set; }
 
@@ -140,7 +147,7 @@ public static class Moves
                 turn[f] = new Quaternion[Bones.Length];
                 for (int b = 0; b < Bones.Length; b++) turn[f][b] = Turn();
             }
-            clips[n] = new Clip { Root = root, Turn = turn, Loop = kind == 1, Length = length, Stride = stride };
+            clips[n] = new Clip { Root = root, Turn = turn, Loop = kind == 1, Length = length, Stride = stride, Level = root.Average(r => r.Y) };
         }
 
         // Ölürken başın gittiği yön: vurulma yönüne en uygun kayıt buna göre seçilir.

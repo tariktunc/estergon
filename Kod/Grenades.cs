@@ -288,11 +288,10 @@ public partial class Grenades : Node3D
     private readonly List<Area> _areas = [];
     private readonly PhysicsRayQueryParameters3D _ray = new() { CollisionMask = Layers.World };
     private (float Left, float Total)[] _blind = [];
-    private float[] _next = [];
+    private double[] _next = [];
     private Match _match = null!;
     private Net? _net;
     private int _id, _token, _body;
-    private float _clock;
     private static bool _prepared;
 
     /// <summary>Bir bomba açıldı (testler ve göstergeler için).</summary>
@@ -315,7 +314,7 @@ public partial class Grenades : Node3D
     public override void _Ready()
     {
         _blind = new (float, float)[_match.Slots.Count];
-        _next = new float[_match.Slots.Count];
+        _next = new double[_match.Slots.Count];
         Effects = new GrenadeEffects();
         Effects.Setup(_match);
         AddChild(Effects);
@@ -438,7 +437,7 @@ public partial class Grenades : Node3D
         if (_match.SoldierOf(peer) is not { } owner) return;
         float speed = velocity.Length();
         bool ok = !_match.Frozen && owner.Alive && !Full && kind is >= 0 and < GrenadeRules.Kinds
-            && _clock >= _next[owner.Id]
+            && _match.RateTime >= _next[owner.Id]
             && speed is > GrenadeRules.Speed - 3f and < GrenadeRules.Speed + 3f
             && Mathf.Abs(from.X) < Half.X && Mathf.Abs(from.Z) < Half.Y
             && owner.WasNear(from + Vector3.Down * 1.3f * Soldier.Scale, 2.5f, 60)
@@ -450,7 +449,7 @@ public partial class Grenades : Node3D
             return;
         }
         // Paketler sıkışık gelebilir: süre biraz kısa tutulur.
-        _next[owner.Id] = _clock + GrenadeBelt.Lock * 0.6f;
+        _next[owner.Id] = _match.RateTime + GrenadeBelt.Lock * 0.6f;
         Launch(owner, (GrenadeKind)kind, from, velocity, token);
     }
 
@@ -476,7 +475,6 @@ public partial class Grenades : Node3D
     {
         if (_match.Over) return;
         float dt = (float)delta;
-        _clock += dt;
         foreach (Soldier soldier in _match.Soldiers)
         {
             ref var blind = ref _blind[soldier.Id];
