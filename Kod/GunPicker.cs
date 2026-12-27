@@ -6,79 +6,121 @@ using Godot;
 namespace Estergon;
 
 /// <summary>
-/// Ana silahı seçme ekranı: maçın her anında B ile açılır, ölünce kendiliğinden gelir ve üstünde öneriler olur.
+/// Silah seçme ekranı: maçın her anında B ile açılır, ölünce kendiliğinden gelir ve sağında öneriler olur.
+/// Solda türler, yanında yalnız seçili türün kartları durur; üstüne gelinen silahın kısa açıklaması başlığın yanında yazar.
 /// Fareyle ya da ok ve Enter ile seçilir. Fareyi serbest bırakmak ve geri almak Main'in işidir (Toggled).
 /// </summary>
 public partial class GunPicker : PanelContainer
 {
-    private const float Wide = 168f, Tall = 84f;
+    private const int Columns = 5, Gap = 6;
+    private const float Wide = 126f, Tall = 135f, Row = 36f, List = 176f, Side = 200f, TipTall = 78f;
+    /// <summary>Kartların yeri iki satırdır; daha çok kartı olan tür kaydırılır.</summary>
+    private const float Height = Tall * 2f + Gap;
 
-    private Button[] _cards = [];
+    /// <summary>Bir kart: silah ve görünüşü (silahta desen, bıçakta biçim).</summary>
+    public readonly record struct Item(WeaponKind Kind, byte Look);
+
+    /// <summary>Soldaki türler ve başlıkları.</summary>
+    private static readonly (GunClass Class, string Title)[] Classes =
+    [
+        (GunClass.Rifle, "TÜFEK"), (GunClass.Sniper, "KESKİN NİŞANCI"), (GunClass.Smg, "HAFİF MAKİNELİ"), (GunClass.Shotgun, "POMPALI"),
+        (GunClass.Lmg, "MAKİNELİ"), (GunClass.Pistol, "TABANCA"), (GunClass.Knife, "BIÇAK"),
+    ];
+
+    private Button[] _groups = [], _cards = [];
     private readonly List<(Button Card, RifleIcon Icon, Label Reason)> _advice = [];
     private List<GunTip> _tips = [];
+    private ScrollContainer _scroll = null!;
     private Control _advised = null!;
-    private Label _note = null!;
+    private Label _note = null!, _about = null!;
     private Shown<bool> _now;
 
-    /// <summary>Kartları gösterilen silahlar.</summary>
-    public IReadOnlyList<WeaponSpec> Guns { get; init; } = Arsenal.Mains;
+    /// <summary>Kartları gösterilen silahlar ve bıçaklar.</summary>
+    public IReadOnlyList<Item> Items { get; init; } = [.. Arsenal.Mains.Concat(Arsenal.Pistols).Select(w => new Item(w.Kind, 0)), .. Looks.Knives.Select(k => new Item(WeaponKind.Knife, (byte)k))];
     public bool Open { get; private set; }
+    /// <summary>Kartları görünen tür.</summary>
+    public GunClass Group { get; private set; }
     public IReadOnlyList<GunTip> Tips => _tips;
-    /// <summary>Bütün silahların kartları, Guns sırasıyla.</summary>
+    /// <summary>Bütün kartlar, Items sırasıyla; yalnız seçili türünkiler görünür.</summary>
     public IReadOnlyList<Button> Cards => _cards;
+    /// <summary>Türlerin düğmeleri, GunClass sırasıyla.</summary>
+    public IReadOnlyList<Button> Groups => [.. Classes.Select((c, i) => (c.Class, _groups[i])).OrderBy(g => g.Class).Select(g => g.Item2)];
     public event Action<bool>? Toggled;
-    public event Action<WeaponKind>? Picked;
+    public event Action<WeaponKind, byte>? Picked;
+
+    public Button CardOf(WeaponKind kind, byte look = 0) => _cards[Items.ToList().IndexOf(new Item(kind, look))];
 
     public override void _Ready()
     {
-        AddThemeStyleboxOverride("panel", Ui.Box(Ui.Surface with { A = 0.86f }, 16, radius: Ui.Round));
+        AddThemeStyleboxOverride("panel", Ui.Box(Ui.Surface with { A = 0.88f }, 16, radius: Ui.Round));
         SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
         GrowHorizontal = GrowDirection.Both;
         GrowVertical = GrowDirection.Begin;
         OffsetTop = OffsetBottom = -HudLook.Edge - Vitals.Tall - 8f; // Can ve mermi panosunun üstü
         Visible = false;
 
-        VBoxContainer all = Ui.Column(5);
+        VBoxContainer all = Ui.Column(8);
         AddChild(all);
-        HBoxContainer title = Ui.Row(10);
-        Label name = Ui.Text(Words.Of("SİLAH SEÇ"), 24, font: Ui.Bold);
-        name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        title.AddChild(name);
+        HBoxContainer title = Ui.Row(18);
+        title.AddChild(Ui.Text(Words.Of("SİLAH SEÇ"), 24, font: Ui.Bold));
+        title.AddChild(_about = Ui.Text("", 20, HudLook.Dim));
+        _about.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.AddChild(_note = Ui.Text(Words.Of("YENİDEN DOĞUNCA"), 20, Palette.Muted));
         all.AddChild(title);
 
-        VBoxContainer advised = Ui.Column(5);
-        _advised = advised;
+        HBoxContainer line = Ui.Row(14);
+        all.AddChild(line);
+        VBoxContainer groups = Ui.Column(4);
+        line.AddChild(groups);
+        _groups = Take(Ui.Choice([.. Classes.Select(c => Words.Of(c.Title))], 0, i => Turn(Classes[i].Class)));
+        foreach (Button group in _groups)
+        {
+            Shape(group, new Vector2(List, Row), 12f, 2f, 2f);
+            group.Alignment = HorizontalAlignment.Left;
+            groups.AddChild(group);
+        }
+
+        _scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(Wide * Columns + Gap * (Columns - 1), Height) };
+        line.AddChild(_scroll);
+        var grid = new GridContainer { Columns = Columns };
+        foreach (string side in new[] { "h_separation", "v_separation" }) grid.AddThemeConstantOverride(side, Gap);
+        _scroll.AddChild(grid);
+        _cards = Take(Ui.Choice([.. Items.Select(x => Looks.Title(x.Kind, x.Look))], -1, i => Choose(Items[i])));
+        for (int i = 0; i < _cards.Length; i++)
+        {
+            Item item = Items[i];
+            _cards[i].ButtonGroup = null; // Ana silah, tabanca ve bıçak aynı anda seçilidir.
+            Fill(_cards[i], item);
+            Explain(_cards[i], () => item);
+            grid.AddChild(_cards[i]);
+        }
+
+        VBoxContainer advised = Ui.Column(Gap);
+        line.AddChild(_advised = advised);
         advised.AddChild(Ui.Text(Words.Of("ÖNERİLEN"), 18, Palette.Accent, font: Ui.Semi));
-        HBoxContainer first = Ui.Row(5);
-        advised.AddChild(first);
         for (int i = 0; i < 3; i++)
         {
             int index = i;
-            Button card = Take(Ui.Choice([""], -1, _ => Choose(_tips[index].Kind)))[0];
+            Button card = Take(Ui.Choice([""], -1, _ => Choose(new Item(_tips[index].Kind, 0))))[0];
             card.ToggleMode = false;
             card.ButtonGroup = null;
-            first.AddChild(card);
-            (RifleIcon icon, Label reason) = Fill(card, WeaponKind.Carbine, "", Palette.Accent);
+            Explain(card, () => new Item(_tips[index].Kind, 0));
+            (RifleIcon icon, Label reason) = Tip(card);
             _advice.Add((card, icon, reason));
+            advised.AddChild(card);
         }
-        all.AddChild(advised);
-
-        // Üçten çok silah iki satıra bölünür.
-        var grid = new GridContainer { Columns = Guns.Count <= 3 ? Guns.Count : Mathf.Max(3, (Guns.Count + 1) / 2) };
-        grid.AddThemeConstantOverride("h_separation", 5);
-        grid.AddThemeConstantOverride("v_separation", 5);
-        all.AddChild(grid);
-        _cards = Take(Ui.Choice([.. Guns.Select(w => w.Name)], Index, i => Choose(Guns[i].Kind)));
-        for (int i = 0; i < _cards.Length; i++)
+        for (int i = 0; i < _groups.Length; i++)
         {
-            grid.AddChild(_cards[i]);
-            Fill(_cards[i], Guns[i].Kind, Words.Of(Guns[i].Hint), Palette.Muted);
+            GunClass type = Classes[i].Class;
+            _groups[i].FocusEntered += () => Turn(type);
         }
         Advise([]);
     }
 
-    private int Index => Mathf.Max(0, Guns.ToList().FindIndex(w => w.Kind == GameSettings.Weapon));
+    /// <summary>Şu an seçili ana silahın kartı.</summary>
+    private int Index => Mathf.Max(0, Items.ToList().FindIndex(x => x.Kind == GameSettings.Weapon));
+
+    private static GunClass ClassOf(Item item) => Arsenal.Of(item.Kind).Class;
 
     /// <summary>Hazır satırın düğmelerini alır; satırın kendisi kullanılmaz.</summary>
     private static Button[] Take(HBoxContainer row)
@@ -89,40 +131,112 @@ public partial class GunPicker : PanelContainer
         return buttons;
     }
 
-    /// <summary>Kartın içi: üstte siluet, ortada ad, altta kısa yazı.</summary>
-    private static (RifleIcon Icon, Label Line) Fill(Button card, WeaponKind kind, string text, Color color)
+    private static void Shape(Button card, Vector2 size, float left, float top, float bottom)
     {
-        card.CustomMinimumSize = new Vector2(Wide, Tall);
+        card.CustomMinimumSize = size;
+        card.SizeFlagsHorizontal = SizeFlags.Fill;
         card.FocusNext = card.FocusPrevious = "."; // Tab skor tablosunundur.
+        card.AddThemeFontSizeOverride("font_size", 20);
         foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed" })
         {
             StyleBox box = card.GetThemeStylebox(state);
-            (box.ContentMarginTop, box.ContentMarginBottom) = (34f, 22f);
+            (box.ContentMarginLeft, box.ContentMarginRight, box.ContentMarginTop, box.ContentMarginBottom) = (left, 4f, top, bottom);
         }
-        var icon = new RifleIcon(kind, 104f, tall: 28f);
-        card.AddChild(icon);
-        icon.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
-        (icon.OffsetTop, icon.OffsetBottom) = (7f, 35f);
-        Label line = Ui.Text(text, 18, color, HorizontalAlignment.Center);
-        card.AddChild(line);
-        line.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
-        (line.OffsetTop, line.OffsetBottom) = (-27f, -5f);
-        return (icon, line);
     }
 
-    private void Choose(WeaponKind kind)
+    /// <summary>Silah kartının içi: ortada siluet, altta ad; yerli silahın köşesinde işareti.</summary>
+    private static void Fill(Button card, Item item)
     {
-        Picked?.Invoke(kind);
+        Shape(card, new Vector2(Wide, Tall), 4f, 96f, 6f);
+        var icon = new RifleIcon(item.Kind, 108f, tall: 44f, look: item.Look);
+        card.AddChild(icon);
+        icon.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
+        (icon.OffsetTop, icon.OffsetBottom) = (42f, 86f);
+        if (!Arsenal.Of(item.Kind).Native) return;
+        Label mark = Ui.Text(Words.Of("YERLİ"), 18, Palette.Accent, font: Ui.Semi);
+        card.AddChild(mark);
+        mark.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+        (mark.OffsetLeft, mark.OffsetTop) = (10f, 5f);
+    }
+
+    /// <summary>Öneri kartının içi: üstte siluet ve ad, altta nedeni.</summary>
+    private static (RifleIcon Icon, Label Reason) Tip(Button card)
+    {
+        Shape(card, new Vector2(Side, TipTall), 92f, 6f, 34f);
+        card.Alignment = HorizontalAlignment.Left;
+        var icon = new RifleIcon(WeaponKind.Carbine, 70f, tall: 26f);
+        card.AddChild(icon);
+        icon.Position = new Vector2(12f, 11f);
+        Label reason = Ui.Text("", 18, Palette.Accent);
+        card.AddChild(reason);
+        reason.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
+        (reason.OffsetLeft, reason.OffsetTop, reason.OffsetBottom) = (12f, -34f, -8f);
+        return (icon, reason);
+    }
+
+    /// <summary>Fareyle ya da okla üstüne gelinen silahın açıklaması başlığın yanında yazar; ayrılınca bu türde seçili olanınki döner.</summary>
+    private void Explain(Button card, Func<Item> item)
+    {
+        card.MouseEntered += () => Describe(item());
+        card.FocusEntered += () => Describe(item());
+        card.MouseExited += DescribeChosen;
+    }
+
+    private void Describe(Item item) =>
+        _about.Text = $"{Looks.Title(item.Kind, item.Look)} · {Words.Of(item.Kind == WeaponKind.Knife ? "Yalnız görünüşü değişir" : Arsenal.Of(item.Kind).Hint)}";
+
+    private void DescribeChosen()
+    {
+        int at = Array.FindIndex(_cards, c => c.Visible && c.ButtonPressed);
+        if (at >= 0) Describe(Items[at]);
+        else _about.Text = "";
+    }
+
+    private void Choose(Item item)
+    {
+        Picked?.Invoke(item.Kind, item.Look);
         Mark();
     }
 
-    /// <summary>Seçili silahın kartı işaretlenir (öneriden seçilmiş de olabilir).</summary>
+    /// <summary>Seçili ana silah, tabanca ve bıçak işaretlenir (öneriden seçilmiş de olabilir).</summary>
     private void Mark()
     {
-        for (int i = 0; i < _cards.Length; i++) _cards[i].SetPressedNoSignal(i == Index);
+        Loadout gear = GameSettings.Gear;
+        for (int i = 0; i < _cards.Length; i++) _cards[i].SetPressedNoSignal(gear.In(Arsenal.Of(Items[i].Kind).Slot).Kind == Items[i].Kind && (Items[i].Kind != WeaponKind.Knife || gear.Blade == Items[i].Look));
+        DescribeChosen();
     }
 
-    /// <summary>Üstteki öneriler; boşsa satır görünmez.</summary>
+    /// <summary>Bir türün kartlarını gösterir.</summary>
+    private void Turn(GunClass type)
+    {
+        Group = type;
+        for (int i = 0; i < _groups.Length; i++) _groups[i].SetPressedNoSignal(Classes[i].Class == type);
+        for (int i = 0; i < _cards.Length; i++) _cards[i].Visible = ClassOf(Items[i]) == type;
+        _scroll.ScrollVertical = 0;
+        Link();
+        DescribeChosen();
+    }
+
+    /// <summary>Oklar: solda türler, ortada kartlar, sağda öneriler. Kenardaki ok ekrandan çıkmaz.</summary>
+    private void Link()
+    {
+        Button[] cards = [.. _cards.Where(c => c.Visible)], tips = [.. _advice.Select(a => a.Card).Where(c => c.Visible)];
+        if (cards.Length == 0) return;
+        Button group = _groups[Array.FindIndex(Classes, c => c.Class == Group)], chosen = cards.FirstOrDefault(c => c.ButtonPressed) ?? cards[0];
+        static void Near(Button at, Button left, Button right, Button up, Button down) =>
+            (at.FocusNeighborLeft, at.FocusNeighborRight, at.FocusNeighborTop, at.FocusNeighborBottom) = (at.GetPathTo(left), at.GetPathTo(right), at.GetPathTo(up), at.GetPathTo(down));
+        for (int i = 0; i < _groups.Length; i++) Near(_groups[i], _groups[i], chosen, _groups[Math.Max(0, i - 1)], _groups[Math.Min(_groups.Length - 1, i + 1)]);
+        for (int i = 0; i < cards.Length; i++)
+        {
+            int row = i / Columns, last = (cards.Length - 1) / Columns;
+            bool ends = i % Columns == Columns - 1 || i == cards.Length - 1;
+            Near(cards[i], i % Columns == 0 ? group : cards[i - 1], !ends ? cards[i + 1] : tips.Length > 0 ? tips[Math.Min(row, tips.Length - 1)] : cards[i],
+                cards[row > 0 ? i - Columns : i], row < last ? cards[Math.Min(i + Columns, cards.Length - 1)] : cards[i]);
+        }
+        for (int i = 0; i < tips.Length; i++) Near(tips[i], cards[Math.Min(Columns, cards.Length) - 1], tips[i], tips[Math.Max(0, i - 1)], tips[Math.Min(tips.Length - 1, i + 1)]);
+    }
+
+    /// <summary>Sağdaki öneriler; yoksa başlığıyla birlikte görünmez.</summary>
     public void Advise(List<GunTip> tips)
     {
         _tips = tips;
@@ -134,13 +248,16 @@ public partial class GunPicker : PanelContainer
             if (!card.Visible) continue;
             (card.Text, icon.Kind, reason.Text) = (Arsenal.Of(tips[i].Kind).Name, tips[i].Kind, tips[i].Reason);
         }
+        Turn(Group);
     }
 
+    /// <summary>Açılınca eldeki ana silahın türü görünür.</summary>
     public void Toggle(bool open)
     {
         if (open == Open) return;
         Open = open;
         Mark();
+        Turn(ClassOf(Items[Index]));
         Toggled?.Invoke(open);
     }
 
@@ -150,6 +267,6 @@ public partial class GunPicker : PanelContainer
         Visible = Open && show;
         if (_now.Changed(now)) _note.Text = Words.Of(now ? "HEMEN ELİNDE" : "YENİDEN DOĞUNCA");
         // Duraklatma menüsü açıkken odak onundur.
-        if (Visible && GetViewport().GuiGetFocusOwner() is null) _cards[Index].GrabFocus();
+        if (Visible && GetViewport().GuiGetFocusOwner() is null) (_cards.FirstOrDefault(c => c.Visible && c.ButtonPressed) ?? _cards.First(c => c.Visible)).GrabFocus();
     }
 }

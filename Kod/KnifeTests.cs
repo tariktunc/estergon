@@ -21,8 +21,9 @@ public partial class Tests
     /// <summary>Askere bu silahı verir; eline gelmesi için komutunun dönen yuvayı istemesi gerekir.</summary>
     private static HeldSlot Give(Soldier soldier, WeaponKind kind)
     {
-        if (Arsenal.Of(kind).Main) soldier.Main.Equip(kind);
-        return kind switch { WeaponKind.Pistol => HeldSlot.Pistol, WeaponKind.Knife => HeldSlot.Knife, _ => HeldSlot.Main };
+        HeldSlot slot = Arsenal.Of(kind).Slot;
+        soldier.In(slot).Equip(kind);
+        return slot;
     }
 
     /// <summary>İki üssün de dışında açık bir yer.</summary>
@@ -56,11 +57,11 @@ public partial class Tests
 
     private void ListRules(Soldier me, Match match)
     {
-        Check(Arsenal.All.Select((w, i) => (int)w.Kind == i).All(x => x) && Arsenal.All.Count <= 8, $"silah listesi tür sırasında ve ağ paketine sığıyor ({Arsenal.All.Count})");
+        Check(Arsenal.All.Select((w, i) => (int)w.Kind == i).All(x => x) && Arsenal.All.Count <= 256, $"silah listesi tür sırasında ve ağdaki bir bayta sığıyor ({Arsenal.All.Count})");
         Check(GunModel.All.Select((g, i) => (int)g.Kind == i).All(x => x) && GunModel.All.Length == Arsenal.All.Count, "her silahın modeli var");
-        Check(Arsenal.Mains.Count == Arsenal.All.Count - 2 && Arsenal.Mains.All(w => w.Hint.Length > 0 && !w.Melee), $"seçme listesinde yalnız ana silahlar var ({Arsenal.Mains.Count})");
+        Check(Arsenal.Mains.All(w => w.Main) && Arsenal.Pistols.All(w => w.Class == GunClass.Pistol) && Arsenal.Mains.Concat(Arsenal.Pistols).All(w => w.Hint.Length > 0 && !w.Melee), $"seçme listelerinde {Arsenal.Mains.Count} ana silah ve {Arsenal.Pistols.Count} tabanca var");
         Check(Arsenal.MainIndex(WeaponKind.Knife) == 0 && Arsenal.MainIndex(WeaponKind.Sniper) == Arsenal.Mains.ToList().FindIndex(w => w.Kind == WeaponKind.Sniper), "bıçak ana silah seçilemez");
-        Check(Net.Version >= 8, $"ağ sürümü yükseldi ({Net.Version})");
+        Check(Net.Version >= 9, $"ağ sürümü yükseldi ({Net.Version})");
         foreach (WeaponKind kind in new[] { WeaponKind.Pistol, WeaponKind.Knife })
         {
             WeaponSpec gun = Arsenal.Of(kind);
@@ -223,8 +224,11 @@ public partial class Tests
         // Oda sahibinin konuk için baktığı kurallar
         Check(Knife.Reaches(Knife.Spec, Vector3.Zero, new Vector3(2.2f * Soldier.Scale, 0f, 0f)) && !Knife.Reaches(Knife.Spec, Vector3.Zero, new Vector3(2.4f * Soldier.Scale, 0f, 0f)) && Knife.Reaches(Arsenal.Of(WeaponKind.Carbine), Vector3.Zero, new Vector3(50f, 0f, 0f)), "oda sahibi uzak bıçağı geri çevirir");
         Check(me.Carries(WeaponKind.Knife) && me.Carries(WeaponKind.Pistol) && me.Carries(me.Main.Kind) && !me.Carries(WeaponKind.Sniper), "üstünde olmayan silahın atışı sayılmaz");
-        var sent = new Snapshot.Shot(15, new Vector3(1f, 1f, 1f), new Vector3(2f, 1f, 1f), Vector3.Up, true, WeaponKind.Knife);
-        Check(sent.Shooter < 16 && (int)Arsenal.All[^1].Kind < 8, "atış paketi 16 askeri ve 8 silahı taşır");
+        var sent = new Snapshot();
+        sent.Shots.Add(new Snapshot.Shot(15, new Vector3(1f, 1f, 1f), new Vector3(2f, 1f, 1f), Vector3.Up, true, WeaponKind.Knife));
+        sent.Shots.Add(new Snapshot.Shot(15, new Vector3(1f, 1f, 1f), new Vector3(2f, 1f, 1f), Vector3.Up, false, Arsenal.All[^1].Kind));
+        Snapshot.Shot[] got = [.. Snapshot.Read(sent.Write()).Shots];
+        Check(got[0] is { Shooter: 15, Kind: WeaponKind.Knife, HitWorld: true } && got[1] is { Shooter: 15, HitWorld: false } && got[1].Kind == Arsenal.All[^1].Kind, "atış paketi 16. askeri ve son silahı taşır");
     }
 
     // ---------------------------------------------------------------- Tabanca
@@ -353,14 +357,14 @@ public partial class Tests
         GunTip[] tips = [.. picker.Tips];
         Check(tips.Length == 3 && tips[0].Kind == WeaponKind.Smg && tips[1].Kind == GunAdvice.Suited(40f) && tips[2].Kind == WeaponKind.Carbine, $"öneriler: {string.Join(", ", tips.Select(t => $"{Arsenal.Of(t.Kind).Name} ({t.Reason})"))}");
         Check(tips.Select(t => t.Kind).Distinct().Count() == tips.Length && tips.All(t => Arsenal.Of(t.Kind).Main && t.Reason.Length > 0), "öneriler farklı, seçilebilir ve nedenli");
-        Check(picker.Cards.Count == Arsenal.Mains.Count, $"her ana silahın bir kartı var ({picker.Cards.Count})");
-        Check(picker.Cards.Count(c => c.ButtonPressed) == 1 && picker.Cards[Arsenal.MainIndex(GameSettings.Weapon)].ButtonPressed, "seçili silah işaretli");
+        Check(picker.Cards.Count == Arsenal.Mains.Count + Arsenal.Pistols.Count + Looks.Knives.Count, $"her silahın ve bıçağın bir kartı var ({picker.Cards.Count})");
+        Check(picker.Cards.Count(c => c.ButtonPressed) == 3 && picker.CardOf(GameSettings.Weapon) is { ButtonPressed: true, Visible: true } && picker.CardOf(GameSettings.Pistol).ButtonPressed, "seçili silah, tabanca ve bıçak işaretli; ana silahın türü açık");
         Inside(hud, "silah seçme ekranı");
 
         Button tip = picker.FindChildren("*", "Button", true, false).Cast<Button>().First(b => !picker.Cards.Contains(b) && b.Text == Arsenal.Of(WeaponKind.Smg).Name);
         tip.EmitSignal(BaseButton.SignalName.Pressed);
         await Ticks(2);
-        Check(GameSettings.Weapon == WeaponKind.Smg && hud.Picking && me.Main.Kind == before && picker.Cards[Arsenal.MainIndex(WeaponKind.Smg)].ButtonPressed, "ölüyken önerilen silah seçilir, ekran açık kalır");
+        Check(GameSettings.Weapon == WeaponKind.Smg && hud.Picking && me.Main.Kind == before && picker.CardOf(WeaponKind.Smg).ButtonPressed, "ölüyken önerilen silah seçilir, ekran açık kalır");
         float wait = match.RespawnLeft(me);
         Check(wait > 0f && wait <= match.RespawnTime, $"seçmek doğmayı geciktirmez ({wait:0.0} sn kaldı)");
         await Until(() => me.Alive, 8f);
@@ -371,7 +375,7 @@ public partial class Tests
         Check(match.CanSwapWeapon(me), "doğuş bölgesinde silah değişebilir");
         await Strike(hud, Key.B);
         Check(hud.Picking && picker.Visible && !GetTree().Paused, "doğuş bölgesinde B seçme ekranını açar, oyun durmaz");
-        picker.Cards[Arsenal.MainIndex(WeaponKind.Sniper)].EmitSignal(BaseButton.SignalName.Pressed);
+        picker.CardOf(WeaponKind.Sniper).EmitSignal(BaseButton.SignalName.Pressed);
         await Ticks(3);
         Check(me.Main.Kind == WeaponKind.Sniper && !hud.Picking, "seçince silah hemen gelir ve ekran kapanır");
 
@@ -384,7 +388,7 @@ public partial class Tests
         await Strike(hud, Key.Escape);
         Check(!hud.Picking && !GetTree().Paused, "Esc yalnız seçme ekranını kapatır");
         await Strike(hud, Key.B);
-        picker.Cards[Arsenal.MainIndex(WeaponKind.Carbine)].EmitSignal(BaseButton.SignalName.Pressed);
+        picker.CardOf(WeaponKind.Carbine).EmitSignal(BaseButton.SignalName.Pressed);
         await Ticks(3);
         Check(me.Main.Kind == WeaponKind.Sniper && GameSettings.Weapon == WeaponKind.Carbine && !hud.Picking, "sahada seçilen silah elde değişmez");
         await Until(() => !me.Protected, 5f);
@@ -395,24 +399,25 @@ public partial class Tests
         Check(me.Main.Kind == WeaponKind.Carbine, "sahada seçilen silah sonraki doğuşta elde");
         match.ChooseWeapon(WeaponKind.Knife);
         match.ChooseWeapon((WeaponKind)200);
-        Check(GameSettings.Weapon == WeaponKind.Carbine && me.Main.Kind == WeaponKind.Carbine, "bıçak ya da olmayan silah ana silah olamaz");
+        Check(GameSettings.Weapon == WeaponKind.Carbine && GameSettings.Pistol == WeaponKind.Pistol && me.Main.Kind == WeaponKind.Carbine, "bıçak ya da olmayan silah ana silah olamaz");
         await SixCards(hud);
 
         // Konuğun seçimi ve bıçağı: oda sahibinin denetimleri (tek kopyada, 1 numaralı bağlantı yerine)
         me.Spawn(Field, still.Yaw);
         int refused = match.RejectedChoices;
-        Check(!match.RemoteChoice(1, 99) && !match.RemoteChoice(1, -1) && !match.RemoteChoice(1, (int)WeaponKind.Pistol) && !match.RemoteChoice(1, (int)WeaponKind.Knife) && match.RejectedChoices == refused + 4, "tanınmayan ya da ana olmayan seçim reddedilir");
-        Check(match.RemoteChoice(1, (int)WeaponKind.Sniper) && match.ChoiceOf(me) == WeaponKind.Sniper && me.Main.Kind == WeaponKind.Carbine, "sahadaki konuğun seçimi saklanır, silahı değişmez");
-        Check(!match.RemoteChoice(77, 0), "maçta olmayanın seçimi sayılmaz");
+        static byte[] Gear(int main) => [(byte)main, 0, (byte)WeaponKind.Kuzgun, 0, (byte)Looks.Knives[^1]];
+        Check(!match.RemoteChoice(1, Gear(99)) && !match.RemoteChoice(1, []) && !match.RemoteChoice(1, Gear((int)WeaponKind.Pistol)) && !match.RemoteChoice(1, Gear((int)WeaponKind.Knife)) && match.RejectedChoices == refused + 4, "tanınmayan ya da ana olmayan seçim reddedilir");
+        Check(match.RemoteChoice(1, Gear((int)WeaponKind.Sniper)) && match.ChoiceOf(me) is { Main: WeaponKind.Sniper, Pistol: WeaponKind.Kuzgun, Blade: var blade } && blade == (byte)Looks.Knives[^1] && me.Main.Kind == WeaponKind.Carbine && me.Sidearm.Kind == WeaponKind.Pistol, "sahadaki konuğun seçimi saklanır, silahları değişmez");
+        Check(!match.RemoteChoice(77, Gear(0)), "maçta olmayanın seçimi sayılmaz");
         await HostKnife(match, me, enemy, player, still);
         GameSettings.Weapon = before;
         me.Main.Equip(before);
     }
 
-    /// <summary>Altı silahlı ekran da harita, silah listesi, can göstergesi ve ölüm yazısıyla üst üste gelmez.</summary>
+    /// <summary>Bütün silahların göründüğü ekran harita, silah listesi, can göstergesi ve ölüm yazısıyla üst üste gelmez.</summary>
     private async Task SixCards(Hud hud)
     {
-        var six = new GunPicker { Guns = Arsenal.Mains };
+        var six = new GunPicker();
         hud.AddChild(six);
         six.Advise([new GunTip(WeaponKind.Smg, Words.Of("SENİ BU VURDU")), new GunTip(WeaponKind.Sniper, Words.Of("UZAK MESAFE")), new GunTip(WeaponKind.Carbine, Words.Of("EN ÇOK İŞİNE YARAYAN"))]);
         six.Toggle(true);
@@ -420,10 +425,10 @@ public partial class Tests
         await Frames(3);
         Rect2 box = six.GetGlobalRect();
         Vector2 screen = six.GetViewportRect().Size;
-        Check(six.Cards.Count >= 6 && six.GetViewportRect().Encloses(box) && box.Position.Y > screen.Y * 0.5f, $"altı kart ve üç öneri ekrana sığar ({box.Position.X:0}-{box.End.X:0}, {box.Position.Y:0}-{box.End.Y:0} / {screen})");
+        Check(six.GetViewportRect().Encloses(box) && box.Position.Y > screen.Y * 0.5f, $"seçme ekranı üç öneriyle ekrana sığar ({box.Position.X:0}-{box.End.X:0}, {box.Position.Y:0}-{box.End.Y:0} / {screen})");
         foreach (Control other in hud.FindChildren("*", "Control", true, false).OfType<Control>().Where(c => c is Minimap or Vitals or WeaponList or Notice))
             Check(!other.GetGlobalRect().Intersects(box), $"seçme ekranı {other.GetType().Name} ile üst üste değil {other.GetGlobalRect()}");
-        Inside(six, "altı kart");
+        Inside(six, "bütün kartlar");
         six.QueueFree();
         await Frames(2);
     }
@@ -461,7 +466,7 @@ public partial class Tests
 
         var sent = new Snapshot { Time = 1d };
         sent.Soldiers.Add(new Snapshot.Entry(3, true, 80, new SoldierState { Weapon = WeaponKind.Knife }));
-        foreach (WeaponSpec gun in Arsenal.All) sent.Shots.Add(new Snapshot.Shot(15, Vector3.One, Vector3.One * 2f, Vector3.Up, gun.Kind == WeaponKind.Knife, gun.Kind));
+        foreach (WeaponSpec gun in Arsenal.All.Take(Snapshot.MaxShots)) sent.Shots.Add(new Snapshot.Shot(15, Vector3.One, Vector3.One * 2f, Vector3.Up, gun.Kind == WeaponKind.Knife, gun.Kind));
         Snapshot got = Snapshot.Read(sent.Write());
         Check(got.Soldiers[0].State.Weapon == WeaponKind.Knife && got.Shots.Select(s => (s.Shooter, s.Kind, s.HitWorld)).SequenceEqual(sent.Shots.Select(s => (s.Shooter, s.Kind, s.HitWorld))), "paket eldeki silahı, atanı ve atış türünü bozmadan taşır");
     }

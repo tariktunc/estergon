@@ -28,6 +28,29 @@ public static class Names
     /// <summary>Selçuklu'nun kartalı ve aslanı; Fatih'in İstanbul önündeki büyük topu.</summary>
     public const string Rifle = "KARTAL", Shotgun = "ARSLAN", Lmg = "ŞAHİ";
 
+    /// <summary>Tüfekler, avcılardan ve bozkırın kuşlarından: kaplan, şahin, baykuş, çakal, turna, vaşak ve doğanın hızlı akrabası laçin.</summary>
+    public const string Kaplan = "KAPLAN", Sahin = "ŞAHİN", Baykus = "BAYKUŞ", Cakal = "ÇAKAL", Turna = "TURNA", Vasak = "VAŞAK", Lacin = "LAÇİN";
+
+    /// <summary>Keskin nişancılar: gökten inen iki ad (Yıldırım, Bayezid'in de sanıdır) ve Osmanlı'nın iki atlı askeri.</summary>
+    public const string Simsek = "ŞİMŞEK", Yildirim = "YILDIRIM", Akinci = "AKINCI", Sipahi = "SİPAHİ";
+
+    /// <summary>Pompalılar, vuran üç alet: kale kapısını kıran koçbaşı, gürz ve topuz. Balyemez, Osmanlı'nın uzun menzilli kale topudur.</summary>
+    public const string Kocbasi = "KOÇBAŞI", Gurz = "GÜRZ", Topuz = "TOPUZ", Balyemez = "BALYEMEZ";
+
+    /// <summary>Yerli silahlar: Türk askeri, sel gibi yağan fırtına, üç vuran alet (şeşper, altı dilimli gürzdür), tazı, vaşağın bozkırdaki kulağı kara akrabası, beyaz doğan ve kerkenez.</summary>
+    public const string Mehmetcik = "MEHMETÇİK", Tufan = "TUFAN", Tokmak = "TOKMAK", Balta = "BALTA", Sesper = "ŞEŞPER",
+        Tazi = "TAZI", Karakulak = "KARAKULAK", Sahbaz = "ŞAHBAZ", Kerkenez = "KERKENEZ";
+
+    /// <summary>Hafif makineliler: küçük, çabuk ve görünmeyenler; üçü rüzgâr (kasırga, poyraz, lodos).</summary>
+    public const string Ari = "ARI", Cevik = "ÇEVİK", Golge = "GÖLGE", Kasirga = "KASIRGA", Poyraz = "POYRAZ", Lodos = "LODOS";
+
+    /// <summary>
+    /// Tabancalar: Osmanlı'nın büyük kuşatma topu balaban, çavuş, kuzgun, demir ve altı fişekli toplunun günlük adı;
+    /// küçük kuşlar (serçe, kırlangıç), silahın eski adı pusat, sıçrayan çekirge ve çift taşınan ikizler.
+    /// </summary>
+    public const string Balaban = "BALABAN", Cavus = "ÇAVUŞ", Kuzgun = "KUZGUN", Demir = "DEMİR", Altipatlar = "ALTIPATLAR",
+        Serce = "SERÇE", Pusat = "PUSAT", Kirlangic = "KIRLANGIÇ", Cekirge = "ÇEKİRGE", Ikizler = "İKİZLER";
+
     /// <summary>Kağanlar, beyler, bilgeler ve yaygın Türk adları.</summary>
     public static readonly string[] Bots =
     [

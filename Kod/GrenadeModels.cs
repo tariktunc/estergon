@@ -6,21 +6,41 @@ using Godot;
 namespace Estergon;
 
 /// <summary>
-/// Dört bombanın kodla kurulan modelleri (dışarıdan alınmış dosya yok). Ölçüler gerçeğine yakındır: gövde torna gibi
-/// bir kesitin döndürülmesiyle, maşa ve halka ince parçalarla kurulur. Orta nokta gövdenin ortası, yukarı +Y.
+/// Bombaların modelleri. El bombası ile yanıcı dosyadan gelir (Kaynak/bicak/uret.py), flaş ile sis kodla kurulur: gövde torna gibi
+/// bir kesitin döndürülmesiyle, maşa ve halka ince parçalarla. Orta nokta gövdenin ortası, yukarı +Y, maşa +X yanındadır.
 /// </summary>
 public static class GrenadeModels
 {
     private const int Sides = 28;
+    private const string Folder = "res://Varliklar/silah/", Far = "_uzak";
 
-    private static readonly ArrayMesh?[] _world = new ArrayMesh?[GrenadeRules.Kinds], _hand = new ArrayMesh?[GrenadeRules.Kinds];
+    /// <summary>Dosyadan gelenler: gövde ile elde çekilen pim ayrı parçadır. Yenisi bir satırla eklenir, kodla kurulanı silinir.</summary>
+    private static readonly Dictionary<GrenadeKind, string> Names = new() { [GrenadeKind.Frag] = "elbombasi", [GrenadeKind.Fire] = "yanici" };
+
+    private static readonly ArrayMesh?[] _world = new ArrayMesh?[GrenadeRules.Kinds], _hand = new ArrayMesh?[GrenadeRules.Kinds], _pins = new ArrayMesh?[GrenadeRules.Kinds];
     private static readonly Dictionary<string, StandardMaterial3D> _looks = [];
 
+    /// <summary>Açılışta arka planda yüklenecek dosyalar.</summary>
+    public static IEnumerable<string> Files => Names.Values.SelectMany(name => new[] { name, name + Far }).SelectMany(name => new[] { ".glb", "_renk.jpg", "_normal.jpg", "_arm.jpg" }, (name, end) => Folder + name + end);
+
     /// <summary>Dünyada görünen bomba; bir kez kurulur.</summary>
-    public static ArrayMesh Of(GrenadeKind kind) => _world[(int)kind] ??= Build(kind, near: false);
+    public static ArrayMesh Of(GrenadeKind kind) => _world[(int)kind] ??= Names.TryGetValue(kind, out string? name) ? Read(name + Far, "govde", near: false) : Build(kind, near: false);
 
     /// <summary>Eldeki bomba: silah gibi kendi görüş açısıyla çizilir.</summary>
-    public static ArrayMesh InHand(GrenadeKind kind) => _hand[(int)kind] ??= Build(kind, near: true);
+    public static ArrayMesh InHand(GrenadeKind kind) => _hand[(int)kind] ??= Names.TryGetValue(kind, out string? name) ? Read(name, "govde", near: true) : Build(kind, near: true);
+
+    /// <summary>Eldeki bombadan çekilen pim ve halkası; kodla kurulanlarda ayrılmaz.</summary>
+    public static ArrayMesh? PinOf(GrenadeKind kind) => _pins[(int)kind] ??= Names.TryGetValue(kind, out string? name) ? Read(name, "pim", near: true) : null;
+
+    private static ArrayMesh Read(string name, string part, bool near)
+    {
+        var scene = GD.Load<PackedScene>($"{Folder}{name}.glb").Instantiate<Node3D>();
+        var mesh = (ArrayMesh)((MeshInstance3D)scene.FindChild(part, true, false)).Mesh;
+        scene.Free();
+        if (!_looks.TryGetValue(name, out StandardMaterial3D? look)) _looks[name] = look = near ? GunModel.Near(name, GunModel.Build(name)) : GunModel.Build(name);
+        mesh.SurfaceSetMaterial(0, look);
+        return mesh;
+    }
 
     private static ArrayMesh Build(GrenadeKind kind, bool near)
     {
@@ -33,11 +53,6 @@ public static class GrenadeModels
         }
         switch (kind)
         {
-            case GrenadeKind.Frag:
-                Lathe(In("zeytin"), [(0f, -0.032f), (0.012f, -0.0315f), (0.021f, -0.027f), (0.028f, -0.018f), (0.0315f, -0.007f), (0.032f, 0.001f), (0.0315f, 0.004f), (0.0305f, 0.005f), (0.0315f, 0.006f), (0.031f, 0.012f), (0.026f, 0.021f), (0.018f, 0.028f), (0.012f, 0.031f), (0.0115f, 0.034f)]);
-                Lathe(In("sari"), [(0.0268f, 0.0202f), (0.0272f, 0.0205f), (0.0252f, 0.0236f), (0.0245f, 0.0232f)]);
-                Fuze(In("celik"), In("zeytin"), 0.033f, 0.062f, 0.034f);
-                break;
             case GrenadeKind.Flash:
                 Lathe(In("koyu"), [(0f, -0.050f), (0.019f, -0.050f), (0.0205f, -0.0485f), (0.0205f, -0.041f), (0.0175f, -0.040f), (0.0175f, 0.034f), (0.0205f, 0.035f), (0.0205f, 0.0425f), (0.019f, 0.044f), (0.012f, 0.045f), (0.0115f, 0.049f)]);
                 // Gövdedeki delik sıraları
@@ -56,14 +71,6 @@ public static class GrenadeModels
                 for (int i = 0; i < 4; i++)
                     Disc(In("siyah"), new Transform3D(Basis.Identity, new Basis(Vector3.Up, Mathf.Tau * (i + 0.5f) / 4f) * new Vector3(0f, 0.0518f, 0.019f)), 0.0032f);
                 Fuze(In("celik"), In("zeytin"), 0.055f, 0.083f, 0.030f);
-                break;
-            default:
-                // Yanıcı: ağzı bezli, içi dolu şişe
-                Lathe(In("cam"), [(0f, -0.080f), (0.030f, -0.080f), (0.0335f, -0.077f), (0.034f, -0.070f), (0.034f, 0.010f), (0.0325f, 0.022f), (0.026f, 0.036f), (0.017f, 0.050f), (0.0135f, 0.062f), (0.0130f, 0.086f), (0.0150f, 0.087f), (0.0150f, 0.094f), (0.0130f, 0.095f)]);
-                Lathe(In("sivi"), [(0.0310f, -0.076f), (0.0322f, -0.070f), (0.0322f, 0.004f), (0f, 0.0042f)]);
-                Lathe(In("kagit"), [(0.0341f, -0.055f), (0.0343f, -0.0545f), (0.0343f, -0.0155f), (0.0341f, -0.015f)]);
-                Lathe(In("bez"), [(0.0132f, 0.076f), (0.0150f, 0.0775f), (0.0163f, 0.083f), (0.0168f, 0.092f), (0.0155f, 0.099f), (0.0125f, 0.108f), (0.0132f, 0.116f), (0.0085f, 0.127f), (0.0035f, 0.134f), (0f, 0.136f)]);
-                Box(In("bez"), new Transform3D(new Basis(Vector3.Back, 0.35f) * new Basis(Vector3.Up, 0.5f), new Vector3(0.019f, 0.083f, 0.004f)), new Vector3(0.004f, 0.046f, 0.016f));
                 break;
         }
         var mesh = new ArrayMesh();
@@ -188,21 +195,15 @@ public static class GrenadeModels
     {
         string key = near ? name + "_el" : name;
         if (_looks.TryGetValue(key, out StandardMaterial3D? made)) return made;
-        (string color, float metal, float rough, float alpha) = name switch
+        (string color, float metal, float rough) = name switch
         {
-            "zeytin" => ("4a4f33", 0.15f, 0.62f, 1f),
-            "sari" => ("b8952f", 0.05f, 0.6f, 1f),
-            "celik" => ("8d8f8c", 0.9f, 0.38f, 1f),
-            "koyu" => ("33363a", 0.55f, 0.5f, 1f),
-            "siyah" => ("0c0c0d", 0f, 0.95f, 1f),
-            "beyaz" => ("c9c8c0", 0f, 0.6f, 1f),
-            "cam" => ("3d5a2c", 0f, 0.08f, 0.55f),
-            "sivi" => ("8a5a12", 0f, 0.15f, 1f),
-            "kagit" => ("b9a67c", 0f, 0.9f, 1f),
-            _ => ("a89b84", 0f, 1f, 1f),
+            "zeytin" => ("4a4f33", 0.15f, 0.62f),
+            "celik" => ("8d8f8c", 0.9f, 0.38f),
+            "koyu" => ("33363a", 0.55f, 0.5f),
+            "siyah" => ("0c0c0d", 0f, 0.95f),
+            _ => ("c9c8c0", 0f, 0.6f),
         };
-        var look = new StandardMaterial3D { AlbedoColor = new Color(color) { A = alpha }, Metallic = metal, Roughness = rough };
-        if (alpha < 1f) look.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+        var look = new StandardMaterial3D { AlbedoColor = new Color(color), Metallic = metal, Roughness = rough };
         return _looks[key] = near ? GunModel.Near(key, look) : look;
     }
 }

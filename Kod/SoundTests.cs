@@ -117,7 +117,9 @@ public partial class Tests
             who.Weapon.Equip(WeaponKind.Carbine);
             await Ticks(50);
         }
-        Check(Arsenal.All.Select(w => Sounds.DrawOf(w.Kind)).Distinct().Count() == Arsenal.All.Count, "her silahın çekme sesi ayrı");
+        WeaponSpec[] voiced = [.. Arsenal.All.Where(w => w.Voice is null)];
+        Check(voiced.Length == 8 && voiced.Select(w => Sounds.DrawOf(w.Kind)).Distinct().Count() == 8, "kendi kaydı olan sekiz silahın çekme sesi ayrı");
+        Check(Arsenal.All.Where(w => w.Voice is not null).All(w => Arsenal.Of(w.Voice!.Value) is { Voice: null } lender && lender.Pellets > 1 == w.Pellets > 1), "ses ödünç alan silah kaydı olan, benzer bir silahtan alır");
 
         // Zemin
         AudioStream? StepAt(Vector3 spot)
@@ -293,7 +295,7 @@ public partial class Tests
         GD.Print($"  rakibin deparı {string.Join(", ", meters.Zip(steps).Select(m => $"{m.First:0} m'de {m.Second:0.0}"))} dB");
         Check(steps[0] > sprint + 5f && steps[1] > sprint + 3f, "yakındaki rakibin adımı kendi adımının altında kalmaz");
 
-        float quietest = 0f, nearest = -120f;
+        float quietest = 0f, nearest = -120f, hushed = 0f;
         foreach (WeaponSpec gun in Arsenal.All.Where(g => !g.Melee))
         {
             int first = -1;
@@ -321,15 +323,25 @@ public partial class Tests
             int theirs = first;
             var burst = await Fire(me, 50);
             match.Teleport(foe, near + street * 40f, ahead);
-            await Ticks((int)(gun.FireInterval * 40f));
+            foe.Weapon.Equip(gun.Kind); // Işınlanan bot kendine yeni silah seçer.
+            await Ticks(Math.Max(20, (int)(gun.FireInterval * 40f)));
             var far = await Fire(foe, 1);
             float lead = Enumerable.Range(0, 6).Max(_ => Lead(Sounds.ShotOf(gun.Kind), rate));
             GD.Print($"  {gun.Name}: tek {own.Out.Loud:0.0} (tepe {own.Peak:0.0}), seri {burst.Out.Loud:0.0} (tepe {burst.Peak:0.0}), rakip 10 m'de {close.Out.Loud:0.0}, 40 m'de {far.Out.Loud:0.0} dB; kaydın başında {lead:0} ms sessizlik{(exact ? $", çıkışta {own.Start:0} ve {close.Start:0} ms" : "")}");
             Check(mine is 1 or 2 && theirs is 1 or 2 && lead < 12f && (!exact || own.Start < 45f && close.Start < 45f), $"{gun.Name}: ses ateşle birlikte başlar (kendi {mine}., rakip {theirs}. adım)");
-            Check(own.Out.Loud > loudest + 20f, $"{gun.Name}: kendi atışın kendi hareket seslerinden {own.Out.Loud - loudest:0} dB gür");
-            (quietest, nearest) = (Mathf.Min(quietest, own.Out.Loud), Mathf.Max(nearest, close.Out.Loud));
-            Check(close.Out.Loud > steps[1] + 6f, $"{gun.Name}: 10 m'deki rakibin atışı adımının çok üstünde");
-            Check(far.Out.Loud > -32f, $"{gun.Name}: 40 m'deki atış seçilir ({far.Out.Loud:0} dB)");
+            if (gun.Carry < 1f)
+            {
+                Check(own.Out.Loud > loudest + 10f, $"{gun.Name}: susturuculu da olsa kendi atışın hareket seslerinden {own.Out.Loud - loudest:0} dB gür");
+                Check(close.Out.Loud > steps[1] && close.Out.Loud < hushed - 6f, $"{gun.Name}: 10 m'de duyulur ama öbür silahlardan çok hafif ({close.Out.Loud:0} dB)");
+                Check(far.Out.Loud < close.Out.Loud - 10f && far.Out.Loud < -40f, $"{gun.Name}: 40 m'de güçlükle seçilir ({far.Out.Loud:0} dB)");
+            }
+            else
+            {
+                Check(own.Out.Loud > loudest + 20f, $"{gun.Name}: kendi atışın kendi hareket seslerinden {own.Out.Loud - loudest:0} dB gür");
+                (quietest, nearest, hushed) = (Mathf.Min(quietest, own.Out.Loud), Mathf.Max(nearest, close.Out.Loud), Mathf.Min(hushed, close.Out.Loud));
+                Check(close.Out.Loud > steps[1] + 6f, $"{gun.Name}: 10 m'deki rakibin atışı adımının çok üstünde");
+                Check(far.Out.Loud > -32f, $"{gun.Name}: 40 m'deki atış seçilir ({far.Out.Loud:0} dB)");
+            }
             Check(own.Peak < -0.3f && burst.Peak < -0.3f, $"{gun.Name}: ses kırpılmaz (tepe {burst.Peak:0.0} dB)");
 
             // Konuğun yolu: atış, oda sahibinin paketinden gelir.
@@ -380,7 +392,14 @@ public partial class Tests
         Check(named.All(p => p.GetValue(null) is not null), $"adı olan {named.Length} ses de hazır");
         Check(Sounds.Steps.Length == Enum.GetValues<Footing>().Length && Sounds.Steps.All(takes => takes.Distinct().Count() >= 6), "her zeminin en az altı ayrı adımı var");
         AudioStream?[] shots = [.. Arsenal.All.Select(w => Sounds.ShotOf(w.Kind))];
-        Check(shots.All(s => s is not null) && shots.Distinct().Count() == shots.Length, "her silahın kendi ateş sesi var"); // Bir kez üç silah boş sesle, sessiz çıktı.
+        Check(shots.All(s => s is not null) && shots.Distinct().Count() == 8, "her silahın ateş sesi var, sekiz ayrı kayıt"); // Bir kez üç silah boş sesle, sessiz çıktı.
+        // Aynı kaydı paylaşanlar incelikleriyle ayrılır: yakın iki inceliği kulak ayıramaz.
+        foreach (IGrouping<AudioStream, WeaponSpec> same in Arsenal.All.GroupBy(w => Sounds.ShotOf(w.Kind)))
+        {
+            WeaponSpec[] row = [.. same.OrderBy(w => w.Sound.Pitch)];
+            float close = row.Zip(row.Skip(1)).Select(p => p.Second.Sound.Pitch / p.First.Sound.Pitch).DefaultIfEmpty(2f).Min();
+            Check(close >= 1.05f, $"aynı kaydı kullananlar incelikle ayrılır: {string.Join(", ", row.Select(w => $"{w.Name} {w.Sound.Pitch:0.00}"))}");
+        }
         Check(Sounds.FireLoop is AudioStreamOggVorbis { Loop: true } && Sounds.SmokeHiss is AudioStreamOggVorbis { Loop: false }, "yalnız ateş sesi başa sarar");
     }
 

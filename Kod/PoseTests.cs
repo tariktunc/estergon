@@ -67,6 +67,14 @@ public partial class Tests
         Check(Worn(Team.Red, 1) == all[Assets.Looks + 1], "aynı kıyafeti giyenler malzemeyi paylaşır");
     }
 
+    private static Mesh BodyMesh(CharacterKind kind)
+    {
+        Node3D body = Assets.CreateSoldier(Team.Blue, kind, out Skeleton3D skeleton, 0);
+        Mesh mesh = skeleton.GetChildren().OfType<MeshInstance3D>().First().Mesh;
+        body.Free();
+        return mesh;
+    }
+
     /// <summary>Bir askerin duruşunu ölçer; --klasor verilirse pozlu ağını dosyaya yazar.</summary>
     private void Measure(Soldier soldier, string name, bool slide, bool sliding, bool grounded)
     {
@@ -89,7 +97,14 @@ public partial class Tests
             Check(sliding, $"{who}: ölçülürken kayıyor");
             Check(hip.Y < 0.42f && left.Y < 0.2f && right.Y < 0.2f, $"{who}: kalça yere yakın, ayaklar yerde");
             Check(new Vector2(left.X - hip.X, left.Z - hip.Z).Length() > 0.6f && new Vector2(right.X - hip.X, right.Z - hip.Z).Length() < 0.4f, $"{who}: bir bacak önde, öbürü altında");
-            Check(low > -0.06f && high < Soldier.CrouchHeight + 0.06f, $"{who}: yere batmıyor, vuruş kutusundan yukarı taşmıyor");
+            // Askerler hangi karakterle doğmuş olursa olsun hepsinin gövdesi aynı pozda ölçülür.
+            foreach (Characters.Look look in Estergon.Characters.All.Where(c => c.Ready))
+            {
+                (string Bone, Vector3 Place)[] worn = [.. Skinned(soldier, BodyMesh(look.Kind))];
+                (string bone, Vector3 deep) = worn.MinBy(b => b.Place.Y);
+                (low, high) = (deep.Y, worn.Max(b => b.Place.Y));
+                Check(low > -0.06f && high < Soldier.CrouchHeight + 0.06f, $"{who} {look.Name}: yere batmıyor, vuruş kutusundan yukarı taşmıyor ({low * 100f:0.0} cm {bone}, {high:0.00} m)");
+            }
         }
         if (name is "havada" or "dusus")
         {

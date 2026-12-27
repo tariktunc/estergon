@@ -64,7 +64,7 @@ public partial class Tests
     }
 
     private static IEnumerable<string> ProperNames() =>
-        [Names.Game, Names.Motto, .. Maps.All.Select(m => m.Name), Names.Blue, Names.Red, Names.Carbine, Names.Smg, Names.Sniper, Names.Pistol, Names.Rifle, Names.Shotgun, Names.Lmg, .. Maps.All.SelectMany(m => m.Zones).Select(z => z.Name), .. Names.Bots];
+        [Names.Game, Names.Motto, .. Maps.All.Select(m => m.Name), Names.Blue, Names.Red, .. Arsenal.All.Where(w => !w.Melee).Select(w => w.Name), .. Maps.All.SelectMany(m => m.Zones).Select(z => z.Name), .. Names.Bots, .. Estergon.Characters.All.Select(c => c.Name)];
 
     private static readonly string[] Keys = ["W A S D", "SHIFT", "CTRL", "OPTION", "R", "G", "Q", "E", "TAB", "M", TeamSwitch.KeyName, "ESC", "A", "B", "C", "K7M2QX"];
 
@@ -128,6 +128,9 @@ public partial class Tests
         await Look(menu, "l1-ileti");
         menu.ShowHost(Words.Problem("{0}: internet bağlantısı yok ya da karşı taraf yanıt vermedi.", "Oda kurulamadı"));
         await Look(menu, "l2-oda-kurulamadi");
+        menu.ShowMain();
+        await Choose(menu, "KARAKTER");
+        await Look(menu, "l17-karakter", Words.Of("KARAKTER"), Words.Of("Yalnız görünüştür, gücün değişmez"));
 
         // Duraklatma: tek başına ve odada
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
@@ -139,6 +142,8 @@ public partial class Tests
         await Look(menu, "l4-durakla", Words.Of("DURAKLATILDI"));
         menu.ShowPause(true);
         await Look(menu, "l5-odada-menu", Words.Of("Maç sürüyor, askerin savunmasız"));
+        await Choose(menu, "KARAKTER");
+        await Look(menu, "l18-macta-karakter", Words.Of("Yeni görünüşün sonraki doğuşta gelir"));
         menu.HideAll();
         await Until(() => !match.Frozen, 5f);
 

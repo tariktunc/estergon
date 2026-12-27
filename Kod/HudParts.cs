@@ -79,6 +79,7 @@ public partial class RifleIcon : Control
     private readonly Color _color;
     private Vector2[] _points = [], _edge = [];
     private WeaponKind _kind;
+    private byte _look;
 
     public RifleIcon() : this(WeaponKind.Carbine, 78f) { }
 
@@ -86,25 +87,28 @@ public partial class RifleIcon : Control
     public WeaponKind Kind
     {
         get => _kind;
-        set
-        {
-            if (_kind == value && _points.Length > 0) return;
-            Vector2[] shape = WeaponShapes.Of(_kind = value);
-            Vector2 low = shape[0], high = shape[0], box = CustomMinimumSize;
-            foreach (Vector2 p in shape) (low, high) = (low.Min(p), high.Max(p));
-            float scale = Mathf.Min(box.X / (high.X - low.X), box.Y / (high.Y - low.Y));
-            Vector2 middle = _right ? new Vector2(box.X - (high.X - low.X) * scale * 0.5f, box.Y * 0.5f) : box * 0.5f;
-            _points = System.Array.ConvertAll(shape, p => middle + (p - (low + high) * 0.5f) * new Vector2(_flip ? -scale : scale, scale));
-            _edge = [.. _points, _points[0]];
-            QueueRedraw();
-        }
+        set => Show(value);
     }
 
-    public RifleIcon(WeaponKind kind, float width, Color? color = null, bool flip = false, float tall = 0f, bool right = false)
+    /// <summary>look: bıçakta biçimi.</summary>
+    public void Show(WeaponKind kind, byte look = 0)
+    {
+        if ((_kind, _look) == (kind, look) && _points.Length > 0) return;
+        Vector2[] shape = WeaponShapes.Of(_kind = kind, _look = look);
+        Vector2 low = shape[0], high = shape[0], box = CustomMinimumSize;
+        foreach (Vector2 p in shape) (low, high) = (low.Min(p), high.Max(p));
+        float scale = Mathf.Min(box.X / (high.X - low.X), box.Y / (high.Y - low.Y));
+        Vector2 middle = _right ? new Vector2(box.X - (high.X - low.X) * scale * 0.5f, box.Y * 0.5f) : box * 0.5f;
+        _points = System.Array.ConvertAll(shape, p => middle + (p - (low + high) * 0.5f) * new Vector2(_flip ? -scale : scale, scale));
+        _edge = [.. _points, _points[0]];
+        QueueRedraw();
+    }
+
+    public RifleIcon(WeaponKind kind, float width, Color? color = null, bool flip = false, float tall = 0f, bool right = false, byte look = 0)
     {
         (_flip, _right, _color) = (flip, right, color ?? Palette.Text);
         CustomMinimumSize = new Vector2(width, tall > 0f ? tall : width * 0.38f);
-        Kind = kind;
+        Show(kind, look);
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
         MouseFilter = MouseFilterEnum.Ignore;
     }

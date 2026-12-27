@@ -108,9 +108,9 @@ public partial class Effects
         if (!now) return;
         float before = was.Reload, share = was.Reload += dt / gun.ReloadTime;
         bool At(float moment) => before < moment && share >= moment;
-        WeaponKind kind = gun.Kind;
+        WeaponKind kind = gun.Kind, moves = StandIns.Of(kind); // Anlar, silahın doldurma kaydına göredir.
         // Çıkarma, takma ve kurma kolu: ReloadTime'ın payı olarak. Başkalarının eli SoldierModel'deki hareketi yapar.
-        (float pulled, float seated, float cocked) = !soldier.IsLocal ? (0.22f, 0.74f, kind == WeaponKind.Sniper ? 0.8f : 9f) : kind switch
+        (float pulled, float seated, float cocked) = !soldier.IsLocal ? (0.22f, 0.74f, moves == WeaponKind.Sniper ? 0.8f : 9f) : moves switch
         {
             WeaponKind.Carbine => (0.34f, 0.53f, was.Empty ? 0.68f : 9f),
             WeaponKind.Smg => was.Empty ? (0.08f, 0.42f, 0.6f) : (0.14f, 0.5f, 9f),
@@ -123,7 +123,7 @@ public partial class Effects
         if (At(seated)) From(soldier, Sounds.MagazineInOf(kind), -8f, -2f, 4f, 22f);
         if (At(cocked)) From(soldier, Sounds.DrawOf(kind), -11f, -4f, 4f, 20f);
         // Makineli tüfeğin kapağı açılır, kaldırılır ve şerit takılınca kapanır.
-        if (kind == WeaponKind.Lmg && soldier.IsLocal && (At(0.08f) || At(0.25f) || At(0.69f))) From(soldier, Sounds.Lid, -9f, -3f, 4f, 20f);
+        if (moves == WeaponKind.Lmg && soldier.IsLocal && (At(0.08f) || At(0.25f) || At(0.69f))) From(soldier, Sounds.Lid, -9f, -3f, 4f, 20f);
     }
 
     /// <summary>Fişek fişek doldurma: başta silah açılır, sonra her fişek ayrı duyulur. Kendi fişeklerin mermi sayısından, başkalarınınki süreden bilinir.</summary>

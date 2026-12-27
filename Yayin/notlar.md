@@ -3,6 +3,21 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.6.0
+
+### Öne çıkanlar
+
+- Beş yeni karakter geldi: TOLGA, YAMAN, TUNGA, BARLAS ve TOYGAR. Üst menüdeki YİĞİT (karakter) ekranından seç; odadaki herkes görür
+- Botlar da artık birbirine benzemez: her maç başında rastgele karakter alırlar
+- Üç yeni bıçak: KELEBEK, PALA ve ÇAKI. Maçta B'ye basınca açılan ekrandan seçilir
+- El bombası ve yanıcı bomba yenilendi; el artık bombayı gerçekten kavrar ve pimini çeker
+- Birlikte oynayacak herkes bu sürüme geçmeli; oyun açılınca kendini günceller
+
+### Diğer
+
+- Karakter ve bıçak yalnız görünüştür: boy, hız, can ve vuruş herkeste aynıdır
+- Yeni modelleri yapanların adları künyeye eklendi
+
 ## 0.5.2
 
 ### Öne çıkanlar

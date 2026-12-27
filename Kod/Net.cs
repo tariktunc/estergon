@@ -18,7 +18,7 @@ namespace Estergon;
 public partial class Net : Node
 {
     /// <summary>Paket düzeni ya da harita değişince artır: farklı sürümler birbirine bağlanamaz.</summary>
-    public static int Version { get; set; } = 8;
+    public static int Version { get; set; } = 9;
     public const int MaxPlayers = 16;
     public const int DefaultPort = 7777;
     private const string CodeKey = "KOD", Bucket = "kasaba-cephesi";
@@ -31,7 +31,7 @@ public partial class Net : Node
     /// <summary>Haritayı yükleyen konuklar; maç onları en çok MaxLoading saniye bekler.</summary>
     private readonly HashSet<int> _loading = [];
     /// <summary>Oda sahibinden önce hazır olan konuklar ve seçtikleri silah.</summary>
-    private readonly Dictionary<int, int> _early = [];
+    private readonly Dictionary<int, byte[]> _early = [];
     private double _loadingSince;
     private const double MaxLoading = 45.0;
     private int _session;
@@ -236,6 +236,7 @@ public partial class Net : Node
             Active = true;
             _members.Clear();
             RpcId(1, MethodName.Hello, Version, GameSettings.PlayerName);
+            SendLook();
             ExpectRoom();
             return null;
         }
@@ -287,6 +288,7 @@ public partial class Net : Node
         _ready.Clear();
         _loading.Clear();
         _early.Clear();
+        _looks.Clear();
         _clocks.Clear();
         _shots.Clear();
         StreamEnds();
@@ -338,6 +340,7 @@ public partial class Net : Node
         _ready.Remove(peer);
         _loading.Remove(peer);
         _early.Remove(peer);
+        _looks.Remove(peer);
         _match()?.Unseat(peer);
         _clocks.Remove(peer);
         SendRoom();
@@ -455,7 +458,7 @@ public partial class Net : Node
         // Takım sayısı oyunculara yetmiyorsa büyütülür; kimse dışarıda kalmaz.
         if (Settings.TeamSize < humans && _members.Count > Settings.TeamSize * 2)
             Settings.TeamSize = new[] { 1, 2, 4, 6, 8 }.First(s => s * 2 >= _members.Count);
-        Slot[] slots = Match.BuildSlots(Settings, _members.Select(m => (m.Peer, m.Name, m.Team)).ToList());
+        Slot[] slots = Match.BuildSlots(Settings, _members.Select(m => (m.Peer, m.Name, m.Team)).ToList(), LookOf);
         _ready.Clear();
         _shots.Clear();
         _loading.Clear();
@@ -485,29 +488,29 @@ public partial class Net : Node
     public void MatchOpened()
     {
         if (!Active) return;
-        if (IsClient) RpcId(1, MethodName.ClientReady, (int)GameSettings.Weapon);
+        if (IsClient) RpcId(1, MethodName.ClientReady, GameSettings.Gear.Pack());
         else
         {
-            foreach ((int peer, int gun) in _early.ToArray()) Admit(peer, gun);
+            foreach ((int peer, byte[] gear) in _early.ToArray()) Admit(peer, gear);
             _early.Clear();
         }
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ClientReady(int gun)
+    private void ClientReady(byte[] gear)
     {
         if (!IsHost) return;
         int peer = Multiplayer.GetRemoteSenderId();
         _loading.Remove(peer);
-        if (_match() is null) _early[peer] = gun;
-        else Admit(peer, gun);
+        if (_match() is null) _early[peer] = gear;
+        else Admit(peer, gear);
     }
 
-    private void Admit(int peer, int gun)
+    private void Admit(int peer, byte[] gear)
     {
         _ready.Add(peer);
         _match()?.Describe(peer);
-        _match()?.RemoteChoice(peer, gun);
+        _match()?.RemoteChoice(peer, gear);
     }
 
     /// <summary>Oda sahibi maçtan sonra herkesi odaya geri alır.</summary>
@@ -538,8 +541,8 @@ public partial class Net : Node
         return list;
     }
 
-    private static Godot.Collections.Array PackSlot(Slot s) => [s.Id, (int)s.Team, (int)s.Kind, s.Peer, s.Name];
-    private static Slot ReadSlot(Godot.Collections.Array v) => new(v[0].AsInt32(), (Team)v[1].AsInt32(), (SlotKind)v[2].AsInt32(), v[3].AsInt32(), v[4].AsString());
+    private static Godot.Collections.Array PackSlot(Slot s) => [s.Id, (int)s.Team, (int)s.Kind, s.Peer, s.Name, (int)s.Look];
+    private static Slot ReadSlot(Godot.Collections.Array v) => new(v[0].AsInt32(), (Team)v[1].AsInt32(), (SlotKind)v[2].AsInt32(), v[3].AsInt32(), v[4].AsString(), Casting.Known(v[5].AsInt32()));
     private static Slot[] ReadSlots(Godot.Collections.Array list) => list.Select(v => ReadSlot(v.AsGodotArray())).ToArray();
 
     // ---------------------------------------------------------------- Maç: oda sahibinden konuklara
@@ -582,7 +585,7 @@ public partial class Net : Node
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void Damage(int attacker, int victim, float amount, bool headshot, bool fatal, float health, int kind, int cause) =>
-        _match()?.ShowDamage(attacker, victim, amount, headshot, fatal, health, Arsenal.Of((WeaponKind)kind).Kind, (DamageCause)cause);
+        _match()?.ShowDamage(attacker, victim, amount, headshot, fatal, health, Arsenal.Known(kind), (DamageCause)cause);
 
     /// <summary>Öldürmeye yardım edenler; öldürmeyi bildiren hasar mesajının hemen ardından gider.</summary>
     public void SendAssists(int attacker, int victim, int[] helpers) => ToReady(0, MethodName.ShareAssists, attacker, victim, helpers);
@@ -616,18 +619,18 @@ public partial class Net : Node
 
     /// <summary>Bir silah yere düştü (owner -1: konuk girmeden önce düşmüştü).</summary>
     public void SendDrop(Drop d, int owner, int only = 0) =>
-        ToReady(only, MethodName.WeaponDropped, d.Id, owner, (int)d.Gun.Kind, d.Gun.Magazine, d.Gun.Reserve, d.Spot, d.Normal, d.Yaw, d.Left);
+        ToReady(only, MethodName.WeaponDropped, d.Id, owner, (int)d.Gun.Kind, (int)d.Gun.Look, d.Gun.Magazine, d.Gun.Reserve, d.Spot, d.Normal, d.Yaw, d.Left);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void WeaponDropped(int id, int owner, int kind, int magazine, int reserve, Vector3 spot, Vector3 normal, float yaw, float left) =>
-        _match()?.ShowDrop(new Drop { Id = id, Gun = new Carried((WeaponKind)kind, magazine, reserve), Spot = spot, Normal = normal, Yaw = yaw, Left = left }, owner);
+    private void WeaponDropped(int id, int owner, int kind, int look, int magazine, int reserve, Vector3 spot, Vector3 normal, float yaw, float left) =>
+        _match()?.ShowDrop(new Drop { Id = id, Gun = Carried.Valid(kind, look, magazine, reserve), Spot = spot, Normal = normal, Yaw = yaw, Left = left }, owner);
 
     /// <summary>Yerdeki silahı bir asker aldı.</summary>
-    public void SendTaken(int drop, int soldier, Carried gun) => ToReady(0, MethodName.WeaponTaken, drop, soldier, (int)gun.Kind, gun.Magazine, gun.Reserve);
+    public void SendTaken(int drop, int soldier, Carried gun) => ToReady(0, MethodName.WeaponTaken, drop, soldier, (int)gun.Kind, (int)gun.Look, gun.Magazine, gun.Reserve);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void WeaponTaken(int drop, int soldier, int kind, int magazine, int reserve) =>
-        _match()?.ShowTaken(drop, soldier, new Carried((WeaponKind)kind, magazine, reserve));
+    private void WeaponTaken(int drop, int soldier, int kind, int look, int magazine, int reserve) =>
+        _match()?.ShowTaken(drop, soldier, Carried.Valid(kind, look, magazine, reserve));
 
     private void ToReady(int only, StringName method, params Variant[] args)
     {
@@ -683,19 +686,19 @@ public partial class Net : Node
     private void Fired(Vector3 from, Vector3 to, Vector3 normal, bool hitWorld, int victim, bool headshot, int kind)
     {
         if (IsHost && from.IsFinite() && to.IsFinite() && normal.IsFinite())
-            _match()?.RemoteShot(Multiplayer.GetRemoteSenderId(), from, to, normal, hitWorld, victim, headshot, Arsenal.Of((WeaponKind)kind).Kind);
+            _match()?.RemoteShot(Multiplayer.GetRemoteSenderId(), from, to, normal, hitWorld, victim, headshot, Arsenal.Known(kind));
     }
 
-    /// <summary>Konuğun seçtiği ana silah; oda sahibi tanımadığı değeri geri çevirir.</summary>
-    public void SendChoice(WeaponKind kind)
+    /// <summary>Konuğun seçtiği silahlar; oda sahibi tanımadığı değeri geri çevirir.</summary>
+    public void SendChoice(Loadout gear)
     {
-        if (IsClient) RpcId(1, MethodName.SetGun, (int)kind);
+        if (IsClient) RpcId(1, MethodName.SetGun, gear.Pack());
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void SetGun(int kind)
+    private void SetGun(byte[] gear)
     {
-        if (IsHost) _match()?.RemoteChoice(Multiplayer.GetRemoteSenderId(), kind);
+        if (IsHost) _match()?.RemoteChoice(Multiplayer.GetRemoteSenderId(), gear);
     }
 
     // ---------------------------------------------------------------- Gecikme ölçümü

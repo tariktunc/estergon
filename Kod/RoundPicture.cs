@@ -14,6 +14,8 @@ public partial class RoundPicture : Control
     /// <summary>Alttaki koyuluk, 0-1.</summary>
     public float Shade { get; init; }
     public float Radius { get; init; } = Ui.Soft;
+    /// <summary>Yüksek resim kırpılırken kalan yer: 0 üstü, 0,5 ortası.</summary>
+    public float Rise { get; init; } = 0.5f;
 
     public RoundPicture() => MouseFilter = MouseFilterEnum.Ignore;
 
@@ -37,7 +39,7 @@ public partial class RoundPicture : Control
             return;
         }
         Vector2[] shape = Shape(all, Radius);
-        Vector2 art = Texture.GetSize(), shown = Size / Mathf.Max(Size.X / art.X, Size.Y / art.Y), from = (art - shown) * 0.5f;
+        Vector2 art = Texture.GetSize(), shown = Size / Mathf.Max(Size.X / art.X, Size.Y / art.Y), from = (art - shown) * new Vector2(0.5f, Rise);
         DrawColoredPolygon(shape, Colors.White, System.Array.ConvertAll(shape, p => (from + p / Size * shown) / art), Texture);
         if (Shade <= 0f) return;
         // Renk yükseklikle düz değiştiği için geçiş, parçaların bölünüşünden etkilenmez.

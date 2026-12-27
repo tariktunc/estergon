@@ -33,7 +33,8 @@ public partial class Hud : Control
     private Shown<bool> _hurry;
     private Shown<(int, string)> _linkShown;
     private Shown<int> _hurtShown;
-    private Shown<WeaponKind> _chosen, _held;
+    private Shown<WeaponKind> _held;
+    private Loadout _chosen;
     private Shown<bool> _born;
     private string _goal = "", _nextGun = "";
     private float _hurtAlpha, _beat, _nextLeft;
@@ -120,7 +121,7 @@ public partial class Hud : Control
             GameMode.Deathmatch => Words.Of("Herkes rakibin! Hedef {0} öldürme", _match.Settings.ScoreLimit),
             _ => Words.Of("{0} skora ilk ulaşan takım kazanır", _match.Settings.ScoreLimit),
         };
-        _chosen.Changed(GameSettings.Weapon);
+        _chosen = GameSettings.Gear;
         _match.Damaged += OnDamaged;
         _match.Assisted += OnAssisted;
         _match.ZoneChanged += OnZone;
@@ -136,9 +137,9 @@ public partial class Hud : Control
     }
 
     /// <summary>Seçilen silah doğuş bölgesinde hemen, sahada ya da ölüyken bir sonraki doğuşta gelir.</summary>
-    private void Pick(WeaponKind kind)
+    private void Pick(WeaponKind kind, byte look)
     {
-        _match.ChooseWeapon(kind);
+        _match.ChooseWeapon(kind, look);
         if (_match.LocalSoldier is { Alive: true }) _picker.Toggle(false);
     }
 
@@ -287,7 +288,9 @@ public partial class Hud : Control
             }
             _picker.Display(!table && !_match.Over, swap);
             _tipLeft = Picking ? 0f : _tipLeft - dt;
-            if (_chosen.Changed(GameSettings.Weapon) && me.Alive && !swap) (_nextGun, _nextLeft) = (Words.Of("SONRAKİ DOĞUŞTA: {0}", Arsenal.Of(GameSettings.Weapon).Name), 2.6f);
+            for (var slot = HeldSlot.Main; slot <= HeldSlot.Knife; slot++)
+                if (GameSettings.Gear.In(slot) is var next && next != _chosen.In(slot) && me.Alive && !swap) (_nextGun, _nextLeft) = (Words.Of("SONRAKİ DOĞUŞTA: {0}", Looks.Title(next.Kind, next.Look)), 2.6f);
+            _chosen = GameSettings.Gear;
             _nextLeft = _held.Changed(me.Weapon.Kind) || !me.Alive ? 0f : _nextLeft - dt;
             Pain(me, dt);
         }
@@ -505,10 +508,10 @@ public partial class Minimap : Control
 
     public override void _ExitTree() => _match.ShotFired -= OnShot;
 
-    /// <summary>Rakip yalnızca ateş edince kısa süre haritada görünür.</summary>
+    /// <summary>Rakip yalnızca ateş edince kısa süre haritada görünür; bıçak ve susturuculu silah onu ele vermez.</summary>
     private void OnShot(ShotInfo shot)
     {
-        if (shot.Kind != WeaponKind.Knife && shot.Shooter.Id < _seen.Length) _seen[shot.Shooter.Id] = SeenFor;
+        if (Arsenal.Of(shot.Kind) is { Melee: false, Carry: >= 1f } && shot.Shooter.Id < _seen.Length) _seen[shot.Shooter.Id] = SeenFor;
     }
 
     /// <summary>

@@ -1,7 +1,8 @@
 ﻿ESTERGON - KULLANILAN PARÇALAR VE LİSANSLARI
 
 Oyunun kodu bu oyun için yazıldı; isabet sesleri kodla üretildi.
-El, flaş, yanıcı ve sis bombasının modelleri ve etkileri de kodla çizildi.
+Flaş ve sis bombasının modelleri ile bütün bombaların etkileri de kodla
+çizildi.
 Aşağıdaki parçalar başkalarına aittir. Oyunun hiçbir ticari oyunla ya da
 burada adı geçen kişi ve şirketlerle bağı yoktur; onlar tarafından
 onaylanmış da değildir.
@@ -68,6 +69,27 @@ Asker modeli
   Not: Model yapay zekâ desteğiyle üretilmiştir.
   Değişiklik: ağ sadeleştirildi, ayrıntı normal haritasına aktarıldı, parmak
   kemikleri eklendi, kumaş ve teçhizat takımlara göre yeniden boyandı.
+
+Seçilebilen asker modelleri
+  TOLGA: "S.W.A.T. Operator- 4k Followers Special Remaster", Mateusz Woliński
+  (Sketchfab: jeandiz)
+  https://sketchfab.com/3d-models/swat-operator-4k-followers-special-remaster-f6923917c8014578b1c1cb2b4c249268
+  TOLGA'nın içindeki parçalar (modelin sayfasında yazdığı gibi, CC BY):
+    Eldiven: "Gloves", bobeer, https://skfb.ly/6TICP
+    Gece görüşü: "NVGs", VassKacsoHunor, https://skfb.ly/6XssB
+    Kask: "Helmet", Simon Coenen, https://skfb.ly/JEny
+    Üniforma: "Soldier Uniform", Bzovius, https://skfb.ly/6VM8q
+    Bot: "Boots", Albin, https://blendswap.com/blend/18191
+    Kar maskesi: "Balaclava", Shedmon, https://skfb.ly/6R8CW
+  YAMAN: "Military tactical suit (LowPolyGameReady)", DanlyVostok (Sketchfab)
+  https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed
+  TUNGA, BARLAS ve TOYGAR: "3 soldier low poly (outdated)", buh (Sketchfab)
+  https://sketchfab.com/3d-models/3-soldier-low-poly-outdated-9b5bd75966764a87ae09c8b77e21f4c2
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: modeller oyunun iskeletine ve boyuna uyduruldu, ağlar
+  sadeleştirildi, kaplamalar tek dokuda toplandı, yazı ve amblemler silindi,
+  kumaş ve teçhizat takımlara göre yeniden boyandı. TOLGA'nın modelindeki
+  silah alınmadı.
 
 Askerlerin yürüme, koşma, nişan, ateş, şarjör, vurulma ve ölüm hareketleri
   "Human Soldier Animations FREE", Kevin Iglesias
@@ -143,6 +165,25 @@ Tabanca (ATMACA) ve bıçak
   değildir. Kollar ile duruş, yürüme, koşma ve şarjör hareketleri
   yukarıdaki "UZI | First Person Animations" kaynağından alındı ve
   uyarlandı (CC BY 4.0). Savuruş hareketleri bu oyun için yazıldı.
+
+Kelebek, pala ve çakı bıçakları
+  Kelebek: "Butterfly Knife NOX Balisong", Frobin_G (Sketchfab)
+  https://sketchfab.com/3d-models/butterfly-knife-nox-balisong-e2b7ed11b1b443c69bb6b3d7ce9aeed8
+  Pala: "Game Ready Tatical Knife", Arthur (Sketchfab)
+  https://sketchfab.com/3d-models/game-ready-tatical-knife-d652ad516d5c4401b38e68dece9ca665
+  Çakı: "Folding Knife", Belonosoff (Sketchfab)
+  https://sketchfab.com/3d-models/folding-knife-bae7b53e9c8340bdacde1ff0ab74dbe9
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: ağlar sadeleştirildi, yazılar silindi, mat renklerle yeniden
+  boyandı, eldivenli kollara oturtuldu.
+
+El bombası ve yanıcı bomba
+  El bombası: "M67 Fragmentation Grenade", FJH (Sketchfab)
+  https://sketchfab.com/3d-models/m67-fragmentation-grenade-26eda181849f4d188f69105302fd7b65
+  Yanıcı bomba: "Grenade lowpoly_Incendiary Grenade", jacques_3D (Sketchfab)
+  https://sketchfab.com/3d-models/grenade-lowpoly-incendiary-grenade-1b91e30107044a589e1d36a4c5a4ff37
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: ağlar sadeleştirildi, yazılar silindi, yeniden boyandı.
 
 Ağır tüfek, pompalı ve makineli tüfek sesleri
   Freesound, https://freesound.org

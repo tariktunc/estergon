@@ -34,13 +34,14 @@ public static class Sounds
     public static AudioStream KnifeWall { get; private set; } = null!;
     public static AudioStream KnifeDraw { get; private set; } = null!;
 
-    /// <summary>Silahların sesleri, WeaponKind sırasıyla (karabina, makineli, nişancı, tabanca, bıçak, tüfek, pompalı, makineli tüfek).</summary>
+    /// <summary>Kaydı olan ilk sekiz silahın sesleri, WeaponKind sırasıyla (karabina, makineli, nişancı, tabanca, bıçak, tüfek, pompalı, makineli tüfek).</summary>
     private static AudioStream[] _shots = null!, _draws = null!, _magazinesOut = null!, _magazinesIn = null!;
     public static AudioStream ShotOf(WeaponKind kind) => Of(_shots, kind);
     public static AudioStream DrawOf(WeaponKind kind) => Of(_draws, kind);
     public static AudioStream MagazineOutOf(WeaponKind kind) => Of(_magazinesOut, kind);
     public static AudioStream MagazineInOf(WeaponKind kind) => Of(_magazinesIn, kind);
-    private static AudioStream Of(AudioStream[] list, WeaponKind kind) => list[(int)kind < list.Length ? (int)kind : 0]; // Kendi kaydı olmayan silah karabinanınkini kullanır.
+    /// <summary>Kendi kaydı olmayan silah, WeaponSpec.Voice'takinin sesini kullanır.</summary>
+    private static AudioStream Of(AudioStream[] list, WeaponKind kind) => list[(int)(Arsenal.Of(kind) is var gun ? gun.Voice ?? gun.Kind : kind)];
 
     // Bombalar
     public static AudioStream GrenadePin { get; private set; } = null!;

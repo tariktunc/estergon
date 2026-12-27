@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Godot;
@@ -27,7 +28,12 @@ public static class GameSettings
     public static FrameLimit FrameLimit = FrameLimit.Screen;
     public static Sharpness Sharpness = Sharpness.Full;
     public static GameMode Mode = GameMode.Conquest;
-    public static WeaponKind Weapon = WeaponKind.Carbine;
+    /// <summary>Seçilen ana silah, tabanca ve bıçağın biçimi; ilk ikisinin desenleri.</summary>
+    public static WeaponKind Weapon = Arsenal.Start(WeaponKind.Mehmetcik, WeaponKind.Carbine), Pistol = Arsenal.Start(WeaponKind.Sahbaz, WeaponKind.Pistol);
+    public static KnifeLook Knife = KnifeLook.Klasik;
+    public static byte WeaponSkin, PistolSkin;
+    /// <summary>Oyuncunun karakteri. Modeli olmayan bir karakter yazılıysa seçim silinmez, oyunda ÇERİ görünür.</summary>
+    public static CharacterKind Look = CharacterKind.Ceri;
     public static int TeamSize = 4;
     /// <summary>Seçili harita (Maps.All sırası); dosyaya adıyla yazılır.</summary>
     public static int Map = Maps.Default;
@@ -81,7 +87,9 @@ public static class GameSettings
             if (Quality == Quality.High && !file.HasSectionKey("oyuncu", "surum")) Quality = Quality.Medium;
             FrameLimit = (FrameLimit)Mathf.Clamp((int)file.GetValue("oyuncu", "kare_siniri", (int)FrameLimit), 0, 4);
             Sharpness = (Sharpness)Mathf.Clamp((int)file.GetValue("oyuncu", "netlik", (int)Sharpness), 0, 2);
-            Weapon = Arsenal.Mains[Arsenal.MainIndex((WeaponKind)(int)file.GetValue("oyuncu", "silah", (int)Weapon))].Kind;
+            LoadGear(file);
+            int look = (int)file.GetValue("oyuncu", "karakter", (int)Look);
+            Look = look >= 0 && look < Characters.All.Length ? (CharacterKind)look : CharacterKind.Ceri;
             Mode = (GameMode)Mathf.Clamp((int)file.GetValue("mac", "tur", (int)Mode), 0, 2);
             Map = Maps.Find((string)file.GetValue("mac", "harita", ""));
             TeamSize = (int)file.GetValue("mac", "takim", TeamSize);
@@ -93,6 +101,27 @@ public static class GameSettings
         PlayerName = CleanName(PlayerName);
         ApplyVolume();
         TownLight.Quality = Quality;
+    }
+
+    /// <summary>Seçilen silahların tümü.</summary>
+    public static Loadout Gear
+    {
+        get => new(Weapon, WeaponSkin, Pistol, PistolSkin, (byte)Knife);
+        set => (Weapon, WeaponSkin, Pistol, PistolSkin, Knife) = (value.Main, value.MainLook, value.Pistol, value.PistolLook, (KnifeLook)value.Blade);
+    }
+
+    /// <summary>Dosyadaki silahlar. Eski dosyada yalnız ana silah vardır; seçilemeyen silahın yerine oyunla gelen kalır.</summary>
+    private static void LoadGear(ConfigFile file)
+    {
+        WeaponKind Chosen(string key, WeaponKind start, IReadOnlyList<WeaponSpec> among)
+        {
+            int kind = (int)file.GetValue("oyuncu", key, (int)start);
+            return among.Any(w => (int)w.Kind == kind) ? (WeaponKind)kind : start;
+        }
+        (Weapon, Pistol) = (Chosen("silah", Weapon, Arsenal.Mains), Chosen("tabanca", Pistol, Arsenal.Pistols));
+        WeaponSkin = Looks.Valid(Weapon, (int)file.GetValue("oyuncu", "silah_desen", 0));
+        PistolSkin = Looks.Valid(Pistol, (int)file.GetValue("oyuncu", "tabanca_desen", 0));
+        Knife = (KnifeLook)Looks.Valid(WeaponKind.Knife, (int)file.GetValue("oyuncu", "bicak", 0));
     }
 
     /// <summary>Menüde son seçilenlerle maç ayarı.</summary>
@@ -125,6 +154,11 @@ public static class GameSettings
         file.SetValue("oyuncu", "netlik", (int)Sharpness);
         file.SetValue("oyuncu", "ad", PlayerName);
         file.SetValue("oyuncu", "silah", (int)Weapon);
+        file.SetValue("oyuncu", "silah_desen", (int)WeaponSkin);
+        file.SetValue("oyuncu", "tabanca", (int)Pistol);
+        file.SetValue("oyuncu", "tabanca_desen", (int)PistolSkin);
+        file.SetValue("oyuncu", "bicak", (int)Knife);
+        file.SetValue("oyuncu", "karakter", (int)Look);
         file.SetValue("mac", "tur", (int)Mode);
         file.SetValue("mac", "harita", Maps.Of(Map).Id);
         file.SetValue("mac", "bot", FillWithBots);

@@ -15,7 +15,7 @@ public static class Knife
 
     public static readonly WeaponSpec Spec = new()
     {
-        Kind = WeaponKind.Knife, Name = "BIÇAK", Melee = true,
+        Kind = WeaponKind.Knife, Class = GunClass.Knife, Name = "BIÇAK", Melee = true,
         MagazineSize = 0, StartReserve = 0, FireInterval = 0.5f, ReloadTime = 1f, DrawTime = 0.3f,
         NearDamage = 55f, FarDamage = 55f, FalloffStart = Reach, FalloffEnd = Reach + 1f, HeadMultiplier = 2f, // Çarpan arkadan vuruşundur: 110 hasar
         AimTime = 0.15f, AimZoom = 1f, Mobility = 1.1f, Sound = (1f, 0f),

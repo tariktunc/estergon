@@ -262,10 +262,10 @@ public partial class Tests
         }
         foreach (WeaponSpec spec in Guns)
         {
-            Carried read = Carried.Read(new System.IO.BinaryReader(new System.IO.MemoryStream([(byte)spec.Kind, 255, 255, 255, 0])));
+            Carried read = Carried.Read(new System.IO.BinaryReader(new System.IO.MemoryStream([(byte)spec.Kind, 255, 255, 255, 255, 0])));
             Check(read == new Carried(spec.Kind, spec.MagazineSize, spec.StartReserve), $"bozuk sayılar silahın sınırına çekilir ({Pack(read)})");
         }
-        Check(Enumerable.Range(0, 256).All(k => Arsenal.Of(Carried.Read(new System.IO.BinaryReader(new System.IO.MemoryStream([(byte)k, 1, 1, 0, 0]))).Kind).Main), "bozuk tür hep bir ana silah olur");
+        Check(Enumerable.Range(0, 256).All(k => Arsenal.Of(Carried.Read(new System.IO.BinaryReader(new System.IO.MemoryStream([(byte)k, 0, 1, 1, 0, 0]))).Kind).Main), "bozuk tür hep bir ana silah olur");
 
         async Task<Drop> Fresh(Vector3 spot, WeaponKind kind)
         {

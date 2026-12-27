@@ -16,6 +16,7 @@ namespace Estergon;
 ///   -- --test=asist                            asist: hasar payı, sıralama ve ekrandaki yazılar
 ///   -- --test=bicak                            yuvalar (1-2-3-4, Q), bıçak, tabanca ve ölünce silah seçme (KnifeTests.cs)
 ///   -- --test=dagilim                          botların haritaya dağılımı: üste kalma, yığılma, yollar, takım değişimi (BotSpreadTests.cs)
+///   -- --test=karakter                         karakter seçimi, botlara dağıtımı ve ekranı (CharacterChoiceTests.cs)
 ///   -- --test=takim                            maç sürerken takım değiştirme ve bot rozetleri (TeamTests.cs)
 ///   -- --test=muzik                            maç sonu müziği: üç türde kazanma, kaybetme, beraberlik ve susması
 ///   -- --test=ses                              kayıtlar, adım, zıplama ve silah sesleri, sesin yönü, uzaklığı ve duvar arkası
@@ -72,6 +73,7 @@ public partial class Tests : Node
         Quiet = _args["test"] != "girdi";
         if (_args.TryGetValue("kalite", out string? quality)) TownLight.Quality = (Quality)int.Parse(quality); // 0 düşük, 1 orta, 2 yüksek
         GameSettings.ReadOnly = true;
+        (GameSettings.Weapon, GameSettings.Pistol) = (WeaponKind.Carbine, WeaponKind.Pistol); // Denemeler BOZKURT ve ATMACA'nın sayılarıyla ölçer.
         GameSettings.Language = _args.GetValueOrDefault("dil") == "gokturk" ? Language.Gokturk : Language.Turkish;
     }
 
@@ -90,12 +92,14 @@ public partial class Tests : Node
                 case "kapmaca": await Zones(); break;
                 case "ikibolge": await ZonePair(); break;
                 case "bicak": await Slots(); break;
+                case "bicaklar": await KnifeLooks(); break;
                 case "bayrak": await Flags(); break;
                 case "yerdeki": await Dropped(); break;
                 case "muzik": await Music(); break;
                 case "ses": await Hear(); break;
                 case "atissesi": await GunLevels(); break;
                 case "takim": await Sides(); break;
+                case "karakter": await Casts(); break;
                 case "deathmatch": await Alone(); break;
                 case "asist": await AssistRules(); break;
                 case "dmresim": await InBoth(AloneLook); break;
@@ -103,6 +107,7 @@ public partial class Tests : Node
                 case "tanitim": await Trailer(); break;
                 case "asker": await SoldierLook(); break;
                 case "ayak": await Slide(); break;
+                case "karakterler": await Wardrobe(); break;
                 case "olcek": await Proportions(); break;
                 case "durus": await Stances(); break;
                 case "film": await Film(); break;
@@ -127,6 +132,9 @@ public partial class Tests : Node
                 case "silah": await Hands(); break;
                 case "silahlar": await Arms(); break;
                 case "elde": await Hold(); break;
+                case "cephane": await Arsenals(); break;
+                case "gizli": await Hidden(); break;
+                case "secme": await InBoth(PickerLook); break;
                 case "sacma": await Pellets(); break;
                 case "ekranlar": await InBoth(Screens); break;
                 case "dil": await Tongues(); break;
@@ -273,7 +281,7 @@ public partial class Tests : Node
         while (!fresh.Tick(1f / 60f, new SoldierCommand { Fire = true }, true)) { }
         Near(fresh.SpreadDegrees(0f, 1f), 0f, 0.001f, "atıştan hemen sonra da dürbünlü mermi sapmaz");
         Check(fresh.SpreadDegrees(0f, 0f) > 1f, "keskin nişancı dürbünsüz sapar");
-        foreach (WeaponSpec spec in Arsenal.All.Where(s => s.Kind != WeaponKind.Sniper))
+        foreach (WeaponSpec spec in Arsenal.All.Where(s => s.Class != GunClass.Sniper))
         {
             fresh.Equip(spec.Kind);
             Check(fresh.SpreadDegrees(0f, 0f) == 0f && fresh.SpreadDegrees(1f, 0f) > 3f, $"{spec.Name}: mermi sekmez, yalnız zıplama saptırır");
@@ -465,7 +473,7 @@ public partial class Tests : Node
         GD.Print($"  mermi {match.Shots}, isabet %{100f * match.Hits / Math.Max(1, match.Shots):0.0}, kafadan %{100f * match.Headshots / Math.Max(1, match.Hits):0.0}");
         GD.Print($"  ölüm {deaths}, doğduktan sonraki 4 saniyede %{100f * early / Math.Max(1, deaths):0}; asker başına ömür {played * size * 2 / Math.Max(1, deaths):0} sn");
         GD.Print($"  ortalama yol {distance.Average():0} m, en az {distance.Min():0} m, takılma {match.StuckCount}");
-        GD.Print("  silahlar (dakikada öldürme): " + string.Join(", ", Arsenal.All.Select((w, i) => $"{w.Name} {kills[i] / Math.Max(0.01f, used[i] / 60f):0.00} ({kills[i]})")));
+        GD.Print("  silahlar (dakikada öldürme): " + string.Join(", ", Arsenal.All.Select((w, i) => (w.Name, Kills: kills[i], Time: used[i])).Where(w => w.Time > 0f).Select(w => $"{w.Name} {w.Kills / Math.Max(0.01f, w.Time / 60f):0.00} ({w.Kills}, {w.Time:0} sn)")));
         if (zones)
         {
             GD.Print($"  bölge alma: {string.Join(", ", match.Zones.Select(z => $"{z.Letter} {taken[z.Index]}"))}; sahipli geçen süre: {string.Join(", ", match.Zones.Select(z => $"{z.Letter} %{100f * held[z.Index] / played:0}"))}");

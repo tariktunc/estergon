@@ -68,5 +68,6 @@ public static class WeaponShapes
         new(34.3f, 12.1f), new(20.4f, 12.8f), new(13.3f, 12.5f), new(5.3f, 11.9f), new(3.8f, 12.5f), new(1.8f, 12.2f), new(0.5f, 11.0f),
     ];
 
-    public static Vector2[] Of(WeaponKind kind) => kind switch { WeaponKind.Smg => Smg, WeaponKind.Sniper => Sniper, WeaponKind.Pistol => Pistol, WeaponKind.Knife => Knife, WeaponKind.Rifle => HeavyShapes.Rifle, WeaponKind.Shotgun => HeavyShapes.Shotgun, WeaponKind.Lmg => HeavyShapes.Lmg, _ => Carbine };
+    /// <summary>look: bıçakta biçimi.</summary>
+    public static Vector2[] Of(WeaponKind kind, byte look = 0) => StandIns.Of(kind) switch { WeaponKind.Smg => Smg, WeaponKind.Sniper => Sniper, WeaponKind.Pistol => Pistol, WeaponKind.Knife when look != 0 => KnifeShapes.Of((KnifeLook)look), WeaponKind.Knife => Knife, WeaponKind.Rifle => HeavyShapes.Rifle, WeaponKind.Shotgun => HeavyShapes.Shotgun, WeaponKind.Lmg => HeavyShapes.Lmg, _ => Carbine };
 }

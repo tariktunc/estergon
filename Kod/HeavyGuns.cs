@@ -3,7 +3,7 @@ using Godot;
 namespace Estergon;
 
 /// <summary>
-/// Üç ağır ana silah: tüfek, pompalı ve makineli tüfek. Sayıları ve botların onları kullanışı buradadır.
+/// Üç ağır ana silahın sayıları: tüfek, pompalı ve makineli tüfek. Botların onları kullanışı BotGuns.cs'tedir.
 /// Mermi nişan alınan yere gider; yalnız pompalının saçmaları, hep aynı desende açılır.
 /// </summary>
 public static class HeavyGuns
@@ -11,7 +11,7 @@ public static class HeavyGuns
     /// <summary>Yavaş ve sert: gövdede üç, kafada tek mermi. Uzakta gücünü yitirmez.</summary>
     public static readonly WeaponSpec Rifle = new()
     {
-        Kind = WeaponKind.Rifle, Name = Names.Rifle, Hint = "Tüfek, uzakta sert vurur",
+        Kind = WeaponKind.Rifle, Class = GunClass.Rifle, Name = Names.Rifle, Hint = "Tüfek, uzakta sert vurur",
         MagazineSize = 20, StartReserve = 100, FireInterval = 60f / 330f, ReloadTime = 2.6f,
         NearDamage = 38f, FarDamage = 34f, FalloffStart = 40f, FalloffEnd = 90f, HeadMultiplier = 3f,
         AimTime = 0.22f, AimZoom = 0.56f, Mobility = 0.96f, Sound = (1f, 1f),
@@ -20,7 +20,7 @@ public static class HeavyGuns
     /// <summary>Hasar tek saçmanındır. Yakında bir atış yeter, 12 metreden sonra zayıftır.</summary>
     public static readonly WeaponSpec Shotgun = new()
     {
-        Kind = WeaponKind.Shotgun, Name = Names.Shotgun, Hint = "Pompalı, burun buruna",
+        Kind = WeaponKind.Shotgun, Class = GunClass.Shotgun, Name = Names.Shotgun, Hint = "Pompalı, burun buruna",
         MagazineSize = 6, StartReserve = 30, FireInterval = 0.9f, ReloadTime = 3.55f, Pellets = Blast.Count, ShellTime = 0.5f,
         NearDamage = 15f, FarDamage = 4f, FalloffStart = 5f, FalloffEnd = 16f, HeadMultiplier = 1.4f,
         AimTime = 0.17f, AimZoom = 0.8f, Mobility = 1.02f, Sound = (1f, 1f),
@@ -29,25 +29,11 @@ public static class HeavyGuns
     /// <summary>Bol mermili ve ağır: taşıyan yavaş koşar, doldurması uzun sürer.</summary>
     public static readonly WeaponSpec Lmg = new()
     {
-        Kind = WeaponKind.Lmg, Name = Names.Lmg, Hint = "Ağır makineli, bol mermi",
+        Kind = WeaponKind.Lmg, Class = GunClass.Lmg, Name = Names.Lmg, Hint = "Ağır makineli, bol mermi",
         MagazineSize = 100, StartReserve = 200, FireInterval = 60f / 750f, ReloadTime = 4.2f,
         NearDamage = 24f, FarDamage = 16f, FalloffStart = 30f, FalloffEnd = 70f, HeadMultiplier = 1.8f,
         AimTime = 0.36f, AimZoom = 0.7f, Mobility = 0.9f, Sound = (1f, 0f),
     };
-
-    // ---------------------------------------------------------------- Botlar
-
-    /// <summary>Botun bir basışta atacağı mermi sayısı; ağır silah değilse 0.</summary>
-    public static int Burst(WeaponKind kind, float distance, RandomNumberGenerator random) => kind switch
-    {
-        WeaponKind.Rifle => distance > 30f ? random.RandiRange(1, 3) : random.RandiRange(2, 4),
-        WeaponKind.Shotgun => random.RandiRange(1, 2),
-        WeaponKind.Lmg => distance > 30f ? random.RandiRange(4, 7) : random.RandiRange(7, 14),
-        _ => 0,
-    };
-
-    /// <summary>Bot pompalıyla uzağa atmaz; doldururken iki fişek girince yeniden ateşe döner.</summary>
-    public static bool Holds(Weapon gun, float distance) => gun.Kind == WeaponKind.Shotgun && (distance > 22f || (gun.Reloading && gun.Magazine < 2));
 }
 
 /// <summary>Ağır silahların görünüşü ve elde duruşu. Dosyalarını Kaynak/agir.py üretir.</summary>
@@ -91,5 +77,6 @@ public static class HeavyModels
                 Magazine = GunHold.Hand(new(-0.056f, -0.004f, -0.080f), new(0.10f, 0.35f, -0.93f), new(1f, 0f, 0f), left: true),
             },
         },
+        .. StandIns.Models,
     ];
 }

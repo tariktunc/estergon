@@ -134,21 +134,15 @@ public partial class BotController : Node
         _tactics.Leave(this);
     }
 
-    /// <summary>Her doğuşta silah seçer: huyunun sevdiği ya da en çok karabina ve hafif makineli, az sayıda keskin nişancı ve ağır silah.</summary>
-    public WeaponKind PickWeapon() => Favourite() ?? _rng.Randf() switch
-    {
-        < 0.28f => WeaponKind.Carbine, < 0.50f => WeaponKind.Smg, < 0.61f => WeaponKind.Sniper,
-        < 0.76f => WeaponKind.Rifle, < 0.88f => WeaponKind.Shotgun, _ => WeaponKind.Lmg,
-    };
+    private WeaponKind? _lastGun;
 
-    /// <summary>Huyuna yakışan silah: keskin çoğunlukla nişancı tüfeği, çevik makineli taşır; ötekilerin belli bir tercihi yoktur.</summary>
-    private WeaponKind? Favourite() => Character.Style switch
+    /// <summary>Her doğuşta silah seçer: huyunun sevdiği ya da herhangi biri (BotGuns), ama bir öncekini değil. Tabancası ve bıçağı da rastgeledir.</summary>
+    public Loadout PickGear()
     {
-        BotStyle.Sharp when _rng.Randf() < 0.45f => WeaponKind.Sniper,
-        BotStyle.Agile when _rng.Randf() < 0.55f => WeaponKind.Smg,
-        BotStyle.Sneaky or BotStyle.Sharp when _rng.Randf() < 0.6f => WeaponKind.Carbine,
-        _ => null,
-    };
+        WeaponKind kind = BotGuns.Pick(Character.Style, _lastGun, _rng);
+        _lastGun = kind;
+        return new Loadout(kind, 0, BotGuns.PickPistol(_rng), 0, (byte)Looks.Knives[_rng.RandiRange(0, Looks.Knives.Count - 1)]);
+    }
 
     public void OnSpawn(float yaw)
     {
@@ -346,7 +340,7 @@ public partial class BotController : Node
     {
         if (shot.Kind == WeaponKind.Knife || !_soldier.Alive || _target is not null || !_match.Hostile(_soldier, shot.Shooter)) return;
         float distance = shot.From.DistanceTo(_soldier.GlobalPosition);
-        if (distance > Sense(Senses.Shots) || _rng.Randf() > 0.25f) return;
+        if (distance > Sense(Senses.Shots) * Arsenal.Of(shot.Kind).Carry || _rng.Randf() > 0.25f) return;
         if (_heard <= 0f) _tactics.Report(_soldier, shot.From, 3f + distance * 0.2f);
         Curious(shot.From, distance);
     }
@@ -377,7 +371,7 @@ public partial class BotController : Node
         float size = Mathf.Lerp(_skill.BaseError, _skill.FirstError, settle) + Mathf.RadToDeg(_skill.NearMiss / Mathf.Max(distance, 4f));
         size *= (1f + target.HorizontalSpeed * 0.06f) * Soldier.Scale; // Hedef büyüdükçe hata da büyür: isabet oranı aynı kalır.
         if (distance <= 9f) size += 1.2f; // Yakında nişan almadan atar; silah sapmadığı için payı elden gelir.
-        if (_soldier.Weapon.Kind == WeaponKind.Sniper) size *= 0.6f; // Dürbünle nişan daha oturaklıdır.
+        if (_soldier.Weapon.Spec.Class == GunClass.Sniper) size *= 0.6f; // Dürbünle nişan daha oturaklıdır.
         _errorTimer -= dt;
         if (_errorTimer <= 0f)
         {
@@ -402,9 +396,9 @@ public partial class BotController : Node
         bool unseen = Character.Stealth > 0.5f && distance > 8f && Mathf.Abs(Mathf.AngleDifference(target.Cmd.Yaw, YawTo(_soldier.GlobalPosition - target.GlobalPosition))) > 1.2f;
         if (visible && _visibleFor > _skill.Reaction + (unseen ? 0.6f * Character.Stealth : 0f) && onTarget && _burstPause <= 0f && !target.Protected)
         {
-            if (_burstLeft <= 0) _burstLeft = gun.Kind == WeaponKind.Sniper ? 1 : HeavyGuns.Burst(gun.Kind, distance, _rng) is > 0 and int heavy ? heavy : distance > 30f ? _rng.RandiRange(2, 4) : _rng.RandiRange(4, 8);
+            if (_burstLeft <= 0) _burstLeft = BotGuns.Burst(gun, distance, _rng);
             // Keskin nişancı, dürbüne tam oturmadan ateş etmez.
-            cmd.Fire = (gun.Kind != WeaponKind.Sniper || distance < 6f || _soldier.AimAmount > 0.95f) && !HeavyGuns.Holds(_soldier.Weapon, distance);
+            cmd.Fire = (gun.Class != GunClass.Sniper || distance < 6f || _soldier.AimAmount > 0.95f) && !BotGuns.Holds(_soldier.Weapon, distance);
         }
 
         // Yana kay, yakındaysa geri çekil, uzaktaysa yaklaş.
@@ -418,7 +412,7 @@ public partial class BotController : Node
             _press = !Hurt && _rng.Randf() < (Behind ? 0.9f : Mathf.Lerp(0.45f, 0.95f, Character.Courage));
             _slide = _strafe != 0f && _slideRest <= 0f && distance is > 4f and < 26f && _rng.Randf() < (moves - 0.4f) * 0.7f;
         }
-        (float near, float far) = gun.Kind switch { WeaponKind.Smg => (3f, 13f), WeaponKind.Sniper => (16f, 60f), WeaponKind.Knife => (0f, 0.9f * Soldier.Scale), WeaponKind.Rifle => (12f, 45f), WeaponKind.Shotgun => (0f, 7f), WeaponKind.Lmg => (7f, 38f), _ => (5f, 34f) };
+        (float near, float far) = BotGuns.Room(gun);
         float forward = Hurt ? 0.7f : distance > far ? -0.7f : distance < near ? 0.6f : 0f;
         cmd.Move = SafeMove(new Vector2(_strafe, forward));
         if (_slide) (cmd.Slide, _slide, _slideRest) = (cmd.Move != Vector2.Zero, false, _rng.RandfRange(4f, 9f));
@@ -443,7 +437,7 @@ public partial class BotController : Node
     private bool Press(float distance, float dt, ref SoldierCommand cmd)
     {
         WeaponSpec gun = _soldier.Weapon.Spec;
-        if (distance < Mathf.Clamp(gun.FalloffStart * 0.6f, 6f, 26f) || (gun.Kind == WeaponKind.Sniper && _burstPause <= 0f)) return false;
+        if (distance < Mathf.Clamp(gun.FalloffStart * 0.6f, 6f, 26f) || (gun.Class == GunClass.Sniper && _burstPause <= 0f)) return false;
         bool behind = Behind;
         Vector3 goal = Objective is not null || behind ? _goal : _tactics.Chase(this, _lastSeen, _goal);
         if (_tactics.OffLimits(_team, goal) || _tactics.OffLimits(_team, _soldier.GlobalPosition)) return false;

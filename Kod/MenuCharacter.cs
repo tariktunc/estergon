@@ -1,0 +1,205 @@
+using System;
+using System.Linq;
+using Godot;
+
+namespace Estergon;
+
+/// <summary>Karakter seçimi: solda kartlar, sağda seçilen askerin iki takımın giysisiyle dönen canlı görünüşü. Ana menüden, odadan ve maçtaki Esc menüsünden açılır.</summary>
+public partial class Menu
+{
+    private const int CharacterColumns = 3;
+    private const float CharacterCard = 172f, StageWide = 800f;
+
+    /// <summary>back: maçtan ya da odadan açıldıysa oraya dönüş. playing: maç sürüyor, arkada oyun görünür.</summary>
+    private void ShowCharacters(Action? back = null, bool playing = false)
+    {
+        Control root = Open(playing ? null : back is null ? "asker" : "lobi", playing ? 0.5f : 0.35f);
+        if (back is null) TopBar(root, 1);
+        Action leave = _back = back ?? (() => ShowMain());
+
+        PanelContainer panel = Ui.Panel(28, new Color(0.03f, 0.04f, 0.05f, 0.97f));
+        panel.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
+        panel.GrowHorizontal = GrowDirection.Both;
+        panel.GrowVertical = GrowDirection.Both;
+        if (back is null) panel.OffsetTop = panel.OffsetBottom = 37f; // Üst çubuğun altında kalan yerin ortası
+        root.AddChild(panel);
+        HBoxContainer whole = Ui.Row(28);
+        panel.AddChild(whole);
+
+        VBoxContainer side = Ui.Column(8);
+        side.CustomMinimumSize = new Vector2(CharacterCard * CharacterColumns + CardSpace * (CharacterColumns - 1), 0f);
+        whole.AddChild(side);
+        side.AddChild(Ui.Text(Words.Of("KARAKTER"), 46));
+        side.AddChild(Ui.Text(playing ? Words.Of("Yeni görünüşün sonraki doğuşta gelir") : Words.Of("Yalnız görünüştür, gücün değişmez"), 20, Palette.Muted));
+        side.AddChild(Ui.Gap(2f));
+        var grid = new GridContainer { Columns = CharacterColumns };
+        foreach (string way in new[] { "h_separation", "v_separation" }) grid.AddThemeConstantOverride(way, CardSpace);
+        side.AddChild(grid);
+        side.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        Button exit = Ui.Button(Words.Of("GERİ"), 22, leave);
+        exit.CustomMinimumSize = new Vector2(0f, 52f);
+        side.AddChild(exit);
+        whole.AddChild(new ColorRect { Color = new Color(1f, 1f, 1f, 0.08f), CustomMinimumSize = new Vector2(2f, 0f), MouseFilter = MouseFilterEnum.Ignore });
+
+        VBoxContainer show = Ui.Column(4);
+        whole.AddChild(show);
+        Characters.Look worn = Characters.Of(GameSettings.Look);
+        Label name = Ui.Text(worn.Name, 46, null, HorizontalAlignment.Center);
+        show.AddChild(name);
+        var stage = new CharacterStage { First = worn.Kind, CustomMinimumSize = new Vector2(StageWide, 560f), SizeFlagsVertical = SizeFlags.ExpandFill };
+        show.AddChild(stage);
+        HBoxContainer teams = Ui.Row(0);
+        show.AddChild(teams);
+        foreach (Team team in new[] { Team.Blue, Team.Red })
+        {
+            Label label = Ui.Text(Words.Of("{0} TAKIM", Palette.NameOf(team)), 25, Palette.Of(team), HorizontalAlignment.Center, Ui.Bold);
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            teams.AddChild(label);
+        }
+
+        Team mine = Playing()?.LocalSoldier?.Team ?? Team.Blue;
+        var group = new ButtonGroup();
+        foreach (Characters.Look look in Characters.All.Where(c => c.Ready))
+        {
+            Button card = CharacterButton(look, mine, look == worn);
+            card.ButtonGroup = group;
+            card.Pressed += () =>
+            {
+                if (GameSettings.Look == look.Kind) return;
+                GameSettings.Look = look.Kind;
+                GameSettings.Save();
+                if (Playing() is { } match) match.AskLook();
+                else _net.SendLook();
+                name.Text = look.Name;
+                stage.Show(look.Kind);
+            };
+            grid.AddChild(card);
+            if (look == worn) card.GrabFocus();
+        }
+    }
+
+    /// <summary>Karakterin kartı: portre ve ad. Portre dosyası (Varliklar/ekran/karakter) yoksa askerin kendisi çizilir.</summary>
+    private static Button CharacterButton(Characters.Look look, Team team, bool chosen)
+    {
+        var card = new Button { ToggleMode = true, ButtonPressed = chosen, CustomMinimumSize = new Vector2(CharacterCard, CharacterCard + 8f), MouseDefaultCursorShape = CursorShape.PointingHand };
+        CardLook(card);
+        VBoxContainer inside = Ui.Column(-1);
+        inside.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        (inside.OffsetLeft, inside.OffsetTop, inside.OffsetRight, inside.OffsetBottom) = (6f, 6f, -6f, -4f);
+        card.AddChild(inside);
+        string path = $"res://Varliklar/ekran/karakter/{look.File}{(team == Team.Red ? "_kirmizi" : "")}.webp";
+        var picture = new RoundPicture { Texture = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null, Rise = 0f, SizeFlagsVertical = SizeFlags.ExpandFill };
+        inside.AddChild(picture);
+        if (picture.Texture is null)
+        {
+            var live = new CharacterStage { First = look.Kind, Portrait = team };
+            live.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            picture.AddChild(live);
+        }
+        inside.AddChild(Ui.Text(look.Name, 22, null, HorizontalAlignment.Center, Ui.Bold));
+
+        // Klavyeyle gezerken bulunulan kart; seçilenin kendi çerçevesi vurgu rengindedir.
+        var frame = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        frame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        frame.Draw += () => { if (card.HasFocus() && !card.ButtonPressed) Ui.Edge(frame, new Rect2(Vector2.Zero, frame.Size), Palette.Text, 14, 2); };
+        card.AddChild(frame);
+        foreach (StringName signal in new[] { Control.SignalName.FocusEntered, Control.SignalName.FocusExited, BaseButton.SignalName.Pressed }) card.Connect(signal, Callable.From(frame.QueueRedraw));
+        return card;
+    }
+}
+
+/// <summary>Askerlerin menüdeki canlı görünüşü: oyunun dünyasından ayrı, kendi ışığı olan küçük bir sahne.</summary>
+public partial class CharacterStage : TextureRect
+{
+    private const float Pace = 0.45f; // Dönüş hızı (radyan/sn)
+    private const float Back = 0.18f; // Asker dönme ekseninin bu kadar gerisinde durur: silahı sahneden taşmaz (m).
+    private const int Settle = 12; // Portrenin çizildiği kare sayısı
+
+    private readonly SubViewport _view = new() { OwnWorld3D = true, TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+    private readonly Camera3D _camera = new();
+    private readonly Node3D[] _spots = [new(), new()];
+    private float _turn = -0.35f;
+    private int _still;
+
+    /// <summary>Verilirse yalnız bu takımın askeri, omuzdan yukarısı ve kıpırdamadan görünür.</summary>
+    public Team? Portrait { get; init; }
+    /// <summary>Açılışta görünen karakter.</summary>
+    public CharacterKind First { get; init; }
+    /// <summary>Sahnedeki askerler.</summary>
+    public Soldier[] Shown { get; private set; } = [];
+
+    public CharacterStage()
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        ExpandMode = ExpandModeEnum.IgnoreSize;
+        StretchMode = StretchModeEnum.Scale;
+    }
+
+    public override void _Ready()
+    {
+        AddChild(_view);
+        Texture = _view.GetTexture();
+        var air = new Godot.Environment
+        {
+            BackgroundMode = Godot.Environment.BGMode.ClearColor, AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("c9d4e2"), AmbientLightEnergy = 0.75f,
+            TonemapMode = Godot.Environment.ToneMapper.Agx, TonemapExposure = 1.1f,
+        };
+        _view.AddChild(new WorldEnvironment { Environment = air });
+        // Önden sıcak ana ışık, arkadan iki yanı ayıran soğuk ışık.
+        foreach ((Vector3 turn, string color, float energy, bool shadow) in new[] { (new Vector3(-38f, 32f, 0f), "ffe9cf", 2.6f, true), (new Vector3(-20f, 205f, 0f), "cfe0ff", 1.8f, false), (new Vector3(-12f, 140f, 0f), "cfe0ff", 1.1f, false) })
+            _view.AddChild(new DirectionalLight3D { RotationDegrees = turn, LightColor = new Color(color), LightEnergy = energy, ShadowEnabled = shadow, DirectionalShadowMaxDistance = 12f });
+        _view.AddChild(_camera);
+        float high = Soldier.StandHeight;
+        _camera.Fov = Portrait is null ? 24f : 17f;
+        if (Portrait is null) _camera.LookAtFromPosition(new Vector3(0f, high * 0.62f, high * 3.02f), new Vector3(0f, high * 0.485f, 0f), Vector3.Up);
+        else _camera.LookAtFromPosition(new Vector3(-0.07f, high * 0.90f, high * 1.05f), new Vector3(-0.07f, high * 0.865f, 0f), Vector3.Up);
+        foreach (Node3D spot in _spots) _view.AddChild(spot);
+        for (int i = 0; i < 2 && Portrait is null; i++)
+        {
+            Stand(_spots[i], 0.55f, 0.05f, 0f, new Color("161c23"), false);
+            Stand(_spots[i], 0.57f, 0.018f, -0.03f, Palette.Of((Team)i), true);
+        }
+        Show(First);
+    }
+
+    /// <summary>Askerin bastığı yuvarlak; kenarı takımın renginde parlar.</summary>
+    private static void Stand(Node3D spot, float radius, float tall, float top, Color color, bool glow) => spot.AddChild(new MeshInstance3D
+    {
+        Mesh = new CylinderMesh { TopRadius = radius, BottomRadius = radius, Height = tall, RadialSegments = 96 }, Position = new Vector3(0f, top - tall * 0.5f, 0f),
+        MaterialOverride = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.8f, ShadingMode = glow ? BaseMaterial3D.ShadingModeEnum.Unshaded : BaseMaterial3D.ShadingModeEnum.PerPixel },
+    });
+
+    public void Show(CharacterKind look)
+    {
+        foreach (Soldier old in Shown) old.QueueFree();
+        Shown = Portrait is { } team ? [Soldier.Mannequin(_spots[0], team, look)] : [Soldier.Mannequin(_spots[0], Team.Blue, look), Soldier.Mannequin(_spots[1], Team.Red, look)];
+        Turn();
+    }
+
+    /// <summary>Askerin yüzü -Z yönüne bakar, kamera +Z'dedir.</summary>
+    private void Turn()
+    {
+        var facing = new Basis(Vector3.Up, Mathf.Pi + (Portrait is null ? _turn : -0.1f));
+        foreach (Soldier soldier in Shown) soldier.Transform = new Transform3D(facing, Portrait is null ? facing * new Vector3(0f, 0f, Back) : Vector3.Zero);
+    }
+
+    public override void _Process(double delta)
+    {
+        // Resim, ekranın kendi noktalarıyla çizilir: büyük ekranda bulanmaz.
+        Vector2 size = Size * GetViewport().GetStretchTransform().Scale;
+        var dots = new Vector2I(Mathf.Max(2, Mathf.CeilToInt(size.X)), Mathf.Max(2, Mathf.CeilToInt(size.Y)));
+        if (_view.Size != dots) (_view.Size, _still) = (dots, 0);
+        if (Portrait is not null)
+        {
+            // Portre kıpırdamaz: duruşu oturunca bir daha çizilmez.
+            _view.RenderTargetUpdateMode = _still < Settle ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
+            if (++_still == Settle) Shown[0].Model.ProcessMode = ProcessModeEnum.Disabled;
+            return;
+        }
+        // Her asker kendi yarısının ortasında, takımının adının üstünde durur.
+        float half = Mathf.Tan(Mathf.DegToRad(_camera.Fov * 0.5f)) * _camera.Position.Z * dots.X / dots.Y;
+        for (int i = 0; i < 2; i++) _spots[i].Position = new Vector3((i - 0.5f) * half, 0f, 0f);
+        _turn += Pace * (float)delta;
+        Turn();
+    }
+}

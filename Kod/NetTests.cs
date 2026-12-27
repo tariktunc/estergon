@@ -146,7 +146,7 @@ public partial class Tests
         Check(guest is { Remote: true, Alive: true, Team: Team.Red }, "konuğun askeri sahada");
         await Until(() => guest.Weapon.Kind == WeaponKind.Smg, 3f);
         Check(guest.Weapon.Kind == WeaponKind.Smg && me.Weapon.Kind == WeaponKind.Carbine, "konuğun seçtiği silah oda sahibinde görünüyor");
-        Check(match.ChoiceOf(guest) == WeaponKind.Smg && match.RejectedChoices == 0, "konuğun seçimi oda sahibine bildirildi");
+        Check(match.ChoiceOf(guest) is { Main: WeaponKind.Smg } gear && guest.Sidearm.Kind == gear.Pistol && guest.Blade.Look == gear.Blade && match.RejectedChoices == 0, $"konuğun ana silahı, tabancası ve bıçağı oda sahibine bildirildi ({guest.Sidearm.Spec.Name}, {(KnifeLook)guest.Blade.Look})");
 
         // 1) Karşılıklı koşu: herkes diğerini akıcı görmeli
         const float east = -Mathf.Pi / 2f;
@@ -343,8 +343,11 @@ public partial class Tests
         int predicted = 0;
         DamageInfo? lastHit = null;
         match.Damaged += d => { if (d.Attacker == me) { if (d.Echo) lastHit = d; else predicted++; } };
+        (WeaponKind side, byte blade) = (Arsenal.Pistols[^1].Kind, (byte)Looks.Knives[^1]);
+        match.ChooseWeapon(WeaponKind.Knife, blade);
+        match.ChooseWeapon(side);
         match.ChooseWeapon(WeaponKind.Smg);
-        Check(me.Weapon.Kind == WeaponKind.Smg, "doğuş bölgesinde silahımı değiştirdim");
+        Check(me.Weapon.Kind == WeaponKind.Smg && me.Sidearm.Kind == side && me.Blade.Look == blade, $"doğuş bölgesinde silahlarımı değiştirdim ({me.Sidearm.Spec.Name}, {(KnifeLook)blade})");
         Tell("hazir");
 
         const float west = Mathf.Pi / 2f;
@@ -456,6 +459,7 @@ public partial class Tests
         int people = int.Parse(_args.GetValueOrDefault("kisi", "4"));
         GameSettings.PlayerName = _args.GetValueOrDefault("ad", "Oyuncu");
         GameSettings.Weapon = Arsenal.Mains[int.Parse(_args.GetValueOrDefault("sira", "0")) % Arsenal.Mains.Count].Kind;
+        GameSettings.Pistol = Arsenal.Pistols[int.Parse(_args.GetValueOrDefault("sira", "0")) % Arsenal.Pistols.Count].Kind;
         Match match;
         if (Hosting)
         {

@@ -60,14 +60,15 @@ public partial class GrenadeHand : Node3D
     private static readonly Vector3 Low = new(0.04f, -0.30f, 0.12f);
 
     private readonly Soldier _soldier;
-    private readonly MeshInstance3D[] _bombs = new MeshInstance3D[GrenadeRules.Kinds];
+    private readonly MeshInstance3D[] _bombs = new MeshInstance3D[GrenadeRules.Kinds], _pins = new MeshInstance3D[GrenadeRules.Kinds];
+    private readonly Vector3?[] _rings = new Vector3?[GrenadeRules.Kinds]; // Halkanın sola ve göze en yakın noktası; sol el oradan tutar.
+    private static readonly GrenadeGrip?[] _grips = new GrenadeGrip?[GrenadeRules.Kinds]; // Bir kez hesaplanır, her maçta aynıdır.
+    private readonly Transform3D[] _homes = new Transform3D[GrenadeRules.Kinds];
     private readonly List<MeshInstance3D> _arms = [];
     private GunRig _rig = null!;
     private Skeleton3D _skeleton = null!;
     private int[] _left = [];
-    private Vector3 _palm, _pull, _place, _start; // Avuç, pimi tutan parmaklar; elin duruştan ayrılığı ve adımın başındaki hâli.
-    private Transform3D _home;
-    private readonly (int From, int To, Basis Turn)[] _index = new (int, int, Basis)[3]; // Tetik parmağı da bombayı sarsın: orta parmağın boğumları.
+    private Vector3 _pull, _place, _start; // Pimi tutan parmaklar; elin duruştan ayrılığı ve adımın başındaki hâli.
     private GrenadeBelt.Step _step;
     private bool _held;
 
@@ -88,21 +89,31 @@ public partial class GrenadeHand : Node3D
         _left = GunRig.Side(_skeleton, "L");
         _rig.Mix("Idle", 0f);
         _rig.Apply();
-        // Bomba, kabzayı saran parmakların ortasında durur.
         Vector3 Middle(params string[] bones) => bones.Aggregate(Vector3.Zero, (sum, bone) => sum + _skeleton.GetBonePosePosition(_skeleton.FindBone(bone))) / bones.Length;
-        _palm = Middle("DEF-f_middle_02_R", "DEF-f_ring_02_R", "DEF-palm_02_R", "DEF-thumb_02_R");
-        _pull = Middle("DEF-f_index_03_L", "DEF-thumb_03_L");
-        for (int i = 0; i < _index.Length; i++)
+        Vector3 palm = Middle("DEF-f_middle_02_R", "DEF-f_ring_02_R", "DEF-palm_02_R", "DEF-thumb_02_R");
+        _pull = Middle("DEF-f_index_03_L", "DEF-thumb_03_L", "DEF-thumb_03_L"); // Başparmağa yakın
+        var fingers = new Dictionary<int, Transform3D>(); // Tetik parmağı da bombayı sarsın: orta parmak gibi kapanır.
+        Transform3D PoseOf(int bone) => fingers.TryGetValue(bone, out Transform3D pose) ? pose : new Transform3D(new Basis(_skeleton.GetBonePoseRotation(bone)), _skeleton.GetBonePosePosition(bone));
+        Basis Bind(int bone) => _arms[0].Skin.GetBindPose(Enumerable.Range(0, _arms[0].Skin.GetBindCount()).First(b => _arms[0].Skin.GetBindName(b) == _skeleton.GetBoneName(bone))).Basis;
+        Vector3 beside = PoseOf(_skeleton.FindBone("DEF-f_index_01_R")).Origin - PoseOf(_skeleton.FindBone("DEF-f_middle_01_R")).Origin;
+        for (int i = 1; i <= 3; i++)
         {
-            (int middle, int index) = (_skeleton.FindBone($"DEF-f_middle_0{i + 1}_R"), _skeleton.FindBone($"DEF-f_index_0{i + 1}_R"));
-            Basis Bind(int bone) => _arms[0].Skin.GetBindPose(Enumerable.Range(0, _arms[0].Skin.GetBindCount()).First(b => _arms[0].Skin.GetBindName(b) == _skeleton.GetBoneName(bone))).Basis;
-            _index[i] = (middle, index, (Bind(middle) * Bind(index).Inverse()).Orthonormalized());
+            (int middle, int index) = (_skeleton.FindBone($"DEF-f_middle_0{i}_R"), _skeleton.FindBone($"DEF-f_index_0{i}_R"));
+            fingers[index] = new Transform3D(PoseOf(middle).Basis * (Bind(middle) * Bind(index).Inverse()).Orthonormalized(), PoseOf(middle).Origin + beside);
         }
-        _home = HipPose.OfBomb(_palm, GunModel.Of(WeaponKind.Smg).HipFov, _rig.Body.Transform);
+        GrenadeGrip.Glove? glove = null;
         for (int i = 0; i < _bombs.Length; i++)
         {
-            _bombs[i] = new MeshInstance3D { Mesh = GrenadeModels.InHand((GrenadeKind)i), Visible = false, ExtraCullMargin = 4f };
-            _rig.Body.AddChild(_bombs[i]);
+            ArrayMesh bomb = GrenadeModels.InHand((GrenadeKind)i);
+            GrenadeGrip grip = _grips[i] ??= new GrenadeGrip(_skeleton, glove ??= new GrenadeGrip.Glove(_skeleton, _arms), PoseOf, bomb, palm);
+            _homes[i] = HipPose.OfBomb(grip.Place.Origin, GunModel.Of(WeaponKind.Smg).HipFov, _rig.Body.Transform);
+            _rig.Body.AddChild(_bombs[i] = new MeshInstance3D { Mesh = bomb, Transform = grip.Place, Visible = false, ExtraCullMargin = 4f });
+        }
+        for (int i = 0; i < _pins.Length; i++)
+        {
+            _pins[i] = new MeshInstance3D { Mesh = GrenadeModels.PinOf((GrenadeKind)i), Visible = false, ExtraCullMargin = 4f };
+            _rig.Body.AddChild(_pins[i]);
+            _rings[i] = _pins[i].Mesh?.GetFaces().MaxBy(p => p.Z - p.X);
         }
         Visible = false;
     }
@@ -128,12 +139,9 @@ public partial class GrenadeHand : Node3D
 
         _rig.Mix("Idle", time % _rig.Length("Idle"));
         _rig.Apply();
-        Vector3 beside = _skeleton.GetBonePosePosition(_index[0].To) - _skeleton.GetBonePosePosition(_index[0].From);
-        foreach ((int from, int to, Basis turn) in _index)
-        {
-            _skeleton.SetBonePosePosition(to, _skeleton.GetBonePosePosition(from) + beside);
-            _skeleton.SetBonePoseRotation(to, _skeleton.GetBonePoseRotation(from) * turn.GetRotationQuaternion());
-        }
+        int kind = (int)belt.Selected;
+        Transform3D grip = _grips[kind]!.Place, home = _homes[kind];
+        _grips[kind]!.Apply(_skeleton);
         float Part(float length) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp(belt.Time / length, 0f, 1f));
         // Duruşun üstüne eklenen hareket (göz uzayı): bomba aşağıdan kalkar, pim çekilirken biraz yükselir, geride bekler, atarken öne savrulur.
         Vector3 pin = new(-0.03f, 0.03f, 0f), back = new(0.05f, 0.05f, 0.12f), front = new(-0.08f, 0.04f, -0.14f);
@@ -147,18 +155,21 @@ public partial class GrenadeHand : Node3D
             _ => (Vector3.Zero, 0f),
         };
         Transform3D body = _rig.Body.Transform;
-        Vector3 palm = _home * body * _palm;
-        Transform = new Transform3D(new Basis(Vector3.Right, tilt), palm + _place) * new Transform3D(Basis.Identity, -palm) * _home;
+        Vector3 palm = home * body * grip.Origin;
+        Transform = new Transform3D(new Basis(Vector3.Right, tilt), palm + _place) * new Transform3D(Basis.Identity, -palm) * home;
 
-        // Sol el yalnız pimi çekerken görünür; yeri göze göredir, sağ elle birlikte dönmez.
+        for (int i = 0; i < _bombs.Length; i++) _bombs[i].Visible = _pins[i].Visible = i == kind && belt.Now != GrenadeBelt.Step.Swing;
+        _pins[kind].Transform = grip;
+
+        // Sol el yalnız pimi çekerken görünür: pim de elle birlikte bombadan ayrılır.
+        bool pulling = belt.Now is GrenadeBelt.Step.Pin or GrenadeBelt.Step.Ready;
         float pull = belt.Now == GrenadeBelt.Step.Pin ? Mathf.Clamp(belt.Time / GrenadeBelt.PinTime, 0f, 1f) : belt.Now == GrenadeBelt.Step.Ready ? 1f + Mathf.Min(belt.Time / 0.2f, 1f) : 2f;
-        Vector3 ring = palm + _place + new Vector3(-0.015f, 0.05f, 0f);
-        ring = pull < 1f ? ring + new Vector3(-0.05f, 0.02f, 0.02f) * Mathf.SmoothStep(0.55f, 1f, pull) : ring.Lerp(new Vector3(-0.30f, -0.50f, 0.10f), Mathf.Min(1f, pull - 1f));
+        Vector3 rest = _rings[kind] is { } edge ? Transform * body * grip * edge : palm + _place + new Vector3(-0.015f, 0.05f, 0f);
+        Vector3 ring = rest + new Vector3(-0.05f, 0.02f, 0.02f) * Mathf.SmoothStep(0.55f, 1f, Mathf.Min(pull, 1f));
+        if (pull > 1f) ring = ring.Lerp(new Vector3(-0.30f, -0.50f, 0.10f), pull - 1f);
         Move(_left, (Transform * body).AffineInverse() * new Transform3D(Basis.Identity, ring - body * _pull) * body);
         _rig.Reach(GetParent<Node3D>());
-
-        for (int i = 0; i < _bombs.Length; i++) _bombs[i].Visible = i == (int)belt.Selected && belt.Now != GrenadeBelt.Step.Swing;
-        _bombs[(int)belt.Selected].Transform = new Transform3D(new Basis(Vector3.Right, -0.25f), _palm);
+        if (pulling) _pins[kind].Position += (Transform * body).Basis.Inverse() * (ring - rest);
         return true;
     }
 

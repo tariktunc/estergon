@@ -211,7 +211,7 @@ public partial class Menu : Control
         tabs.SetAnchorsAndOffsetsPreset(LayoutPreset.LeftWide);
         tabs.OffsetLeft = 58f;
         bar.AddChild(tabs);
-        (string Name, Action Go)[] items = [(Words.Of("ANA MENÜ"), () => ShowMain()), (Words.Of("AYARLAR"), () => ShowSettings()), (Words.Of("ÇIKIŞ"), () => QuitRequested?.Invoke())];
+        (string Name, Action Go)[] items = [(Words.Of("ANA MENÜ"), () => ShowMain()), (Words.Of("KARAKTER"), () => ShowCharacters()), (Words.Of("AYARLAR"), () => ShowSettings()), (Words.Of("ÇIKIŞ"), () => QuitRequested?.Invoke())];
         for (int i = 0; i < items.Length; i++)
         {
             Button tab = Ui.Button(items[i].Name, 25, items[i].Go, ButtonLook.Quiet);
@@ -506,6 +506,9 @@ public partial class Menu : Control
                 list.CustomMinimumSize = new Vector2(solo ? 458f : 214f, 130f);
                 var members = _net.Members.Where(m => solo || m.Team == team).ToList();
                 list.AddChild(solo ? Ui.Text(Words.Of("OYUNCULAR"), 25, Palette.Accent, font: Ui.Bold) : Ui.Text(Words.Of("{0} TAKIM", Palette.NameOf(team)), 25, Palette.Of(team), font: Ui.Bold));
+                var rows = new GridContainer { Columns = solo && members.Count > 8 ? 2 : 1 }; // Kalabalık oda ekrandan taşmasın.
+                rows.AddThemeConstantOverride("h_separation", 30);
+                list.AddChild(rows);
                 foreach (Net.Member m in members)
                 {
                     PanelContainer row = Ui.Strip(m.Peer == _net.MyPeer ? Palette.Accent : solo ? Palette.Muted : Palette.Of(m.Team), 0.5f);
@@ -515,7 +518,8 @@ public partial class Menu : Control
                     inside.AddChild(name);
                     if (m.Peer == 1) inside.AddChild(Ui.Text(Words.Of("KURUCU"), 16, Palette.Accent));
                     row.AddChild(inside);
-                    list.AddChild(row);
+                    row.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+                    rows.AddChild(row);
                 }
                 int empty = Mathf.Max(0, (solo ? _net.Settings.Places : _net.Settings.TeamSize) - members.Count);
                 if (empty > 0) list.AddChild(Ui.Text(_net.Settings.FillWithBots ? Words.Of("+ {0} bot", empty) : Words.Of("{0} boş yer", empty), 19, Palette.Muted));
@@ -538,7 +542,11 @@ public partial class Menu : Control
             options.AddChild(Ui.Choice([Words.Of("BOTLAR DOLDURSUN"), Words.Of("BOŞ KALSIN")], s.FillWithBots ? 0 : 1, i => Set(() => s.FillWithBots = i == 0), mine));
             AddLevels(options, 18, s.Difficulty, d => Set(() => s.Difficulty = d), mine);
         }
-        peopleColumn.AddChild(switchTeam = Ui.Button(Words.Of("TAKIM DEĞİŞTİR"), 22, _net.SwitchTeam));
+        HBoxContainer mineRow = Ui.Row(8);
+        peopleColumn.AddChild(mineRow);
+        mineRow.AddChild(switchTeam = Ui.Button(Words.Of("TAKIM DEĞİŞTİR"), 22, _net.SwitchTeam));
+        mineRow.AddChild(Ui.Button(Words.Of("KARAKTER"), 22, () => ShowCharacters(ShowRoom)));
+        foreach (Button button in mineRow.GetChildren().Cast<Button>()) button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _refresh = Refresh;
         Refresh();
         start?.GrabFocus();
@@ -563,6 +571,7 @@ public partial class Menu : Control
         Button resume = Ui.Button(Words.Of("DEVAM ET"), 26, () => ResumeRequested?.Invoke(), ButtonLook.Primary);
         column.AddChild(resume);
         if (Playing() is { CanChangeSides: true, Over: false } match) column.AddChild(TeamSwitch.MenuButton(match, () => ResumeRequested?.Invoke()));
+        column.AddChild(Ui.Button(Words.Of("KARAKTER"), 23, () => ShowCharacters(() => ShowPause(online), true)));
         column.AddChild(Ui.Button(Words.Of("AYARLAR"), 23, () => ShowSettings(() => ShowPause(online), online)));
         column.AddChild(Ui.Button(online ? Words.Of("ODADAN ÇIK") : Words.Of("ANA MENÜYE DÖN"), 23, () => LeaveRequested?.Invoke()));
         foreach (Button button in column.GetChildren().OfType<Button>()) button.CustomMinimumSize = new Vector2(0f, 56f);

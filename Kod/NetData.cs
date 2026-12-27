@@ -8,7 +8,7 @@ namespace Estergon;
 /// <summary>Bir askerin ağdan giden anlık durumu.</summary>
 public struct SoldierState
 {
-    public const int Size = 14; // Write ile yazılan bayt sayısı
+    public const int Size = 15; // Write ile yazılan bayt sayısı
     public const byte CrouchBit = 1, SprintBit = 2, AimBit = 4, ReloadBit = 8, GroundBit = 16;
     private const float PositionScale = 256f; // 4 mm hassasiyet, ±128 m
 
@@ -17,6 +17,7 @@ public struct SoldierState
     public float Yaw, Pitch;
     public byte Flags;
     public WeaponKind Weapon;
+    public byte Look; // Eldeki silahın deseni, bıçağın biçimi
     public byte Life; // Kaçıncı doğuş: ölmeden önceki geç kalmış paketleri ayıklar.
 
     public void Write(BinaryWriter w)
@@ -30,6 +31,7 @@ public struct SoldierState
         w.Write((short)(Mathf.Clamp(Pitch, -1.6f, 1.6f) / 1.6f * 32767f));
         w.Write((byte)(Flags | (Life & 7) << 5));
         w.Write((byte)Weapon);
+        w.Write(Look);
     }
 
     public static SoldierState Read(BinaryReader r)
@@ -45,6 +47,7 @@ public struct SoldierState
         s.Flags = (byte)(bits & 31);
         s.Life = (byte)(bits >> 5);
         s.Weapon = Arsenal.Of((WeaponKind)r.ReadByte()).Kind; // Tanınmayan değer en yakın silaha çekilir.
+        s.Look = Looks.Valid(s.Weapon, r.ReadByte());
         return s;
     }
 
@@ -231,20 +234,28 @@ public sealed class Snapshot
 
     private static void WriteShot(BinaryWriter w, Shot s)
     {
-        w.Write((byte)((s.Shooter & 15) | (int)s.Kind << 4 | (s.HitWorld ? 128 : 0))); // En çok 16 asker, 8 silah türü
+        w.Write((byte)((s.Shooter & 15) | (s.HitWorld ? 128 : 0))); // En çok 16 asker
+        w.Write((byte)s.Kind);
         WritePoint(w, s.From);
         WritePoint(w, s.To);
-        w.Write((sbyte)(s.Normal.X * 127f));
-        w.Write((sbyte)(s.Normal.Y * 127f));
-        w.Write((sbyte)(s.Normal.Z * 127f));
+        // Yön iki sayıya iner: sekizyüzlünün yüzüne izdüşer, alt yarısı köşelere katlanır.
+        Vector3 n = s.Normal / Mathf.Max(1e-6f, Mathf.Abs(s.Normal.X) + Mathf.Abs(s.Normal.Y) + Mathf.Abs(s.Normal.Z));
+        Vector2 flat = n.Y >= 0f ? new Vector2(n.X, n.Z) : Fold(new Vector2(n.X, n.Z));
+        w.Write((sbyte)Mathf.RoundToInt(flat.X * 127f));
+        w.Write((sbyte)Mathf.RoundToInt(flat.Y * 127f));
     }
+
+    private static Vector2 Fold(Vector2 p) => new((1f - Mathf.Abs(p.Y)) * (p.X < 0f ? -1f : 1f), (1f - Mathf.Abs(p.X)) * (p.Y < 0f ? -1f : 1f));
 
     private static Shot ReadShot(BinaryReader r)
     {
         byte head = r.ReadByte();
+        WeaponKind kind = Arsenal.Known(r.ReadByte());
         Vector3 from = ReadPoint(r), to = ReadPoint(r);
-        var normal = new Vector3(r.ReadSByte(), r.ReadSByte(), r.ReadSByte()) / 127f;
-        return new Shot((byte)(head & 15), from, to, normal.IsZeroApprox() ? Vector3.Up : normal.Normalized(), head >= 128, Arsenal.Of((WeaponKind)(head >> 4 & 7)).Kind);
+        Vector2 flat = new Vector2(r.ReadSByte(), r.ReadSByte()) / 127f;
+        float up = 1f - Mathf.Abs(flat.X) - Mathf.Abs(flat.Y);
+        if (up < 0f) flat = Fold(flat);
+        return new Shot((byte)(head & 15), from, to, new Vector3(flat.X, up, flat.Y).Normalized(), head >= 128, kind);
     }
 
     private static void WritePoint(BinaryWriter w, Vector3 p)

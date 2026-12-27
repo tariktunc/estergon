@@ -120,7 +120,7 @@ public partial class Match : Node3D
     }
 
     /// <summary>Oyuncuları takımlarına yerleştirir, kalan yerleri botlarla ya da boş bırakır.</summary>
-    public static Slot[] BuildSlots(MatchSettings settings, IReadOnlyList<(int Peer, string Name, Team Team)> players)
+    public static Slot[] BuildSlots(MatchSettings settings, IReadOnlyList<(int Peer, string Name, Team Team)> players, Func<int, CharacterKind>? look = null)
     {
         int size = settings.TeamSize, shift = (int)(GD.Randi() % (uint)Names.Bots.Length);
         var slots = new Slot[size * 2];
@@ -135,7 +135,7 @@ public partial class Match : Node3D
             if (free < 0) free = Array.FindIndex(slots, s => s.Kind != SlotKind.Player);
             if (free >= 0) slots[free] = slots[free] with { Kind = SlotKind.Player, Peer = peer, Name = name };
         }
-        return slots;
+        return Casting.Deal(slots, look ?? (_ => Characters.Of(GameSettings.Look).Kind));
     }
 
     public override void _Ready()
@@ -157,6 +157,7 @@ public partial class Match : Node3D
             var soldier = new Soldier();
             // Deathmatch'te takım yalnız görünüştür: her ekranda kendin mavi, bütün rakipler kırmızı.
             soldier.Setup(this, slot.Id, !Settings.Solo ? slot.Team : local ? Team.Blue : Team.Red, slot.Name, local);
+            soldier.Look = slot.Look;
             AddChild(soldier);
             _soldiers.Add(soldier);
             if (local)
@@ -187,6 +188,7 @@ public partial class Match : Node3D
     {
         soldier.DisplayName = slot.Name;
         soldier.IsBot = slot.Kind == SlotKind.Bot;
+        soldier.Look = slot.Look;
         if (!Settings.Solo) soldier.Team = slot.Team;
         soldier.Active = slot.Kind != SlotKind.Empty;
         soldier.Remote = !soldier.IsLocal && (!Authority || slot.Kind == SlotKind.Player);
@@ -353,13 +355,13 @@ public partial class Match : Node3D
     /// <summary>Asker silahını hemen değiştirebilir mi? Kendi doğuş bölgesinde; Deathmatch'te doğduktan hemen sonra.</summary>
     public bool CanSwapWeapon(Soldier soldier) => soldier.Alive && !Over && (Warmup > 0f || (Settings.Solo ? soldier.Age < SwapTime : Map.AtBase(soldier.Team, soldier.GlobalPosition)));
 
-    /// <summary>Oyuncunun seçimi: doğuş bölgesinde hemen, sahada bir sonraki doğuşta geçerli olur. Yalnız ana silah seçilebilir.</summary>
-    public void ChooseWeapon(WeaponKind kind)
+    /// <summary>Oyuncunun seçimi: doğuş bölgesinde hemen, sahada bir sonraki doğuşta geçerli olur. look: silahta desen, bıçakta biçim.</summary>
+    public void ChooseWeapon(WeaponKind kind, byte look = 0)
     {
-        if ((int)kind >= Arsenal.All.Count || !Arsenal.Of(kind).Main) return;
-        GameSettings.Weapon = kind;
-        _net?.SendChoice(kind);
-        if (LocalSoldier is { } me && me.Main.Kind != kind && CanSwapWeapon(me)) GiveMain(me, kind);
+        if (!Arsenal.Shown(kind) || Loadout.Read(GameSettings.Gear.With(kind, look).Pack()) is not { } gear) return;
+        GameSettings.Gear = gear;
+        _net?.SendChoice(gear);
+        if (LocalSoldier is { } me && CanSwapWeapon(me)) me.Give(kind, gear.In(Arsenal.Of(kind).Slot).Look);
     }
 
     // ---------------------------------------------------------------- Doğuş
@@ -387,9 +389,9 @@ public partial class Match : Node3D
     private void Place(Soldier soldier, Vector3 spot, float yaw)
     {
         bool driven = _bots.TryGetValue(soldier, out BotController? bot);
-        if (driven) soldier.Main.Equip(bot!.PickWeapon());
-        else if (soldier.IsLocal) soldier.Main.Equip(GameSettings.Weapon);
-        else if (Authority) soldier.Main.Equip(ChoiceOf(soldier));
+        if (driven) soldier.Arm(bot!.PickGear());
+        else if (soldier.IsLocal) soldier.Arm(GameSettings.Gear);
+        else if (Authority) soldier.Arm(ChoiceOf(soldier));
         soldier.Spawn(spot, yaw);
         if (driven) bot!.OnSpawn(yaw);
         else if (soldier.IsLocal) Player?.OnSpawn(yaw);
@@ -539,7 +541,7 @@ public partial class Match : Node3D
     public void RemoteState(int peer, double time, SoldierState state, Carried gun)
     {
         if (SoldierOf(peer) is not { Alive: true } soldier || state.Life != soldier.Life) return;
-        soldier.Show(state.Weapon);
+        soldier.Show(state.Weapon, state.Look);
         soldier.Buffer.Add(time, state);
         Drops.Report(soldier, time, state.Position, gun);
     }
@@ -571,7 +573,7 @@ public partial class Match : Node3D
 
     private void Change(Slot slot)
     {
-        _slots[slot.Id] = slot;
+        _slots[slot.Id] = slot = Cast(slot);
         Soldier soldier = _soldiers[slot.Id];
         soldier.Kills = soldier.Deaths = soldier.Captures = 0;
         ForgetAssists(soldier);
@@ -624,14 +626,14 @@ public partial class Match : Node3D
             }
             if (fresh) soldier.SetHealth(e.Health);
             if (!soldier.Remote) continue;
-            if (fresh) soldier.Show(e.State.Weapon);
+            if (fresh) soldier.Show(e.State.Weapon, e.State.Look);
             soldier.Buffer.Add(snapshot.Time, e.State);
         }
         foreach (Snapshot.Shot s in snapshot.Shots)
         {
             if (s.Shooter >= _soldiers.Count || _soldiers[s.Shooter].IsLocal) continue;
             Soldier shooter = _soldiers[s.Shooter];
-            if (Arsenal.Of(s.Kind).Pellets > 1) ShowBlast(shooter, s.From, Blast.Trace(shooter, s.From, (s.To - s.From).Normalized()));
+            if (Arsenal.Of(s.Kind) is { Pellets: > 1 } gun) ShowBlast(shooter, gun.Kind, s.From, Blast.Trace(shooter, gun, s.From, (s.To - s.From).Normalized()));
             else ShotFired?.Invoke(new ShotInfo(shooter, s.From, s.To, s.Normal, null, s.HitWorld, s.Kind));
         }
     }
@@ -667,7 +669,7 @@ public partial class Match : Node3D
 
     public void ShowSlot(Slot slot)
     {
-        if (slot.Id >= _slots.Length || _slots[slot.Id] == slot || ShowSide(slot)) return;
+        if (slot.Id >= _slots.Length || _slots[slot.Id] == slot || ShowSide(slot) || ShowLook(slot)) return;
         _slots[slot.Id] = slot;
         Soldier soldier = _soldiers[slot.Id];
         soldier.Kills = soldier.Deaths = soldier.Captures = 0;

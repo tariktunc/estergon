@@ -40,7 +40,7 @@ public readonly record struct DamageInfo(Soldier Attacker, Soldier Victim, float
 public enum SlotKind : byte { Bot, Player, Empty }
 
 /// <summary>Maçtaki bir asker yeri: kim oynuyor? Peer, ağdaki oyuncunun numarasıdır (oda sahibi 1).</summary>
-public readonly record struct Slot(int Id, Team Team, SlotKind Kind, int Peer, string Name);
+public readonly record struct Slot(int Id, Team Team, SlotKind Kind, int Peer, string Name, CharacterKind Look = CharacterKind.Ceri);
 
 public sealed class MatchSettings
 {

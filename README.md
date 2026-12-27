@@ -50,7 +50,7 @@ Boş yerleri botlar doldurur: kolay, orta ya da çetin.
 | 1 / 2 / 3 | Ana silah / tabanca / bıçak |
 | 4 / G | Bomba, yeniden basınca sıradaki / seçili bombayı at |
 | Q / tekerlek | Önceki silah / sıradaki silah |
-| B / E | Ana silahı seç / yerden silah al |
+| B / E | Silah ve bıçak seç / yerden silah al |
 | M / Tab | Büyük harita / skor tablosu |
 | L | Takım değiştir |
 | Esc | Menü ve ayarlar |
@@ -66,7 +66,9 @@ Boş yerleri botlar doldurur: kolay, orta ya da çetin.
 | ARSLAN | Pompalı | 6 | Burun buruna tek atış |
 | ŞAHİ | Makineli tüfek | 100 | Ağır, bol atışlı |
 
-Herkesin yanında ATMACA tabanca, bıçak ve birer el, flaş, yanıcı ve sis bombası olur.
+Herkesin yanında ATMACA tabanca, bıçak ve birer el, flaş, yanıcı ve sis bombası olur. Bıçağın dört görünüşü vardır: KLASİK, KELEBEK, PALA ve ÇAKI.
+
+Altı karakterden biri üst menüdeki **YİĞİT** (karakter) ekranında seçilir: ÇERİ, TOLGA, YAMAN, TUNGA, BARLAS ve TOYGAR. Karakter yalnız görünüştür; boy, hız, can ve vuruş herkeste aynıdır. Botlar karakterini rastgele alır.
 
 ## Arkadaşınla oynama
 

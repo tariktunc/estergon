@@ -13,6 +13,11 @@ public sealed class GunModel
     public required WeaponKind Kind { get; init; }
     /// <summary>Varliklar/silah içindeki dosyanın adı.</summary>
     public required string Name { get; init; }
+    /// <summary>
+    /// Askerlerin elindeki ve yerdeki kopya için ayrı hafif dosyası (ad_uzak) vardır; tek yüzeyli ağır dosyası yalnız ele alınabileceği
+    /// zaman, arka planda yüklenir.
+    /// </summary>
+    public bool Light { get; init; }
 
     public required Vector3 Muzzle { get; init; }
     public required Vector3 Port { get; init; }
@@ -105,22 +110,51 @@ public sealed class GunModel
     public static GunModel Of(WeaponKind kind) => All[(int)Arsenal.Of(kind).Kind];
 
     private const string Folder = "res://Varliklar/silah/";
-    private const string Sleeve = "kol_kumas", Glove = "kol_eldiven", Lens = "cam", Glass = "mercek";
+    private const string Sleeve = "kol_kumas", Glove = "kol_eldiven", Lens = "cam", Glass = "mercek", Far = "_uzak";
 
+    /// <summary>Tek yüzeyli bir modelin dosyaları: ağı ve üç dokusu.</summary>
+    private static string[] FilesOf(string name) => [$"{Folder}{name}.glb", $"{Folder}{name}_renk.jpg", $"{Folder}{name}_normal.jpg", $"{Folder}{name}_arm.jpg"];
+
+    /// <summary>Açılışta yüklenecek dosyalar; ayrı hafif dosyası olanın yalnız o sürümü.</summary>
     public static IEnumerable<string> Files =>
         All.Select(gun => $"{Folder}{gun.Name}.glb").Distinct()
             .Concat(new[] { "karabina_ust", "karabina_alt", "makineli", "makineli_sarjor", "keskin", "keskin_durbun", "tabanca", "bicak", "tufek", "pompali", "agir" }.SelectMany(name => new[] { "renk", "normal", "arm" }, (name, end) => $"{Folder}{name}_{end}.jpg"))
-            .Concat(new[] { "mavi_renk", "kirmizi_renk", "normal", "arm" }.SelectMany(end => new[] { Sleeve, Glove }, (end, name) => $"{Folder}{name}_{end}.jpg"));
+            .Concat(new[] { "mavi_renk", "kirmizi_renk", "normal", "arm" }.SelectMany(end => new[] { Sleeve, Glove }, (end, name) => $"{Folder}{name}_{end}.jpg"))
+            .Concat(KnifeModels.All.SelectMany(knife => FilesOf(knife.Name + Far)));
 
     // ---------------------------------------------------------------- Birinci şahıs
+
+    private bool _asked;
+
+    /// <summary>Ağır dosyaları arka planda ister; hepsi yüklendiyse true döner, hiç beklemez.</summary>
+    public bool Fetch()
+    {
+        if (!Light) return true;
+        if (!_asked) foreach (string file in FilesOf(Name)) ResourceLoader.LoadThreadedRequest(file);
+        _asked = true;
+        return FilesOf(Name).All(file => ResourceLoader.LoadThreadedGetStatus(file) == ResourceLoader.ThreadLoadStatus.Loaded);
+    }
+
+    /// <summary>Kaldırılan silahın dokularını bellekten bırakır.</summary>
+    public void Release()
+    {
+        if (!Light || !Held.Remove(Name, out Material? made)) return;
+        var look = (StandardMaterial3D)made;
+        Texture2D[] images = [look.AlbedoTexture, look.NormalTexture, look.RoughnessTexture];
+        look.Dispose();
+        foreach (Texture2D image in images) image.Dispose(); // C# sarmalayıcısı toplanana kadar bellekte kalmasın.
+    }
 
     /// <summary>Kollarıyla birlikte silah.</summary>
     public Node3D Create(Team team)
     {
-        Node3D scene = Open();
+        Resource[] ready = _asked ? [.. FilesOf(Name).Select(file => ResourceLoader.LoadThreadedGet(file))] : []; // Malzemeler kurulana kadar bellekte kalır.
+        _asked = false;
+        Node3D scene = Open(Name);
         scene.Name = Kind.ToString();
         foreach (MeshInstance3D part in Parts(scene)) part.ExtraCullMargin = 4f; // Çizim açısı kameradan farklı olduğu için kenarda yanlışlıkla elenmesin.
         Dress(scene, team);
+        System.GC.KeepAlive(ready);
         return scene;
     }
 
@@ -136,7 +170,7 @@ public sealed class GunModel
             part.SetSurfaceOverrideMaterial(i, Near(part.Mesh.SurfaceGetMaterial(i).ResourceName, team));
     }
 
-    private Node3D Open() => GD.Load<PackedScene>($"{Folder}{Name}.glb").Instantiate<Node3D>();
+    private static Node3D Open(string name) => GD.Load<PackedScene>($"{Folder}{name}.glb").Instantiate<Node3D>();
 
     private static IEnumerable<MeshInstance3D> Parts(Node scene) => scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>();
 
@@ -150,15 +184,18 @@ public sealed class GunModel
 
     public void BuildProp()
     {
-        Node3D scene = Open();
-        var rig = new GunRig(scene);
-        rig.Mix("Idle", 0f);
-        rig.Apply();
+        Node3D scene = Open(Light ? Name + Far : Name);
+        if (!Light)
+        {
+            var rig = new GunRig(scene);
+            rig.Mix("Idle", 0f);
+            rig.Apply();
+        }
         Dictionary<string, SurfaceTool> fixedParts = [], loose = [];
         foreach (MeshInstance3D part in Parts(scene))
         {
             if (part.Skin is not null || part.Name == "yedek") continue;
-            Transform3D place = new Transform3D(Basis.Identity, Seat) * (part == rig.Body ? Transform3D.Identity : part.Transform);
+            Transform3D place = new Transform3D(Basis.Identity, Seat) * (part.Name == "govde" ? Transform3D.Identity : part.Transform);
             Dictionary<string, SurfaceTool> group = part.Name == "sarjor" || part.Name.ToString().StartsWith("mermiler") ? loose : fixedParts;
             for (int i = 0; i < part.Mesh.GetSurfaceCount(); i++)
             {
@@ -233,7 +270,8 @@ public sealed class GunModel
             : Near(Build(surface, look));
     }
 
-    private static StandardMaterial3D Build(string surface, string look = "")
+    /// <summary>Yüzeyin adıyla başlayan dokulardan malzeme.</summary>
+    public static StandardMaterial3D Build(string surface, string look = "")
     {
         if (surface == Glass) return new StandardMaterial3D { AlbedoColor = new Color(0.17f, 0.22f, 0.32f), Metallic = 1f, Roughness = 0.12f };
         Texture2D Load(string end) => GD.Load<Texture2D>($"{Folder}{surface}{end}.jpg");

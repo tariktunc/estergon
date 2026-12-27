@@ -11,14 +11,13 @@ namespace Estergon;
 public partial class SoldierModel : Node3D
 {
     private static readonly Transform3D Flip = new(new Basis(Vector3.Up, Mathf.Pi), Vector3.Zero);
-    // Dinlenme pozunda (iskelet uzayı, +Z ileri) dipçiğin oturduğu omuz çukuru, yeleğin sol önündeki şarjör cebi ve sağ göz.
-    private static readonly Vector3 ShoulderPocket = new(-0.150f, 1.385f, 0.105f), Pouch = new(0.105f, 1.20f, 0.23f), RightEye = new(-0.034f, 1.650f, 0.118f);
 
     private Soldier _soldier = null!;
     private Rig _rig = null!;
     private Node3D _gun = null!;
     private MeshInstance3D _body = null!, _magazine = null!;
     private GunModel _model = null!;
+    private byte _look;
     private Arm _left = null!, _right = null!;
     private Label3D? _tag, _botTag;
     private int[] _driven = [], _recorded = [], _fingers = [], _arms = [];
@@ -44,6 +43,8 @@ public partial class SoldierModel : Node3D
     public Node3D Muzzle { get; private set; } = null!;
     /// <summary>Giysisi hangi takımın?</summary>
     public Team Side { get; private set; }
+    /// <summary>Hangi karakterin gövdesiyle kuruldu? Askerin seçimi değiştiyse gövde doğarken yenilenir.</summary>
+    public CharacterKind Look { get; private set; }
     /// <summary>Boş kovanın çıktığı yer (dünyada).</summary>
     public Vector3 PortPosition => _gun.GlobalTransform * _model.PropPort;
 
@@ -54,8 +55,8 @@ public partial class SoldierModel : Node3D
         Scale = Vector3.One * Soldier.Scale; // Poz 1,8 m'lik iskelette hesaplanır; gövde, silah ve etiket birlikte büyür.
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off; // Gövde zaten yumuşatılmış askere bağlı.
         Assets.Load();
-        Side = _soldier.Team;
-        Node3D body = Assets.CreateSoldier(_soldier.Team, out Skeleton3D skeleton, _soldier.Id / 2 % Assets.Looks);
+        (Side, Look) = (_soldier.Team, _soldier.Look);
+        Node3D body = Assets.CreateSoldier(Side, Look, out Skeleton3D skeleton, _soldier.Id / 2 % Assets.Looks);
         body.Transform = Flip;
         AddChild(body);
         _rig = new Rig(skeleton);
@@ -83,15 +84,16 @@ public partial class SoldierModel : Node3D
         _rig.Apply(Enumerable.Range(0, _rig.Local.Length).ToArray());
         _left = new Arm(_rig, "L");
         _right = new Arm(_rig, "R");
-        _pocket = _rig.GlobalRest(_clavicle[1]).AffineInverse() * ShoulderPocket;
-        _pouch = _rig.GlobalRest(_spine1).AffineInverse() * Pouch;
-        _eye = RightEye - _rig.GlobalRest(_head).Origin;
+        CharacterModels.Fit fit = CharacterModels.FitOf(Look); // Omuz, cep ve göz karakterin giysisine göre
+        _pocket = _rig.GlobalRest(_clavicle[1]).AffineInverse() * fit.Pocket;
+        _pouch = _rig.GlobalRest(_spine1).AffineInverse() * fit.Pouch;
+        _eye = fit.Eye - _rig.GlobalRest(_head).Origin;
 
         AddChild(_gun = new Node3D { Name = "Silah" });
         _gun.AddChild(_body = new MeshInstance3D { Name = "Govde" });
         _gun.AddChild(_magazine = new MeshInstance3D { Name = "Sarjor" });
         _gun.AddChild(Muzzle = new Node3D());
-        Take(GunModel.Of(_soldier.Weapon.Kind));
+        Take(_soldier.Weapon);
         _seed = _soldier.Id * 1.37f;
 
         foreach (GeometryInstance3D mesh in FindChildren("*", "GeometryInstance3D", true, false).Cast<GeometryInstance3D>())
@@ -120,9 +122,10 @@ public partial class SoldierModel : Node3D
     }
 
     /// <summary>Askerin eline verilen silahı koyar: biçim, namlu ucu ve parmakların duruşu değişir.</summary>
-    private void Take(GunModel model)
+    private void Take(Weapon weapon)
     {
-        _model = model;
+        _look = weapon.Look;
+        GunModel model = _model = Looks.Model(weapon.Kind, weapon.Look);
         (_body.Mesh, _magazine.Mesh, Muzzle.Position) = (model.Body, model.Magazine, model.PropMuzzle);
         for (int i = 0; i < _rig.Local.Length; i++) _rig.Local[i] = _rig.Rest(i);
         Wrap("L", model.Hold.Left, GunHold.LeftThumb, [30f, 55f, 35f], [30f, 55f, 35f]);
@@ -234,7 +237,7 @@ public partial class SoldierModel : Node3D
             return;
         }
 
-        if (_soldier.Weapon.Kind != _model.Kind) Take(GunModel.Of(_soldier.Weapon.Kind));
+        if ((_soldier.Weapon.Kind, _soldier.Weapon.Look) != (_model.Kind, _look)) Take(_soldier.Weapon);
         Rotation = new Vector3(0f, _soldier.Cmd.Yaw, 0f);
         Vector3 local = new Basis(Vector3.Up, -_soldier.Cmd.Yaw) * _soldier.Velocity; // -Z ileri
         float blend = 1f - Mathf.Exp(-12f * dt);

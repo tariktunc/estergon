@@ -3,22 +3,35 @@ using Godot;
 namespace Estergon;
 
 /// <summary>
-/// Fişek fişek doldurma. Kayıt: silah yan yatar, fişekler tek tek girer, silah doğrulur. Eksik fişek kadar sürer;
-/// içeride en az bir fişek varken tetiğe yeniden basmak yarıda keser.
+/// Fişek fişek doldurma. Kayıt: silah yan yatar, altı fişek tek tek girer, silah doğrulur. Doldurma eksik fişek kadar sürer: az fişekte
+/// aradaki tekrarlar atlanır, altıdan çoğunda ilki yinelenir. İçeride en az bir fişek varken tetiğe yeniden basmak yarıda keser.
 /// </summary>
 public sealed partial class Weapon
 {
     /// <summary>Kaydın başındaki yan yatma, sonundaki doğrulma ve yarıda kesince ateşe hazırlanma süresi (saniye).</summary>
     public const float ShellEntry = 0.25f, ShellExit = 0.30f, ShellBreak = 0.15f;
 
+    /// <summary>Kayıttaki fişek sayısı, bir fişeğin süresi ve kaydın boyu (saniye).</summary>
+    private const float ClipShells = 6f, ClipShell = 0.5f, ClipLength = ShellEntry + ClipShells * ClipShell + ShellExit;
+
     private int _shells, _loaded; // Bu doldurmada girecek ve girmiş fişekler
 
     private float ShellTotal => ShellEntry + _shells * Spec.ShellTime + ShellExit;
     private float ReloadTotal => Spec.ShellTime > 0f ? ShellTotal : Spec.ReloadTime;
 
-    /// <summary>Şarjör kaydının oynatılacak yeri (0-1). Az fişek eksikse aradaki tekrarlar atlanır.</summary>
-    public float ReloadClip => Spec.ShellTime <= 0f ? ReloadShare
-        : Mathf.Clamp((ReloadLeft > ShellTotal - ShellEntry ? ShellTotal - ReloadLeft : Spec.ReloadTime - ReloadLeft) / Spec.ReloadTime, 0f, 1f);
+    /// <summary>Doldurma kaydının oynatılacak yeri (0-1).</summary>
+    public float ReloadClip
+    {
+        get
+        {
+            if (Spec.ShellTime <= 0f) return ReloadShare;
+            float turns = (ReloadLeft - ShellExit) / Spec.ShellTime; // Girecek fişek sayısı, kesirli
+            float at = ReloadLeft > ShellTotal - ShellEntry ? ShellTotal - ReloadLeft
+                : turns <= 0f ? ClipLength - ReloadLeft
+                : ShellEntry + (ClipShells - (turns - Mathf.Max(0f, Mathf.Ceil(turns - ClipShells)))) * ClipShell;
+            return Mathf.Clamp(at / ClipLength, 0f, 1f);
+        }
+    }
 
     private void StartReload()
     {

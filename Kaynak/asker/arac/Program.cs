@@ -11,6 +11,23 @@ switch (args[0])
         File.WriteAllBytes(args[2], cik); Yaz($"{S * kare.Length}x{S}"); break;
     }
     case "sahne": Sahne.Ciz(args[1], Yaz); break;
+    case "atlas": Atlas.Yap(args[1], Yaz); break; // Hazır karakter: kaplamaları tek karede toplar
+    case "aciklik": // ağ, çıktı, ışın sayısı
+        File.WriteAllBytes(args[2], System.Runtime.InteropServices.MemoryMarshal.AsBytes(Atlas.Aciklik(Ag.Oku(args[1]), int.Parse(args[3])).AsSpan()).ToArray()); Yaz("bitti"); break;
+    case "azalt": // ağ, üçgenlerin adaları, köşe önemleri, göz sıklığı (göz/m), doku boyu, çıktı, hedef:ufak parça boyu...
+    {
+        X[] Oku<X>(string yol) where X : unmanaged => System.Runtime.InteropServices.MemoryMarshal.Cast<byte, X>(File.ReadAllBytes(yol)).ToArray(); float Sa(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+        var g = Ag.Oku(args[1]); var az = new Azalt(g, Oku<int>(args[2]), Oku<float>(args[3]), Sa(args[5]) / Sa(args[4])); var yeni = new Dictionary<int, int>(); var kose = new List<(Vector3 P, Vector3 N, Vector2 T, int Kaynak)>(); int d = 0; var tum = new List<int[]>();
+        foreach (string h in args[7..]) { var p = h.Split(':'); int sil = az.Ufak(Sa(p[1])); double hata = az.Yap(int.Parse(p[0])); var f = az.Topla(yeni, kose); tum.Add(f); File.WriteAllBytes($"{args[6]}_f{d++}.i4", System.Runtime.InteropServices.MemoryMarshal.AsBytes(f.AsSpan()).ToArray()); Yaz($"{f.Length / 3} üçgen, ufak parçadan silinen {sil}, hata {hata * 1000:0.000}, köşe {kose.Count}"); }
+        new Ag { P = [.. kose.Select(k => k.P)], N = [.. kose.Select(k => k.N)], T = [.. kose.Select(k => k.T)], F = [], J = [.. kose.SelectMany(k => g.J[(k.Kaynak * 4)..(k.Kaynak * 4 + 4)])], W = [.. kose.SelectMany(k => g.W[(k.Kaynak * 4)..(k.Kaynak * 4 + 4)])] }.Yaz(args[6] + ".ham");
+        // Teğet, köşeyi kullanan en ayrıntılı düzeyden gelir.
+        var tg = new Vector4[kose.Count]; var var_ = new bool[kose.Count]; foreach (var f in tum) { var t = Pisir.Teget(new Ag { P = [.. kose.Select(k => k.P)], N = [.. kose.Select(k => k.N)], T = [.. kose.Select(k => k.T)], F = f }); foreach (int v in f) if (!var_[v]) { var_[v] = true; tg[v] = t[v]; } }
+        File.WriteAllBytes(args[6] + "_teget.f4", System.Runtime.InteropServices.MemoryMarshal.AsBytes(tg.AsSpan()).ToArray()); break;
+    }
+    case "ao": // ağ, göz başına üçgen, doku boyu, çıktı: kuytu gölgesi
+    {
+        var g = Ag.Oku(args[1]); int S = int.Parse(args[3]); var yz = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, int>(File.ReadAllBytes(args[2])).ToArray(); File.WriteAllBytes(args[4], Atlas.Kuytu(g, yz, S)); Yaz("bitti"); break;
+    }
     case "sade": // Sadeleştir: hedef üçgen sayısı
     {
         var R = Ag.Oku($"{D}/soldier-rigged.ham").Kaynastir(); var om = new float[R.P.Length]; for (int i = 0; i < om.Length; i++) om[i] = Onem(R.P[i]);

@@ -24,7 +24,7 @@ public partial class WeaponList : Control
 
     private readonly Row[] _rows = new Row[4];
     private Soldier _me = null!;
-    private Shown<(HeldSlot, HeldSlot, WeaponKind, int, GrenadeKind, bool, bool, bool)> _state;
+    private Shown<(HeldSlot, HeldSlot, WeaponKind, WeaponKind, byte, int, GrenadeKind, bool, bool, bool)> _state;
     private float _glow, _left;
 
     public void Setup(Soldier me) => _me = me;
@@ -68,7 +68,7 @@ public partial class WeaponList : Control
     {
         int bombs = 0;
         for (int i = 0; i < GrenadeRules.Kinds; i++) bombs |= _me.Belt.Of((GrenadeKind)i) << i;
-        bool news = _state.Changed((_me.Held, _me.Previous, _me.Main.Kind, bombs, _me.Belt.Selected, _me.Main.Empty, _me.Sidearm.Empty, _me.Alive));
+        bool news = _state.Changed((_me.Held, _me.Previous, _me.Main.Kind, _me.Sidearm.Kind, _me.Blade.Look, bombs, _me.Belt.Selected, _me.Main.Empty, _me.Sidearm.Empty, _me.Alive));
         if (news) Refresh();
         _left = news ? Stay : _left - delta;
         float glow = _left > 0f ? 1f : Mathf.MoveToward(_glow, 0f, delta * 1.6f);
@@ -90,7 +90,11 @@ public partial class WeaponList : Control
             row.Name.Visible = row.Slot == _me.Held;
             Weapon weapon = _me.In(row.Slot);
             row.Name.Text = row.Gun is null ? NameOf(_me.Belt.Selected) : weapon.Spec.Title;
-            if (row.Gun is { } gun) (gun.Kind, gun.Modulate) = (weapon.Kind, weapon.Empty ? HudLook.Warn : Palette.Text);
+            if (row.Gun is { } gun)
+            {
+                gun.Show(weapon.Kind, weapon.Look);
+                gun.Modulate = weapon.Empty ? HudLook.Warn : Palette.Text;
+            }
             row.Back.QueueRedraw();
             row.Front.QueueRedraw();
         }

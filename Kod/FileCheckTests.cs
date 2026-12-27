@@ -218,6 +218,25 @@ public partial class Tests
             Old("[mac]\nharita=\"otuken\"\n");
             Check(kept && Maps.Of(GameSettings.Map).Id == "bozkir", "kaldırılan haritanın adı yazılı dosyada BOZKIR seçilir");
 
+            // Eski dosyada yalnız ana silah vardır; seçilemeyen silah ve bozuk sayı yerine oyunla gelen konur.
+            GameSettings.Reset();
+            Loadout stock = GameSettings.Gear;
+            bool native = Arsenal.Shown(WeaponKind.Mehmetcik), side = Arsenal.Shown(WeaponKind.Sahbaz);
+            Check(stock == new Loadout(native ? WeaponKind.Mehmetcik : WeaponKind.Carbine, 0, side ? WeaponKind.Sahbaz : WeaponKind.Pistol, 0, (byte)KnifeLook.Klasik), $"oyunla gelen silahlar: {Arsenal.Of(stock.Main).Name}, {Arsenal.Of(stock.Pistol).Name} ve klasik bıçak");
+            Old("[oyuncu]\nsurum=1\nsilah=5\n");
+            Check(GameSettings.Gear == stock with { Main = WeaponKind.Rifle }, "eski dosyadaki ana silah kalır, tabanca ve bıçak oyunla gelendir");
+            var mixed = new Loadout(Arsenal.Mains[^1].Kind, 0, Arsenal.Pistols[^1].Kind, 0, (byte)Looks.Knives[^1]);
+            GameSettings.Gear = mixed;
+            GameSettings.Save();
+            GameSettings.Gear = stock;
+            GameSettings.Load();
+            Check(GameSettings.Gear == mixed, "ana silah, tabanca ve bıçak dosyaya yazılıp geri okunur");
+            GameSettings.Gear = stock;
+            Old($"[oyuncu]\nsurum=1\nsilah={(int)WeaponKind.Kaplan}\nsilah_desen=9\ntabanca={(int)WeaponKind.Carbine}\ntabanca_desen=-4\nbicak=250\n");
+            bool safe = GameSettings.Gear == stock;
+            Old("[oyuncu]\nsurum=1\nsilah=-7\ntabanca=4000\nbicak=\"pala\"\n");
+            Check(safe && GameSettings.Gear == stock, $"gizli silah, yanlış yuva ve bozuk sayı seçilmez ({GameSettings.Gear})");
+
             // Sıfırlama: bütün alanlar başka değere çekilir
             GameSettings.Reset();
             object?[] first = [.. fields.Select(f => f.GetValue(null))];
@@ -229,6 +248,7 @@ public partial class Tests
                     bool b => !b,
                     float f => f * 0.9f,
                     int i => i == 1 ? 2 : 1,
+                    byte b => (byte)(b + 1),
                     string => "Selcan",
                     Enum e => Enum.GetValues(field.FieldType).Cast<object>().First(v => !v.Equals(e)),
                     var other => other,

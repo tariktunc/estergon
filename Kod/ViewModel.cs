@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -6,13 +7,14 @@ namespace Estergon;
 /// <summary>Ekranda görünen birinci şahıs silahı ve kollar: ateş, şarjör, nişan, koşu ve sallanma hareketleri.</summary>
 public partial class ViewModel : Node3D
 {
-    /// <summary>Kurulmuş bir silah. Hepsi baştan hazırdır; değişince biri gizlenir, öbürü görünür.</summary>
+    /// <summary>Kurulmuş bir silah; değişince biri gizlenir, öbürü görünür.</summary>
     private sealed record Gun(GunModel Model, Node3D Scene, GunRig Rig, Transform3D Hip)
     {
         public Node3D Body => Rig.Body;
     }
 
-    private readonly Gun[] _guns = new Gun[GunModel.All.Length];
+    /// <summary>Kurulu silahlar: hepsi ve seçilen bıçak.</summary>
+    private readonly List<Gun> _guns = [];
     private Gun _gun = null!;
     private Scope _scope = null!;
     private Soldier _soldier = null!;
@@ -36,8 +38,8 @@ public partial class ViewModel : Node3D
     public override void _Ready()
     {
         AddChild(_pivot = new Node3D());
-        for (int i = 0; i < _guns.Length; i++) _guns[i] = Build(GunModel.All[i]);
-        _gun = _guns[(int)_soldier.Weapon.Kind];
+        foreach (GunModel model in GunModel.All.Append(KnifeModels.Of(_soldier.KnifeLook)).Distinct()) _guns.Add(Build(model));
+        _gun = Built(_soldier.InHand)!;
         _gun.Scene.Visible = true;
         GunModel.Fov = _gun.Model.HipFov;
 
@@ -48,7 +50,13 @@ public partial class ViewModel : Node3D
         AddChild(_scope = new Scope());
         VisibilityChanged += () => { if (!Visible) _scope.Close(); };
 
-        foreach (GeometryInstance3D part in FindChildren("*", "GeometryInstance3D", true, false).Cast<GeometryInstance3D>())
+        Plain(this);
+    }
+
+    /// <summary>Eldekiler gölge düşürmez, kareler arasında kendi hareketini yumuşatmaz.</summary>
+    private static void Plain(Node root)
+    {
+        foreach (GeometryInstance3D part in root.FindChildren("*", "GeometryInstance3D", true, false).Cast<GeometryInstance3D>())
         {
             part.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             part.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
@@ -64,6 +72,24 @@ public partial class ViewModel : Node3D
         rig.Mix("Idle", 0f);
         rig.Apply();
         return new Gun(model, scene, rig, HipPose.Of(model, rig.Body.Transform));
+    }
+
+    private Gun? Built(GunModel model) => _guns.Find(gun => gun.Model == model);
+
+    /// <summary>Seçilen bıçağın ağır dosyası arka planda yüklenip kurulur, elden bırakılan eskisi bellekten kalkar.</summary>
+    private void Sharpen()
+    {
+        GunModel knife = KnifeModels.Of(_soldier.KnifeLook);
+        if (_guns.Find(gun => gun.Model is { Light: true, Kind: WeaponKind.Knife } && gun.Model != knife && gun != _gun) is { } old)
+        {
+            _guns.Remove(old);
+            old.Scene.Free();
+            old.Model.Release();
+        }
+        if (Built(knife) is not null || !knife.Fetch()) return;
+        Gun made = Build(knife);
+        Plain(made.Scene);
+        _guns.Add(made);
     }
 
     private Vector3 OnScreen(Vector3 world)
@@ -96,12 +122,12 @@ public partial class ViewModel : Node3D
         _flash.Scale = Vector3.One * (float)GD.RandRange(0.75, 1.3) * _gun.Model.FlashSize * (1f - 0.55f * _soldier.AimAmount); // Nişanda hedefi ve kırmızı noktayı kapatmasın.
     }
 
-    /// <summary>Askerin elindeki silahı görünür yapar; değiştiyse true döner.</summary>
+    /// <summary>Askerin elindeki silahı görünür yapar; değiştiyse true döner. Dosyası daha yükleniyorsa eskisi kalır.</summary>
     private bool Select()
     {
-        if (_soldier.Weapon.Kind == _gun.Model.Kind) return false;
+        if (_soldier.InHand == _gun.Model || Built(_soldier.InHand) is not { } next) return false;
         _gun.Scene.Visible = false;
-        _gun = _guns[(int)_soldier.Weapon.Kind];
+        _gun = next;
         _gun.Scene.Visible = true;
         return true;
     }
@@ -109,6 +135,7 @@ public partial class ViewModel : Node3D
     public override void _Process(double delta)
     {
         if (!Visible) return;
+        Sharpen();
         if (Select()) Draw();
         bool bomb = _bomb.Pose(_breath, out bool thrown);
         if (thrown)
@@ -147,7 +174,7 @@ public partial class ViewModel : Node3D
         // Dürbün: silah göze yaklaşınca yerini bütün ekranı kaplayan görüntü alır.
         float open = model.Scoped ? Mathf.SmoothStep(0.70f, 0.98f, _soldier.AimAmount) : 0f;
         _scope.Look(open, _sway * 5f + new Vector2(bob.X, bob.Y) * 14f + Vector2.Up * _kick * 2.5f);
-        _gun.Scene.Visible = open < 1f && !bomb;
+        _gun.Scene.Visible = open < 1f && !bomb && model.Kind == _soldier.Weapon.Kind;
 
         _flash.Visible = _flashLeft > 0f && open < 1f && !bomb;
         _flash.Position = _pivot.GlobalTransform.AffineInverse() * (_gun.Body.GlobalTransform * model.Muzzle);

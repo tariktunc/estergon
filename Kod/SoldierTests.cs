@@ -33,7 +33,7 @@ public partial class Tests
 
     /// <summary>
     /// Her duruşu iki takımda resimler. --poz=nisan,kosu yalnız bu duruşlar; --bakis=onden,sol yalnız bu açılar;
-    /// --silah=2 elindeki silah; --kutu=1 vuruş kutusunu çizer ve modelin ondan ne kadar taştığını yazar.
+    /// --silah=2 elindeki silah; --karakter=tolga giydiği karakter; --kutu=1 vuruş kutusunu çizer ve modelin ondan ne kadar taştığını yazar.
     /// </summary>
     private async Task SoldierLook()
     {
@@ -97,6 +97,13 @@ public partial class Tests
         await Until(() => !match.Frozen, 5f);
         _main.GetChildren().OfType<CanvasLayer>().First().Visible = false;
         match.LocalSoldier!.Spawn(match.Map.SpawnsOf(Team.Red)[0], 0f);
+        // --karakter=tolga,yaman: askerler sırayla bu karakterleri giyer (doğarken gövdeleri yenilenir).
+        CharacterKind[] looks = [.. _args.GetValueOrDefault("karakter", "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(f => Estergon.Characters.All.First(c => c.File == f).Kind)];
+        for (int i = 0; i < match.Soldiers.Count && looks.Length > 0; i++)
+        {
+            match.Soldiers[i].Look = looks[i % looks.Length];
+            match.Soldiers[i].Spawn(match.Soldiers[i].GlobalPosition, 0f);
+        }
         match.Player!.View.Visible = false; // Oyuncunun kendi elleri resme girmesin.
         var camera = new Camera3D { PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off };
         AddChild(camera);
@@ -157,7 +164,7 @@ public partial class Tests
     }
 
     /// <summary>Modelin köşelerinin o anki pozdaki yerleri (askere göre) ve en çok bağlı oldukları kemik.</summary>
-    private static IEnumerable<(string Bone, Vector3 Place)> Skinned(Soldier soldier)
+    private static IEnumerable<(string Bone, Vector3 Place)> Skinned(Soldier soldier, Mesh? mesh = null)
     {
         var skeleton = soldier.Model.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>().First();
         MeshInstance3D body = skeleton.GetChildren().OfType<MeshInstance3D>().First();
@@ -165,7 +172,7 @@ public partial class Tests
         string[] names = [.. Enumerable.Range(0, skin.GetBindCount()).Select(i => (string)skin.GetBindName(i))];
         Transform3D toSoldier = new Transform3D(new Basis(Vector3.Up, soldier.Model.Rotation.Y).Scaled(Vector3.One * Soldier.Scale), Vector3.Zero) * new Transform3D(new Basis(Vector3.Up, Mathf.Pi), Vector3.Zero);
         Transform3D[] move = [.. Enumerable.Range(0, names.Length).Select(i => toSoldier * skeleton.GetBoneGlobalPose(skeleton.FindBone(names[i])) * skin.GetBindPose(i))];
-        var arrays = body.Mesh.SurfaceGetArrays(0);
+        var arrays = (mesh ?? body.Mesh).SurfaceGetArrays(0);
         Vector3[] places = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         int[] bones = arrays[(int)Mesh.ArrayType.Bones].AsInt32Array();
         float[] weights = arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array();

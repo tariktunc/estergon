@@ -421,7 +421,7 @@ public partial class Tests
         GunPicker picker = hud.GetChildren().OfType<GunPicker>().Single(); // B tuşunun açtığı ekran
         picker.Toggle(true);
         await Seconds(0.2f);
-        await Look("g02-dogus-bolgesi", Words.Of("SİLAH SEÇ"), Words.Of("HEMEN ELİNDE"), Words.Of(Arsenal.Of(WeaponKind.Sniper).Hint));
+        await Look("g02-dogus-bolgesi", Words.Of("SİLAH SEÇ"), Words.Of("HEMEN ELİNDE"), Words.Of(Arsenal.Of(WeaponKind.Carbine).Hint));
         picker.Toggle(false);
         await Stand(a.Center + new Vector3(1.9f, 0.05f, 29.85f), 0f, wait: 0.8f);
         await Look("g03-tarafsiz", "30 m");

@@ -1,0 +1,6 @@
+; Kaynak/bicak/uret.py'nin Godot'da yaptırdığı işler: model açma ve üçgen azaltma. Oyunun parçası değildir.
+config_version=5
+
+[application]
+
+config/name="bicak-araci"

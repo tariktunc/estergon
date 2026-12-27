@@ -61,7 +61,9 @@ public static class Assets
         {
             foreach (string name in new[] { "asker.glb", "mavi_renk.jpg", "mavi2_renk.jpg", "kirmizi_renk.jpg", "kirmizi2_renk.jpg", "asker_normal.jpg", "asker_orm.jpg" })
                 yield return Folder + name;
+            foreach (string file in CharacterModels.Files) yield return file;
             foreach (string file in GunModel.Files) yield return file;
+            foreach (string file in GrenadeModels.Files) yield return file;
             foreach (string file in Sounds.Files) yield return file;
             yield return "res://Varliklar/gok/gok.hdr";
             foreach (string name in new[] { "baslik", "menu", "lobi", "sonuc", "kart_bot", "kart_oda", "ayarlar", "asker", "garaj", "harita", "nisangah_aydinlik", "nisangah_golge" }) yield return $"res://Varliklar/ekran/{name}.webp";
@@ -74,21 +76,27 @@ public static class Assets
         Node body = CreateSoldier(Team.Blue, out Skeleton3D skeleton);
         Moves.Load(new Rig(skeleton));
         body.Free();
-        foreach (GunModel gun in GunModel.All) gun.BuildProp();
+        StandIns.Keep();
+        foreach (GunModel gun in GunModel.All.Concat(KnifeModels.All)) gun.BuildProp();
         // Maç ortasında takım değiştiren askerin kıyafeti diskten yüklenmesin.
         foreach (Team team in new[] { Team.Blue, Team.Red })
             for (int look = 0; look < Looks; look++) Uniform(team, look);
+        CharacterModels.Load();
     }
 
     private static Skeleton3D SkeletonOf(Node scene) => scene.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>().First();
 
-    /// <summary>Askerin iskeleti ve gövdesi: iki takımda da aynı ağ, tek malzeme. look: takımın kaçıncı kıyafeti.</summary>
-    public static Node3D CreateSoldier(Team team, out Skeleton3D skeleton, int look = 0)
+    /// <summary>ÇERİ'nin iskeleti ve gövdesi.</summary>
+    public static Node3D CreateSoldier(Team team, out Skeleton3D skeleton, int look = 0) => CreateSoldier(team, CharacterKind.Ceri, out skeleton, look);
+
+    /// <summary>Askerin iskeleti ve gövdesi: iki takımda da aynı ağ, tek malzeme. Modeli olmayan karakterin yerine ÇERİ gelir. variant: ÇERİ'nin kaçıncı kıyafeti.</summary>
+    public static Node3D CreateSoldier(Team team, CharacterKind kind, out Skeleton3D skeleton, int variant)
     {
         _soldier ??= GD.Load<PackedScene>(Folder + "asker.glb");
         var body = _soldier.Instantiate<Node3D>();
         skeleton = SkeletonOf(body);
-        skeleton.GetChildren().OfType<MeshInstance3D>().First().MaterialOverride = Uniform(team, look);
+        MeshInstance3D shape = skeleton.GetChildren().OfType<MeshInstance3D>().First();
+        if (!CharacterModels.Dress(shape, team, kind)) shape.MaterialOverride = Uniform(team, variant);
         return body;
     }
 

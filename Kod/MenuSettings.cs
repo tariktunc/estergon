@@ -24,7 +24,7 @@ public partial class Menu
         Control root = Open(pause is null ? "ayarlar" : null, pause is null ? 0.2f : 0.5f);
         Action back = _back = pause ?? (() => ShowMain());
         void Again() => ShowSettings(pause, online);
-        if (pause is null) TopBar(root, 1);
+        if (pause is null) TopBar(root, 2);
 
         PanelContainer panel = Ui.Panel(28, new Color(0.03f, 0.04f, 0.05f, 0.97f));
         panel.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);

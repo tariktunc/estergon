@@ -36,7 +36,7 @@ public partial class Tests
     /// <summary>Göğse nişan alınca bu uzaklıktaki askere giren saçma sayısı.</summary>
     private static int Landing(WeaponSpec gun, float distance) => gun.Pellets == 1 ? 1 : Blast.Pattern.Count(p =>
     {
-        float x = Mathf.Tan(p.X) * distance, y = Soldier.StandHeight * 0.68f + Mathf.Tan(p.Y) * distance;
+        float x = Mathf.Tan(p.X * gun.Spray) * distance, y = Soldier.StandHeight * 0.68f + Mathf.Tan(p.Y * gun.Spray) * distance;
         float round = Mathf.Max(0f, Mathf.Max(Soldier.Radius - y, y - (Soldier.StandHeight - Soldier.Radius))); // Kapsülün yuvarlak uçları
         return round < Soldier.Radius && Mathf.Abs(x) < Mathf.Sqrt(Soldier.Radius * Soldier.Radius - round * round);
     });
@@ -58,21 +58,21 @@ public partial class Tests
         Check(at.All(d => Needed(rifle, d) == 3 && Needed(rifle, d, head: true) == 1), "tüfek: gövdede üç, kafada tek mermi, her uzaklıkta");
         Check(Needed(shotgun, 3f) == 1 && Needed(shotgun, 6f) == 1, "pompalı: yakında tek atış");
         Check(Needed(shotgun, 13f) >= 3 && Needed(shotgun, 20f) >= 5, $"pompalı: 12 metreden sonra zayıf (13 m'de {Needed(shotgun, 13f)}, 20 m'de {Needed(shotgun, 20f)} atış)");
-        Check(lmg.MagazineSize is >= 75 and <= 100 && lmg.ReloadTime >= Arsenal.Mains.Max(w => w.ReloadTime), "makineli tüfek: çok mermi, en uzun doldurma");
+        Check(lmg.MagazineSize is >= 75 and <= 100 && Arsenal.Mains.Where(w => w.Class != GunClass.Lmg && w.ShellTime == 0f).All(w => w.ReloadTime <= lmg.ReloadTime), "makineli tüfek: çok mermi, şarjörlülerin en uzun doldurması");
         Near(lmg.Mobility, 0.9f, 0.001f, "makineli tüfekle koşu yüzde on yavaş");
 
-        // Keskin nişancı tek mermiyle öldürür ama ıskalayan 1,35 sn bekler; sıralama öbürlerinin arasındadır.
+        // Keskin nişancı tek mermiyle öldürür ama ıskalayan 1,35 sn bekler; sıralama öbürlerinin arasındadır. Bütün silahların dengesi ArmoryTests.cs'tedir.
         var best = new Dictionary<WeaponKind, (int From, int To)>();
         for (int d = 1; d <= 90; d++)
         {
-            WeaponKind first = Arsenal.Mains.Where(w => w.Kind != WeaponKind.Sniper).MinBy(w => Lethal(w, d))!.Kind;
+            WeaponKind first = Arsenal.Mains.Where(w => w.Kind != WeaponKind.Sniper && w.Kind <= WeaponKind.Lmg).MinBy(w => Lethal(w, d))!.Kind;
             best[first] = (best.TryGetValue(first, out var range) ? range.From : d, d);
         }
         GD.Print("  en çabuk öldürdüğü uzaklık: " + string.Join(", ", best.Select(b => $"{Arsenal.Of(b.Key).Name} {b.Value.From}-{b.Value.To} m")));
-        Check(best.Count == Arsenal.Mains.Count - 1, "her silahın en iyi olduğu bir uzaklık var");
+        Check(best.Count == 5, "ilk altı silahın her birinin en iyi olduğu bir uzaklık var");
 
         Check(Arsenal.All.Select((w, i) => (int)w.Kind == i).All(same => same) && GunModel.All.Select((g, i) => (int)g.Kind == i).All(same => same), "silahların ve modellerin sırası ağdaki sırayla aynı");
-        Check(Arsenal.Mains.Count == 6 && Arsenal.Mains.Select((w, i) => Arsenal.MainIndex(w.Kind) == i).All(same => same), "seçilebilen altı ana silah var");
+        Check(Arsenal.Mains.Select((w, i) => Arsenal.MainIndex(w.Kind) == i).All(same => same), "seçilebilen ana silahların sırası tutarlı");
         Check(new[] { rifle, shotgun, lmg }.All(w => new Weapon().Also(g => g.Equip(w.Kind)).SpreadDegrees(0f, 0f) == 0f), "ağır silahlar yürürken ve kalçadan da saptırmaz");
     }
 
@@ -142,7 +142,7 @@ public partial class Tests
         var sent = new Snapshot();
         foreach (WeaponSpec gun in Arsenal.All) sent.Soldiers.Add(new Snapshot.Entry((byte)gun.Kind, true, 100, new SoldierState { Weapon = gun.Kind, Flags = SoldierState.ReloadBit }));
         Snapshot got = Snapshot.Read(sent.Write());
-        Check(got.Soldiers.Select(e => e.State.Weapon).SequenceEqual(Arsenal.All.Select(w => w.Kind)), "sekiz silahın hepsi ağ paketinden aynı çıkar");
+        Check(got.Soldiers.Select(e => e.State.Weapon).SequenceEqual(Arsenal.All.Select(w => w.Kind)), "bütün silahlar ağ paketinden aynı çıkar");
         var one = new SoldierState { Weapon = (WeaponKind)200 };
         var stream = new System.IO.MemoryStream();
         one.Write(new System.IO.BinaryWriter(stream));
@@ -162,10 +162,10 @@ public partial class Tests
         Soldier me = match.LocalSoldier!, enemy = match.Soldiers[1];
         const float east = -Mathf.Pi / 2f;
         await Until(() => enemy.Alive && me.Alive, 8f);
-        me.Main.Equip(kind);
+        HeldSlot slot = Give(me, kind);
         me.Spawn(Open, east);
         match.Player!.OnSpawn(east);
-        match.Player.Scripted = new SoldierCommand { Yaw = east };
+        match.Player.Scripted = new SoldierCommand { Yaw = east, Slot = slot };
         enemy.Spawn(Open + new Vector3(distance, 0f, 0f), -east);
         await Ticks(110);
     }
@@ -213,14 +213,15 @@ public partial class Tests
 
         // Desen: hep aynı ve dar; ağdan yuvarlanmış yönle yeniden bulunca saçmalar aynı yere varır.
         Vector3 from = me.EyePosition, way = new Vector3(1f, 0.02f, 0.03f).Normalized();
-        Pellet[] first = Blast.Trace(me, from, way), again = Blast.Trace(me, from, way);
+        WeaponSpec pump = Arsenal.Of(WeaponKind.Shotgun);
+        Pellet[] first = Blast.Trace(me, pump, from, way), again = Blast.Trace(me, pump, from, way);
         Check(first.Length == 8 && first.SequenceEqual(again), "pompalı: sekiz saçma, desen her atışta aynı");
         float widest = first.Max(p => Mathf.RadToDeg((p.To - from).AngleTo(way)));
         Near(widest, 2.4f * Soldier.Scale, 0.05f, "pompalı: en dıştaki saçmanın açısı (derece)");
         var packet = new Snapshot();
         packet.Shots.Add(new Snapshot.Shot(0, from, from + way * Blast.Reach, Vector3.Up, false, WeaponKind.Shotgun));
         Snapshot.Shot read = Snapshot.Read(packet.Write()).Shots[0];
-        Pellet[] there = Blast.Trace(me, read.From, (read.To - read.From).Normalized());
+        Pellet[] there = Blast.Trace(me, pump, read.From, (read.To - read.From).Normalized());
         float off = first.Zip(there, (a, b) => a.To.DistanceTo(b.To)).Max();
         Check(off < 0.1f, $"pompalı: başka ekranda saçmalar aynı yerde görünür (en çok {off * 100f:0.0} cm fark)");
     }
@@ -229,14 +230,14 @@ public partial class Tests
     private async Task Judging(Match match)
     {
         Soldier me = match.LocalSoldier!, enemy = match.Soldiers[1];
-        async Task<(float Damage, int Rejected)> Send(float distance, byte count, WeaponKind kind = WeaponKind.Shotgun, float turn = 0f, float drop = 0f, int times = 1)
+        async Task<(float Damage, int Rejected)> Send(float distance, byte count, WeaponKind kind = WeaponKind.Shotgun, float turn = 0f, float drop = 0f, int times = 1, WeaponKind? said = null)
         {
             await Face(match, kind, distance);
             await Ticks(60);
             float health = enemy.Health;
             int rejected = match.RejectedShots;
             Vector3 from = me.EyePosition, spot = enemy.ChestPosition + Vector3.Left * Soldier.Radius + Vector3.Down * drop;
-            for (int i = 0; i < times; i++) match.RemoteBlast(1, from, (spot - from).Rotated(Vector3.Up, turn).Normalized(), [spot], [(byte)enemy.Id, count, 0]);
+            for (int i = 0; i < times; i++) match.RemoteBlast(1, said ?? WeaponKind.Shotgun, from, (spot - from).Rotated(Vector3.Up, turn).Normalized(), [spot], [(byte)enemy.Id, count, 0]);
             return (health - enemy.Health, match.RejectedShots - rejected);
         }
         WeaponSpec gun = Arsenal.Of(WeaponKind.Shotgun);
@@ -250,15 +251,21 @@ public partial class Tests
         Check(no == 1 && damage == 0f, "ağ: rakibin olmadığı yerdeki isabet geri çevrilir");
         (damage, no) = await Send(10f, 4, WeaponKind.Rifle);
         Check(no == 1 && damage == 0f, "ağ: elinde pompalı olmayanın saçması geri çevrilir");
+        (damage, no) = await Send(10f, 4, said: WeaponKind.Gurz);
+        Check(no == 1 && damage == 0f, "ağ: taşımadığı pompalıyı bildirenin saçması geri çevrilir");
+        (damage, no) = await Send(10f, 4, WeaponKind.Rifle, said: WeaponKind.Rifle);
+        Check(no == 1 && damage == 0f, "ağ: saçma atmayan silahla saçma bildirilemez");
+        (damage, no) = await Send(8f, 4, WeaponKind.Kocbasi, said: WeaponKind.Kocbasi);
+        Check(no == 0 && Mathf.Abs(damage - Arsenal.Of(WeaponKind.Kocbasi).Damage(8f - Soldier.Radius, false) * 4f) < 1f, $"ağ: yeni pompalının saçması kendi hasarıyla işler ({damage:0.0})");
         (_, no) = await Send(18f, 1, times: 6);
         Check(no >= 3, $"ağ: pompalıdan hızlı atış geri çevrilir (6 atışın {no} tanesi)");
     }
 
-    /// <summary>İki kopya: konuk oda sahibini pompalıyla vurur, sonra oda sahibinin atışını kendi ekranında görür.</summary>
+    /// <summary>İki kopya: konuk BALTA'yla oda sahibini vurur, sonra oda sahibinin KOÇBAŞI atışını kendi ekranında görür.</summary>
     private async Task Pellets()
     {
         GameSettings.PlayerName = Hosting ? "Kurucu" : "Konuk";
-        GameSettings.Weapon = WeaponKind.Shotgun;
+        GameSettings.Weapon = Hosting ? WeaponKind.Kocbasi : WeaponKind.Balta;
         string? problem = Hosting ? await Net.HostAsync(false, new MatchSettings { TeamSize = 1 }) : await Net.JoinAsync(_args["adres"]);
         Check(problem is null, $"bağlantı kuruldu {problem}");
         _main.ShowRoom();
@@ -285,17 +292,20 @@ public partial class Tests
         if (Hosting)
         {
             await Hear("hazir");
-            await Until(() => other.Weapon.Kind == WeaponKind.Shotgun, 3f);
+            await Until(() => other.Weapon.Kind == WeaponKind.Balta, 3f);
+            Check(other.Weapon.Kind == WeaponKind.Balta, $"konuğun seçtiği yeni silah oda sahibinde de elinde ({other.Weapon.Kind})");
             match.Teleport(me, Open, east);
             match.Teleport(other, Open + new Vector3(4f, 0f, 0f), -east);
             await Seconds(2f);
             int seen = 0;
-            match.ShotFired += s => { if (s.Shooter == other) seen++; };
+            match.ShotFired += s => { if (s.Shooter == other && s.Kind == WeaponKind.Balta) seen++; };
+            WeaponKind? cause = null;
+            match.Damaged += d => { if (d.Victim == me && d.Fatal) cause = d.Kind; };
             Tell("vur");
             await Hear("vurdum");
             await Seconds(0.5f);
             Check(!me.Alive && other.Kills == 1 && match.RejectedShots == 0, $"konuğun pompalısı tek atışta vurdu ({match.RejectedShots} geri çevrilen)");
-            Check(seen == 1, $"konuğun atışı bir kez göründü ({seen})");
+            Check(seen == 1 && cause == WeaponKind.Balta, $"konuğun atışı bir kez, kendi silahıyla göründü ({seen}, {cause})");
             await Until(() => me.Alive, 8f);
             match.Teleport(me, Open, east);
             await Seconds(2f);
@@ -305,7 +315,9 @@ public partial class Tests
         else
         {
             int seen = 0;
-            match.ShotFired += s => { if (s.Shooter == other) seen++; };
+            WeaponKind? cause = null;
+            match.ShotFired += s => { if (s.Shooter == other && s.Kind == WeaponKind.Kocbasi) seen++; };
+            match.Damaged += d => { if (d.Victim == me && d.Fatal) cause = d.Kind; };
             Tell("hazir");
             await Hear("vur");
             await Pull();
@@ -314,7 +326,7 @@ public partial class Tests
             Tell("vurdum");
             await Until(() => !me.Alive, 15f);
             await Until(() => seen > 0, 1f); // Hasar hemen, atışın görüntüsü sıradaki durum paketiyle gelir.
-            Check(!me.Alive && seen == 1, $"oda sahibinin pompalısı da tek atışta vurdu ve bir kez göründü ({seen})");
+            Check(!me.Alive && seen == 1 && cause == WeaponKind.Kocbasi && other.Weapon.Kind == WeaponKind.Kocbasi, $"oda sahibinin yeni pompalısı da tek atışta vurdu ve bir kez, kendi türüyle göründü ({seen}, {cause})");
             Tell("gordum");
             await Seconds(0.5f);
         }
@@ -421,7 +433,7 @@ public partial class Tests
         return false;
     }
 
-    /// <summary>Altı silahın kartları seçme ekranında sığıyor mu: siluet ve yazılar kartın, kartlar ekranın içinde; hangi silah önerilirse önerilsin.</summary>
+    /// <summary>Bütün silahların kartları seçme ekranında sığıyor mu: yazılar kartın, kartlar ekranın içinde; hangi silah önerilirse önerilsin. Ekran boyları: --test=secme.</summary>
     private async Task Cards(Match match)
     {
         Hud hud = FindHud();
@@ -433,7 +445,7 @@ public partial class Tests
         var screen = new Rect2(Vector2.Zero, hud.GetViewportRect().Size);
         float spare = cards.SelectMany(b => b.GetChildren().OfType<Label>().Select(l => (l.Text, l.GetThemeFont("font"), l.GetThemeFontSize("font_size"))).Append((b.Text, b.GetThemeFont("font"), b.GetThemeFontSize("font_size")))
             .Select(x => b.Size.X - x.Item2.GetStringSize(x.Item1, fontSize: x.Item3).X)).DefaultIfEmpty(-1f).Min();
-        Check(picker.Cards.Count == 6 && cards.Length == 9 && spare >= 4f && cards.All(b => screen.Encloses(b.GetGlobalRect())), $"seçme ekranı: altı silah ve üç öneri sığıyor ({cards.Length} kart, en dar yerde {spare:0} piksel boşluk)");
+        Check(cards.Length == Arsenal.Mains.Count(w => w.Class == picker.Group) + 7 + 3 && spare >= 4f && cards.All(b => screen.Encloses(b.GetGlobalRect())), $"seçme ekranı: eldeki silahın türü ve üç öneri sığıyor ({cards.Length} kart, en dar yerde {spare:0} piksel boşluk)");
         picker.Toggle(false);
     }
 
@@ -451,13 +463,13 @@ public partial class Tests
             if (game == 0)
             {
                 BotController[] bots = [.. match.Soldiers.SelectMany(s => s.GetChildren().OfType<BotController>())]; // Her huyun ayrı bir tercihi var.
-                Dictionary<WeaponKind, int> picks = Enumerable.Range(0, 600).Select(i => bots[i % bots.Length].PickWeapon()).GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
-                Check(Arsenal.Mains.All(w => picks.GetValueOrDefault(w.Kind) > 30) && picks.Count == Arsenal.Mains.Count, "botlar altı ana silahın hepsini seçer: " + string.Join(", ", Arsenal.Mains.Select(w => $"{w.Name} %{picks.GetValueOrDefault(w.Kind) / 6f:0}")));
+                Dictionary<WeaponKind, int> picks = Enumerable.Range(0, 3200).Select(i => bots[i % bots.Length].PickGear().Main).GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
+                Check(Arsenal.Mains.All(w => picks.GetValueOrDefault(w.Kind) > 12) && picks.Count == Arsenal.Mains.Count, "botlar seçilebilen ana silahların hepsini alır: " + string.Join(", ", Arsenal.Mains.Select(w => $"{w.Name} %{picks.GetValueOrDefault(w.Kind) / 32f:0.0}")));
             }
             match.ShotFired += s =>
             {
                 shots[(int)s.Kind]++;
-                if (s.Kind == WeaponKind.Shotgun) reach.Add(match.Soldiers.Where(o => match.Hostile(o, s.Shooter)).Min(o => o.GlobalPosition.DistanceTo(s.From)));
+                if (Arsenal.Of(s.Kind).Pellets > 1) reach.Add(match.Soldiers.Where(o => match.Hostile(o, s.Shooter)).Min(o => o.GlobalPosition.DistanceTo(s.From)));
             };
             match.Damaged += d =>
             {
@@ -469,9 +481,10 @@ public partial class Tests
             while (!match.Over && Time.GetTicksMsec() - started < 60_000) await Ticks(1);
         }
         GD.Print($"  {games} bot maçı (atış/öldürme/ölme): " + string.Join(", ", Arsenal.Mains.Select(w => $"{w.Name} {shots[(int)w.Kind]}/{kills[(int)w.Kind]}/{deaths[(int)w.Kind]}")));
-        foreach (WeaponKind kind in new[] { WeaponKind.Rifle, WeaponKind.Shotgun, WeaponKind.Lmg })
-            Check(shots[(int)kind] > 0 && kills[(int)kind] > 0, $"botlar {Arsenal.Of(kind).Name} ile ateş edip öldürüyor");
-        Check(reach.Count == 0 || reach.Max() < 26f, $"botlar pompalıyla uzağa atmıyor (en çok {(reach.Count > 0 ? reach.Max() : 0f):0} m)");
+        foreach (GunClass kind in new[] { GunClass.Rifle, GunClass.Sniper, GunClass.Smg, GunClass.Shotgun, GunClass.Lmg })
+            Check(Arsenal.Mains.Where(w => w.Class == kind).Sum(w => kills[(int)w.Kind]) > 0, $"botlar bu türle ateş edip öldürüyor: {kind}");
+        Check(Arsenal.Mains.Count(w => shots[(int)w.Kind] > 0) >= Math.Min(17, Arsenal.Mains.Count), $"maçlarda {Arsenal.Mains.Count(w => shots[(int)w.Kind] > 0)} ayrı ana silah ateşlendi");
+        Check(reach.Count == 0 || reach.Max() < 32f, $"botlar pompalıyla uzağa atmıyor (en çok {(reach.Count > 0 ? reach.Max() : 0f):0} m)");
     }
 }
 

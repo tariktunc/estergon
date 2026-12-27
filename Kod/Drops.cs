@@ -8,15 +8,16 @@ namespace Estergon;
 /// Bir ana silah ve içindeki mermiler. Konuk kendininkini her durum paketine ekler: ölünce yere düşecek silah budur.
 /// Taken: konuğun yerden son aldığı silahın numarası (son sekiz biti); eski paketler bundan anlaşılır.
 /// </summary>
-public readonly record struct Carried(WeaponKind Kind, int Magazine, int Reserve, byte Taken = 0)
+public readonly record struct Carried(WeaponKind Kind, int Magazine, int Reserve, byte Taken = 0, byte Look = 0)
 {
-    public const int Size = 5; // Write ile yazılan bayt sayısı
+    public const int Size = 6; // Write ile yazılan bayt sayısı
 
-    public static Carried Of(Weapon gun, byte taken = 0) => new(gun.Kind, gun.Magazine, gun.Reserve, taken);
+    public static Carried Of(Weapon gun, byte taken = 0) => new(gun.Kind, gun.Magazine, gun.Reserve, taken, gun.Look);
 
     public void Write(BinaryWriter w)
     {
         w.Write((byte)Kind);
+        w.Write(Look);
         w.Write((byte)Mathf.Clamp(Magazine, 0, 255));
         w.Write((ushort)Mathf.Clamp(Reserve, 0, ushort.MaxValue));
         w.Write(Taken);
@@ -24,9 +25,15 @@ public readonly record struct Carried(WeaponKind Kind, int Magazine, int Reserve
 
     public static Carried Read(BinaryReader r)
     {
-        WeaponSpec gun = Arsenal.Of((WeaponKind)r.ReadByte());
-        if (!gun.Main) gun = Arsenal.Of(WeaponKind.Carbine); // Ana silah yerine tabanca ya da bıçak bildirilemez.
-        return new Carried(gun.Kind, Mathf.Min(r.ReadByte(), gun.MagazineSize), Mathf.Min(r.ReadUInt16(), gun.StartReserve), r.ReadByte());
+        return Valid(r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadUInt16()) with { Taken = r.ReadByte() };
+    }
+
+    /// <summary>Ağdan gelen sayılardan geçerli bir ana silah: tanınmayan tür en yakına çekilir, tabanca ya da bıçak karabina olur, fazla mermi kırpılır.</summary>
+    public static Carried Valid(int kind, int look, int magazine, int reserve)
+    {
+        WeaponSpec gun = Arsenal.Of(Arsenal.Known(kind));
+        if (!gun.Main) gun = Arsenal.Of(WeaponKind.Carbine);
+        return new Carried(gun.Kind, Mathf.Clamp(magazine, 0, gun.MagazineSize), Mathf.Clamp(reserve, 0, gun.StartReserve), Look: Looks.Valid(gun.Kind, look));
     }
 }
 
@@ -135,8 +142,8 @@ public partial class Drops : Node3D
         // Alma haberi konuğa varmadan yola çıkmış paketteki silah eskidir, yeri doğrudur.
         bool stale = same && known.Wait is { } wait && gun.Taken != wait;
         _known[soldier] = new Known(soldier.Life, time, position, stale ? known.Gun : gun, stale ? known.Wait : null);
-        if (stale || soldier.Main.Kind == gun.Kind) return;
-        soldier.Main.Equip(gun.Kind); // Elindeki yuvayı kendi durumu söyler (Soldier.Show).
+        if (stale || (soldier.Main.Kind, soldier.Main.Look) == (gun.Kind, gun.Look)) return;
+        soldier.Main.Equip(gun.Kind, gun.Look); // Elindeki yuvayı kendi durumu söyler (Soldier.Show).
         soldier.Main.Load(gun.Magazine, gun.Reserve);
     }
 
@@ -222,7 +229,7 @@ public partial class Drops : Node3D
         _match.Effects.GunTaken(soldier);
         if (soldier.IsLocal) _taken = (byte)id;
         if (soldier.Remote || !soldier.Alive) return;
-        soldier.TakeMain(gun.Kind, gun.Magazine, gun.Reserve);
+        soldier.TakeMain(gun.Kind, gun.Magazine, gun.Reserve, gun.Look);
         if (soldier.IsLocal) _match.Player?.View.Draw();
     }
 

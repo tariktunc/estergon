@@ -115,12 +115,13 @@ public partial class Effects : Node3D
             : shot.Shooter.Model.Muzzle.GlobalPosition;
 
         shot.Shooter.Model.Fire();
-        (float pitch, float volume) = Arsenal.Of(shot.Kind).Sound;
+        WeaponSpec gun = Arsenal.Of(shot.Kind);
+        (float pitch, float volume) = gun.Sound;
         AudioStream bang = Sounds.ShotOf(shot.Kind);
         Sounded?.Invoke(shot.Shooter, bang);
         // Kendi atışın oyunun en gür sesidir; başkalarınınki yakında onu bastırmaz ama yavaş söner, sokağın öbür ucundan da seçilir.
         if (shot.Shooter.IsLocal) Flat(bang, volume - 3f, pitch * (float)GD.RandRange(0.95, 1.05));
-        else Voice(bang, muzzle, volume - 2f, 20f, pitch, 160f, volume - 3f, shot.Shooter.EyePosition);
+        else Voice(bang, muzzle, volume - 2f, 20f * gun.Carry, pitch, 160f * gun.Carry, volume - 3f, shot.Shooter.EyePosition);
 
         if (shot.From.DistanceSquaredTo(GetViewport().GetCamera3D()?.GlobalPosition ?? shot.From) < 400f)
             _ejecting.Add((shot.Shooter, shot.Kind, GunModel.Of(shot.Kind).ShellDelay));

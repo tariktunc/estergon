@@ -14,31 +14,48 @@ public partial class Soldier
 
     public Weapon Main { get; } = new();
     public Weapon Sidearm { get; } = new(WeaponKind.Pistol);
-    private readonly Weapon _blade = new(WeaponKind.Knife);
+    public Weapon Blade { get; } = new(WeaponKind.Knife);
 
     /// <summary>Eldeki silah. Bomba eldeyken ana silahtır, ama ateş etmez ve nişan almaz.</summary>
     public Weapon Weapon => In(Held);
     /// <summary>Yuvadaki silah.</summary>
-    public Weapon In(HeldSlot slot) => slot switch { HeldSlot.Pistol => Sidearm, HeldSlot.Knife => _blade, _ => Main };
+    public Weapon In(HeldSlot slot) => slot switch { HeldSlot.Pistol => Sidearm, HeldSlot.Knife => Blade, _ => Main };
 
     private bool Aiming => Cmd.Aim && Held != HeldSlot.Bomb && !Weapon.Spec.Melee;
 
     /// <summary>Bu silah askerin üstünde mi? Konuğun bildirdiği atışı denetlemek için.</summary>
-    public bool Carries(WeaponKind kind) => kind is WeaponKind.Pistol or WeaponKind.Knife || kind == Main.Kind;
+    public bool Carries(WeaponKind kind) => In(Arsenal.Of(kind).Slot).Kind == kind;
 
-    /// <summary>Ana silahı içindeki mermilerle değiştirir ve ele alır (yerden alınan ya da üste seçilen silah).</summary>
-    public void TakeMain(WeaponKind kind, int magazine, int reserve)
+    /// <summary>Doğmadan önce seçilen ana silah, tabanca ve bıçak yuvalarına konur.</summary>
+    public void Arm(Loadout gear)
     {
-        Main.Equip(kind);
+        for (var slot = HeldSlot.Main; slot <= HeldSlot.Knife; slot++) In(slot).Equip(gear.In(slot).Kind, gear.In(slot).Look);
+    }
+
+    /// <summary>Seçilen bir silahı dolu olarak yuvasına koyar ve ele alır; zaten oradaysa bir şey değişmez.</summary>
+    public bool Give(WeaponKind kind, byte look)
+    {
+        HeldSlot slot = Arsenal.Of(kind).Slot;
+        if ((In(slot).Kind, In(slot).Look) == (kind, look)) return false;
+        In(slot).Equip(kind, look);
+        Switch(slot);
+        return true;
+    }
+
+    /// <summary>Ana silahı içindeki mermilerle değiştirir ve ele alır (yerden alınan silah).</summary>
+    public void TakeMain(WeaponKind kind, int magazine, int reserve, byte look = 0)
+    {
+        Main.Equip(kind, look);
         Main.Load(magazine, reserve);
         Switch(HeldSlot.Main);
     }
 
-    /// <summary>Başka bilgisayardaki askerin elindekini gösterir; ana silahı elinde olmasa da akılda kalır.</summary>
-    public void Show(WeaponKind kind)
+    /// <summary>Başka bilgisayardaki askerin elindekini gösterir; öbür yuvalarındaki elinde olmasa da akılda kalır.</summary>
+    public void Show(WeaponKind kind, byte look)
     {
-        if (Arsenal.Of(kind).Main && Main.Kind != kind) Main.Equip(kind);
-        Hold(kind switch { WeaponKind.Pistol => HeldSlot.Pistol, WeaponKind.Knife => HeldSlot.Knife, _ => HeldSlot.Main });
+        HeldSlot slot = Arsenal.Of(kind).Slot;
+        if ((In(slot).Kind, In(slot).Look) != (kind, look)) In(slot).Equip(kind, look);
+        Hold(slot);
     }
 
     private void Hold(HeldSlot slot)
@@ -66,7 +83,7 @@ public partial class Soldier
     /// <summary>Doğunca her silah dolar ve ana silah ele gelir.</summary>
     private void Rearm()
     {
-        foreach (Weapon weapon in new[] { Main, Sidearm, _blade }) weapon.Refill();
+        foreach (Weapon weapon in new[] { Main, Sidearm, Blade }) weapon.Refill();
         Belt.Refill();
         (Held, Previous) = (HeldSlot.Main, HeldSlot.Pistol);
     }

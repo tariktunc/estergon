@@ -46,8 +46,10 @@ public partial class Soldier : CharacterBody3D
 
     public int Id { get; private set; }
     public Team Team { get; set; }
+    /// <summary>Seçilen karakter: yalnız görünüştür, gövdesi kurulurken okunur.</summary>
+    public CharacterKind Look { get; set; } = CharacterKind.Ceri;
     /// <summary>Ortam ışığını haritanın yoklama noktalarından alır (MapPlan.Probes).</summary>
-    public bool Probed => _match.Map.Plan.Probes;
+    public bool Probed => _match is { Map.Plan.Probes: true };
     public string DisplayName { get; set; } = "";
     /// <summary>Yeri bot oynuyor. Konuklarda da doğrudur; adın göründüğü yerlerde BotTag rozetini açar.</summary>
     public bool IsBot { get; set; }
@@ -143,7 +145,7 @@ public partial class Soldier : CharacterBody3D
         _due = 0;
         System.Array.Fill(_history, position);
         _collider.SetDeferred(CollisionShape3D.PropertyName.Disabled, false);
-        if (Model.Side != Team) Dress();
+        if (Model.Side != Team || Model.Look != Look) Dress();
         Model.OnSpawn();
         ResetPhysicsInterpolation();
     }
@@ -279,7 +281,7 @@ public partial class Soldier : CharacterBody3D
 
         if (Weapon.Spec.Pellets > 1)
         {
-            _match.ReportBlast(this, from, direction);
+            _match.ReportBlast(this, Weapon.Spec, from, direction);
             return;
         }
         Vector3 to = from + direction * Weapon.Range;
@@ -332,7 +334,7 @@ public partial class Soldier : CharacterBody3D
         if (AimAmount > 0.5f || Aiming) flags |= SoldierState.AimBit;
         if (Reloading) flags |= SoldierState.ReloadBit;
         if (Grounded) flags |= SoldierState.GroundBit;
-        return new SoldierState { Position = GlobalPosition, Velocity = new Vector2(Velocity.X, Velocity.Z), Yaw = Cmd.Yaw, Pitch = Cmd.Pitch, Flags = flags, Life = Life, Weapon = Weapon.Kind };
+        return new SoldierState { Position = GlobalPosition, Velocity = new Vector2(Velocity.X, Velocity.Z), Yaw = Cmd.Yaw, Pitch = Cmd.Pitch, Flags = flags, Life = Life, Weapon = Weapon.Kind, Look = Weapon.Look };
     }
 
     private void Follow(float dt)

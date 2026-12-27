@@ -51,13 +51,7 @@ public partial class Menu
             MouseFilter = enabled ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore, FocusMode = enabled ? FocusModeEnum.All : FocusModeEnum.None,
             Modulate = enabled || chosen ? Colors.White : new Color(1f, 1f, 1f, 0.4f),
         };
-        StyleBoxFlat on = Ui.Box(Ui.Chosen, 0, Palette.Accent, 3, 14);
-        foreach ((string state, StyleBox look) in new Dictionary<string, StyleBox>
-        {
-            ["normal"] = Ui.Box(Ui.Raised, 0, radius: 14), ["hover"] = Ui.Box(new Color(1f, 1f, 1f, 0.15f), 0, radius: 14),
-            ["pressed"] = on, ["hover_pressed"] = on, ["focus"] = new StyleBoxEmpty(),
-        }) card.AddThemeStyleboxOverride(state, look);
-
+        CardLook(card);
         card.AddToGroup(MapGroup);
         VBoxContainer inside = Ui.Column(-1);
         inside.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -71,5 +65,16 @@ public partial class Menu
             inside.AddChild(line);
         }
         return card;
+    }
+
+    /// <summary>Resimli kartın zemini; seçilenin çerçevesi vurgu rengindedir.</summary>
+    private static void CardLook(Button card)
+    {
+        StyleBoxFlat on = Ui.Box(Ui.Chosen, 0, Palette.Accent, 3, 14);
+        foreach ((string state, StyleBox look) in new Dictionary<string, StyleBox>
+        {
+            ["normal"] = Ui.Box(Ui.Raised, 0, radius: 14), ["hover"] = Ui.Box(new Color(1f, 1f, 1f, 0.15f), 0, radius: 14),
+            ["pressed"] = on, ["hover_pressed"] = on, ["focus"] = new StyleBoxEmpty(),
+        }) card.AddThemeStyleboxOverride(state, look);
     }
 }

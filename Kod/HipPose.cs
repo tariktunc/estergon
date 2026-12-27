@@ -32,7 +32,7 @@ public static class HipPose
     public static Transform3D Of(GunModel gun, Transform3D idle)
     {
         Vector3 wrist = gun.Wrist;
-        return Of(Goals[gun.Kind], gun.HipFov, gun.Kind == WeaponKind.Knife ? wrist : wrist with { X = gun.Muzzle.X, Y = gun.Muzzle.Y }, gun.Muzzle, idle);
+        return Of(Goals.TryGetValue(gun.Kind, out Goal own) ? own : Goals[StandIns.Of(gun.Kind)], gun.HipFov, gun.Kind == WeaponKind.Knife ? wrist : wrist with { X = gun.Muzzle.X, Y = gun.Muzzle.Y }, gun.Muzzle, idle);
     }
 
     /// <summary>palm: avucun içi, bombanın durduğu yer.</summary>
