@@ -97,6 +97,8 @@ public partial class Tests : Node
                 case "ikibolge": await ZonePair(); break;
                 case "bicak": await Slots(); break;
                 case "bicaklar": await KnifeLooks(); break;
+                case "desen": await Skins(); break;
+                case "desenresim": await SkinLook(); break;
                 case "bayrak": await Flags(); break;
                 case "yerdeki": await Dropped(); break;
                 case "muzik": await Music(); break;

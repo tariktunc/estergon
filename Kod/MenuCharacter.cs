@@ -115,7 +115,7 @@ public partial class CharacterStage : TextureRect
     private const float Back = 0.21f; // Asker dönme ekseninin bu kadar gerisinde durur: silahı sahneden taşmaz (m).
     private const int Settle = 12; // Portrenin çizildiği kare sayısı
 
-    private readonly SubViewport _view = new() { OwnWorld3D = true, TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+    private readonly SubViewport _view = Studio();
     private readonly Camera3D _camera = new();
     private readonly Node3D[] _spots = [new(), new()];
     private float _turn = -0.35f;
@@ -135,19 +135,36 @@ public partial class CharacterStage : TextureRect
         StretchMode = StretchModeEnum.Scale;
     }
 
-    public override void _Ready()
+    /// <summary>Menüdeki canlı görünüşlerin sahnesi ve ışığı.</summary>
+    public static SubViewport Studio()
     {
-        AddChild(_view);
-        Texture = _view.GetTexture();
+        var view = new SubViewport { OwnWorld3D = true, TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         var air = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.ClearColor, AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("c9d4e2"), AmbientLightEnergy = 0.75f,
             TonemapMode = Godot.Environment.ToneMapper.Agx, TonemapExposure = 1.1f,
         };
-        _view.AddChild(new WorldEnvironment { Environment = air });
+        view.AddChild(new WorldEnvironment { Environment = air });
         // Önden sıcak ana ışık, arkadan iki yanı ayıran soğuk ışık.
         foreach ((Vector3 turn, string color, float energy, bool shadow) in new[] { (new Vector3(-38f, 32f, 0f), "ffe9cf", 2.6f, true), (new Vector3(-20f, 205f, 0f), "cfe0ff", 1.8f, false), (new Vector3(-12f, 140f, 0f), "cfe0ff", 1.1f, false) })
-            _view.AddChild(new DirectionalLight3D { RotationDegrees = turn, LightColor = new Color(color), LightEnergy = energy, ShadowEnabled = shadow, DirectionalShadowMaxDistance = 12f });
+            view.AddChild(new DirectionalLight3D { RotationDegrees = turn, LightColor = new Color(color), LightEnergy = energy, ShadowEnabled = shadow, DirectionalShadowMaxDistance = 12f });
+        return view;
+    }
+
+    /// <summary>Resim, ekranın kendi noktalarıyla çizilir: büyük ekranda bulanmaz. Boyu değiştiyse true döner.</summary>
+    public static bool Fit(Control place, SubViewport view)
+    {
+        Vector2 size = place.Size * place.GetViewport().GetStretchTransform().Scale;
+        var dots = new Vector2I(Mathf.Max(2, Mathf.CeilToInt(size.X)), Mathf.Max(2, Mathf.CeilToInt(size.Y)));
+        if (view.Size == dots) return false;
+        view.Size = dots;
+        return true;
+    }
+
+    public override void _Ready()
+    {
+        AddChild(_view);
+        Texture = _view.GetTexture();
         _view.AddChild(_camera);
         float high = Soldier.StandHeight;
         _camera.Fov = Portrait is null ? 24f : 17f;
@@ -185,10 +202,7 @@ public partial class CharacterStage : TextureRect
 
     public override void _Process(double delta)
     {
-        // Resim, ekranın kendi noktalarıyla çizilir: büyük ekranda bulanmaz.
-        Vector2 size = Size * GetViewport().GetStretchTransform().Scale;
-        var dots = new Vector2I(Mathf.Max(2, Mathf.CeilToInt(size.X)), Mathf.Max(2, Mathf.CeilToInt(size.Y)));
-        if (_view.Size != dots) (_view.Size, _still) = (dots, 0);
+        if (Fit(this, _view)) _still = 0;
         if (Portrait is not null)
         {
             // Portre kıpırdamaz: duruşu oturunca bir daha çizilmez.
@@ -197,7 +211,7 @@ public partial class CharacterStage : TextureRect
             return;
         }
         // Her asker kendi yarısının ortasında, takımının adının üstünde durur.
-        float half = Mathf.Tan(Mathf.DegToRad(_camera.Fov * 0.5f)) * _camera.Position.Z * dots.X / dots.Y;
+        float half = Mathf.Tan(Mathf.DegToRad(_camera.Fov * 0.5f)) * _camera.Position.Z * _view.Size.X / _view.Size.Y;
         for (int i = 0; i < 2; i++) _spots[i].Position = new Vector3((i - 0.5f) * half, 0f, 0f);
         _turn += Pace * (float)delta;
         Turn();

@@ -141,8 +141,11 @@ public partial class BotController : Node
     {
         WeaponKind kind = BotGuns.Pick(Character.Style, _lastGun, _rng);
         _lastGun = kind;
-        return new Loadout(kind, 0, BotGuns.PickPistol(_rng), 0, (byte)Looks.Knives[_rng.RandiRange(0, Looks.Knives.Count - 1)]);
+        return new Loadout(kind, Skin(), BotGuns.PickPistol(_rng), Skin(), (byte)Looks.Knives[_rng.RandiRange(0, Looks.Knives.Count - 1)]);
     }
+
+    /// <summary>Üç silahtan biri desenlidir.</summary>
+    private byte Skin() => (byte)Mathf.Max(0, _rng.RandiRange(2 - 2 * GunSkins.Count, GunSkins.Count - 1));
 
     public void OnSpawn(float yaw)
     {

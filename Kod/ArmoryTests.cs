@@ -591,8 +591,8 @@ public partial class Tests
                 foreach (Godot.Side side in Enum.GetValues<Godot.Side>())
                     if (at.FindValidFocusNeighbor(side) is { } next && reached.Add(next)) queue.Enqueue(next);
             Check(reached.SetEquals(shown), $"{type}: oklarla {reached.Count} düğmenin hepsine gidilir, seçme ekranından çıkılmaz");
-            int cards = shown.Length - 3 - (picker.Tabs.Count > 1 ? picker.Tabs.Count : 0);
-            Check(cards is > 0 and <= 10, $"{type}: ekranda en çok on kart ({cards})");
+            int cards = picker.Cards.Count(c => c.Visible), tabs = picker.Tabs.Count > 1 ? picker.Tabs.Count : 0;
+            Check(cards is > 0 and <= 10 && shown.Length == 3 + tabs + cards + (type == GunClass.Knife ? 0 : GunSkins.Count), $"{type}: ekranda en çok on kart ({cards}), silahlarda altlarında desenler");
         }
         picker.Advise([]);
         picker.Toggle(false);
@@ -612,8 +612,7 @@ public partial class Tests
         Check(picker.Group == GunClass.Rifle && On(WeaponKind.Carbine), $"açılınca eldeki silahın türü ve kartı seçili ({About()})");
         if (Arsenal.Mains.Count <= 6)
         {
-            int more = (Arsenal.Pistols.Count > 1 ? 1 : 0) + (Looks.Knives.Count > 1 ? 1 : 0);
-            Check(picker.Tabs.Count == 1 + more && picker.Tabs[0].IsVisibleInTree() == more > 0 && Arsenal.Mains.All(w => picker.CardOf(w.Kind).IsVisibleInTree()), $"silah azken ana silahların hepsi bir arada, seçeneği olmayan tür görünmez ({picker.Tabs.Count} satır)");
+            Check(picker.Tabs.Count == (Looks.Knives.Count > 1 ? 3 : 2) && picker.Tabs[0].IsVisibleInTree() && Arsenal.Mains.All(w => picker.CardOf(w.Kind).IsVisibleInTree()), $"silah azken ana silahların hepsi bir arada, tek bıçağın türü görünmez ({picker.Tabs.Count} satır)");
             float wide = picker.Size.X;
             foreach (WeaponSpec gun in Arsenal.Mains)
             {
@@ -623,10 +622,10 @@ public partial class Tests
             }
             picker.CardOf(WeaponKind.Carbine).GrabFocus();
             await Press(Key.Left, Key.Right, Key.Right);
-            Check(On(Arsenal.Mains[more > 0 ? 1 : 2].Kind), $"sol ok türlere döner (tek türde yerinde kalır), sağ ok sıradaki silaha geçer ({About()})");
+            Check(On(Arsenal.Mains[1].Kind), $"sol ok türlere döner, sağ ok sıradaki silaha geçer ({About()})");
             await Press(Key.Left);
             await Press(Key.Down);
-            WeaponKind under = Arsenal.Mains[more > 0 ? 3 : 4].Kind;
+            WeaponKind under = Arsenal.Mains[3].Kind;
             Check(On(under), $"aşağı ok alt satıra geçer ({About()})");
             await Press(Key.Enter);
             Check(GameSettings.Weapon == under && !hud.Picking, $"Enter seçer ve sahada ekranı kapatır ({GameSettings.Weapon})");
@@ -656,7 +655,7 @@ public partial class Tests
             await Frames(3);
         }
 
-        // Altı ana silah, bir tabanca ve dört bıçak: ana silahlar bir arada, yanlarında yalnız bıçak türü.
+        // Altı ana silah, bir tabanca ve dört bıçak: ana silahlar bir arada, yanlarında tabanca (deseni seçilir) ve bıçak.
         GetTree().Root.Size = sizes[0]; // Penceresiz denemede kök küçücüktür, yazı ölçülmez.
         await Until(() => hud.Parts().All(p => p.Name != nameof(KeyHint)), 6f); // Az önceki "sonraki doğuşta" yazısı sönsün; oyunda seçme ekranı açılınca gizlenir.
         await Frames(4);
@@ -668,12 +667,12 @@ public partial class Tests
         few.Toggle(true);
         few.Advise(worst);
         few.Display(true, false);
-        foreach ((GunClass type, int cards) in new[] { (GunClass.Rifle, 6), (GunClass.Knife, 4) })
+        foreach ((GunClass type, int cards) in new[] { (GunClass.Rifle, 6), (GunClass.Pistol, 1), (GunClass.Knife, 4) })
         {
             few.TabOf(type)!.EmitSignal(BaseButton.SignalName.Pressed);
             await Frames(3);
             Fits(hud, few, $"altı silah, dört bıçak, {type}", GetTree().Root.Size);
-            Check(few.Tabs.Count == 2 && few.TabOf(GunClass.Pistol) is null && few.Cards.Count(c => c.IsVisibleInTree()) == cards, $"{type}: {cards} kart, iki tür");
+            Check(few.Tabs.Count == 3 && few.Cards.Count(c => c.IsVisibleInTree()) == cards, $"{type}: {cards} kart, üç tür");
             await Shoot(folder, $"secme-az-{type}");
         }
         few.QueueFree();

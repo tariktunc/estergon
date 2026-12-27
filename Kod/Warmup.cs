@@ -17,6 +17,7 @@ public partial class Warmup : Node3D
     public override void _Ready()
     {
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
+        foreach (MeshInstance3D sample in GunModel.Samples()) AddChild(sample);
         var seen = new HashSet<(Mesh, Material?, bool, uint)>();
         foreach (GeometryInstance3D part in GetParent().FindChildren("*", "GeometryInstance3D", true, false).Cast<GeometryInstance3D>())
         {

@@ -8,7 +8,7 @@ namespace Estergon;
 /// Bir silahın görünüşü: dosyası, önemli noktaları ve elde duruşu. Hareketleri dosyadaki adlı kayıtlardır (GunRig oynatır).
 /// Ölçüler metre, silahın gövdesinin uzayındadır: sağ +X, yukarı +Y, ileri -Z. Dosyaları Kaynak/silahlar.py, agir.py ve silah/uret.py üretir.
 /// </summary>
-public sealed class GunModel
+public sealed partial class GunModel
 {
     public required WeaponKind Kind { get; init; }
     /// <summary>Varliklar/silah içindeki dosyanın adı.</summary>
@@ -127,14 +127,15 @@ public sealed class GunModel
         Shown.Where(gun => !gun.Light).Select(gun => $"{Folder}{gun.Name}.glb").Distinct()
             .Concat(new[] { "karabina_ust", "karabina_alt", "makineli", "makineli_sarjor", "keskin", "keskin_durbun", "tabanca", "bicak", "tufek", "pompali", "agir" }.SelectMany(name => new[] { "renk", "normal", "arm" }, (name, end) => $"{Folder}{name}_{end}.jpg"))
             .Concat(new[] { "mavi_renk", "kirmizi_renk", "normal", "arm" }.SelectMany(end => new[] { Sleeve, Glove }, (end, name) => $"{Folder}{name}_{end}.jpg"))
-            .Concat(Shown.Where(gun => gun.Light).SelectMany(gun => FilesOf(gun.Name + Far)));
+            .Concat(Shown.Where(gun => gun.Light).SelectMany(gun => FilesOf(gun.Name + Far)))
+            .Concat(GunSkins.Files);
 
-    /// <summary>Açık silahların uzak modellerini ve eldeki malzemelerini açılışta kurar; maçta ele alınınca diskten bir şey okunmaz.</summary>
+    /// <summary>Açık silahların uzak modellerini, desen ölçülerini ve eldeki malzemelerini açılışta kurar; maçta ele alınınca diskten bir şey okunmaz.</summary>
     public static void Load()
     {
         foreach (GunModel gun in Shown)
         {
-            _ = gun.Body;
+            _ = gun.Study();
             if (gun.Light) continue;
             Node3D scene = gun.Open(gun.Name);
             Dress(scene, Team.Blue);
@@ -160,6 +161,7 @@ public sealed class GunModel
     public void Release()
     {
         if (!Light || !Held.Remove(Name, out Material? made)) return;
+        Strip();
         Texture2D[] images = made is StandardMaterial3D look ? [look.AlbedoTexture, look.NormalTexture, look.RoughnessTexture]
             : [.. new[] { "color_map", "normal_map", "pack_map" }.Select(map => ((ShaderMaterial)made).GetShaderParameter(map).As<Texture2D>())];
         made.Dispose();
