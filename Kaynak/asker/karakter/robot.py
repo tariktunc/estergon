@@ -7,7 +7,7 @@ import numpy as np, cv2
 
 S = 2048
 KENDI, BANT = 0, 255     # Orm'nin mavisi: kendi rengi, takım rengi (Kod/CharacterModels.cs)
-SIYAH, GRI, BEYAZ, ACENTE = .020, .15, .56, .5   # Doğrusal açıklık: beyaz güneşte parlamaz, siyah gölgede kaybolmaz
+SIYAH, GRI, BEYAZ, ACENTE = .014, .15, .56, .5   # Doğrusal açıklık: beyaz güneşte parlamaz, siyah gölgede kaybolmaz
 
 
 def oku(yol):
@@ -34,8 +34,8 @@ def olcu(P, F, pc):
     return t, [np.bincount(q, a * o[:, i], len(P)) / np.maximum(t, 1e-12) for i in range(3)]
 
 
-# Gizlenen parçalar: cepler, kayışlar, telsiz, uyluk çantası (parçanın alanı ve ortasına göre; metre)
-def at_barlas(t, x, y, z): return (y > .95) & (y < 1.56) & (abs(x) < .205) & (t < .15) | (y > .95) & (y < 1.2) & (abs(x) < .26) & (t < .15) | (x > .13) & (y > .585) & (y < .95) & (t < .4)
+# Gizlenen parçalar: cepler, kayışlar, telsiz, uyluk çantası; BARLAS'ta çene ve diz kayışları, kol bandının tokaları, kaskın ön yuvası, bot bağcıkları da (parçanın alanı ve ortasına göre; metre)
+def at_barlas(t, x, y, z): return (y > .95) & (y < 1.56) & (abs(x) < .205) & (t < .15) | (y > .95) & (y < 1.2) & (abs(x) < .26) & (t < .15) | (x > .13) & (y > .585) & (y < .95) & (t < .4) | (y > 1.55) & (y < 1.66) & (t < .006) | (y > 1.7) & (z > .17) & (t < .01) | (y > .4) & (y < .56) & ((z < .02) & (t < .03) | (t < .004)) | (y > .1) & (y < .21) & (t < .002) | (abs(x) > .24) & (abs(x) < .36) & (y > 1.2) & (y < 1.36) & (t < .004)
 def at_alpagut(t, x, y, z): return (x < -.235) & (y > .68) & (y < .9) & (t < .15) | (x > .18) & (y > .86) & (y < 1.06) & (t < .035)
 
 
@@ -117,7 +117,7 @@ def kol_bandi(x, y):
 
 
 def giydir_barlas(p, n, t, o, r, parca, cam):
-    x, y, z = p.T; X, Y, Z = o; kol = kol_bandi(abs(x), y) & (t < 1.1); c = np.full(len(p), SIYAH); pr = np.full(len(p), 165.)
+    x, y, z = p.T; X, Y, Z = o; kol = kol_bandi(abs(x), y) & (t < 1.1); c = np.full(len(p), SIYAH); pr = np.full(len(p), 210.)
     kumas = (t > 1.0) & (y < 1.485); c[kumas] = akis(p[kumas]); pr[kumas] = 215
     kask = (Y > 1.60) & (r == 1) & (y > 1.70) & (t > .05); pr[kask] = 150                    # Kask takım renginde, yüz ve kulaklık siyah
     plak = (t > .15) & (t < .3) & (Y > 1.2) & (Y < 1.35); c[plak] = BEYAZ; pr[plak] = 150        # Göğüs plakası
@@ -129,11 +129,12 @@ def giydir_barlas(p, n, t, o, r, parca, cam):
 
 
 def giydir_alpagut(p, n, t, o, r, parca, cam):
-    x, y, z = p.T; X, Y, Z = o; c = np.full(len(p), SIYAH); pr = np.full(len(p), 160.); govde = t > 1
-    kumas = govde & (y > .27) & (abs(x) < .50); c[kumas] = kirik(p[kumas]); pr[kumas] = 195
+    x, y, z = p.T; X, Y, Z = o; c = np.full(len(p), SIYAH); pr = np.full(len(p), 205.); govde = t > 1
+    kumas = govde & (y > .27) & (abs(x) < .50); c[kumas] = kirik(p[kumas]); pr[kumas] = 215
     # El, bot, kemer ve uyluk plakası siyah kalır; omuzluk takım rengindedir
     yan = (t > .03) & (t < .05) & (Y > 1.0); c[yan] = BEYAZ
-    takim = (r == 3) | govde & (r == 1) & (abs(x) > .17) | govde & (abs(x) < .040) & (y > 1.12) & (y < 1.47) & (z < 0)
+    kol = (abs(x) > .17) & ((abs(x) - .22) * .61 + (1.40 - y) * .79 < .165) & ((y > 1.30) | (abs(x) > .26))   # Omuz ve üst kol; gövdenin yanı girmez
+    takim = govde & kol | govde & (abs(x) < .040) & (y > 1.12) & (y < 1.45) & (z < 0) & (n[:, 2] < -.3)
     return c, pr, takim, np.zeros(len(p), bool)
 
 
@@ -141,15 +142,19 @@ GIYSI = {'barlas': (at_barlas, giydir_barlas), 'alpagut': (at_alpagut, giydir_al
 
 
 def uret(C, ad):
-    print(ad); at, giydir = GIYSI[ad]; g = oku(f'{C}/{ad}.ham'); tg = np.fromfile(f'{C}/{ad}_teget.f4', '<f4').reshape(-1, 4); FF = [np.fromfile(f'{C}/{ad}_f{i}.i4', '<i4').reshape(-1, 3) for i in range(3)]; P = g['P']; m = kaynak(P); pc = parcalar(m, FF[0]); t, o = olcu(P, FF[0], pc)
+    print(ad); at, giydir = GIYSI[ad]; g = oku(f'{C}/{ad}.ham'); tg = np.fromfile(f'{C}/{ad}_teget.f4', '<f4').reshape(-1, 4); FF = [np.fromfile(f'{C}/{ad}_f{i}.i4', '<i4').reshape(-1, 3) for i in range(3)]; P = g['P'] = g['P'].copy(); m = kaynak(P); pc = parcalar(m, FF[0]); t, o = olcu(P, FF[0], pc)
+    if ad == 'barlas':   # Göğüs plakasının arkasındaki kumaş geri çekilir: cepler gidince plakanın önüne taşıyordu
+        x, y, z = P.T; ic = (t[pc] > 1) & (abs(x) < .14) & (z > .09); P[ic, 2] -= (.03 * np.clip((z - .09) / .05, 0, 1) * np.clip((y - 1.035) / .03, 0, 1) * np.clip((1.36 - y) / .04, 0, 1))[ic]
     sil = at(t, *o)[pc] & (t[pc] > 0); FF = [F[~sil[F].any(1)] for F in FF]; EK = [kapat(P, F, m, np.flatnonzero(sil)) for F in FF]; print('    kapanan delik üçgeni', [len(e) for e in EK])
     F = FF[0]; ok, f, yer, yon = gozler(P, g['N'], g['T'], F); k = pc[F[f, 0]]; im = {d: cv2.imread(f'{C}/{ad}_{d}.jpg') for d in ('renk', 'normal', 'orm')}; orm = cv2.resize(im['orm'], (S, S), interpolation=cv2.INTER_NEAREST)[ok].astype(int)
     r = (orm[:, 0] + 42) // 85; cam = (orm[:, 1] < 95) & (o[1][k] > 1.6) & (ad == 'barlas'); c, pr, takim, kumas = giydir(yer, yon, t[k], [q[k] for q in o], r, k, cam); ao = golge(P, np.concatenate([F, EK[0][:, :3]]), yer, yon)
     # Panel çizgileri normal dokusundan: beyazda koyu, siyahta açık. Buruşuk kumaş düzleşir.
     nm = im['normal'].astype(np.float32); nd = nm[ok]; nd[kumas] = 128 + (nd[kumas] - 128) * .45; egim = np.clip((248 - nd[:, 0]) / 90, 0, 1) * ~kumas; c = np.where(c > .1, c * (1 - .7 * egim), c + .035 * egim); c = c * (.72 + .28 * np.clip(ao * 1.3, 0, 1))
+    b = np.zeros((S, S), np.uint8); b[ok] = takim; kenar = (cv2.dilate(b, np.ones((9, 9), np.uint8))[ok] > 0) & ~takim; c[kenar] = SIYAH   # Takım renginin çevresinde ince siyah şerit
     c = np.where(takim, ACENTE * (.8 + .2 * np.clip(ao * 1.3, 0, 1)), c)[:, None] * np.ones(3)
     if ad == 'alpagut':   # Mekanik baş kendi ayrıntısıyla, nötr koyu metal
         bas = (o[1][k] > 1.45) & (t[k] < 1); L = (im['renk'][ok][bas].astype(np.float32) / 255) ** 2.2 @ np.float32([.07, .72, .21]); c[bas] = np.clip(L * 2.0 + .035 * egim[bas], .012, .30)[:, None]; pr[bas] = np.clip(orm[bas, 1], 110, 170)
+    c = np.where((c < .1) & ~takim[:, None], c * np.array([1.3, 1.05, .85]), c)   # Sıcak güneşte kahverengiye dönmesin diye siyah hafif soğuktur
     os.makedirs(f'{C}/{ad}/cikti', exist_ok=True); yol = f'{C}/{ad}/cikti/{ad}'
 
     def yaz(d, a, kal, boy=S):

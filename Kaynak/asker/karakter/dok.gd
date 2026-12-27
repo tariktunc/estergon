@@ -43,8 +43,9 @@ func ad_(yol: String) -> String:
 	return yol.get_file()
 
 
-# Godot'da ön yüz saat yönündedir; dosyalarda tersi yazılır.
-func cevir(u: PackedInt32Array) -> PackedByteArray:
+# Godot'da ön yüz saat yönündedir; dosyalarda tersi yazılır. Dizi başvuruyla gelir: kopyası çevrilir, yoksa ikinci yazış yüzleri ters bırakır.
+func cevir(kaynak: PackedInt32Array) -> PackedByteArray:
+	var u := kaynak.duplicate()
 	for i in range(0, u.size(), 3):
 		var k := u[i + 1]
 		u[i + 1] = u[i + 2]
