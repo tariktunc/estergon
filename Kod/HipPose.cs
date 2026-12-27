@@ -35,7 +35,7 @@ public static class HipPose
         [WeaponKind.Simsek] = new(61f, 65f, 9.5f, 10f, 16f),
         [WeaponKind.Yildirim] = new(61f, 65f, 9.5f, 10f, 16f),
         [WeaponKind.Akinci] = new(62f, 67f, 10f, 13f, 20f),
-        [WeaponKind.Sipahi] = new(62f, 65f, 9f, 6.5f, 13f),
+        [WeaponKind.Sipahi] = new(62f, 67.5f, 10f, 14.5f, 20f),
         [WeaponKind.Kocbasi] = new(60f, 66f, 9f, 6.5f, 13f),
         [WeaponKind.Gurz] = new(60f, 66f, 9f, 6.5f, 13f),
         [WeaponKind.Topuz] = new(60f, 66f, 9f, 6.5f, 13f),

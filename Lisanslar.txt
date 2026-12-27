@@ -226,6 +226,15 @@ AKINCI (oyunda daha açılmadı)
   hafif sürümü üretildi, yazılar ve amblemler silindi, yeniden boyandı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
+SİPAHİ (oyunda daha açılmadı)
+  "Hk G3 Rifle / Game ready", Ulrik Langvandsbråten (Sketchfab)
+  https://sketchfab.com/3d-models/hk-g3-rifle-game-ready-2cd63366353b4e8fbc9eff81b1fe922f
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: model parçalara ayrıldı, ağ sadeleştirildi, uzaktan görülen
+  hafif sürümü üretildi, yazılar ve amblemler silindi, yeniden boyandı,
+  şarjörün açık yüzleri kapatıldı.
+  Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
