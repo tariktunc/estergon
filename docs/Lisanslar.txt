@@ -201,7 +201,7 @@ MEHMETÇİK
   yürüme, koşma ve şarjör hareketleri yukarıdaki karabina ve hafif makineli
   kaynaklarından uyarlandı (CC BY 4.0).
 
-BALABAN, DEMİR ve ÇEVİK (oyunda daha açılmadı)
+BALABAN, KUZGUN, DEMİR ve ÇEVİK (oyunda daha açılmadı)
   BALABAN: "Desert Eagle", ELIZION (Sketchfab)
   https://sketchfab.com/3d-models/desert-eagle-cabde59f5cf24effaf80536e35d04e95
   DEMİR: "CZ 75 Classic and Modern Editions", egorbelous (Sketchfab)
@@ -210,6 +210,8 @@ BALABAN, DEMİR ve ÇEVİK (oyunda daha açılmadı)
   https://sketchfab.com/3d-models/mp7a1-94b502464bda46c88ae9dcdcc7d3dcea
   ÇEVİK'in nişangâhı: "Benelli M3 Tactical", Amapsis (Sketchfab)
   https://sketchfab.com/3d-models/benelli-m3-tactical-1eaea0239fdf43ad92eb276fbf9c60dd
+  KUZGUN: "Sig Sauer P250", yarogor (Sketchfab)
+  https://sketchfab.com/3d-models/sig-sauer-p250-fd3a37bff3e744cea74ad49ebeacab82
   Lisans (hepsi): CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
   Değişiklik: modeller parçalara ayrıldı, ağlar sadeleştirildi, uzaktan
   görülen hafif sürümleri üretildi, yazılar silindi, yeniden boyandı. Duruş,
