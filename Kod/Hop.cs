@@ -17,12 +17,12 @@ public partial class Soldier
 
     private void ResetHop() => (_jumpAsked, _groundFor, _airPace) = (0f, 1f, 0f);
 
-    /// <summary>Bu adımda yerden kalkılıyor mu?</summary>
+    /// <summary>Bu adımda yerden kalkılıyor mu? Eğilen de zıplar, havada da eğik kalır.</summary>
     private bool Hop(float dt, bool grounded)
     {
         _groundFor = grounded ? _groundFor + dt : 0f;
         _jumpAsked = Cmd.Jump ? JumpMemory : _jumpAsked - dt;
-        if (!grounded || _jumpAsked <= 0f || Crouching || Sliding) return false;
+        if (!grounded || _jumpAsked <= 0f || Sliding) return false;
         _jumpAsked = 0f;
         return true;
     }

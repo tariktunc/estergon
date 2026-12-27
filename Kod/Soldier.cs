@@ -29,6 +29,7 @@ public partial class Soldier : CharacterBody3D
     private const float SettleTime = 0.5f;
 
     private readonly CapsuleShape3D _capsule = new() { Radius = Radius, Height = StandHeight };
+    private readonly PhysicsShapeQueryParameters3D _headroom = new() { Shape = new SphereShape3D { Radius = Radius - 0.03f }, CollisionMask = Layers.World };
     private readonly RandomNumberGenerator _rng = new();
     private readonly Vector3[] _history = new Vector3[HistoryLength];
     private int _historyIndex;
@@ -256,11 +257,12 @@ public partial class Soldier : CharacterBody3D
         if (!Mathf.IsEqualApprox(target, _height)) SetHeight(Mathf.MoveToward(_height, target, 4.5f * Scale * dt));
     }
 
+    /// <summary>Ayağa kalkınca baş bir yere değer mi? Bütün gövdenin genişliğine bakılır: yarısı tavanın altında kalan da kalkamaz.</summary>
     private bool CeilingBlocked()
     {
-        Vector3 from = GlobalPosition + Vector3.Up * (_height - 0.1f);
-        var query = PhysicsRayQueryParameters3D.Create(from, GlobalPosition + Vector3.Up * (StandHeight + 0.05f), Layers.World);
-        return GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
+        _headroom.Transform = new Transform3D(Basis.Identity, GlobalPosition + Vector3.Up * (_height - Radius));
+        _headroom.Motion = Vector3.Up * (StandHeight - _height + 0.05f);
+        return GetWorld3D().DirectSpaceState.CastMotion(_headroom)[0] < 1f;
     }
 
     private void SetHeight(float height)
