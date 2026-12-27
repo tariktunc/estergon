@@ -216,6 +216,14 @@ BALABAN, DEMİR ve ÇEVİK (oyunda daha açılmadı)
   yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
   (CC BY 4.0).
 
+KARAKULAK (oyunda daha açılmadı)
+  KARAKULAK: "Low Poly Akdas SA-9", D_U (Sketchfab)
+  https://sketchfab.com/3d-models/low-poly-akdas-sa-9-a97b43c56e2740e9bceebce33297edec
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: parçalara ayrıldı, ağı sadeleştirildi, uzaktan görülen hafif
+  sürümü üretildi, yeniden boyandı. Duruş, yürüme, koşma ve şarjör
+  hareketleri yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
