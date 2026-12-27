@@ -13,6 +13,8 @@ public partial class ViewModel : Node3D
         public Node3D Body => Rig.Body;
         /// <summary>En son gerektiği kare (_frame).</summary>
         public ulong Wanted { get; set; }
+        /// <summary>Üstündeki desen.</summary>
+        public byte Skin { get; set; }
     }
 
     private static readonly HeldSlot[] Slots = [HeldSlot.Main, HeldSlot.Pistol, HeldSlot.Knife];
@@ -85,6 +87,7 @@ public partial class ViewModel : Node3D
         rig.Mix("Idle", 0f);
         rig.Apply();
         Plain(scene);
+        model.Settle(scene);
         var gun = new Gun(model, scene, rig, HipPose.Of(model, rig.Body.Transform)) { Wanted = _frame };
         _guns.Add(gun);
         return gun;
@@ -184,6 +187,14 @@ public partial class ViewModel : Node3D
     /// <summary>Askerin elindeki silahı görünür yapar; değiştiyse true döner. Dosyası daha yükleniyorsa eskisi kalır.</summary>
     private bool Select()
     {
+        bool changed = Swap();
+        byte skin = Looks.Skin(_soldier.Weapon);
+        if (_gun.Model == _soldier.InHand && _gun.Skin != skin) _gun.Model.Paint(_gun.Scene, _gun.Skin = skin);
+        return changed;
+    }
+
+    private bool Swap()
+    {
         if (_soldier.InHand is var model && model == _gun.Model) return false;
         if ((Built(model) ?? (model.Light ? null : Build(model))) is not { } next) return false;
         _gun.Scene.Visible = false;
@@ -281,7 +292,7 @@ public partial class ViewModel : Node3D
         }
         else if (_sinceShot < rig.Length("Fire")) rig.Shake("Fire", _sinceShot, 1f - 0.65f * aim);
         rig.Apply();
-        _gun.Scene.Transform = _gun.Hip.InterpolateWith(Transform3D.Identity, free); // Nişan çizgisi kayıttaki gibi tam ortada kalır.
+        _gun.Scene.Transform = _gun.Hip.InterpolateWith(new Transform3D(Basis.Identity, Vector3.Back * _gun.Model.AimNear), free); // Nişan çizgisi kayıttaki gibi tam ortada kalır.
         rig.Reach(_pivot);
     }
 }

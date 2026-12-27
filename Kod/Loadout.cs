@@ -10,9 +10,6 @@ public enum KnifeLook : byte { Klasik, Kelebek, Pala, Caki, Sungu }
 /// <summary>Silahların görünüş baytı: bıçakta biçimi, ötekilerde deseni. Çizimi olmayan değer 0 (düz) sayılır.</summary>
 public static class Looks
 {
-    /// <summary>Hazır desen sayısı, düz olanla birlikte. Desenler çizilince bu sayı büyür.</summary>
-    private const int Skins = 1;
-
     /// <summary>Modeli gelen yeni bıçak biçimleri; buraya yazılan seçilebilir olur.</summary>
     private static readonly KnifeLook[] Ready = [KnifeLook.Kelebek, KnifeLook.Pala, KnifeLook.Caki];
 
@@ -21,7 +18,7 @@ public static class Looks
         [KnifeLook.Klasik, .. Arsenal.Preview ? [KnifeLook.Kelebek, KnifeLook.Pala, KnifeLook.Caki] : Ready];
 
     public static byte Valid(WeaponKind kind, int look) =>
-        (Arsenal.Of(kind).Melee ? look is >= 0 and <= byte.MaxValue && Knives.Contains((KnifeLook)look) : look is >= 0 and < Skins) ? (byte)look : (byte)0;
+        (Arsenal.Of(kind).Melee ? look is >= 0 and <= byte.MaxValue && Knives.Contains((KnifeLook)look) : look >= 0 && look < GunSkins.Count) ? (byte)look : (byte)0;
 
     /// <summary>Ekranda görünen ad: bıçakta biçiminin adı.</summary>
     public static string Title(WeaponKind kind, byte look) => !Arsenal.Of(kind).Melee ? Arsenal.Of(kind).Name : (KnifeLook)look switch
@@ -32,6 +29,9 @@ public static class Looks
         KnifeLook.Sungu => Words.Of("SÜNGÜ"),
         _ => Words.Of("KLASİK"),
     };
+
+    /// <summary>Silahın deseni; bıçağın deseni yoktur.</summary>
+    public static byte Skin(Weapon weapon) => weapon.Spec.Melee ? (byte)0 : weapon.Look;
 
     /// <summary>Askerin elindeki ve yerdeki model; bıçakta biçimine göre ayrılır.</summary>
     public static GunModel Model(WeaponKind kind, byte look) => Arsenal.Of(kind).Melee ? KnifeModels.Of((KnifeLook)look) : GunModel.Of(kind);

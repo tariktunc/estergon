@@ -127,6 +127,7 @@ public partial class SoldierModel : Node3D
         _look = weapon.Look;
         GunModel model = _model = Looks.Model(weapon.Kind, weapon.Look);
         (_body.Mesh, _magazine.Mesh, Muzzle.Position) = (model.Body, model.Magazine, model.PropMuzzle);
+        model.Wear(_body, Looks.Skin(weapon));
         for (int i = 0; i < _rig.Local.Length; i++) _rig.Local[i] = _rig.Rest(i);
         Wrap("L", model.Hold.Left, GunHold.LeftThumb, [30f, 55f, 35f], [30f, 55f, 35f]);
         Wrap("R", model.Hold.Right, GunHold.RightThumb, [26f, 30f, 20f], [40f, 66f, 62f]);

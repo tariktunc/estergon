@@ -211,7 +211,7 @@ public partial class Drops : Node3D
         drop.Rest = Lying(drop);
         drop.From = owner?.Model.LetGo() ?? drop.Rest.Translated(Vector3.Up * 0.6f);
         drop.Fallen = Life - drop.Left;
-        Dress(drop.Shape, drop.Gun.Kind);
+        Dress(drop.Shape, drop.Gun.Kind, drop.Gun.Look);
         Fade(drop.Shape, 0f);
         drop.Landed = drop.Fallen >= FallTime;
         drop.Shape.GlobalTransform = drop.Landed ? drop.Rest : drop.From;
@@ -320,11 +320,12 @@ public partial class Drops : Node3D
     }
 
     /// <summary>Askerlerin elindeki silahla aynı parçaları takar; yeni bir şey yüklenmez.</summary>
-    private static void Dress(Node3D shape, WeaponKind kind)
+    private static void Dress(Node3D shape, WeaponKind kind, byte look = 0)
     {
         GunModel gun = GunModel.Of(kind);
         shape.GetChild<MeshInstance3D>(0).Mesh = gun.Body;
         shape.GetChild<MeshInstance3D>(1).Mesh = gun.Magazine;
+        gun.Wear(shape.GetChild<MeshInstance3D>(0), look);
     }
 
     /// <summary>0: olduğu gibi, 1: görünmez.</summary>

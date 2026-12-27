@@ -211,7 +211,7 @@ public partial class Menu : Control
         tabs.SetAnchorsAndOffsetsPreset(LayoutPreset.LeftWide);
         tabs.OffsetLeft = 58f;
         bar.AddChild(tabs);
-        (string Name, Action Go)[] items = [(Words.Of("ANA MENÜ"), () => ShowMain()), (Words.Of("KARAKTER"), () => ShowCharacters()), (Words.Of("AYARLAR"), () => ShowSettings()), (Words.Of("ÇIKIŞ"), () => QuitRequested?.Invoke())];
+        (string Name, Action Go)[] items = [(Words.Of("ANA MENÜ"), () => ShowMain()), (Words.Of("KARAKTER"), () => ShowCharacters()), (Words.Of("SİLAH"), () => ShowGuns()), (Words.Of("AYARLAR"), () => ShowSettings()), (Words.Of("ÇIKIŞ"), () => QuitRequested?.Invoke())];
         for (int i = 0; i < items.Length; i++)
         {
             Button tab = Ui.Button(items[i].Name, 25, items[i].Go, ButtonLook.Quiet);
@@ -572,6 +572,7 @@ public partial class Menu : Control
         column.AddChild(resume);
         if (Playing() is { CanChangeSides: true, Over: false } match) column.AddChild(TeamSwitch.MenuButton(match, () => ResumeRequested?.Invoke()));
         column.AddChild(Ui.Button(Words.Of("KARAKTER"), 23, () => ShowCharacters(() => ShowPause(online), true)));
+        column.AddChild(Ui.Button(Words.Of("SİLAH DESENİ"), 23, () => ShowGuns(() => ShowPause(online))));
         column.AddChild(Ui.Button(Words.Of("AYARLAR"), 23, () => ShowSettings(() => ShowPause(online), online)));
         column.AddChild(Ui.Button(online ? Words.Of("ODADAN ÇIK") : Words.Of("ANA MENÜYE DÖN"), 23, () => LeaveRequested?.Invoke()));
         foreach (Button button in column.GetChildren().OfType<Button>()) button.CustomMinimumSize = new Vector2(0f, 56f);

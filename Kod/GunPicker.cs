@@ -8,12 +8,13 @@ namespace Estergon;
 /// <summary>
 /// Silah seçme ekranı: maçın her anında B ile açılır, ölünce kendiliğinden gelir ve sağında öneriler olur.
 /// Solda türler, yanında yalnız seçili türün kartları durur (silah azken ana silahlar tek türdür); üstüne gelinenin kısa açıklaması başlığın yanında yazar.
+/// Kartların altındaki desenler, açık türün yuvasındaki silaha (ana silah ya da tabanca) giydirilir.
 /// Fareyle ya da ok ve Enter ile seçilir. Fareyi serbest bırakmak ve geri almak Main'in işidir (Toggled).
 /// </summary>
 public partial class GunPicker : PanelContainer
 {
     private const int Columns = 5, Gap = 6;
-    private const float Wide = 126f, Wider = 200f, Tall = 135f, Row = 36f, List = 176f, Side = 200f, TipTall = 78f;
+    private const float Wide = 126f, Wider = 200f, Tall = 135f, Row = 36f, List = 176f, Side = 200f, TipTall = 78f, SkinTall = 62f;
     /// <summary>Kartların yeri iki satırdır; daha çok kartı olan tür kaydırılır.</summary>
     private const float Height = Tall * 2f + Gap;
 
@@ -39,6 +40,8 @@ public partial class GunPicker : PanelContainer
     private ScrollContainer _scroll = null!;
     private Control _advised = null!;
     private Label _note = null!, _about = null!;
+    private Control _dress = null!;
+    private SkinRow _skins = null!;
     private Shown<bool> _now;
 
     /// <summary>Kartları gösterilen silahlar ve bıçaklar.</summary>
@@ -53,6 +56,9 @@ public partial class GunPicker : PanelContainer
     public IReadOnlyList<Button> Tabs => _groups;
     public event Action<bool>? Toggled;
     public event Action<WeaponKind, byte>? Picked;
+
+    /// <summary>Desenlerin düğmeleri, GunSkin sırasıyla.</summary>
+    public IReadOnlyList<Button> Skins => _skins.Buttons;
 
     /// <summary>Türün düğmesi; tek seçeneği olduğu için gösterilmeyen türde null.</summary>
     public Button? TabOf(GunClass type) => PageOf(type) is >= 0 and var at ? _groups[at] : null;
@@ -70,10 +76,10 @@ public partial class GunPicker : PanelContainer
         OffsetTop = OffsetBottom = -HudLook.Edge - Vitals.Tall - 8f; // Can ve mermi panosunun üstü
         Visible = false;
 
-        // Altıya kadar ana silah tek satırda toplanır, tek seçenekli tür hiç görünmez; yenileri açıldıkça türler ayrılır.
+        // Altıya kadar ana silah tek satırda toplanır, tek bıçak varsa türü görünmez; yenileri açıldıkça türler ayrılır.
         int Choices(HeldSlot slot) => Items.Count(x => Arsenal.Of(x.Kind).Slot == slot);
         bool few = Choices(HeldSlot.Main) <= 6;
-        if (few) (_pages, _columns) = ([Mains, .. Classes.Where(p => p.Types[0] is GunClass.Pistol or GunClass.Knife && Items.Count(x => ClassOf(x) == p.Types[0]) > 1)], 3);
+        if (few) (_pages, _columns) = ([Mains, .. Classes.Where(p => p.Types[0] == GunClass.Pistol || (p.Types[0] == GunClass.Knife && Choices(HeldSlot.Knife) > 1))], 3);
         float wide = few ? Wider : Wide;
 
         VBoxContainer all = Ui.Column(8);
@@ -103,7 +109,7 @@ public partial class GunPicker : PanelContainer
         var grid = new GridContainer { Columns = _columns };
         foreach (string side in new[] { "h_separation", "v_separation" }) grid.AddThemeConstantOverride(side, Gap);
         _scroll.AddChild(grid);
-        _cards = Take(Ui.Choice([.. Items.Select(x => Looks.Title(x.Kind, x.Look))], -1, i => Choose(Items[i])));
+        _cards = Take(Ui.Choice([.. Items.Select(x => Looks.Title(x.Kind, x.Look))], -1, i => Choose(Items[i].Kind == WeaponKind.Knife ? Items[i] : Dressed(Items[i].Kind))));
         for (int i = 0; i < _cards.Length; i++)
         {
             Item item = Items[i];
@@ -113,16 +119,31 @@ public partial class GunPicker : PanelContainer
             grid.AddChild(_cards[i]);
         }
 
+        HBoxContainer dress = Ui.Row(14);
+        all.AddChild(_dress = dress);
+        Label heading = Ui.Text(Words.Of("DESEN"), 20, font: Ui.Semi);
+        heading.CustomMinimumSize = new Vector2(List, 0f);
+        dress.AddChild(heading);
+        dress.AddChild(_skins = new SkinRow(new Vector2((_scroll.CustomMinimumSize.X - Gap * (GunSkins.Count - 1)) / GunSkins.Count, SkinTall), Gap, 18, look => Choose(new Item(Worn.Kind, look))));
+        foreach (Button skin in Skins)
+        {
+            byte look = (byte)skin.GetIndex();
+            skin.FocusNext = skin.FocusPrevious = ".";
+            skin.MouseEntered += () => _about.Text = About(look);
+            skin.FocusEntered += () => _about.Text = About(look);
+            skin.MouseExited += DescribeChosen;
+        }
+
         VBoxContainer advised = Ui.Column(Gap);
         line.AddChild(_advised = advised);
         advised.AddChild(Ui.Text(Words.Of("ÖNERİLEN"), 18, Palette.Accent, font: Ui.Semi));
         for (int i = 0; i < 3; i++)
         {
             int index = i;
-            Button card = Take(Ui.Choice([""], -1, _ => Choose(new Item(_tips[index].Kind, 0))))[0];
+            Button card = Take(Ui.Choice([""], -1, _ => Choose(Dressed(_tips[index].Kind))))[0];
             card.ToggleMode = false;
             card.ButtonGroup = null;
-            Explain(card, () => new Item(_tips[index].Kind, 0));
+            Explain(card, () => Dressed(_tips[index].Kind));
             (RifleIcon icon, Label reason) = Tip(card);
             _advice.Add((card, icon, reason));
             advised.AddChild(card);
@@ -137,6 +158,12 @@ public partial class GunPicker : PanelContainer
 
     /// <summary>Şu an seçili ana silahın kartı.</summary>
     private int Index => Mathf.Max(0, Items.ToList().FindIndex(x => x.Kind == GameSettings.Weapon));
+
+    /// <summary>Açık türün yuvasında seçili silah ve deseni.</summary>
+    private (WeaponKind Kind, byte Look) Worn => GameSettings.Gear.In(Group switch { GunClass.Pistol => HeldSlot.Pistol, GunClass.Knife => HeldSlot.Knife, _ => HeldSlot.Main });
+
+    /// <summary>Silah, yuvasının seçili deseniyle: silah değişince desen kalır.</summary>
+    private static Item Dressed(WeaponKind kind) => new(kind, GameSettings.Gear.In(Arsenal.Of(kind).Slot).Look);
 
     private static GunClass ClassOf(Item item) => Arsenal.Of(item.Kind).Class;
 
@@ -203,6 +230,8 @@ public partial class GunPicker : PanelContainer
     private void Describe(Item item) =>
         _about.Text = $"{Looks.Title(item.Kind, item.Look)} · {Words.Of(item.Kind == WeaponKind.Knife ? "Yalnız görünüşü değişir" : Arsenal.Of(item.Kind).Hint)}";
 
+    private string About(byte look) => $"{Arsenal.Of(Worn.Kind).Name} · {GunSkins.Title(look)}";
+
     private void DescribeChosen()
     {
         int at = Array.FindIndex(_cards, c => c.Visible && c.ButtonPressed);
@@ -221,6 +250,7 @@ public partial class GunPicker : PanelContainer
     {
         Loadout gear = GameSettings.Gear;
         for (int i = 0; i < _cards.Length; i++) _cards[i].SetPressedNoSignal(gear.In(Arsenal.Of(Items[i].Kind).Slot).Kind == Items[i].Kind && (Items[i].Kind != WeaponKind.Knife || gear.Blade == Items[i].Look));
+        _skins.Mark(Worn.Look);
         DescribeChosen();
     }
 
@@ -232,11 +262,13 @@ public partial class GunPicker : PanelContainer
         for (int i = 0; i < _groups.Length; i++) _groups[i].SetPressedNoSignal(i == page);
         for (int i = 0; i < _cards.Length; i++) _cards[i].Visible = _pages[page].Types.Contains(ClassOf(Items[i]));
         _scroll.ScrollVertical = 0;
+        _dress.Visible = type != GunClass.Knife;
+        _skins.Mark(Worn.Look);
         Link();
         DescribeChosen();
     }
 
-    /// <summary>Oklar: solda türler, ortada kartlar, sağda öneriler. Kenardaki ok ekrandan çıkmaz.</summary>
+    /// <summary>Oklar: solda türler, ortada kartlar ve altlarında desenler, sağda öneriler. Kenardaki ok ekrandan çıkmaz.</summary>
     private void Link()
     {
         Button[] cards = [.. _cards.Where(c => c.Visible)], tips = [.. _advice.Select(a => a.Card).Where(c => c.Visible)];
@@ -250,8 +282,11 @@ public partial class GunPicker : PanelContainer
             int row = i / _columns, last = (cards.Length - 1) / _columns;
             bool ends = i % _columns == _columns - 1 || i == cards.Length - 1;
             Near(cards[i], i % _columns > 0 ? cards[i - 1] : _groups.Length > 1 ? group : cards[i], !ends ? cards[i + 1] : tips.Length > 0 ? tips[Math.Min(row, tips.Length - 1)] : cards[i],
-                cards[row > 0 ? i - _columns : i], row < last ? cards[Math.Min(i + _columns, cards.Length - 1)] : cards[i]);
+                cards[row > 0 ? i - _columns : i], row < last ? cards[Math.Min(i + _columns, cards.Length - 1)] : _dress.Visible ? Skins[Math.Min(i % _columns, Skins.Count - 1)] : cards[i]);
         }
+        int under = (cards.Length - 1) / _columns * _columns; // Son satırın ilk kartı
+        for (int i = 0; i < Skins.Count; i++)
+            Near(Skins[i], i > 0 ? Skins[i - 1] : _groups.Length > 1 ? group : Skins[i], Skins[Math.Min(i + 1, Skins.Count - 1)], cards[Math.Min(under + Math.Min(i, _columns - 1), cards.Length - 1)], Skins[i]);
         for (int i = 0; i < tips.Length; i++) Near(tips[i], cards[Math.Min(_columns, cards.Length) - 1], tips[i], tips[Math.Max(0, i - 1)], tips[Math.Min(tips.Length - 1, i + 1)]);
     }
 

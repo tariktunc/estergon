@@ -8,7 +8,7 @@ namespace Estergon;
 /// Bir silahın görünüşü: dosyası, önemli noktaları ve elde duruşu. Hareketleri dosyadaki adlı kayıtlardır (GunRig oynatır).
 /// Ölçüler metre, silahın gövdesinin uzayındadır: sağ +X, yukarı +Y, ileri -Z. Dosyaları Kaynak/silahlar.py ve agir.py üretir.
 /// </summary>
-public sealed class GunModel
+public sealed partial class GunModel
 {
     public required WeaponKind Kind { get; init; }
     /// <summary>Varliklar/silah içindeki dosyanın adı.</summary>
@@ -25,8 +25,10 @@ public sealed class GunModel
     public float ShellDelay { get; init; }
 
     /// <summary>Silah ve eller, oyuncunun görüş açısı ayarından bağımsız hep bu açılarla çizilir (kalça, nişan).</summary>
-    public float HipFov { get; init; } = 50f;
+    public float HipFov { get; init; } = 54f;
     public float AimFov { get; init; } = 40f;
+    /// <summary>Nişanda silah, kayıttaki yerinden bu kadar (metre) göze yaklaşır, eksiyse uzaklaşır; nişan çizgisi bozulmaz.</summary>
+    public float AimNear { get; init; }
     /// <summary>Nişanda bütün ekranı kaplayan dürbün görüntüsü açılır.</summary>
     public bool Scoped { get; init; }
 
@@ -36,7 +38,7 @@ public sealed class GunModel
     public float ShellSize { get; init; } = 1f;
 
     /// <summary>Diğer askerlerin elindeki kopyada gövde bu kadar geridedir; Hold'un noktaları o kopyanın uzayındadır.</summary>
-    private static readonly Vector3 Seat = new(0f, 0f, 0.0753f);
+    public static readonly Vector3 Seat = new(0f, 0f, 0.0753f);
     public required GunHold Hold { get; init; }
     /// <summary>Kabzayı tutan elin bileği.</summary>
     public Vector3 Wrist => Hold.Right.Wrist - Seat;
@@ -58,7 +60,7 @@ public sealed class GunModel
         new GunModel
         {
             Kind = WeaponKind.Smg, Name = "makineli",
-            Muzzle = new(-0.0076f, 0.003f, -0.255f), Port = new(0.014f, 0.020f, -0.060f), Kick = 0.30f, FlashSize = 1.3f, ShellSize = 0.8f,
+            Muzzle = new(-0.0076f, 0.003f, -0.255f), Port = new(0.014f, 0.020f, -0.060f), Kick = 0.30f, FlashSize = 1.3f, ShellSize = 0.8f, AimNear = -0.06f,
             Hold = new GunHold
             {
                 Butt = new(-0.008f, -0.105f, 0.441f), Eye = new(-0.008f, 0.050f, 0.327f),
@@ -123,14 +125,15 @@ public sealed class GunModel
         Shown.Where(gun => !gun.Light).Select(gun => $"{Folder}{gun.Name}.glb").Distinct()
             .Concat(new[] { "karabina_ust", "karabina_alt", "makineli", "makineli_sarjor", "keskin", "keskin_durbun", "tabanca", "bicak", "tufek", "pompali", "agir" }.SelectMany(name => new[] { "renk", "normal", "arm" }, (name, end) => $"{Folder}{name}_{end}.jpg"))
             .Concat(new[] { "mavi_renk", "kirmizi_renk", "normal", "arm" }.SelectMany(end => new[] { Sleeve, Glove }, (end, name) => $"{Folder}{name}_{end}.jpg"))
-            .Concat(Shown.Where(gun => gun.Light).SelectMany(gun => FilesOf(gun.Name + Far)));
+            .Concat(Shown.Where(gun => gun.Light).SelectMany(gun => FilesOf(gun.Name + Far)))
+            .Concat(GunSkins.Files);
 
-    /// <summary>Açık silahların uzak modellerini ve eldeki malzemelerini açılışta kurar; maçta ele alınınca diskten bir şey okunmaz.</summary>
+    /// <summary>Açık silahların uzak modellerini, desen ölçülerini ve eldeki malzemelerini açılışta kurar; maçta ele alınınca diskten bir şey okunmaz.</summary>
     public static void Load()
     {
         foreach (GunModel gun in Shown)
         {
-            _ = gun.Body;
+            _ = gun.Study();
             if (gun.Light) continue;
             Node3D scene = gun.Open(gun.Name);
             Dress(scene, Team.Blue);
@@ -156,6 +159,7 @@ public sealed class GunModel
     public void Release()
     {
         if (!Light || !Held.Remove(Name, out Material? made)) return;
+        Strip();
         var look = (StandardMaterial3D)made;
         Texture2D[] images = [look.AlbedoTexture, look.NormalTexture, look.RoughnessTexture];
         look.Dispose();
@@ -312,6 +316,7 @@ public sealed class GunModel
         {
             AlbedoTexture = Load(look + "_renk"), NormalEnabled = true, NormalTexture = Load("_normal"),
             Metallic = 1f, MetallicTexture = pack, MetallicTextureChannel = BaseMaterial3D.TextureChannel.Blue,
+            MetallicSpecular = look.Length > 0 ? 0.2f : 0.5f, // Kumaş ve deri güneşte grileşmez.
             RoughnessTexture = pack, RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Green,
             AOEnabled = true, AOTexture = pack, AOTextureChannel = BaseMaterial3D.TextureChannel.Red,
             TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
