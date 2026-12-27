@@ -1,62 +1,37 @@
 {
- "surum": "0.5.0",
+ "surum": "0.5.1",
  "tarih": "2026-12-27",
  "zorunlu": true,
  "notlar": [
-  "İki yeni harita: BOZKIR ve MARMARA. İkisi de küçük, üstü açık ve iki bölgeli (A ve B); resminden seçilir",
-  "Altı ana silah, herkeste tabanca ve bıçak, dört çeşit bomba. Silahı B ile seçer, bombayı G ile atarsın",
-  "Yeni askerler: bir takım lacivert, öteki bordo. Kayıtlı insan hareketleriyle yürür, koşar ve nişan alırlar",
-  "Oyunun bir süre sonra donup kalması düzeltildi",
-  "Oyun artık çift tıklayınca kuruluyor. Eskiden zip olarak indirdiysen bir şey yapma, o da kendini günceller",
-  "Oyun artık 2045 yılında geçer; eski çöl kasabası kalktı",
-  "Haritayı oda kurarken seçersin; oda sahibi maçlar arasında değiştirebilir",
-  "Bölge kapmacada her öldürme de takıma 1 puan getirir",
-  "M tuşu bütün haritayı açar: sen ve takım arkadaşların görünür",
-  "Yeni silahlar: KARTAL (tüfek), ARSLAN (pompalı) ve ŞAHİ (makineli tüfek)",
-  "1 ana silah, 2 tabanca, 3 bıçak, 4 bomba; Q önceki silaha döner",
-  "Ölünce silah seçme ekranı açılır ve sana uygun silahları önerir",
-  "Her doğuşta birer el, flaş, yanıcı ve sis bomban olur",
-  "Bıçak arkadan tek vuruşta öldürür",
-  "Düşen askerin silahı 10 saniye yerde kalır; E ile alırsın",
-  "Silahlar sekmez; mermi nişan aldığın yere gider. Zıplarken ve dürbünsüz keskin nişancıda dağılır",
-  "Keskin nişancı kafadan ve gövdeden tek, bacaktan iki mermide öldürür",
-  "Mermi tıkladığın anda çıkar, hızlı tıklamalar kaybolmaz",
-  "Yürüme ve koşma hızı arttı",
-  "C ile kayarsın; bitince 3 saniye beklersin. Eğilme Ctrl'de",
-  "Art arda zıplayınca hızın düşmez",
-  "Rakibin canının en az %40'ını götürürsen, onu başkası öldürse de asist yazılır",
-  "Maç sürerken L ile takım değiştirebilirsin",
-  "Doğunca duvara bakmazsın; Deathmatch'te her seferinde haritanın başka bir yerinde doğarsın",
-  "Oda kodu oyun açık kaldıkça aynı kalır; istersen odada yenilersin",
-  "Her botun huyu farklı: keskin nişancı, çevik, sinsi, avcı, acemi ve bölge tutan",
-  "Üste yığılmaz, haritaya dağılıp seni ararlar",
-  "Adlarının yanında BOT yazar",
-  "Gerçek ayak, zıplama, kayma ve silah değiştirme sesleri",
-  "Sesin yönü anlaşılır; arkadan ya da duvarın ardından gelen ses boğuk duyulur",
-  "Askerler 1,2 kat büyüdü",
-  "Sis ve havada uçuşan parçalar kalktı",
-  "Oyun menüdeyken ve arka plandayken bilgisayarı daha az yorar",
-  "19 hazır nişangâh; istersen elle ayarla, kodunu kopyalayıp arkadaşına ver",
-  "Oyun tam ekran ve orta görüntü ayarıyla açılır; pencere, kare sınırı ve netlik seçilebilir",
-  "Fare başlangıçta daha yavaş. Kendi ayarın sıfırlandı, bir kez yeniden ayarla",
-  "FPS göstergesi; odaya katılınca gecikme ve kayıp da yazar",
-  "Ayarları sıfırlama ve bozuk dosyaları onaran dosya doğrulama",
-  "Sorun çıkarsa gönderebileceğin hata kaydı; içinde adın, adresin ya da oda kodun yazmaz"
+  "Ateş sesleri düzeldi: BOZKURT, PARS ve DOĞAN artık her atışta duyulur; dört silahın sesi gerçek kayıtlarla yenilendi",
+  "Silah, bıçak ve bomba göze daha yakın, sağ altta durur; ekranın ortasını kapatmaz",
+  "Yeni ekran düzeni: harita sol üstte, can ve mermi alt ortada, taşıdığın silahlar hep sağ altta",
+  "Ayarlar altı bölüme ayrıldı; menüler artık iç içe geçmez",
+  "Crosshair küçüldü: dokuz hazır seçenek ve daha kolay ayar. Yeni varsayılan için AYARLAR › CROSSHAIR › VARSAYILAN",
+  "Ayak sesleri belirgin biçimde kısıldı",
+  "Çok ses üst üste binince cızırdamaz",
+  "Öldürme listesi sağ üstte, en çok beş satır; eskiler solarak kaybolur",
+  "Skorun iki yanında oyuncular görünür: kim ayakta, kim ölü. Takım arkadaşlarının canı da çizgiyle gösterilir",
+  "Deathmatch sıralaması haritanın altında",
+  "Geniş ekranda göstergeler köşelere kaçmaz",
+  "Bıçak tutarken sol altta görünen kopuk eldiven kalktı",
+  "Bölümler: OYUN, GÖRÜNTÜ, SES, CROSSHAIR, FARE VE TUŞLAR, BAKIM",
+  "Crosshair'in yatay ve dikey kolları artık birlikte ayarlanır. Eski crosshair kodların çalışmaya devam eder"
  ],
  "platformlar": {
   "windows": {
    "kurulum": {
-    "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/Estergon-Kurulum.exe",
-    "boyut": 190777872,
-    "sha256": "664589337868d7b47845b8dbd4a273290ffedfe898c2c7cdec6f0419643ff431"
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/Estergon-Kurulum.exe",
+    "boyut": 191084546,
+    "sha256": "10c22d6372add74a9e97f369369f19bc55f793cdf7791bd33ee65c586be3b026"
    },
    "dosyalar": [
     {
      "yol": "Arkadasina-Oku.txt",
-     "boyut": 3441,
-     "sha256": "d75a210681f8f21cf1a8c21de0c2fbab88bab8fed1b1c2f415f55f8bf965f31d",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-d75a210681f8f21cf1a8.gz",
-     "indirme": 1879,
+     "boyut": 3481,
+     "sha256": "e3351052488fbf0d62573e6a8e6519c1a90cc46ee650fa4dea69abcf509959bd",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/parca-e3351052488fbf0d6257.gz",
+     "indirme": 1896,
      "sikistirma": "gzip"
     },
     {
@@ -117,10 +92,10 @@
     },
     {
      "yol": "data_Estergon_windows_x86_64/Estergon.dll",
-     "boyut": 3152896,
-     "sha256": "a516ddc6886ea5cfb50e4bbc0922e0862a3175893c1ecfefc289b7032d9d2641",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-a516ddc6886ea5cfb50e.gz",
-     "indirme": 981190,
+     "boyut": 3245056,
+     "sha256": "0ca90d004ae902e3975b1567b8e2d31fefafeaf8c7ee0863cdf4a072ca734c57",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/parca-0ca90d004ae902e3975b.gz",
+     "indirme": 1013955,
      "sikistirma": "gzip"
     },
     {
@@ -1597,9 +1572,9 @@
     },
     {
      "yol": "epic.cfg",
-     "boyut": 683,
-     "sha256": "b6b53862d044bd374e0b0ca6754f865196d4a5725480fa2f27cf1ef71f41ce78",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b6b53862d044bd374e0b.gz",
+     "boyut": 677,
+     "sha256": "80dba563b325aa071b24ea46464fa0c9e2728cd973c0be164e0199edede90c6d",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/parca-80dba563b325aa071b24.gz",
      "indirme": 530,
      "sikistirma": "gzip"
     },
@@ -1613,10 +1588,10 @@
     },
     {
      "yol": "Estergon.pck",
-     "boyut": 1859852,
-     "sha256": "3fe653f80bf94b5510ed45955e5df6a032093aff8c0ad6351d224fd038cfde88",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-3fe653f80bf94b5510ed.gz",
-     "indirme": 1684546,
+     "boyut": 2190968,
+     "sha256": "7e79de841df1a3beba005faab0dd232f758ed7042e59ed77d8abfce22d6408f5",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/parca-7e79de841df1a3beba00.gz",
+     "indirme": 1834981,
      "sikistirma": "gzip"
     },
     {
@@ -1629,10 +1604,10 @@
     },
     {
      "yol": "Lisanslar.txt",
-     "boyut": 21773,
-     "sha256": "eafaf6be7325feaf89b0e150ff5f8476d58493e1f1b96682250c649cc280ba2a",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-eafaf6be7325feaf89b0.gz",
-     "indirme": 8091,
+     "boyut": 22180,
+     "sha256": "4ecb151bb3573d9c19cb3c534b1c0d1074e91eb5b9183082fd0f3892361afe13",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/parca-4ecb151bb3573d9c19cb.gz",
+     "indirme": 8242,
      "sikistirma": "gzip"
     },
     {
@@ -1661,10 +1636,10 @@
     },
     {
      "yol": "varlik_ses.pck",
-     "boyut": 2072168,
-     "sha256": "2f74ee68fc1be67aac7757144a7e370216940203bb8617623f447385ac244777",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-2f74ee68fc1be67aac77.gz",
-     "indirme": 1905002,
+     "boyut": 2192336,
+     "sha256": "bdd0856e5b1b7c145f8553111b88b3974b3d6d1a8e135c56cb2523d0f59eea3e",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/parca-bdd0856e5b1b7c145f85.gz",
+     "indirme": 2013587,
      "sikistirma": "gzip"
     },
     {
@@ -1895,9 +1870,9 @@
   },
   "macos": {
    "zip": {
-    "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/Estergon-macOS.zip",
-    "boyut": 301645766,
-    "sha256": "56167f4441d1f019df81071dfa6653cd892327188bce8fc5008ad245baf750c1"
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/Estergon-macOS.zip",
+    "boyut": 301970671,
+    "sha256": "c3f9d20220b916efe073ab997f6e8f04009a13e211995f6cd6fd53ea8d87d60f"
    },
    "dosyalar": [],
    "silinecek": []
