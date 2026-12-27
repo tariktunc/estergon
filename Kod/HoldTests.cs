@@ -9,7 +9,9 @@ namespace Estergon;
 /// <summary>
 /// Silahın, bıçağın ve bombanın oyuncunun gözünden duruşu: göze uzaklığı, kapladığı alan, ekrana girdiği yer, kollar ve kesik yerler.
 /// Ekran kartı gerekmez, görünen üçgenler yazılımla çizilir; yalnız kaydı kısa sürsün diye --headless --fixed-fps 60 ile çalıştırılır.
-///   -- --test=elde                             hepsi, bütün hareketleriyle (yalnız biri: --silah=1..47 ya da bomba; yalnız kalça: --kisa=1)
+///   -- --test=elde                             hepsi, bütün hareketleriyle; önce bomba, sonra dört bıçak, sonra silahlar (yalnız kalça: --kisa=1)
+///   -- --test=elde --silah=1                   yalnız biri: sıra numarası (5 klasik bıçak) ya da adı: bomba, kelebek, pala, caki
+///   -- --test=elde --parca=1/4                 turun dörtte biri; dört parça ayrı ayrı koşulabilir
 ///   -- --test=elde --klasor=C:/... --fov=100   ölçüm yerine kalça, nişan ve bomba atma resimleri (pencere ister)
 /// </summary>
 public partial class Tests
@@ -18,10 +20,13 @@ public partial class Tests
     private static readonly Dictionary<string, Vector2> TipPlaces = new()
     {
         ["karabina"] = new(63f, 66f), ["makineli"] = new(64f, 64f), ["tufek"] = new(62f, 65f), ["agir"] = new(63f, 66f), ["keskin"] = new(61f, 65f),
-        ["pompali"] = new(60f, 66f), ["tabanca"] = new(58f, 63f), ["bicak"] = new(58f, 61f), ["bomba"] = new(69f, 69f),
+        ["pompali"] = new(60f, 66f), ["tabanca"] = new(58f, 63f), ["bicak"] = new(58f, 61f), ["bomba"] = new(67f, 61f),
     };
 
-    /// <summary>Ekranda görünenin ölçüsü, hep yüzde: kapladığı alan, sol üstten uzaklık. Cover: sağ kolun örttüğü silah (tabancada avucun içindeki kabza sayılmaz, tetiğin üstüne bakılır); Aimed: gez ile arpacığın çevresindeki kol; Bottom, Side: silahın alt ve sağ kenardaki yeri; Sleeves: kolların alt kenardaki yeri; Butt: silahın arka ucu ekranda mı.</summary>
+    /// <summary>Bıçakların uçtan ağız boyu (metre, modelden ölçüldü). Kolun örttüğü bıçakta yalnız ağız sayılır, kabza zaten elin içindedir.</summary>
+    private static readonly Dictionary<string, float> Blades = new() { ["bicak"] = 0.155f, ["kelebek"] = 0.09f, ["pala"] = 0.20f, ["caki"] = 0.085f };
+
+    /// <summary>Ekranda görünenin ölçüsü, hep yüzde: kapladığı alan, sol üstten uzaklık. Cover: sağ kolun örttüğü silah (avucun içindeki kabza sayılmaz: tabancada tetiğin üstüne, bıçakta yalnız ağza bakılır); Aimed: gez ile arpacığın çevresindeki kol; Bottom, Side: silahın alt ve sağ kenardaki yeri; Sleeves: kolların alt kenardaki yeri; Butt: silahın arka ucu ekranda mı.</summary>
     private sealed record Sight(float Gun, float Arms, float Middle, float Hollow, float Top, float Depth, float Cover, float Aimed, Vector2 Bottom, Vector2 Side, Vector2 Sleeves, bool Butt)
     {
         public float All => Gun + Arms;
@@ -45,7 +50,7 @@ public partial class Tests
     }
 
     /// <summary>Eldekini ekran kartının çizdiği gibi (kendi görüş açısı ve yakın kesim düzlemiyle) çizip ölçer.</summary>
-    private static Sight Look(PlayerController player, int tall = 216, string? picture = null, bool pistol = false)
+    private static Sight Look(PlayerController player, int tall = 216, string? picture = null, GunModel? gun = null)
     {
         int wide = tall * 16 / 9;
         var depth = new float[wide * tall];
@@ -56,8 +61,14 @@ public partial class Tests
         Transform3D view = player.Camera.GlobalTransform.AffineInverse();
         float tan = Mathf.Tan(Mathf.DegToRad(GunModel.Fov * 0.5f)), near = player.Camera.Near;
         Transform3D body = Transform3D.Identity; // Gözden silahın gövdesine
-        float palm = float.MinValue; // Gövdede bu yüksekliğin altı avucun içindedir.
-        if (pistol)
+        (Vector3 up, float palm) = (Vector3.Up, float.MinValue); // Gövdede bu yönde bundan geride kalan avucun içindedir.
+        if (gun is { Kind: WeaponKind.Knife })
+        {
+            body = (view * Shown(player).GlobalTransform).AffineInverse();
+            up = (gun.Muzzle - gun.Wrist).Normalized();
+            palm = up.Dot(gun.Muzzle) - Blades[gun.Name];
+        }
+        if (gun is { Kind: WeaponKind.Pistol })
         {
             var trigger = player.View.FindChildren("tetik", "MeshInstance3D", true, false).Cast<MeshInstance3D>().First(p => p.IsVisibleInTree());
             body = (view * trigger.GetParent<Node3D>().GlobalTransform).AffineInverse();
@@ -98,7 +109,7 @@ public partial class Tests
                 if (-p.Z >= near) kept[count++] = p;
                 if (-p.Z >= near != -q.Z >= near) kept[count++] = p.Lerp(q, (-near - p.Z) / (q.Z - p.Z));
             }
-            bool counted = what == 1 && (body * ((a + b + c) / 3f)).Y > palm;
+            bool counted = what == 1 && up.Dot(body * ((a + b + c) / 3f)) > palm;
             for (int i = 2; i < count; i++) Fill(kept[0], kept[i - 1], kept[i], what, counted);
         }
 
@@ -147,6 +158,16 @@ public partial class Tests
             butt.Any(p => p.Z > rear - 0.03f && -p.Z > near && Mathf.Abs(p.X * 9f / 16f) < -p.Z * tan && Mathf.Abs(p.Y) < -p.Z * tan));
     }
 
+    /// <summary>Elde görünen silahın gövdesi; dört bıçağın türü aynı olduğundan türün adıyla aranmaz.</summary>
+    private static MeshInstance3D Shown(PlayerController player) => player.View.FindChildren("govde", "MeshInstance3D", true, false).Cast<MeshInstance3D>().First(body => body.IsVisibleInTree());
+
+    /// <summary>Gövdenin de kolların da içinde olduğu sahne.</summary>
+    private static Node3D SceneOf(Node3D body)
+    {
+        while (body.FindChildren("*", "Skeleton3D", true, false).Count == 0) body = body.GetParent<Node3D>();
+        return body;
+    }
+
     /// <summary>Dirseğin açısı (derece): 180 dümdüz uzanmış kol.</summary>
     private static float Bend(Node3D scene, string side)
     {
@@ -179,11 +200,16 @@ public partial class Tests
         string folder = _args.GetValueOrDefault("klasor", "");
         string only = _args.GetValueOrDefault("silah", "");
         GameSettings.Fov = float.Parse(_args.GetValueOrDefault("fov", "100"));
-        Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
+        Match match = _main.StartMatch(new MatchSettings { TeamSize = 1, TimeLimit = 36000f }, captureMouse: false); // Bütün tur on dakikayı aşar.
         Silence(match);
         await Until(() => !match.Frozen, 5f);
-        for (int i = 0; i <= GunModel.All.Length; i++)
-            if (only == "" || only == (i < GunModel.All.Length ? $"{i + 1}" : "bomba")) await Held(match, i < GunModel.All.Length ? GunModel.All[i] : null, folder);
+        int[] part = [.. _args.GetValueOrDefault("parca", "1/1").Split('/').Select(int.Parse)];
+        GunModel?[] all = [null, GunModel.Of(WeaponKind.Knife), .. KnifeModels.All, .. GunModel.All.Where(gun => gun.Kind != WeaponKind.Knife)];
+        for (int i = 0; i < all.Length; i++)
+        {
+            string name = all[i]?.Name ?? "bomba", number = $"{Array.IndexOf(GunModel.All, all[i]) + 1}"; // Üç bıçağın numarası yok: 0
+            if (only == "" ? i % part[1] == part[0] - 1 : only == name || (only == number && only != "0")) await Held(match, all[i], folder);
+        }
     }
 
     /// <summary>Birini (null: bomba) eline alıp kalçadan ve nişandan bakar, sonra bütün hareketlerini gezer.</summary>
@@ -199,6 +225,7 @@ public partial class Tests
         {
             if (gun is not null) Give(me, gun.Kind);
             me.Spawn(Open, yaw);
+            if (gun is { Kind: WeaponKind.Knife }) me.KnifeLook = Enum.GetValues<KnifeLook>().First(look => KnifeModels.Of(look) == gun); // Doğan asker ayarlardaki bıçağı taşır.
             me.Belt.Refill();
             player.OnSpawn(yaw);
             player.Scripted = cmd;
@@ -229,10 +256,8 @@ public partial class Tests
             return;
         }
 
-        bool pistol = gun is { Kind: WeaponKind.Pistol };
-        Sight hip = Look(player, 540, folder.Length > 0 ? $"{folder}/{name}.png" : null, pistol);
-        var scene = (Node3D)player.View.FindChild((gun?.Kind ?? WeaponKind.Smg).ToString(), true, false);
-        if (gun is null) scene = player.View.FindChildren("*", "Node3D", true, false).OfType<GrenadeHand>().First();
+        Sight hip = Look(player, 540, folder.Length > 0 ? $"{folder}/{name}.png" : null, gun);
+        Node3D scene = gun is null ? player.View.FindChildren("*", "Node3D", true, false).OfType<GrenadeHand>().First() : SceneOf(Shown(player));
         Transform3D view = player.Camera.GlobalTransform.AffineInverse();
         var skeleton = scene.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>().First();
         Vector3 Bone(string bone) => view * skeleton.GlobalTransform * skeleton.GetBoneGlobalPose(skeleton.FindBone(bone)).Origin;
@@ -246,7 +271,7 @@ public partial class Tests
         GD.Print($"  {name,-9} uç {tip.X:0},{tip.Y:0} dip {root.X:0},{root.Y:0} sol el {Hand("L")} sağ el {Hand("R")} | eğim {Mathf.RadToDeg(Mathf.Atan2((root.Y - tip.Y) * 9f, (root.X - tip.X) * 16f)):0}°, üst sınır y {hip.Top:0} | alt kenar x {hip.Bottom.X:0}-{hip.Bottom.Y:0}, sağ kenar y {hip.Side.X:0}-{hip.Side.Y:0}, kollar x {hip.Sleeves.X:0}-{hip.Sleeves.Y:0} | alan %{hip.All:0.0} (silah {hip.Gun:0.0}), orta %{hip.Middle:0.0}, iç yüz %{hip.Hollow:0.00}, sağ kolun örttüğü silah %{hip.Cover:0} | bilek {-Bone("DEF-hand_R").Z * 100f:0} cm, en yakın {hip.Depth * 100f:0} cm | dirsek sağ {Bend(scene, "R"):0}°, sol {Bend(scene, "L"):0}°");
         bool stocked = gun is { Kind: not (WeaponKind.Pistol or WeaponKind.Knife) };
         float room = stocked ? 22f : 14f;
-        Check(tip.DistanceTo(TipPlaces[name]) <= 3f, $"{name}: ucu ekranda yerinde ({tip.X:0},{tip.Y:0})");
+        Check(tip.DistanceTo(TipPlaces[gun is { Kind: WeaponKind.Knife } ? "bicak" : name]) <= 3f, $"{name}: ucu ekranda yerinde ({tip.X:0},{tip.Y:0})");
         Check(hip.Top >= 51f && hip.Middle < 0.5f && hip.All < room, $"{name}: ekranın ortası açık (üst sınır y {hip.Top:0}, alan %{hip.All:0.0})");
         Check(Bend(scene, "R") < 150f && Bend(scene, "L") < 150f, $"{name}: dirsekler bükük");
         Check(hip.Cover < 15f, $"{name}: sağ kol silahı örtmüyor (%{hip.Cover:0})");
@@ -290,7 +315,7 @@ public partial class Tests
         await Seconds(1f);
         await Watch("nisana", idle with { Aim = true }, 0.5f);
         await Seconds(0.5f);
-        Sight aimed = Look(player, 540, folder.Length > 0 ? $"{folder}/{name}-nisan.png" : null, pistol);
+        Sight aimed = Look(player, 540, folder.Length > 0 ? $"{folder}/{name}-nisan.png" : null, gun);
         Check(aimed.Cover < 15f && aimed.Aimed == 0f, $"{name}: nişanda kollar silahı ve nişangâhı örtmüyor (silah %{aimed.Cover:0}, nişangâh %{aimed.Aimed:0.0})");
         player.Scripted = idle with { Fire = true };
         await Until(() => me.Weapon.Reloading, 20f);
