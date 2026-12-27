@@ -37,6 +37,17 @@ Menü resimleri
   haritalarından alındı. Resimlerde görünen modellerin, dokuların ve
   gökyüzünün sahipleri ile lisansları aşağıdadır.
 
+Logolar (Estergon, Blakfy ve Blakfy Studio)
+  Estergon'un logosu bu oyun için çizildi, yazısının harfleri aşağıdaki
+  Barlow Condensed'dendir. Üç logo da oyunun sahibinindir.
+  Lisans: Serbest lisanslı değildir, bütün hakları saklıdır. Oyundan
+  çıkarılıp kullanılamaz, değiştirilemez ve ayrı dağıtılamaz.
+
+Açılış resimleri (iki resim)
+  Oyun açılırken başlıktan önce görünür. Oyunun sahibi verdi.
+  Lisans: Serbest lisanslı değildir, bütün hakları saklıdır. Oyundan
+  çıkarılıp kullanılamaz, değiştirilemez ve ayrı dağıtılamaz.
+
 Bozkır (harita)
   Şehrin planı, yapıları ve dokuları bu oyun için hazırlandı. Hazır parçalar:
   Güvenlik kulübesi: "Turkish Security Booth", Nolarth

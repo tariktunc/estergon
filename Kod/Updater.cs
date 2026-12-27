@@ -190,7 +190,7 @@ public partial class Updater : CanvasLayer
         if (Checking) { ShowCheck(); return; }
         double now = Now;
         if (_working) ShowProgress(now);
-        if (_main.Map is null || _working) return;
+        if (_main.Map is null || _working || Opening.Active) return;
         if (!_cleaned)
         {
             // Bu sürüm açılıp yüklendi; eski dosyalara gerek kalmadı. Yarım inenler, işe yaramayacağı kesinleşmeden silinmez.

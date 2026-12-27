@@ -76,9 +76,10 @@ public partial class Menu : Control
     public void ShowLoading(MapPlan? plan = null)
     {
         Control root = Open("yukleme", 0.15f);
-        VBoxContainer head = Corner(root, LayoutPreset.TopLeft, 0);
+        VBoxContainer head = Corner(root, LayoutPreset.TopLeft, 8);
         head.AddChild(Ui.Shadowed(Ui.Text(GameSettings.NewMatch().ModeName, 34, Palette.Accent)));
-        head.AddChild(Ui.Shadowed(Ui.Text(Names.Game, 92), 3));
+        head.AddChild(Logos.Game(96f, 3));
+        head.AddChild(Ui.Gap(4f));
         PanelContainer tag = Ui.Panel(16);
         tag.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         tag.AddChild(Ui.Text(Words.Of("{0}  ·  2–16 ASKER", (plan ?? Maps.Of(GameSettings.Map)).Name), 22));
@@ -91,6 +92,11 @@ public partial class Menu : Control
         foot.OffsetRight = -60f;
         foot.OffsetBottom = -44f;
         root.AddChild(foot);
+        if (!Opening.Active)
+        {
+            foot.AddChild(Logos.Maker(plan is not null));
+            foot.AddChild(Ui.Gap(34f));
+        }
         HBoxContainer line = Ui.Row(10);
         Label tip = Ui.Shadowed(Ui.Text(Words.Of("İpucu: Eğilerek ya da durarak ateş edersen mermi daha az sapar."), 23, Palette.Text));
         tip.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -102,10 +108,12 @@ public partial class Menu : Control
         _progress.AddThemeStyleboxOverride("background", Ui.Box(new Color(1f, 1f, 1f, 0.15f), 0));
         _progress.AddThemeStyleboxOverride("fill", Ui.Box(Palette.Accent, 0));
         foot.AddChild(_progress);
+        Opening.Cover(root);
     }
 
     public void Loading(float share)
     {
+        Opening.Loaded(share);
         if (_progress is null || !IsInstanceValid(_progress)) return;
         _progress.Value = share * 100f;
         _percent!.Text = $"%{share * 100f:0}";
@@ -114,6 +122,7 @@ public partial class Menu : Control
     /// <summary>Oyunun dosyaları eksik ya da bozuk: oyun açılamaz, neden ve çıkış düğmesi gösterilir.</summary>
     public void ShowBroken(string problem)
     {
+        Opening.Stop();
         Control root = Open("yukleme", 0.6f);
         PanelContainer panel = Ui.Panel(36, new Color(0.03f, 0.04f, 0.05f, 0.9f), Palette.Accent);
         panel.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
@@ -135,12 +144,12 @@ public partial class Menu : Control
     public void ShowTitle()
     {
         Control root = Open("baslik", 0f);
-        VBoxContainer head = Ui.Column(-20);
+        VBoxContainer head = Ui.Column(14);
         head.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterLeft);
         head.GrowVertical = GrowDirection.Both;
         head.OffsetLeft = 116f;
-        head.AddChild(Ui.Shadowed(Ui.Text(Names.Game, 200), 4));
-        head.AddChild(Ui.Shadowed(Ui.Text(Names.Motto, 56, Palette.Accent), 3));
+        head.AddChild(Logos.Game(184f, 4));
+        head.AddChild(Ui.Shadowed(Ui.Text(Names.Motto, 64, Palette.Accent), 3));
         root.AddChild(head);
 
         PanelContainer press = Ui.Panel(30, new Color(0f, 0f, 0f, 0.35f));
@@ -162,7 +171,7 @@ public partial class Menu : Control
     public override void _Input(InputEvent @event)
     {
         if (!AnyKey || !Visible) return;
-        if (@event is not (InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true })) return;
+        if (@event is not (InputEventKey { Pressed: true, Echo: false } or InputEventMouseButton { Pressed: true })) return;
         AnyKey = false;
         GetViewport().SetInputAsHandled();
         ShowMain();

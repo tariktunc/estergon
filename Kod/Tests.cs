@@ -46,6 +46,7 @@ namespace Estergon;
 ///   -- --test=nisangahresmi                    crosshair önizlemesinin arkasındaki oyun resimleri (CrosshairTests.cs, pencere ister)
 ///   -- --test=kartresmi                        harita kartlarının resmi (MapPictures.cs, pencere ister)
 ///   -- --test=guncelleme                       oyunun kendini güncellemesi (--klasor verilirse resimli)
+///   -- --test=acilis                           oyunun açılışı: sırayla logolar ve resimler, süreleri, tuşla geçme (OpeningTests.cs)
 ///   -- --test=kayit                            hata kaydı: hatalar, donma, gizlilik, dosya düzeni (JournalTests.cs)
 ///   -- --test=macuyari                         macOS izin uyarısı, her bilgisayarda zorlanır (MacNoticeTests.cs; --klasor verilirse resimli)
 /// Testlerde kayıt tutulmaz; istenirse --kayit=C:/... klasörüne yazılır.
@@ -139,6 +140,7 @@ public partial class Tests : Node
                 case "secme": await InBoth(PickerLook); break;
                 case "sacma": await Pellets(); break;
                 case "ekranlar": await InBoth(Screens); break;
+                case "acilis": await Beginning(); break;
                 case "dil": await Tongues(); break;
                 case "hiz": await Speed(); break;
                 case "olcu": await Measure(); break;

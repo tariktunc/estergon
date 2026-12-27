@@ -6,8 +6,8 @@ namespace Estergon;
 /// </summary>
 public static class Names
 {
-    /// <summary>Tuna kıyısındaki Osmanlı kalesi. Alındı, kaybedildi, geri alındı; türküsü hâlâ söylenir.</summary>
-    public const string Game = "ESTERGON", Motto = "AL. TUT. GERİ AL.";
+    /// <summary>Tuna kıyısındaki Osmanlı kalesi. Alındı, kaybedildi, geri alındı; türküsü hâlâ söylenir. Alt yazı Beckett'in sözüdür.</summary>
+    public const string Game = "ESTERGON", Motto = "YİNE DENE. YİNE YENİL. DAHA İYİ YENİL.";
 
     /// <summary>Orta Asya'nın uçsuz düzlüğü.</summary>
     public const string Bozkir = "BOZKIR";

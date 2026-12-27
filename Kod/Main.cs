@@ -83,6 +83,7 @@ public partial class Main : Node
         _menu.Playing = () => Match;
         EpicAccess.Warn = _menu.WarnMac;
 
+        Opening? opening = Opening.Of(this, testing);
         _menu.ShowLoading();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         // Güncelleme önce bakılır: paketler açılınca Windows onları kilitler, bozuk paket de böylece yenisiyle düzelir.
@@ -104,6 +105,7 @@ public partial class Main : Node
             AddChild(tests);
             return;
         }
+        if (opening is not null) await opening.EndAsync();
         _menu.ShowTitle();
         var limiter = new FrameLimiter { Name = "KareSiniri" };
         limiter.Setup(this);
@@ -116,6 +118,7 @@ public partial class Main : Node
         MapPlan plan = Maps.Of(GameSettings.Map);
         System.Collections.Generic.List<Resource> kept = await FetchAsync([.. plan.Files, .. Assets.Files], share => _menu.Loading(0.85f * share));
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await Opening.StillAsync();
         Assets.Load();
         Sounds.Load();
         Map = new TownMap { Name = "Kasaba", Plan = plan };

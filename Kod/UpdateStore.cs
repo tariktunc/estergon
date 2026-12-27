@@ -199,6 +199,9 @@ public sealed class UpdateStore(string root, bool bundle = false)
     /// <summary>İnmiş ve denetlenmiş ama henüz yerine konmamış (ya da yarıda kalmış) güncelleme var mı?</summary>
     public bool Pending => File.Exists(PlanFile);
 
+    /// <summary>Oyun az önce güncellenip kendini yeniden mi açtı? Eski dosyalar, yeni sürüm yüklenince silinene kadar durur.</summary>
+    public bool JustApplied => Directory.Exists(Path.Combine(_work, "eski"));
+
     /// <summary>Bu sürüm az önce yerine kondu ama oyun hâlâ eskisini gösteriyorsa paket yanlış hazırlanmıştır; aynı şeyi sonsuza dek kurmayalım.</summary>
     public bool AlreadyApplied(Version version) => File.Exists(DoneFile) && File.ReadAllText(DoneFile) == version.ToString();
 
