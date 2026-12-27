@@ -61,7 +61,7 @@ def weapons():
     """Bıçak dışındaki silahların adı, sayıları ve yandan silueti; ağır üçü HeavyGuns.cs ile HeavyShapes.cs'tedir."""
     shapes = read("WeaponShapes.cs") + read("HeavyShapes.cs")
     result = {}
-    for kind, block in re.findall(r"Kind = WeaponKind\.(\w+), (Name = Names\..*?)\n\s*\}", read("Weapon.cs") + read("HeavyGuns.cs"), re.S):
+    for kind, block in re.findall(r"Kind = WeaponKind\.(\w+), Class = [^\n]*?(Name = Names\..*?)\n\s*\}", read("Weapon.cs") + read("HeavyGuns.cs"), re.S):
         value = lambda key: re.search(rf"\b{key} = ([^,]+),", block)[1].strip()
         rate = [float(n) for n in re.findall(r"[\d.]+", value("FireInterval"))]
         points = re.search(rf"\b{kind} =\s*\[(.*?)\];", shapes, re.S)
