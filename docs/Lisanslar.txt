@@ -259,6 +259,14 @@ TOPUZ (oyunda daha açılmadı)
   nişangâh rayı yükseltildi.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
+BALYEMEZ (oyunda daha açılmadı)
+  "M249", Dmitriy Korotkov (Sketchfab)
+  https://sketchfab.com/3d-models/m249-b1e60faa37de4461822103fe38e5c9ce
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: model parçalara ayrıldı, ağ sadeleştirildi, uzaktan görülen
+  hafif sürümü üretildi, yazılar ve amblemler silindi, yeniden boyandı.
+  Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
