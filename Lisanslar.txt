@@ -1,7 +1,6 @@
 ﻿ESTERGON - KULLANILAN PARÇALAR VE LİSANSLARI
 
-Oyunun kodu bu oyun için yazıldı; aşağıda sayılanların dışındaki atış ve
-isabet sesleri kodla üretildi.
+Oyunun kodu bu oyun için yazıldı; isabet sesleri kodla üretildi.
 El, flaş, yanıcı ve sis bombasının modelleri ve etkileri de kodla çizildi.
 Aşağıdaki parçalar başkalarına aittir. Oyunun hiçbir ticari oyunla ya da
 burada adı geçen kişi ve şirketlerle bağı yoktur; onlar tarafından
@@ -199,7 +198,7 @@ Sesler (adımlar, silahlar, bıçak ve bombalar)
     https://freesound.org/s/696374/
     "ThrowGrenadeCloth.ogg", Avreliy
     https://freesound.org/s/611613/
-  Silah değiştirme, şarjör, tabanca ve yere düşen silah:
+  Silah değiştirme, şarjör ve yere düşen silah:
     "AR15 Various Sounds", wadaltmon
     https://freesound.org/s/263513/
     "An M16 Rifle being reloaded while empty; full sequence", serøutōnin--deprivəd
@@ -212,8 +211,6 @@ Sesler (adımlar, silahlar, bıçak ve bombalar)
     https://freesound.org/s/377145/
     "Airsoft Pistol Handling", audiojacked
     https://freesound.org/s/177353/
-    "Weapon_Revolver_Shots_Stereo.wav", Nox_Sound
-    https://freesound.org/s/541818/
     "A rifle being moved around and handled w/ magazine removals", serøutōnin--deprivəd
     https://freesound.org/s/725403/
     "Rifle dropped on floor 3x", serøutōnin--deprivəd
@@ -260,6 +257,18 @@ Sesler (adımlar, silahlar, bıçak ve bombalar)
     https://freesound.org/s/327534/
   Değişiklik: kayıtlar kesildi, bazıları üst üste bindirildi, gürültüleri ve
   sivri tepeleri kısıldı, gürlükleri eşitlendi.
+
+Karabina, hafif makineli, keskin nişancı ve tabancanın ateş sesleri
+  "The Free Firearm Sound Effects Library", Still North Media
+  https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media
+  Lisans: CC0 1.0 (kamu malı),
+  https://creativecommons.org/publicdomain/zero/1.0/
+    D_32P.wav: karabina
+    G_31P.wav: hafif makineli
+    W_29P.wav: keskin nişancı
+    X_39P.wav: tabanca
+  Değişiklik: atışlar tek tek kesildi, tek kanala indirildi, tonu ve sönüşü
+  ayarlandı, gürlükleri eşitlendi.
 
 Kazanma müziği
   "Twilight_Gallop", PeriTune

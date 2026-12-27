@@ -33,6 +33,8 @@ public sealed class GunModel
     /// <summary>Diğer askerlerin elindeki kopyada gövde bu kadar geridedir; Hold'un noktaları o kopyanın uzayındadır.</summary>
     private static readonly Vector3 Seat = new(0f, 0f, 0.0753f);
     public required GunHold Hold { get; init; }
+    /// <summary>Kabzayı tutan elin bileği.</summary>
+    public Vector3 Wrist => Hold.Right.Wrist - Seat;
 
     public static readonly GunModel[] All =
     [
@@ -243,6 +245,7 @@ public sealed class GunModel
             RoughnessTexture = pack, RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Green,
             AOEnabled = true, AOTexture = pack, AOTextureChannel = BaseMaterial3D.TextureChannel.Red,
             TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
+            CullMode = look.Length > 0 ? BaseMaterial3D.CullModeEnum.Disabled : BaseMaterial3D.CullModeEnum.Back, // Kolun açık ucundan içi boş görünmesin.
         };
     }
 

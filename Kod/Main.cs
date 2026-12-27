@@ -213,7 +213,9 @@ public partial class Main : Node
         AddHud(ProcessModeEnum.Always);
         Hud fresh = _hud!;
         for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if (IsInstanceValid(fresh)) fresh.ProcessMode = ProcessModeEnum.Pausable;
+        if (!IsInstanceValid(fresh)) return;
+        fresh.ProcessMode = ProcessModeEnum.Pausable;
+        fresh.Visible = !_menuOpen;
     }
 
     private void EndMatch()
@@ -268,6 +270,7 @@ public partial class Main : Node
         GetTree().Paused = !online; // Odada oyun durmaz, yalnızca menü açılır.
         Input.MouseMode = Input.MouseModeEnum.Visible;
         _menuOpen = true;
+        if (_hud is not null) _hud.Visible = false; // Göstergeler menünün arkasından görünüp yazılara karışmasın.
         _menu.ShowPause(online);
     }
 
@@ -276,6 +279,7 @@ public partial class Main : Node
         GameSettings.Save();
         _menu.HideAll();
         _menuOpen = false;
+        if (_hud is not null) _hud.Visible = true;
         GetTree().Paused = false;
         Input.MouseMode = _hud is { Picking: true } ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
     }

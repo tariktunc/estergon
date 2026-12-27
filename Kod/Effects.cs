@@ -27,7 +27,6 @@ public partial class Effects : Node3D
 
     public override void _Ready()
     {
-        Sounds.Build();
         Hearing.Build();
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
 
@@ -118,8 +117,10 @@ public partial class Effects : Node3D
         shot.Shooter.Model.Fire();
         (float pitch, float volume) = Arsenal.Of(shot.Kind).Sound;
         AudioStream bang = Sounds.ShotOf(shot.Kind);
-        if (shot.Shooter.IsLocal) Flat(bang, volume - 7f, pitch * (float)GD.RandRange(0.95, 1.05));
-        else Voice(bang, muzzle, volume + 3f, 11f, pitch, source: shot.Shooter.EyePosition);
+        Sounded?.Invoke(shot.Shooter, bang);
+        // Kendi atışın oyunun en gür sesidir; başkalarınınki yakında onu bastırmaz ama yavaş söner, sokağın öbür ucundan da seçilir.
+        if (shot.Shooter.IsLocal) Flat(bang, volume - 3f, pitch * (float)GD.RandRange(0.95, 1.05));
+        else Voice(bang, muzzle, volume - 2f, 20f, pitch, 160f, volume - 3f, shot.Shooter.EyePosition);
 
         if (shot.From.DistanceSquaredTo(GetViewport().GetCamera3D()?.GlobalPosition ?? shot.From) < 400f)
             _ejecting.Add((shot.Shooter, shot.Kind, GunModel.Of(shot.Kind).ShellDelay));

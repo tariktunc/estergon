@@ -25,7 +25,10 @@ namespace Estergon;
 ///   -- --test=tepki                            tıklamadan atışa süre, zıplama hızı, ağ gecikme payı (ResponseTests.cs)
 ///   -- --test=resim --klasor=C:/...            oyun içi ekran görüntüleri (pencere ister)
 ///   -- --test=gosterge --klasor=C:/...         kapmaca göstergeleri ve silah seçimi (pencere ister)
+///   -- --test=liste                            sağ alttaki silah listesi (--klasor verilirse resimli)
+///   -- --test=yerlesim                         göstergelerin yerleri: üç oyun türünde hiçbiri ötekine değmez (--klasor verilirse resimli)
 ///   -- --test=silah --klasor=C:/...            eldeki silahın bütün hareketleri (pencere ister)
+///   -- --test=elde                             silahın, bıçağın ve bombanın ekranda duruşu, kesik yerler (HoldTests.cs)
 ///   -- --test=ekranlar --klasor=C:/...         menü, oda ve sonuç ekranları (pencere ister)
 ///   -- --test=durus                            kayma, sıçrama ve iniş duruşları (PoseTests.cs)
 ///   -- --test=film --klasor=C:/...          askerin hareketlerini kare kare dosyaya yazar (FilmTests.cs)
@@ -39,10 +42,12 @@ namespace Estergon;
 ///   -- --test=bomba                            dört bomba, botların atışı ve oda sahibinin denetimi (GrenadeTests.cs)
 ///   -- --test=harita2                          harita denetimi ve harita değiştirme (MapTests.cs); --harita=1 her testte başka haritayı seçer
 ///   -- --test=ikibolge                         iki bölgeli kapmaca: puan, ekran, paket, bot maçı (ZoneTests.cs)
+///   -- --test=nisangahresmi                    crosshair önizlemesinin arkasındaki oyun resimleri (CrosshairTests.cs, pencere ister)
 ///   -- --test=kartresmi                        harita kartlarının resmi (MapPictures.cs, pencere ister)
 ///   -- --test=guncelleme                       oyunun kendini güncellemesi (--klasor verilirse resimli)
 ///   -- --test=kayit                            hata kaydı: hatalar, donma, gizlilik, dosya düzeni (JournalTests.cs)
 /// Testlerde kayıt tutulmaz; istenirse --kayit=C:/... klasörüne yazılır.
+///   -- --test=atissesi                         her silahın ateş sesi: başlaması, gürlüğü, kırpılması, uzaktan ve ağdan duyulması (SoundTests.cs)
 ///   -- --test=dogrula                          dosya doğrulama, ayar sıfırlama, eski ayar dosyası ve kare sınırı
 ///   -- --test=yuk --sure=20                    işlemcinin bir kareye harcadığı süre ve ayrılan bellek (--fixed-fps 60 ile)
 /// </summary>
@@ -89,12 +94,13 @@ public partial class Tests : Node
                 case "yerdeki": await Dropped(); break;
                 case "muzik": await Music(); break;
                 case "ses": await Hear(); break;
+                case "atissesi": await GunLevels(); break;
                 case "takim": await Sides(); break;
                 case "deathmatch": await Alone(); break;
                 case "asist": await AssistRules(); break;
                 case "dmresim": await InBoth(AloneLook); break;
                 case "seviye": await Levels(); break;
-                case "site": await SitePictures(); break;
+                case "tanitim": await Trailer(); break;
                 case "asker": await SoldierLook(); break;
                 case "ayak": await Slide(); break;
                 case "olcek": await Proportions(); break;
@@ -103,6 +109,7 @@ public partial class Tests : Node
                 case "gezinti": await Walk(); break;
                 case "harita2": await MapCheck(); break;
                 case "kartresmi": await CardPictures(); break;
+                case "nisangahresmi": await CrosshairGrounds(); break;
                 case "dokum": await Dump(); break;
                 case "bakis": await Gaze(); break;
                 case "yollar": await Paths(); break;
@@ -115,8 +122,11 @@ public partial class Tests : Node
                 case "tepki": await Response(); break;
                 case "resim": await Pictures(); break;
                 case "gosterge": await InBoth(HudStates); break;
+                case "liste": await InBoth(GunList); break;
+                case "yerlesim": await InBoth(Arrangement); break;
                 case "silah": await Hands(); break;
                 case "silahlar": await Arms(); break;
+                case "elde": await Hold(); break;
                 case "sacma": await Pellets(); break;
                 case "ekranlar": await InBoth(Screens); break;
                 case "dil": await Tongues(); break;
@@ -348,9 +358,9 @@ public partial class Tests : Node
         float yaw = me.Cmd.Yaw, pitch = me.Cmd.Pitch;
         Input.ParseInputEvent(new InputEventMouseMotion { Relative = new Vector2(200f, -100f), ScreenRelative = new Vector2(200f, -100f) });
         await Ticks(4);
-        float right = -Mathf.AngleDifference(yaw, me.Cmd.Yaw), up = me.Cmd.Pitch - pitch, step = PlayerController.RadiansPerPixel * GameSettings.Sensitivity;
-        Check(Mathf.Abs(right - 200f * step) < 0.01f, $"fare sağa: ayarlanan hassasiyet kadar sağa döner ({Mathf.RadToDeg(right):0.0}°)");
-        Check(Mathf.Abs(up - 100f * step) < 0.01f, $"fare yukarı: o kadar yukarı bakar ({Mathf.RadToDeg(up):0.0}°)");
+        float turn = PlayerController.RadiansPerPixel * GameSettings.Sensitivity, right = -Mathf.AngleDifference(yaw, me.Cmd.Yaw), up = me.Cmd.Pitch - pitch;
+        Check(Mathf.Abs(right - 200f * turn) < 0.005f, $"fare sağa: hassasiyet kadar sağa döner ({Mathf.RadToDeg(right):0.0}°)");
+        Check(Mathf.Abs(up - 100f * turn) < 0.005f, $"fare yukarı: hassasiyet kadar yukarı bakar ({Mathf.RadToDeg(up):0.0}°)");
 
         Click(MouseButton.Right, true);
         await Ticks(15);
@@ -829,8 +839,7 @@ public partial class Tests : Node
         Inside(_main.Menu, "m3-menu");
         await Shoot(folder, "m3-menu");
         await Press(Words.Of("AYARLAR"));
-        Inside(_main.Menu, "m4-ayarlar");
-        await Shoot(folder, "m4-ayarlar");
+        await SettingsTour(folder, "m4-ayarlar");
         await CrosshairScreen();
         _main.Menu.ShowMain();
         _main.Menu.ShowSolo();
@@ -862,6 +871,16 @@ public partial class Tests : Node
         Match match = _main.Match!;
         Check(match.Online && match.Authority, "odadan maç başlar");
         await Until(() => !match.Frozen, 5f);
+        await Escape();
+        await Tidy(_main.Menu, "m11-durakla");
+        await Shoot(folder, "m11-durakla");
+        await Press(Words.Of("AYARLAR"));
+        await SettingsTour(folder, "m12-macta");
+        await Choose(_main.Menu, "OYUN");
+        Check(!_main.Menu.Texts.Contains(Words.Of("BOT SEVİYESİ")), "odadayken bot seviyesi görünmez");
+        await Escape();
+        await Escape();
+        Check(!_main.Menu.Visible, "ayarlardan Esc ile önce menüye, sonra oyuna dönülür");
         foreach (Zone zone in match.Zones) (zone.Owner, zone.Progress) = (Team.Blue, 1f);
         while (match.ScoreOf(Team.Blue) < match.Settings.ScoreLimit && !match.Over)
         {

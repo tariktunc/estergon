@@ -149,8 +149,6 @@ macOS 14 ve yenisi; Apple işlemcili ve Intel Mac'ler (tek paket). Görüntü Ap
 
 Zip'i açıp yeniden sıkıştırma ve `.app`'in içine sonradan dosya koyma: çalıştırma izni ve imza bozulur, macOS "hasarlı" der. Eklenecek dosyalar `Dagitim/mac-ek/` klasörüne konur; dışa aktarma sırasında, imzadan önce pakete girer. Epic'in kitaplığındaki sertifikalı imzayı `addons/mac-paketi` dışa aktarırken sertifikasız olana çevirir; Godot sertifikalı olanı pakete bozuk yazıyor.
 
-**Deneme.** `.github/workflows/mac-dene.yml` yayımlanan zip'i GitHub'ın Mac makinelerinde açıp denemek için hazırlandı; elle başlatılır.
-
 ## Lisans ve künye
 
 Kodun bütün hakları saklıdır; okuyabilir ve kendi bilgisayarında derleyebilirsin, başka kullanım için izin iste ([LICENSE](LICENSE)). Modeller, dokular, yazı tipi ve eklentiler başkalarına aittir ve kendi lisanslarıyla gelir; kimden alındıkları ve neyin değiştirildiği [Lisanslar.txt](Lisanslar.txt) dosyasındadır. Bir parçayı kendi işinde kullanacaksan önce oradaki lisansına bak.

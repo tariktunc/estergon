@@ -141,6 +141,8 @@ public partial class Tests
         await Hear("hazir");
         Soldier me = match.LocalSoldier!, guest = match.Soldiers.First(s => s.DisplayName == "Konuk");
         PlayerController player = match.Player!;
+        int bangs = 0;
+        match.Effects.Sounded += (who, sound) => { if (who == guest && sound == Sounds.ShotOf(WeaponKind.Smg)) bangs++; };
         Check(guest is { Remote: true, Alive: true, Team: Team.Red }, "konuğun askeri sahada");
         await Until(() => guest.Weapon.Kind == WeaponKind.Smg, 3f);
         Check(guest.Weapon.Kind == WeaponKind.Smg && me.Weapon.Kind == WeaponKind.Carbine, "konuğun seçtiği silah oda sahibinde görünüyor");
@@ -172,6 +174,7 @@ public partial class Tests
         await Until(() => !me.Alive, 12f);
         Check(!me.Alive && match.ScoreOf(Team.Red) == 1 && guest.Kills == 1, "konuk oda sahibini vurdu, skor yazıldı");
         Check(match.RejectedShots == 0, $"geçerli atış geri çevrilmedi ({match.RejectedShots})");
+        Check(bangs >= 3, $"konuğun atışları oda sahibinde duyuluyor ({bangs})");
         await Hear("vurdum");
         await Until(() => me.Alive, 7f);
         Check(me.Alive, "oda sahibi yeniden doğdu");
@@ -378,8 +381,11 @@ public partial class Tests
         Tell("vurdum");
 
         await Until(() => host.Alive, 8f);
+        int bangs = 0;
+        match.Effects.Sounded += (who, sound) => { if (who == host && sound == Sounds.ShotOf(WeaponKind.Carbine)) bangs++; };
         await Until(() => !me.Alive, 15f);
         Check(!me.Alive && me.Deaths == 1, "vurulduğumu gördüm");
+        Check(bangs >= 2, $"oda sahibinin atışları konukta duyuluyor ({bangs})");
         Tell("vuruldum");
         await Until(() => me.Alive, 8f);
         Check(me.Alive && me.Weapon.Magazine == me.Weapon.Spec.MagazineSize, "yeniden doğdum, silahım dolu");

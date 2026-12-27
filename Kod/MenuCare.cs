@@ -3,46 +3,53 @@ using Godot;
 
 namespace Estergon;
 
-/// <summary>Ayarların hız ve bakım bölümü: kare sınırı, netlik, dosya doğrulama ve sıfırlama.</summary>
+/// <summary>Ayarların BAKIM bölümü: seyrek kullanılan dosya doğrulama, hata kaydı ve sıfırlama.</summary>
 public partial class Menu
 {
     /// <summary>Oyuncu dosyaların doğrulanmasını istedi.</summary>
     public event Action? CheckRequested;
 
-    /// <summary>EKRAN: ekranın yenileme hızı. Mac'te çözünürlüğü TownLight ayarlar, netlik satırı yoktur.</summary>
-    private static void AddPace(VBoxContainer column)
+    private void FillCare(bool inMatch, Action again)
     {
-        Control limit = Ui.Options(Words.Of("KARE SINIRI"), [Words.Of("EKRAN"), "60", "120", "144", Words.Of("YOK")], (int)GameSettings.FrameLimit, i => { GameSettings.FrameLimit = (FrameLimit)i; GameSettings.Save(); });
-        // Beş seçenek dar sütuna da sığsın diye düğmelerin yan boşluğu azaltılır.
-        foreach (Node button in limit.FindChildren("*", "Button", true, false))
-            foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed", "focus", "disabled" })
-            {
-                var box = (StyleBox)((Button)button).GetThemeStylebox(state).Duplicate();
-                box.ContentMarginLeft = box.ContentMarginRight = 5f;
-                ((Button)button).AddThemeStyleboxOverride(state, box);
-            }
-        column.AddChild(limit);
-        if (RenderScale.Available)
-            column.AddChild(Ui.Options(Words.Of("NETLİK"), [Words.Of("HIZLI"), Words.Of("DENGELİ"), Words.Of("TAM")], (int)GameSettings.Sharpness, i => { GameSettings.Sharpness = (Sharpness)i; GameSettings.Save(); RenderScale.Apply(); }));
+        PageTitle(Words.Of("BAKIM"));
+        Button check = Ui.Button(Words.Of("DOSYALARI DOĞRULA"), 21, () => CheckRequested?.Invoke());
+        check.Disabled = inMatch; // Onarım oyunu yeniden açar.
+        CareRow(Words.Of("OYUN DOSYALARI"), inMatch ? Words.Of("Maçtan çıkınca doğrulanabilir") : Words.Of("Bozuk ya da eksik dosyaları bulur ve onarır"), check);
+
+        // İkisi de önce sıradaki satırları diske yazar.
+        Button show = Ui.Button(Words.Of("GÖSTER"), 21, () =>
+        {
+            if (Journal.Current is not { } journal) return;
+            journal.Flush(true);
+            OS.ShellShowInFileManager(journal.Path);
+        }), copy = null!;
+        copy = Ui.Button(Words.Of("KOPYALA"), 21, () =>
+        {
+            if (Journal.Current is not { } journal) return;
+            DisplayServer.ClipboardSet(journal.Text());
+            copy.Text = Words.Of("KOPYALANDI");
+        });
+        show.Disabled = copy.Disabled = Journal.Current is null; // Klasöre yazılamadıysa kayıt yoktur.
+        CareRow(Words.Of("HATA KAYDI"), Words.Of("Oyun donar ya da kapanırsa bunu gönder"), show, copy);
+        CareRow(Words.Of("BÜTÜN AYARLAR"), Words.Of("Her şey oyunla gelen hâline döner"), Ui.Button(Words.Of("AYARLARI SIFIRLA"), 21, () => ShowReset(inMatch, again)));
     }
 
-    /// <summary>Verilen düğmenin yanına dosya denetimiyle ayar sıfırlamayı koyar.</summary>
-    private HBoxContainer CareRow(Button first)
+    private void CareRow(string title, string hint, params Button[] buttons)
     {
-        HBoxContainer row = Ui.Row(14);
-        foreach (Button button in new[] { first, Ui.Button(Words.Of("DOSYALARI DOĞRULA"), 21, () => CheckRequested?.Invoke()), Ui.Button(Words.Of("AYARLARI SIFIRLA"), 21, ShowReset) })
+        HBoxContainer row = Ui.Row(8);
+        foreach (Button button in buttons)
         {
             button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             row.AddChild(button);
         }
-        return row;
+        _page.AddChild(Ui.Setting(title, row, ControlWide, hint));
     }
 
     /// <summary>Sıfırlamadan önce sorar; Esc vazgeçer.</summary>
-    private void ShowReset()
+    private void ShowReset(bool inMatch, Action again)
     {
-        Control root = Open("ayarlar", 0.6f);
-        _back = ShowSettings;
+        Control root = Open(inMatch ? null : "ayarlar", 0.6f);
+        _back = again;
         PanelContainer panel = Ui.Panel(38, new Color(0.03f, 0.04f, 0.05f, 0.94f), Palette.Accent);
         panel.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
         panel.GrowHorizontal = GrowDirection.Both;
@@ -59,8 +66,8 @@ public partial class Menu
         {
             GameSettings.Reset();
             DifficultyChanged?.Invoke();
-            ShowSettings();
-        }), no = Ui.Button(Words.Of("VAZGEÇ"), 26, ShowSettings, ButtonLook.Primary);
+            again();
+        }), no = Ui.Button(Words.Of("VAZGEÇ"), 26, again, ButtonLook.Primary);
         foreach (Button button in new[] { no, yes })
         {
             button.SizeFlagsHorizontal = SizeFlags.ExpandFill;

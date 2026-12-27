@@ -101,15 +101,22 @@ public sealed class GrenadeBelt
     /// <summary>Sıradaki kalan türe geçer. Pimi çekilmiş bomba değiştirilemez.</summary>
     public void Next()
     {
-        if (Now >= Step.Pin) return;
-        for (int i = 1; i < GrenadeRules.Kinds; i++)
+        if (Now < Step.Pin) Selected = Following;
+    }
+
+    /// <summary>Seçiliden sonra kalan ilk tür; başkası yoksa seçilinin kendisi.</summary>
+    private GrenadeKind Following
+    {
+        get
         {
-            var next = (GrenadeKind)(((int)Selected + i) % GrenadeRules.Kinds);
-            if (Of(next) == 0) continue;
-            Selected = next;
-            return;
+            for (int i = 1; i < GrenadeRules.Kinds; i++)
+                if ((GrenadeKind)(((int)Selected + i) % GrenadeRules.Kinds) is var next && Of(next) > 0) return next;
+            return Selected;
         }
     }
+
+    /// <summary>Atma tuşuyla gelecek tür: seçili olan, o bittiyse sıradaki kalan.</summary>
+    public GrenadeKind Coming => Of(Selected) > 0 ? Selected : Following;
 
     /// <summary>Bir tane eksiltir; kalmamışsa false döner.</summary>
     public bool Use(GrenadeKind kind)

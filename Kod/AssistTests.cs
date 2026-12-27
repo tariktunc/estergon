@@ -167,13 +167,13 @@ public partial class Tests
         await Seconds(0.2f);
         string[] texts = Shown(hud);
         Check(me.Assists == 2 && texts.Count(t => t == Words.Of("ASİST")) == 2 && texts.Contains(match.Soldiers[10].DisplayName), "asist yapınca ekranda yazar");
-        KillFeed feed = hud.GetChildren().OfType<KillFeed>().Single();
+        KillFeed feed = Part<KillFeed>(hud);
         string[] rows = Shown(feed);
         Check(rows.Count(t => t == "+") == 3 && rows.Count(t => t == me.DisplayName) == 3 && !rows.Contains(third.DisplayName), "akışta öldürenin yanında yardım eden, iki kişiyse oyuncunun kendisi");
         Inside(hud, "a2-bildirim");
-        float end = feed.FindChildren("*", "Label", true, false).Cast<Label>().Where(l => l.IsVisibleInTree()).Max(l => l.GetGlobalRect().End.X);
-        float bar = (hud.Size.X - hud.FindChildren("*", "", true, false).OfType<CaptureBar>().Single().CustomMinimumSize.X) * 0.5f; // Gizliyken yeri hesaplanmaz, ortaya oturur
-        Check(end < bar, $"akışın en uzun satırı ({end:0}) üst ortadaki bölge çubuğuna ({bar:0}) değmez");
+        float start = feed.GetChildren().OfType<Control>().Where(r => r.IsVisibleInTree()).Min(r => r.GetGlobalRect().Position.X);
+        float bar = (hud.Size.X + Part<CaptureBar>(hud).CustomMinimumSize.X) * 0.5f; // Gizliyken yeri hesaplanmaz, ortaya oturur
+        Check(start > bar, $"akışın en uzun satırı ({start:0}) üst ortadaki bölge çubuğuna ({bar:0}) değmez");
         await Shoot(folder, "a2-bildirim");
         match.ApplyDamage(match.Soldiers[11], me, 500f, false);
         await Seconds(0.2f);

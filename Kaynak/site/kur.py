@@ -1,19 +1,15 @@
 """
-Oyunun indirme sayfasını kurar: sablon.html -> docs/index.html, sablon-404.html -> docs/404.html, Lisanslar.txt -> docs/.
+Oyunun tanıtım ve indirme sayfasını kurar: sablon.html -> docs/index.html, sablon-404.html -> docs/404.html, Lisanslar.txt -> docs/.
 
     python -X utf8 Kaynak/site/kur.py                      yazılar
-    python -X utf8 Kaynak/site/kur.py --resim C:/resimler  yazılar ve ekran görüntüleri
+    python -X utf8 Kaynak/site/kur.py --resim C:/kareler   yazılar, harita planları ve paylaşım kartı
 
-Görüntüleri yeniden çekmek için (Godot'nun _console.exe'siyle, hepsi aynı klasöre; harita sırası Kod/Maps.cs'te):
-    --path . --resolution 1920x1080 --audio-driver Dummy -- --test=site --harita=0 --sahne=kapak,harita-bozkir,... --klasor=C:/resimler
-    aynısı --test=gosterge ve --test=dmresim ile. Sahnelerin yerleri sahneler.json içindedir; her sahne kendi haritasında çekilir.
-
-Görüntüsü henüz olmayan yerde sayfa boş bir çerçeve gösterir; görüntü docs/resim'e girince betik yeniden çalıştırılır.
-Eksik görüntü kaldıkça betik hata ile biter: sayfa o hâliyle yayımlanmaz.
+Filmleri ve ilk karelerini film.py hazırlar (docs/film); o da işi bitince bu betiği çağırır. Planlar da kart da aynı karelerden çıkar.
+Eksik film ya da görüntü kaldıkça betik hata ile biter: sayfa o hâliyle yayımlanmaz.
 
 Silah, bölge ve oyun türü adları burada yazmaz: Kod/ içindeki Names, Words, Weapon ve HeavyGuns dosyalarından okunur.
 Oyunda bir ad değişince bu betiği yeniden çalıştırmak yeter. docs/index.html elle düzeltilmez, şablon düzeltilir.
-Biçim docs/stil.css, sürüm bilgisi docs/sayfa.js içindedir; docs/surum.json'u paketleme betiği yazar.
+Biçim docs/stil.css, sürüm bilgisi ve filmlerin oynatılması docs/sayfa.js içindedir; docs/surum.json'u paketleme betiği yazar.
 """
 import argparse
 import html
@@ -28,25 +24,19 @@ CODE = ROOT / "Kod"
 DEPO = "https://github.com/tariktunc/estergon"
 SITE = "https://tariktunc.github.io/estergon/"
 
-# Sayfadaki ad: (--resim klasöründeki dosya, genişlik, açıklaması). Hepsi 16:9. Görüntü değişince açıklamasını da değiştir.
-PICTURES = {
-    "kapak": ("kapak.png", 1920, "{Bozkir} haritasında lacivert giyimli iki asker, beyaz ve yuvarlak köşeli yapıların önünde: biri nişan alıyor, öteki yolda ilerliyor"),
-    "harita-bozkir": ("harita-bozkir.png", 1600, "{Bozkir}: kum renkli ve beyaz, yuvarlak köşeli yapılar arasından geçen orta yol"),
-    "harita-bozkir-2": ("harita-bozkir-2.png", 1280, "{Bozkir}: duvarında A harfi yazan beyaz teras ve ortasındaki siper"),
-    "harita-marmara": ("harita-marmara.png", 1600, "{Marmara}: beyaz mahallenin ortasındaki geniş meydan ve kıvrımlı siper"),
-    "harita-marmara-2": ("harita-marmara-2.png", 1280, "{Marmara}: deniz kıyısındaki A bölgesi, arkada deniz"),
-    "tur-kapmaca": ("g06-alindi.png", 1280, "Oyuncunun gözünden bölge kapmaca: ekranın üstünde A bölgesinin alındığı yazıyor, yerde bölgeyi çeviren mavi halka var"),
-    "tur-savas": ("tur-savas.png", 1280, "Oyuncunun gözünden takım savaşı: iki takım arkadaşıyla yolda iki rakibe ateş ediliyor"),
-    "tur-meydan": ("d3-oyun.png", 1280, "Oyuncunun gözünden herkesin tek başına olduğu tür: yolda bir rakip, solda sıralama"),
-    "silah-karabina": ("silah-karabina.png", 1600, "{Carbine} karabina, oyuncunun gözünden"),
-    "silah-makineli": ("silah-makineli.png", 1600, "{Smg} hafif makineli, oyuncunun gözünden"),
-    "silah-nisanci": ("silah-nisanci.png", 1600, "{Sniper} keskin nişancı tüfeği, oyuncunun gözünden"),
-    "silah-tufek": ("silah-tufek.png", 1600, "{Rifle} tüfek, oyuncunun gözünden"),
-    "silah-pompali": ("silah-pompali.png", 1600, "{Shotgun} pompalı tüfek, oyuncunun gözünden"),
-    "silah-agir": ("silah-agir.png", 1600, "{Lmg} makineli tüfek, oyuncunun gözünden"),
+# Haritanın tepeden görüntüsü: docs/resim'deki adı -> film.py'nin çektiği sahne
+PLANS = {"plan-bozkir": "b-plan", "plan-marmara": "m-plan"}
+# Plan karesinin ortası haritanın ortasıdır; 1080 satırlık karede bir metre 12,7 noktadır.
+PLAN_SCALE = 12.7 / 1080
+# Silah bölümünün sırası: koddaki ad -> yanında yazan tür ve film.py'deki filmi. Yeni silah eklenince buraya, film.py'deki FILMS'e ve
+# filmler.json'a birer satır yazılır; sahnesi {"gibi": "s-karabina", "silah": "koddaki adı"} olabilir.
+GUNS = {
+    "Carbine": ("Karabina", "silah-karabina"), "Smg": ("Hafif makineli", "silah-makineli"), "Sniper": ("Keskin nişancı", "silah-nisanci"),
+    "Rifle": ("Tüfek", "silah-tufek"), "Shotgun": ("Pompalı", "silah-pompali"), "Lmg": ("Makineli tüfek", "silah-agir"),
 }
-# Kapaktaki askerler görüntünün sağındadır: telefondaki dik kesitin ortası (0 sol, 1 sağ).
-COVER_FOCUS = 0.68
+NUMBERS = "Sıfır Bir İki Üç Dört Beş Altı Yedi Sekiz Dokuz On".split() + [f"On {n}" for n in "bir iki üç dört beş altı yedi sekiz dokuz".split()] + ["Yirmi"]
+# Paylaşım kartının karesi: sahne ve saniyesi
+CARD = ("b-ekip", 2.3)
 
 
 def read(name):
@@ -87,16 +77,27 @@ def weapons():
     return result
 
 
+def zones(town):
+    """A ve B bölgelerinin plandaki yeri, yüzde olarak."""
+    line = re.search(r"Zones = \[(.*)\]", read(f"Town{town}.cs"))[1]
+    return [(50 + float(x) * PLAN_SCALE * 100, 50 + float(z) * PLAN_SCALE * 100) for x, z in re.findall(r"new\((-?[\d.]+)f, -?[\d.]+f, (-?[\d.]+)f\)", line)]
+
+
 def number(value):
     return f"{value:.1f}".replace(".", ",").removesuffix(",0")
 
 
 def build(docs):
+    from film import FILMS, PHONE, TALL, tall as is_tall
+
     name = names()
     words = dict(re.findall(r'\["([^"]+)"\] = "([^"]+)"', read("Words.cs")))
     guns = weapons()
     game = name["Game"]
-    kinds = {"Carbine": "Karabina", "Smg": "Hafif makineli", "Sniper": "Keskin nişancı", "Rifle": "Tüfek", "Shotgun": "Pompalı", "Lmg": "Makineli tüfek"}
+    if gone := set(GUNS) - set(guns):
+        sys.exit("Sayfadaki silah kodda yok, GUNS'tan çıkar ya da adını düzelt: " + ", ".join(sorted(gone)))
+    if absent := set(guns) - set(GUNS) - {"Pistol"}:
+        print("Kodda var, sayfada yok (GUNS):", ", ".join(sorted(absent)))
 
     def gun(kind):
         g = guns[kind]
@@ -104,21 +105,38 @@ def build(docs):
         load = f"fişek başına {number(g['shell'])} saniye" if g["shell"] else f"{number(g['reload'])} saniye"
         rows = [("Şarjör", f"{g['magazine']} mermi"), ("Atış", speed), ("Doldurma", load)]
         return (
-            f'<span class="silah-ad"><b>{name[kind]}</b> {kinds[kind]}</span>'
+            f'<span class="ad">{name[kind]}</span> <span class="tur">{GUNS[kind][0]}</span>'
             f'<svg viewBox="0 0 100 41" aria-hidden="true"><polygon points="{g["shape"]}"/></svg>'
-            f'<span class="ozellik">{words[g["hint"]]}</span>'
+            f'<span class="bilgi"><span class="ozellik">{words[g["hint"]]}.</span>'
             + "".join(f'<span class="satir"><span>{k}</span> {v}</span>' for k, v in rows)
+            + "</span>"
         )
 
-    def alt(picture):
-        return html.escape(PICTURES[picture][2].format(**name))
+    def gun_list():
+        """Seçim düğmeleri listenin içindedir; hangisi seçiliyse onun filmi görünür. Bu kural silah sayısına bağlı olduğu için burada yazılır."""
+        shown = ",".join(f"fieldset:has(#s{i}:checked) .gorus>:nth-child({i})" for i in range(1, len(GUNS) + 1))
+        films = "\n      ".join(film(key) for _, key in GUNS.values())
+        rows = "\n      ".join(f'<label><input type="radio" name="silah" id="s{i}"{" checked" if i == 1 else ""}>{gun(kind)}</label>' for i, kind in enumerate(GUNS, 1))
+        return f'<style>{shown}{{display:block}}</style>\n    <div class="gorus">\n      {films}\n    </div>\n    <div class="liste">\n      {rows}\n    </div>'
 
-    def image(picture, style):
-        width = PICTURES[picture][1]
-        style = f' class="{style}"' if style else ""
-        if not (docs / "resim" / f"{picture}.jpg").exists():
-            return f'<span{style} data-bekleyen="{picture}">Görüntü hazırlanıyor</span>'
-        return f'<img{style} src="resim/{picture}.jpg" width="{width}" height="{width * 9 // 16}" loading="lazy" alt="{alt(picture)}">'
+    def film(key):
+        """İlk kare resim olarak durur; filmi sayfa.js üstüne koyar. Betik çalışmazsa sayfada resimler görünür."""
+        width, height, text = FILMS[key][0], FILMS[key][0] * 9 // 16, html.escape(FILMS[key][4].format(**name))
+        first = key == "kapak"
+        tall = f'<source media="{TALL}" srcset="film/{key}-dik.jpg" width="{PHONE[0]}" height="{PHONE[1]}">' if is_tall(key) else ""
+        load = 'fetchpriority="high"' if first else 'loading="lazy" decoding="async"'
+        return (
+            f'<div class="film" data-film="film/{key}"{" data-dik" if tall else ""}><picture>{tall}'
+            f'<img src="film/{key}.jpg" width="{width}" height="{height}" {load} alt="{text}"></picture></div>'
+        )
+
+    def plan(town):
+        marks = "".join(f'<span class="im {letter.lower()}" style="left:{x:.1f}%;top:{y:.1f}%">{letter}</span>' for letter, (x, y) in zip("AB", zones(town)))
+        key = lower(name[town]).replace("ı", "i")
+        return (
+            f'<figure class="plan"><img src="resim/plan-{key}.jpg" width="720" height="720" loading="lazy" '
+            f'alt="{name[town]} haritasının tepeden görünüşü, A ve B bölgeleri işaretli">{marks}</figure>'
+        )
 
     def fill(match):
         key, _, arg = match[1].partition(":")
@@ -127,11 +145,14 @@ def build(docs):
             case "ad": return name[arg]
             case "söz": return words[arg]
             case "küçük": return lower(words[arg])
-            case "oyunda": return "" if words[arg] == arg else f'<p class="oyunda">Oyundaki adı: {title(words[arg])}</p>'
+            case "oyunda": return "" if words[arg] == arg else f'<p class="oyunda">Oyundaki adı {title(words[arg])}</p>'
             case "düğme": return f"<b>{words[arg]}</b>" + ("" if words[arg] == arg else f" ({lower(arg)})")
-            case "silah": return gun(arg)
-            case "resim": return image(*(arg + "::").split(":")[:2])
-            case "alt": return alt(arg)
+            case "silahlar": return gun_list()
+            case "silah sayısı": return lower(NUMBERS[len(GUNS)]) if arg else NUMBERS[len(GUNS)]
+            case "şarjör": return guns[arg]["magazine"]
+            case "film": return film(arg)
+            case "plan": return plan(arg)
+            case "alt": return html.escape(FILMS[arg][4].format(**name))
             case "depo": return DEPO
             case "surumler": return DEPO + "/releases"
             case "site": return SITE
@@ -146,47 +167,53 @@ def build(docs):
     (docs / ".nojekyll").touch()
 
 
-def pictures(folder, docs, game):
+def pictures(folders, docs, game):
     from PIL import Image, ImageDraw, ImageFont
 
     out = docs / "resim"
     out.mkdir(parents=True, exist_ok=True)
 
-    def save(image, name):
-        image.save(out / f"{name}.jpg", quality=80, optimize=True, progressive=True)
-
-    for name, (file, width, _) in PICTURES.items():
-        found = next(iter(folder.rglob(file)), None)
+    def frame(scene, number):
+        found = next((f / scene / f"{number:05d}.jpg" for f in folders if (f / scene / f"{number:05d}.jpg").exists()), None)
         if found is None:
-            print(f"{file} bulunamadı, {name}.jpg eskisi gibi kaldı")
-            continue
-        image = Image.open(found).convert("RGB")
-        save(image.resize((width, round(image.height * width / image.width)), Image.LANCZOS), name)
-        if name != "kapak":
-            continue
-        wide = round(image.height * 900 / 1100)
-        left = min(max(0, round(image.width * COVER_FOCUS - wide / 2)), image.width - wide)
-        save(image.crop((left, 0, left + wide, image.height)).resize((900, 1100), Image.LANCZOS), "kapak-dik")
+            print(f"{scene} karesi bulunamadı, resmi eskisi gibi kaldı")
+        return found and Image.open(found).convert("RGB")
 
-        # Bağlantı paylaşılınca görünen kart
-        card = image.resize((1200, 675), Image.LANCZOS).crop((0, 22, 1200, 652))
-        shade = Image.linear_gradient("L").rotate(-90).resize((1200, 630)).point(lambda v: min(225, round(v * 1.25)))
-        card.paste((18, 34, 50), mask=shade)
+    for name, scene in PLANS.items():
+        if image := frame(scene, 2):
+            left = (image.width - image.height) // 2
+            image.crop((left, 0, left + image.height, image.height)).resize((720, 720), Image.LANCZOS).save(out / f"{name}.jpg", quality=80, optimize=True, progressive=True)
+
+    # Bağlantı paylaşılınca görünen kart: sayfanın kapağı gibi, ad görüntünün altında
+    if image := frame(CARD[0], round(CARD[1] * 60)):
+        card = image.resize((1200, 675), Image.LANCZOS).crop((0, 0, 1200, 630))
+        shade = Image.new("L", (1, 630))
+        shade.putdata([round(255 * min(1, max(0, (y - 250) / 230)) ** 1.2) for y in range(630)])
+        card.paste((15, 31, 46), mask=shade.resize((1200, 630)))
         pen, fonts = ImageDraw.Draw(card), ROOT / "Varliklar" / "yazi"
-        pen.text((64, 292), game, "#ffffff", ImageFont.truetype(fonts / "BarlowCondensed-Bold.ttf", 168), anchor="lm")
-        pen.text((70, 414), "Windows ve macOS için ücretsiz nişancı oyunu", "#cfe3f2", ImageFont.truetype(fonts / "BarlowCondensed-SemiBold.ttf", 44), anchor="lm")
-        save(card, "og")
+        width = pen.textlength(game, ImageFont.truetype(fonts / "BarlowCondensed-Bold.ttf", 100))
+        pen.text((56, 556), game, "#ffffff", ImageFont.truetype(fonts / "BarlowCondensed-Bold.ttf", 1088 / width * 100), anchor="ls")
+        pen.text((62, 604), "Windows ve macOS için ücretsiz nişancı oyunu", "#d5e4ef", ImageFont.truetype(fonts / "BarlowCondensed-SemiBold.ttf", 34), anchor="ls")
+        card.save(out / "og.jpg", quality=84, optimize=True, progressive=True)
 
 
-if __name__ == "__main__":
+def main(argv=None):
+    from film import FILMS, tall as is_tall
+
     parser = argparse.ArgumentParser()
-    parser.add_argument("--resim", type=Path, help="ekran görüntülerinin klasörü (alt klasörlere de bakılır)")
+    parser.add_argument("--resim", type=Path, nargs="+", help="film.py'nin kare klasörleri: <klasör>/<sahne>/00000.jpg")
     parser.add_argument("--docs", type=Path, default=ROOT / "docs")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.resim:
         pictures(args.resim, args.docs, names()["Game"])
     build(args.docs)
-    missing = [p for p in [*PICTURES, "kapak-dik", "og"] if not (args.docs / "resim" / f"{p}.jpg").exists()]
-    if missing:
-        sys.exit("Eksik görüntü: " + ", ".join(missing))
+    needed = [f"resim/{p}.jpg" for p in [*PLANS, "og"]]
+    for key in FILMS:
+        needed += [f"film/{key}{end}{kind}" for end in (["", "-dik"] if is_tall(key) else [""]) for kind in (".mp4", ".jpg")]
+    if missing := [p for p in needed if not (args.docs / p).exists()]:
+        sys.exit("Eksik film ya da görüntü: " + ", ".join(missing))
     sys.stdout.write(f"Sayfa hazır: {args.docs}\n")
+
+
+if __name__ == "__main__":
+    main()

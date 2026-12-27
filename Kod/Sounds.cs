@@ -5,12 +5,11 @@ using Godot;
 
 namespace Estergon;
 
-/// <summary>Oyunun sesleri: gerçek kayıtlar (Varliklar/ses), kodla üretilen isabet sesleri ve kaydı olmayan silahların atışı, maç sonu müzikleri.</summary>
+/// <summary>Oyunun sesleri: gerçek kayıtlar (Varliklar/ses), kodla üretilen isabet sesleri ve maç sonu müzikleri.</summary>
 public static class Sounds
 {
     private const int Rate = 32000;
 
-    public static AudioStreamWav Shot { get; private set; } = null!;
     public static AudioStreamWav Impact { get; private set; } = null!;
     public static AudioStreamWav HitMark { get; private set; } = null!;
     public static AudioStreamWav Kill { get; private set; } = null!;
@@ -23,7 +22,6 @@ public static class Sounds
     public static AudioStream Land { get; private set; } = null!;
     public static AudioStream LandSand { get; private set; } = null!;
     public static AudioStream Slide { get; private set; } = null!;
-    public static AudioStream PistolShot { get; private set; } = null!;
     /// <summary>Pompalıya giren tek fişek.</summary>
     public static AudioStream ShellIn { get; private set; } = null!;
     /// <summary>Makineli tüfeğin kapağı.</summary>
@@ -65,10 +63,10 @@ public static class Sounds
     {
         ["adim_tas.wav"] = 8, ["adim_kum.wav"] = 8, ["adim_ahsap.wav"] = 6, ["adim_metal.wav"] = 6,
         ["zipla.wav"] = 3, ["inis_tas.wav"] = 3, ["inis_kum.wav"] = 3, ["kayma.wav"] = 2,
-        ["karabina_cek.wav"] = 1, ["karabina_sarjor_cikar.wav"] = 1, ["karabina_sarjor_tak.wav"] = 1,
-        ["makineli_cek.wav"] = 1, ["makineli_sarjor_cikar.wav"] = 1, ["makineli_sarjor_tak.wav"] = 1,
-        ["nisanci_cek.wav"] = 1, ["nisanci_sarjor_cikar.wav"] = 1, ["nisanci_sarjor_tak.wav"] = 1,
-        ["tabanca_atis.wav"] = 1, ["tabanca_cek.wav"] = 1, ["tabanca_sarjor_cikar.wav"] = 1, ["tabanca_sarjor_tak.wav"] = 1,
+        ["karabina_atis.wav"] = 2, ["karabina_cek.wav"] = 1, ["karabina_sarjor_cikar.wav"] = 1, ["karabina_sarjor_tak.wav"] = 1,
+        ["makineli_atis.wav"] = 3, ["makineli_cek.wav"] = 1, ["makineli_sarjor_cikar.wav"] = 1, ["makineli_sarjor_tak.wav"] = 1,
+        ["nisanci_atis.wav"] = 2, ["nisanci_cek.wav"] = 1, ["nisanci_sarjor_cikar.wav"] = 1, ["nisanci_sarjor_tak.wav"] = 1,
+        ["tabanca_atis.wav"] = 3, ["tabanca_cek.wav"] = 1, ["tabanca_sarjor_cikar.wav"] = 1, ["tabanca_sarjor_tak.wav"] = 1,
         ["tufek_atis.wav"] = 1, ["tufek_cek.wav"] = 1, ["tufek_sarjor_cikar.wav"] = 1, ["tufek_sarjor_tak.wav"] = 1,
         ["pompali_atis.wav"] = 1, ["pompali_cek.wav"] = 1, ["pompali_sarjor_cikar.wav"] = 1, ["pompali_fisek.wav"] = 3,
         ["agir_atis.wav"] = 1, ["agir_cek.wav"] = 1, ["agir_kapak.wav"] = 1, ["agir_sarjor_cikar.wav"] = 1, ["agir_sarjor_tak.wav"] = 1,
@@ -86,6 +84,7 @@ public static class Sounds
 
     public static void Load()
     {
+        Build();
         (Win, Loss) = (GD.Load<AudioStream>(WinFile), GD.Load<AudioStream>(LossFile));
         static AudioStream[] Each(string record) => [.. Paths(record).Select(path => GD.Load<AudioStream>(path))];
         static AudioStream Any(string record)
@@ -98,14 +97,14 @@ public static class Sounds
         }
         Steps = [Each("adim_tas.wav"), Each("adim_kum.wav"), Each("adim_ahsap.wav"), Each("adim_metal.wav")];
         (Jump, Land, LandSand, Slide) = (Any("zipla.wav"), Any("inis_tas.wav"), Any("inis_kum.wav"), Any("kayma.wav"));
-        (PistolShot, PistolDraw, WeaponPickup, WeaponDrop) = (Any("tabanca_atis.wav"), Any("tabanca_cek.wav"), Any("silah_al.wav"), Any("silah_dusme.wav"));
+        (PistolDraw, WeaponPickup, WeaponDrop) = (Any("tabanca_cek.wav"), Any("silah_al.wav"), Any("silah_dusme.wav"));
         (KnifeDraw, KnifeSwing, KnifeHit, KnifeWall) = (Any("bicak_cek.wav"), Any("bicak_salla.wav"), Any("bicak_et.wav"), Any("bicak_duvar.wav"));
         (GrenadePin, GrenadeThrow, GrenadeBounce) = (Any("bomba_pim.wav"), Any("bomba_at.wav"), Any("bomba_sek.wav"));
         (Explosion, FlashBang, EarRing) = (Any("patlama.ogg"), Any("flas.ogg"), Any("cinlama.ogg"));
         (FireBreak, FireLoop, SmokeHiss) = (Any("sise_kir.ogg"), Any("ates.ogg"), Any("sis.ogg"));
         ((AudioStreamOggVorbis)FireLoop).Loop = true;
         (ShellIn, Lid) = (Any("pompali_fisek.wav"), Any("agir_kapak.wav"));
-        _shots = [Shot, Shot, Shot, PistolShot, KnifeSwing, Any("tufek_atis.wav"), Any("pompali_atis.wav"), Any("agir_atis.wav")];
+        _shots = [Any("karabina_atis.wav"), Any("makineli_atis.wav"), Any("nisanci_atis.wav"), Any("tabanca_atis.wav"), KnifeSwing, Any("tufek_atis.wav"), Any("pompali_atis.wav"), Any("agir_atis.wav")];
         _draws = [Any("karabina_cek.wav"), Any("makineli_cek.wav"), Any("nisanci_cek.wav"), PistolDraw, KnifeDraw, Any("tufek_cek.wav"), Any("pompali_cek.wav"), Any("agir_cek.wav")];
         _magazinesOut = [Any("karabina_sarjor_cikar.wav"), Any("makineli_sarjor_cikar.wav"), Any("nisanci_sarjor_cikar.wav"), Any("tabanca_sarjor_cikar.wav"), KnifeDraw, Any("tufek_sarjor_cikar.wav"), Any("pompali_sarjor_cikar.wav"), Any("agir_sarjor_cikar.wav")];
         _magazinesIn = [Any("karabina_sarjor_tak.wav"), Any("makineli_sarjor_tak.wav"), Any("nisanci_sarjor_tak.wav"), Any("tabanca_sarjor_tak.wav"), KnifeDraw, Any("tufek_sarjor_tak.wav"), ShellIn, Any("agir_sarjor_tak.wav")];
@@ -114,25 +113,13 @@ public static class Sounds
     /// <summary>Biten maçın bu bilgisayardaki oyuncuya göre müziği. Berabere kalınca ve oyuncu yokken müzik yok.</summary>
     public static AudioStream? MusicOf(Match match) => match.LocalSoldier is null || match.Won is not { } won ? null : won ? Win : Loss;
 
-    public static void Build()
+    /// <summary>İsabet sesleri kodla üretilir.</summary>
+    private static void Build()
     {
-        if (Shot is not null) return;
         var random = new Random(5);
         float Noise() => (float)(random.NextDouble() * 2.0 - 1.0);
 
         float low = 0f, mid = 0f;
-        Shot = Make(0.55f, t =>
-        {
-            float n = Noise();
-            low += (n - low) * 0.07f;
-            mid += (n - mid) * 0.35f;
-            float crack = n * MathF.Exp(-t * 95f) * 0.9f;
-            float body = mid * MathF.Exp(-t * 24f) * 1.1f;
-            float tail = low * MathF.Exp(-t * 7f) * 1.5f;
-            float thump = MathF.Sin(MathF.Tau * (62f + 90f * MathF.Exp(-t * 40f)) * t) * MathF.Exp(-t * 19f) * 0.9f;
-            return MathF.Tanh((crack + body + tail + thump) * 1.5f) * 0.85f;
-        });
-        mid = 0f;
         Impact = Make(0.16f, t =>
         {
             mid += (Noise() - mid) * 0.5f;
@@ -140,7 +127,6 @@ public static class Sounds
         });
         HitMark = Make(0.05f, t => MathF.Sin(MathF.Tau * 1900f * t) * MathF.Exp(-t * 75f) * 0.5f);
         Kill = Make(0.22f, t => (MathF.Sin(MathF.Tau * 880f * t) + 0.6f * MathF.Sin(MathF.Tau * 1320f * t)) * MathF.Exp(-t * 17f) * 0.35f);
-        low = 0f;
         Hurt = Make(0.2f, t =>
         {
             low += (Noise() - low) * 0.1f;

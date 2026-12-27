@@ -11,10 +11,11 @@ public static class Hearing
 {
     public const string Open = "Master", Behind = "Arka", Walled = "Duvar";
 
-    /// <summary>Boğuk yolları bir kez kurar; ikisi de ana yola bağlıdır, oyunun ses ayarına uyar.</summary>
+    /// <summary>Boğuk yolları bir kez kurar; ikisi de ana yola bağlıdır, oyunun ses ayarına uyar. Üst üste binen atışlar kırpılmasın diye çıkış sınırlanır.</summary>
     public static void Build()
     {
         if (AudioServer.GetBusIndex(Behind) >= 0) return;
+        AudioServer.AddBusEffect(0, new AudioEffectHardLimiter { CeilingDb = -0.5f });
         Add(Behind, new AudioEffectHighShelfFilter { CutoffHz = 1400f, Gain = 0.35f });
         Add(Walled, new AudioEffectLowPassFilter { CutoffHz = 750f, Db = AudioEffectFilter.FilterDB.Filter12Db });
     }

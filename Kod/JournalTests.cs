@@ -381,7 +381,7 @@ public partial class Tests
         Check(lines.Any(l => l.Contains("  DURUM") && l.Contains("nesne ") && l.Contains("derlenen pipeline ")), "hız özetinde de sayaçlar var");
     }
 
-    /// <summary>Ayarlardaki satır: iki dilde ve iki ekranda sığar; üç satır daha eklenirse de sığar.</summary>
+    /// <summary>Ayarların BAKIM bölümündeki satır: ana menüden de duraklatınca da açılır, iki dilde sığar; üç satır daha eklenirse de sığar.</summary>
     private async Task JournalRow(string folder)
     {
         using var journal = new Journal(folder, ["Sürüm deneme"]);
@@ -390,32 +390,22 @@ public partial class Tests
         Window window = GetTree().Root;
         Window.ContentScaleAspectEnum before = window.ContentScaleAspect;
         window.ContentScaleAspect = Window.ContentScaleAspectEnum.Keep;
-        const float row = 70f; // Bir ayar satırı ve aralığı
-        void Fits(Menu menu, string name)
+        async Task Look(Menu menu, string name)
         {
-            Inside(menu, name);
-            Rect2 screen = menu.GetViewportRect();
-            float tallest = 0f;
-            foreach (PanelContainer panel in menu.FindChildren("*", "PanelContainer", true, false).Cast<PanelContainer>().Where(p => p.IsVisibleInTree() && !p.IsQueuedForDeletion()))
-            {
-                tallest = Mathf.Max(tallest, panel.Size.Y);
-                if (!screen.Encloses(panel.GetGlobalRect())) Check(false, $"{name}: panel ekrandan taşıyor {panel.GetGlobalRect()}");
-            }
-            Check(screen.Size.Y == 900f && tallest + 2 * row < 900f - 2 * 74f, $"{name}: en uzun panel {tallest:0} birim, 900 birimlik ekrana üç yeni satırla da sığar");
+            await Choose(menu, "AYARLAR");
+            await Choose(menu, "BAKIM");
+            Check(menu.Texts.Contains(Words.Of("HATA KAYDI")) && menu.ButtonNamed(Words.Of("GÖSTER")) is { Disabled: false } && menu.ButtonNamed(Words.Of("KOPYALA")) is { Disabled: false }, $"{name}: hata kaydı satırı var, düğmeleri basılabilir");
+            Rect2 frame = await Tidy(menu, name);
+            Rect2 row = Seen<Label>(menu).First(l => l.Text == Words.Of("BÜTÜN AYARLAR")).GetParent().GetParent().GetParent<Control>().GetGlobalRect();
+            Check(menu.GetViewportRect().Size.Y == 900f && row.End.Y + 3f * (row.Size.Y + 8f) < frame.End.Y, $"{name}: {frame.Size.Y:0} birimlik çerçeve 900 birimlik ekrana sığar, üç satıra daha yer var");
         }
         await InBoth(async () =>
         {
             Menu menu = _main.Menu;
             menu.ShowMain();
-            menu.ButtonNamed(Words.Of("AYARLAR"))!.EmitSignal(BaseButton.SignalName.Pressed);
-            await Seconds(0.2f);
-            Check(menu.Texts.Contains(Words.Of("HATA KAYDI")) && menu.ButtonNamed(Words.Of("GÖSTER")) is not null && menu.ButtonNamed(Words.Of("KOPYALA")) is not null, "ayarlarda hata kaydı satırı var");
-            Check(menu.ButtonNamed(Words.Of("GÖSTER")) is { Disabled: false }, "kayıt varken düğmeler basılabilir");
-            Fits(menu, "kayit-ayarlar");
+            await Look(menu, "kayit-ayarlar");
             menu.ShowPause(false);
-            await Seconds(0.2f);
-            Check(menu.Texts.Contains(Words.Of("HATA KAYDI")), "duraklatma menüsünde de var");
-            Fits(menu, "kayit-durakla");
+            await Look(menu, "kayit-durakla");
         });
         GameSettings.Language = Language.Turkish;
         window.ContentScaleAspect = before;

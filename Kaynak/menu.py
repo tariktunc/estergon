@@ -1,9 +1,10 @@
 """Ana menünün arka planını (Varliklar/ekran/menu.webp) oyunun kendi görüntüsünden hazırlar.
 
-    python -X utf8 Kaynak/menu.py                      docs/resim/kapak.jpg'den
-    python -X utf8 Kaynak/menu.py C:/resimler/kapak.png  yeni çekilmiş görüntüden (daha iyisi budur, JPEG'den geçmez)
+    godot --path . --resolution 1920x1080 --audio-driver Dummy --fixed-fps 60 -- --test=tanitim --harita=0 --kalite=2 --film=menu --klasor=C:/kareler
+    python -X utf8 Kaynak/menu.py C:/kareler/menu/00000.jpg
 
-Görüntü, Kaynak/site/sahneler.json'daki "kapak" sahnesidir; nasıl çekildiği Kaynak/site/kur.py'nin başında yazar.
+Görüntü, Kaynak/site/filmler.json'daki "menu" sahnesidir; onu ilk satır çeker (Kod/TrailerTests.cs). Sayfanın filmlerinde kullanılmaz.
+Mac'te oyun hep ekranı kaplar; daha büyük ve geniş çıkan kare yanlarından kesilip küçültülür, görünen yer aynıdır.
 Resme hiçbir şey çizilmez, yalnız yazıların geldiği yerler koyulaştırılır. Yerler Kod/Menu.cs, ShowMain'dedir; oradaki
 ölçüler 1600x900 içindir (project.godot), bu resimde 1,2 katı eder.
 Sahne değişip askerler başka yere gelirse aşağıdaki sayılara yeniden bakılır. Resmin .import dosyasına dokunulmaz.
@@ -36,9 +37,15 @@ def shade():
 
 
 if __name__ == "__main__":
-    source = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs/resim/kapak.jpg"
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    source = Path(sys.argv[1])
     picture = cv2.imdecode(np.fromfile(source, np.uint8), cv2.IMREAD_COLOR)
-    assert picture is not None and picture.shape[:2] == (TALL, WIDE), f"{source}: {WIDE}x{TALL} olmalı"
+    assert picture is not None, f"{source} açılamadı"
+    tall, wide = picture.shape[:2]
+    side = (wide - round(tall * WIDE / TALL)) // 2
+    assert tall >= TALL and side >= 0, f"{source}: en az {WIDE}x{TALL} olmalı"
+    picture = cv2.resize(picture[:, side:wide - side], (WIDE, TALL), interpolation=cv2.INTER_AREA)
     dark = shade()[..., None]
     picture = picture * (1 - dark) + SHADE * dark
     # Yumuşak geçiş basamak basamak görünmesin diye yarım tonluk kum serpilir.

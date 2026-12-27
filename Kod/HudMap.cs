@@ -5,6 +5,8 @@ namespace Estergon;
 /// <summary>M tuşuyla açılan büyük harita: kuzey hep yukarıdadır. Takım arkadaşları adlarıyla, rakipler yalnız ateş edince kısa süre görünür.</summary>
 public partial class BigMap : Control
 {
+    private const float Title = 46f, Foot = 36f; // Panonun haritanın üstünde ve altında kalan yeri
+
     private Match _match = null!;
     private Minimap _mini = null!;
     private Control _ground = null!, _marks = null!;
@@ -29,11 +31,12 @@ public partial class BigMap : Control
         Fit();
     }
 
-    /// <summary>Harita ekrana sığan en büyük ölçekte çizilir; pano skorun ve saatin altında başlar, adı ile tuş ipucu panonun içindedir.</summary>
+    /// <summary>Harita, skor ile can panosunun arasına sığan en büyük ölçekte çizilir; adı ile tuş ipucu panonun içindedir.</summary>
     private void Fit()
     {
-        _scale = Mathf.Max(1f, Mathf.Min((Size.X - 120f) / (_match.Map.HalfX * 2f), (Size.Y - 244f) / (_match.Map.HalfZ * 2f)));
-        _ground.Position = _marks.Position = Size * 0.5f + Vector2.Down * 46f;
+        const float above = HudLook.Edge + 94f + Title, below = HudLook.Edge + Vitals.Tall + 10f + Foot;
+        _scale = Mathf.Max(1f, Mathf.Min((Size.X - 540f) / (_match.Map.HalfX * 2f), (Size.Y - above - below) / (_match.Map.HalfZ * 2f)));
+        _ground.Position = _marks.Position = new Vector2(Size.X, Size.Y + above - below) * 0.5f;
         _ground.QueueRedraw();
         QueueRedraw();
     }
@@ -48,8 +51,10 @@ public partial class BigMap : Control
     public override void _Draw()
     {
         DrawRect(new Rect2(Vector2.Zero, Size), new Color(0f, 0f, 0f, 0.42f));
-        Ui.Fill(this, new Rect2(_ground.Position - Half, Half * 2f).GrowIndividual(12f, 46f, 12f, 36f), Ui.Surface with { A = 0.94f }, Ui.Round);
+        Ui.Fill(this, Pano, Ui.Surface with { A = 0.94f }, Ui.Round);
     }
+
+    private Rect2 Pano => new Rect2(_ground.Position - Half, Half * 2f).GrowIndividual(12f, Title, 12f, Foot);
 
     private Vector2 Half => new Vector2(_match.Map.HalfX, _match.Map.HalfZ) * _scale;
 
@@ -88,8 +93,8 @@ public partial class BigMap : Control
             Arrow(At(s.GlobalPosition), s.Cmd.Yaw, 0.95f, Palette.Of(s.Team) with { A = glow });
             if (s.Team != me.Team || _match.Settings.Solo) continue;
             Vector2 name = At(s.GlobalPosition) + Vector2.Up * 13f;
-            if (s.IsBot) name.X += BotTag.PaintBefore(_marks, name, s.DisplayName, Ui.Semi, 16);
-            Write(name, s.DisplayName, 16, HudLook.Name(s.Team));
+            if (s.IsBot) name.X += BotTag.PaintBefore(_marks, name, s.DisplayName, Ui.Semi, 18);
+            Write(name, s.DisplayName, 18, HudLook.Name(s.Team));
         }
         if (me.Alive) Arrow(At(me.GlobalPosition), me.Cmd.Yaw, 1.5f, Palette.Accent);
     }

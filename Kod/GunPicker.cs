@@ -11,7 +11,7 @@ namespace Estergon;
 /// </summary>
 public partial class GunPicker : PanelContainer
 {
-    private const float Wide = 168f, Tall = 84f; // Üç sütun, takım listesi ile can göstergesinin arasına sığar.
+    private const float Wide = 168f, Tall = 84f;
 
     private Button[] _cards = [];
     private readonly List<(Button Card, RifleIcon Icon, Label Reason)> _advice = [];
@@ -35,7 +35,7 @@ public partial class GunPicker : PanelContainer
         SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
         GrowHorizontal = GrowDirection.Both;
         GrowVertical = GrowDirection.Begin;
-        OffsetTop = OffsetBottom = -HudLook.Edge;
+        OffsetTop = OffsetBottom = -HudLook.Edge - Vitals.Tall - 8f; // Can ve mermi panosunun üstü
         Visible = false;
 
         VBoxContainer all = Ui.Column(5);
@@ -103,7 +103,7 @@ public partial class GunPicker : PanelContainer
         card.AddChild(icon);
         icon.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         (icon.OffsetTop, icon.OffsetBottom) = (7f, 35f);
-        Label line = Ui.Text(text, 16, color, HorizontalAlignment.Center);
+        Label line = Ui.Text(text, 18, color, HorizontalAlignment.Center);
         card.AddChild(line);
         line.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
         (line.OffsetTop, line.OffsetBottom) = (-27f, -5f);

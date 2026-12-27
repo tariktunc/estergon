@@ -5,12 +5,375 @@ using Godot;
 
 namespace Estergon;
 
+public partial class WeaponList
+{
+    /// <summary>Test ölçüsü: satırların görünen adı (yoksa boş) ve içindekilerin parlaklığı.</summary>
+    public (string Name, float Light)[] Seen() => [.. _rows.Select(r => (r.Name.Visible ? r.Name.Text : "", r.Front.Modulate.A))];
+    /// <summary>Test ölçüsü: satırın ekranda boyanan yeri.</summary>
+    public Rect2 RowArea(int row) => new(_rows[row].Back.GlobalPosition + new Vector2(Left(_rows[row]), 0f), Wide - Left(_rows[row]), Line);
+}
+
+public partial class TeamStrip
+{
+    /// <summary>Test ölçüsü: simgesi görünen oyuncular (skora en yakından) ve çizilen canları; rakipte can hep 0'dır.</summary>
+    public (Soldier Who, int Health)[] Seen() => [.. _side.Select(s => (s, _team == _match.ViewTeam ? Mathf.CeilToInt(s.Health) : 0))];
+}
+
+public partial class BigMap
+{
+    /// <summary>Test ölçüsü: panonun ekrandaki yeri.</summary>
+    public Rect2 PanoArea => Pano with { Position = GlobalPosition + Pano.Position };
+}
+
+public partial class Hud
+{
+    /// <summary>Test: ağa bağlanmadan oda kodu kutusunu gösterir.</summary>
+    public void ShowCode(string code) => (_link.Text, _linkBox.Visible) = (Words.Of("ODA  {0}", code), true);
+
+    /// <summary>Test ölçüsü: şu an görünen parçaların adı ve ekranda kapladığı yer.</summary>
+    public List<(string Name, Rect2 Area)> Parts()
+    {
+        var parts = new List<(string, Rect2)>();
+        foreach (Control c in FindChildren("*", "Control", true, false).OfType<Control>())
+        {
+            if (!c.IsVisibleInTree() || c.IsQueuedForDeletion()) continue;
+            string kind = c.GetType().Name;
+            if (c is WeaponList list) for (int i = 0; i < 4; i++) parts.Add(($"silah {i + 1}", list.RowArea(i)));
+            else if (c is BigMap map) parts.Add((kind, map.PanoArea));
+            else if (c is Minimap) parts.Add((kind, c.GetGlobalRect().Grow((Minimap.Side - c.Size.X) * 0.5f)));
+            else if (c is TeamStrip or ScoreBar or CaptureBar or RankRow or Vitals or GunPicker or KeyHint or Notice or Board || c.GetParent() is KillFeed or AssistNote) parts.Add((kind, c.GetGlobalRect()));
+            else if (c == _linkBox || c == _time) parts.Add((c == _time ? "süre" : "oda kodu", c.GetGlobalRect()));
+            else if (c is ZoneBadge && c.GetParent() is HBoxContainer) parts.Add((kind, c.GetGlobalRect()));
+            else if (c is ZoneNews) parts.Add((kind, c.GetGlobalRect().GrowIndividual(-60f, 0f, -60f, 0f))); // Kutusu yazısı kadardır, denetimin eni sabittir.
+            else if (c.GetParent() is ZoneMarks) parts.Add(("bölge işareti", new Rect2(c.GlobalPosition - new Vector2(35f, 20f), 70f, 63f)));
+        }
+        return parts;
+    }
+}
+
 /// <summary>
 /// Kapmaca göstergelerinin ve silah seçiminin resimli denemesi:
 ///   -- --test=gosterge --klasor=C:/...     (başka boy için --ekran=2560x1080; iki dilde koşar)
+///   -- --test=liste --klasor=C:/...        sağ alttaki silah listesi: seçim, sönme, bombalar, ölüm, komşularıyla aralığı
+///   -- --test=yerlesim --klasor=C:/...     üç oyun türünde bütün parçaların yeri: hiçbiri ötekine değmez; takım simgeleri, can panosu, geniş ekran
 /// </summary>
 public partial class Tests
 {
+    private async Task GunList()
+    {
+        string folder = _args.GetValueOrDefault("klasor", "");
+        GameSettings.Weapon = WeaponKind.Rifle;
+        Match match = _main.StartMatch(new MatchSettings { Mode = GameMode.Conquest, TeamSize = 8 }, captureMouse: false);
+        Soldier me = match.LocalSoldier!, foe = match.Soldiers.First(s => s.Team != me.Team);
+        PlayerController player = match.Player!;
+        Silence(match);
+        Hud hud = FindHud();
+        WeaponList list = Part<WeaponList>(hud);
+        Vitals vitals = hud.GetChildren().OfType<Vitals>().Single();
+        string[] names = [Arsenal.Of(WeaponKind.Rifle).Title, Names.Pistol, Words.Of("BIÇAK"), Words.Of("EL BOMBASI")];
+        var still = new SoldierCommand { Yaw = Mathf.Pi };
+        async Task Hold(SoldierCommand cmd, float seconds = 0.4f)
+        {
+            player.Scripted = cmd;
+            await Seconds(seconds);
+        }
+        async Task Look(string name)
+        {
+            Inside(hud, name);
+            await Shoot(folder, name);
+        }
+        // Eldeki satır hep tam parlak, yalnız onun adı yazılı; ötekilerin parlaklığı verilen kadar.
+        void Shows(HeldSlot held, string name, float others, string when)
+        {
+            var rows = list.Seen();
+            Check(list.IsVisibleInTree() && rows.Select((r, i) => i == (int)held ? r.Name == name && r.Light > 0.99f : r.Name.Length == 0 && Mathf.Abs(r.Light - others) < 0.02f).All(x => x), $"{when}: {string.Join(", ", rows.Select(r => $"{(r.Name.Length > 0 ? r.Name : "-")} %{r.Light * 100f:0}"))}");
+        }
+
+        await Seconds(0.6f);
+        Shows(HeldSlot.Main, names[0], 1f, "maç öncesinde dört satır da parlak");
+        await Until(() => !match.Frozen, 5f);
+        match.Teleport(me, Field, still.Yaw);
+        await Hold(still, 4.5f);
+        Shows(HeldSlot.Main, names[0], 0.55f, "bir süre sonra eldeki dışındakiler söner, kaybolmaz");
+        await Look("s1-ana-silah");
+
+        // Yeri ve boyu
+        float k = 1080f / 900f; // 1920x1080'de bir birimin pikseli
+        Rect2 box = list.GetGlobalRect(), card = vitals.GetGlobalRect(), main = list.RowArea(0), other = list.RowArea(1);
+        Vector2 screen = hud.GetViewportRect().Size;
+        Near(box.End.X, screen.X - HudLook.Edge - HudLook.Inset(screen.X), 0.5f, "liste sağ kenarda");
+        Check(Mathf.Abs(box.End.Y - card.End.Y) < 0.5f && card.End.X < box.Position.X && Mathf.Abs(card.GetCenter().X - screen.X * 0.5f) < 0.5f, $"liste en altta, can ve mermi panosuyla aynı hizada; pano tam ortada ({card.Size * k})");
+        Check(main.Size.X * k is > 210f and < 285f && main.Size.Y * k is >= 40f and <= 48f && other.Size.X < main.Size.X && other.End.X == main.End.X, $"1920x1080'de eldeki satır {main.Size.X * k:0}x{main.Size.Y * k:0}, ötekiler {other.Size.X * k:0} piksel");
+
+        foreach ((HeldSlot slot, string name) in new[] { (HeldSlot.Pistol, "s2-tabanca"), (HeldSlot.Knife, "s3-bicak"), (HeldSlot.Bomb, "s4-bomba") })
+        {
+            await Hold(still with { Slot = slot });
+            Shows(slot, names[(int)slot], 1f, "silah değişince hepsi parlar");
+            await Look(name + "-hemen");
+            await Hold(still with { Slot = slot }, 4.5f);
+            Shows(slot, names[(int)slot], 0.55f, "sonra söner");
+            await Look(name);
+        }
+
+        // Bombalar biter
+        await Hold(still with { Slot = HeldSlot.Bomb, NextBomb = true }, 0.02f);
+        await Hold(still);
+        me.Belt.Refill();
+        me.Belt.Use(GrenadeKind.Frag);
+        Check(me.Belt is { Selected: GrenadeKind.Frag, Coming: GrenadeKind.Flash }, "biten bombanın yerine sıradaki kalan işaretlenir");
+        await Seconds(0.2f);
+        await Look("s5-bir-bomba-bitti");
+        await Hold(still with { Slot = HeldSlot.Bomb });
+        Shows(HeldSlot.Bomb, Words.Of("FLAŞ"), 1f, "sıradaki bomba adıyla");
+        await Hold(still);
+        me.Belt.Set([0, 0, 0, 0]);
+        me.Sidearm.Load(0, 0);
+        await Hold(still with { Slot = HeldSlot.Bomb });
+        Shows(HeldSlot.Main, names[0], 1f, "bomba kalmayınca 4 eldekini değiştirmez");
+        Check(list.RowArea(3) == new Rect2(other.Position.X, list.RowArea(3).Position.Y, other.Size), "bombalar bitince satır yerini korur");
+        await Look("s6-bomba-ve-tabanca-bitti");
+
+        // Bölge işaretleri nereye bakılırsa bakılsın listenin üstünden geçer.
+        ZoneMarks marks = hud.GetChildren().OfType<ZoneMarks>().Single();
+        int over = 0, seen = 0;
+        for (int i = 0; i < 48; i++)
+        {
+            player.Scripted = still with { Yaw = i * Mathf.Tau / 24f, Pitch = i < 24 ? 0.7f : 0f };
+            await Ticks(3);
+            await Frames(2);
+            foreach (Control mark in marks.GetChildren().OfType<Control>().Where(m => m.Visible))
+            {
+                seen++;
+                if (new Rect2(mark.GlobalPosition - new Vector2(35f, 20f), 70f, 63f).Intersects(box)) over++;
+            }
+        }
+        Check(over == 0 && seen > 24, $"bölge işareti listenin üstüne binmez ({seen} yerden {over})");
+
+        // Silah seçme ekranı, ipucu, skor tablosu
+        await Hold(still);
+        GunPicker picker = hud.GetChildren().OfType<GunPicker>().Single();
+        picker.Toggle(true);
+        await Seconds(0.3f);
+        Check(!picker.GetGlobalRect().Intersects(box), "silah seçme ekranı listeye değmez");
+        await Look("s7-silah-sec");
+        picker.Toggle(false);
+        Input.ActionPress("tablo");
+        await Seconds(0.4f);
+        Board board = hud.GetChildren().OfType<Board>().Single();
+        Check(list.IsVisibleInTree() && Enumerable.Range(0, 4).All(i => !list.RowArea(i).Intersects(board.GetGlobalRect())), $"16 kişilik skor tablosu listeye değmez ({board.GetGlobalRect()}, {list.RowArea(0)})");
+        await Look("s8-tablo");
+        Input.ActionRelease("tablo");
+        BigMap map = hud.GetChildren().OfType<BigMap>().Single();
+        foreach (bool open in new[] { true, false }) // Aynı tuş açar, kapatır.
+        {
+            await Frames(1); // Basış, göstergelerin işlediği kareden hemen önceye düşsün.
+            Input.ActionPress("harita");
+            await Frames(1);
+            Input.ActionRelease("harita");
+            await Seconds(0.2f);
+            Check(map.Visible == open && list.IsVisibleInTree(), $"büyük harita {(open ? "açılır" : "kapanır")}, liste kaybolmaz");
+            if (open) await Look("s11-harita");
+        }
+
+        // Ölüm ve doğuş
+        await Until(() => !me.Protected, 5f);
+        await Hold(still with { Slot = HeldSlot.Pistol });
+        match.ApplyDamage(foe, me, 999f, true);
+        await Seconds(1f);
+        Check(!me.Alive && list.IsVisibleInTree() && Mathf.Abs(list.Modulate.A - 0.45f) < 0.01f && vitals.Modulate.A == list.Modulate.A, "ölünce liste panoyla birlikte soluklaşır, kaybolmaz");
+        foreach (Control neighbour in hud.GetChildren().OfType<Control>().Where(c => c is GunPicker or Notice or KeyHint && c.Visible)) Check(!neighbour.GetGlobalRect().Intersects(box), $"ölüm ekranında {neighbour.GetType().Name} listeye değmez");
+        await Look("s9-olu");
+        player.Scripted = still;
+        await Until(() => me.Alive, 10f);
+        await Seconds(0.5f);
+        Check(list.Modulate.A == 1f && me.Belt.Counts.Sum() == 4 && !me.Sidearm.Empty, "doğunca liste tam parlak, bombalar ve mermiler yeniden dolu");
+        Shows(HeldSlot.Main, names[0], 1f, "doğunca ana silah seçili");
+        await Look("s10-dogdu");
+        GameSettings.Weapon = WeaponKind.Carbine;
+    }
+
+    private static T Part<T>(Hud hud) where T : Control => hud.FindChildren("*", "Control", true, false).OfType<T>().Single();
+
+    /// <summary>Görünen parçalar ekranın içinde mi, birbirine değiyor mu?</summary>
+    private void Apart(Hud hud, string name)
+    {
+        List<(string Name, Rect2 Area)> parts = hud.Parts();
+        Label fps = _main.GetNode<FpsMeter>("Fps").GetChildren().OfType<Label>().Single();
+        if (fps.IsVisibleInTree()) parts.Add(("kare hızı", fps.GetGlobalRect()));
+        Rect2 screen = hud.GetViewportRect().Grow(0.5f);
+        var bad = parts.Where(p => !screen.Encloses(p.Area)).Select(p => $"{p.Name} ekrandan taşıyor {p.Area}").ToList();
+        for (int i = 0; i < parts.Count; i++)
+        for (int j = i + 1; j < parts.Count; j++)
+            if (parts[i].Area.Grow(-0.5f).Intersects(parts[j].Area.Grow(-0.5f))) bad.Add($"{parts[i].Name} {parts[i].Area} ile {parts[j].Name} {parts[j].Area}");
+        Check(bad.Count == 0, $"{name}: {parts.Count} parça ayrı duruyor{(bad.Count > 0 ? ": " + string.Join("; ", bad.Distinct().Take(4)) : "")}");
+    }
+
+    private async Task Arrangement()
+    {
+        string folder = _args.GetValueOrDefault("klasor", "");
+        bool fps = GameSettings.ShowFps;
+        GameSettings.ShowFps = true;
+        GameSettings.Weapon = WeaponKind.Carbine;
+        Match match = null!;
+        Hud hud = null!;
+        Soldier me = null!;
+        SoldierCommand still = new() { Yaw = Mathf.Pi };
+        async Task Open(GameMode mode, int size)
+        {
+            match = _main.StartMatch(new MatchSettings { Mode = mode, TeamSize = size }, captureMouse: false);
+            (hud, me) = (FindHud(), match.LocalSoldier!);
+            Silence(match);
+            match.Player!.Scripted = still;
+            await Seconds(0.5f);
+            hud.ShowCode("482915"); // İlk karede göstergeler kutuyu gizler.
+            Check(hud.Parts().Any(p => p.Name == "oda kodu"), "oda kodu görünüyor");
+        }
+        int smallest = 99;
+        async Task Look(string name)
+        {
+            await Frames(2);
+            Apart(hud, name);
+            smallest = Mathf.Min(smallest, hud.FindChildren("*", "Label", true, false).Cast<Label>().Where(l => l.IsVisibleInTree() && l.Text.Length > 0).Min(l => l.GetThemeFontSize("font_size")));
+            Inside(hud, name);
+            await Shoot(folder, name);
+        }
+        async Task Press(string action)
+        {
+            await Frames(1);
+            Input.ActionPress(action);
+            await Frames(1);
+            Input.ActionRelease(action);
+            await Seconds(0.25f);
+        }
+        // Akışı en uzun satırlarla doldurur: iki geniş adlı bot, yardım eden bot, kafadan vuruş.
+        async Task Fill()
+        {
+            Soldier[] foes = [.. match.Soldiers.Where(s => s != me && (match.Settings.Solo || s.Team != me.Team))], mates = [.. match.Soldiers.Where(s => s != me && !foes.Contains(s))];
+            foreach (Soldier s in match.Soldiers.Where(s => s != me)) s.DisplayName = $"MÖĞÜŞMÜŞ{s.Id:00}WMWM";
+            for (int i = 0; i < 5; i++)
+            {
+                Soldier foe = foes[i % foes.Length], killer = i == 0 ? me : mates.Length > 1 ? mates[0] : foes[(i + 1) % foes.Length];
+                await Until(() => foe.Alive && !foe.Protected && killer.Alive, 9f);
+                if (mates.Length > 1) match.ApplyDamage(mates[1], foe, 45f, false);
+                match.ApplyDamage(killer, foe, 999f, true);
+            }
+            await Seconds(0.2f);
+        }
+
+        foreach ((GameMode mode, string name) in new[] { (GameMode.TeamBattle, "y1-takim"), (GameMode.Conquest, "y2-kapmaca"), (GameMode.Deathmatch, "y3-deathmatch") })
+        {
+            await Open(mode, 8);
+            await Look(name + "-once");
+            await Until(() => !match.Frozen, 6f);
+            match.Teleport(me, Field, still.Yaw);
+            await Seconds(3.5f); // Doğuş koruması
+            Soldier shooter = match.Soldiers.Last();
+            foreach (Soldier s in match.Soldiers.Where(s => s != me && s != shooter && s.Id % 3 == 1)) match.ApplyDamage(shooter, s, 20f + s.Id * 8f, false);
+            await Seconds(0.2f);
+            await Look(name);
+            await Fill();
+            if (match.Zones.Count > 0) match.Teleport(me, match.Zones[0].Spots[0] + Vector3.Up * 0.05f, still.Yaw);
+            await Seconds(0.3f);
+            await Look(name + "-dolu");
+            if (match.Zones.Count > 0)
+            {
+                match.ShowZone(1, (int)Team.Red, (int)Team.Red, []);
+                await Seconds(0.5f);
+                await Look(name + "-haber");
+            }
+            await Press("harita");
+            await Look(name + "-harita");
+            Check(Part<BigMap>(hud).Visible, "büyük harita açık");
+            Input.ActionPress("tablo");
+            await Seconds(0.3f);
+            await Look(name + "-tablo");
+            Input.ActionRelease("tablo");
+            Soldier killer = match.Soldiers.Last(s => s != me && s.Alive);
+            match.ApplyDamage(killer, me, 999f, true);
+            await Seconds(0.8f);
+            Check(hud.Picking && !Part<BigMap>(hud).Visible, "ölünce silah seçme ekranı gelir, harita ona yer verir");
+            await Look(name + "-olu");
+            await Press("harita");
+            Check(!hud.Picking && Part<BigMap>(hud).Visible, "ölüyken M haritayı öne alır");
+            await Look(name + "-olu-harita");
+            await Press("harita");
+            Check(!hud.Picking && !Part<BigMap>(hud).Visible, "M haritayı kapatır");
+            await Look(name + "-olu-bos");
+        }
+
+        // Kişi sayısı değişince skor ortada kalır; bölge işaretleri nereye bakılırsa bakılsın kimseye değmez.
+        foreach (int size in new[] { 1, 2, 5, 8 })
+        {
+            await Open(size % 2 == 0 ? GameMode.TeamBattle : GameMode.Conquest, size);
+            TeamStrip[] strips = [.. hud.FindChildren("*", "Control", true, false).OfType<TeamStrip>()];
+            float middle = hud.GetViewportRect().GetCenter().X;
+            Check(strips.Length == 2 && strips.All(s => s.Seen().Length == size) && Mathf.Abs(strips[0].GetGlobalRect().Position.X + strips[1].GetGlobalRect().End.X - middle * 2f) < 1f, $"{size} kişi: iki yanda {size} simge, skor tam ortada");
+            await Look($"y4-kisi-{size}");
+        }
+        await Until(() => !match.Frozen, 6f);
+        Soldier mate = match.Soldiers.First(s => s != me && s.Team == me.Team), rival = match.Soldiers.First(s => s.Team != me.Team);
+        TeamStrip[] teams = [.. hud.FindChildren("*", "Control", true, false).OfType<TeamStrip>()];
+        await Seconds(3f);
+        match.ApplyDamage(rival, mate, 60f, false);
+        match.ApplyDamage(mate, rival, 60f, false);
+        await Seconds(0.2f);
+        Check(teams[0].Seen()[0].Who == me && teams[0].Seen().Single(s => s.Who == mate).Health == 40, "sen skora en yakındasın; takım arkadaşının canı görünür");
+        Check(teams[1].Seen().Length == 8 && teams[1].Seen().All(s => s.Health == 0), "rakibin canı simgeye hiç gitmez");
+
+        await Open(GameMode.Conquest, 8);
+        await Until(() => !match.Frozen, 6f);
+        match.Teleport(me, Field, still.Yaw);
+        int touching = 0, seen = 0;
+        for (int i = 0; i < 48; i++)
+        {
+            match.Player!.Scripted = still with { Yaw = i * Mathf.Tau / 24f, Pitch = i < 24 ? 0.7f : -0.7f };
+            await Ticks(3);
+            await Frames(2);
+            var parts = hud.Parts();
+            foreach ((_, Rect2 mark) in parts.Where(p => p.Name == "bölge işareti"))
+            {
+                seen++;
+                if (parts.Any(p => p.Name is not ("bölge işareti" or "KeyHint") && p.Area.Intersects(mark))) touching++;
+            }
+        }
+        Check(touching == 0 && seen > 48, $"bölge işaretleri hiçbir parçaya binmez ({seen} yerden {touching})");
+
+        // Her silah ve bomba elde: önünde duran pano ile liste okunur mu, resimden bakılır.
+        await Until(() => !me.Protected, 5f);
+        foreach (WeaponSpec gun in Arsenal.All)
+        {
+            HeldSlot slot = gun.Main ? HeldSlot.Main : gun.Melee ? HeldSlot.Knife : HeldSlot.Pistol;
+            if (gun.Main) me.Main.Equip(gun.Kind);
+            match.Player!.Scripted = still with { Slot = slot };
+            await Seconds(4.5f); // Liste sönük hâline insin.
+            Check(me.Held == slot, $"{gun.Title} elde");
+            await Look($"y8-{gun.Kind}");
+        }
+        match.Player!.Scripted = still with { Slot = HeldSlot.Bomb };
+        await Seconds(4.5f);
+        await Look("y8-Bomba");
+
+        // Can ve mermi panosu: bıçakta ve bombada sağı boş, doldururken yazısı üstünde
+        match.Player!.Scripted = still with { Slot = HeldSlot.Knife };
+        await Seconds(0.5f);
+        Check(!Part<Vitals>(hud).GetChildren().OfType<Label>().Any(l => l.Text.Contains('/')), "bıçakta mermi yazmaz");
+        await Look("y5-bicak");
+        match.Player.Scripted = still with { Slot = HeldSlot.Main };
+        await Until(() => !me.Protected && me.Held == HeldSlot.Main, 4f);
+        me.Weapon.Load(3, 60);
+        match.ApplyDamage(match.Soldiers.Last(), me, 78f, false);
+        await Seconds(0.3f);
+        await Look("y6-can-ve-mermi-az");
+        match.Player.Scripted = still with { Reload = true };
+        await Until(() => me.Weapon.Reloading, 3f);
+        await Seconds(0.5f);
+        Check(Shows(hud, Words.Of("ŞARJÖR DEĞİŞİYOR")), "doldururken yazısı panonun üstünde");
+        await Look("y7-dolduruyor");
+        Check(smallest * 0.8f >= 14f, $"1280x720'de en küçük yazı {smallest * 0.8f:0.0} piksel");
+        GameSettings.ShowFps = fps;
+        _main.ShowMenu();
+    }
+
     private async Task HudStates()
     {
         string folder = _args.GetValueOrDefault("klasor", "");
@@ -42,7 +405,7 @@ public partial class Tests
         }
 
         await Seconds(1.2f);
-        await Look("g01-mac-oncesi", Words.Of(match.Settings.KillsScore ? "Bölge tut, rakibi vur, {0} puana ulaş" : "Bölgeleri ele geçir, {0} puana ulaş", 200), Names.Carbine, Names.Pistol, Words.Of("BIÇAK"), Words.Of("BOMBA"), Words.Of("HEDEF {0} PUAN", 200));
+        await Look("g01-mac-oncesi", Words.Of(match.Settings.KillsScore ? "Bölge tut, rakibi vur, {0} puana ulaş" : "Bölgeleri ele geçir, {0} puana ulaş", 200), Names.Carbine, Words.Of("HEDEF {0} PUAN", 200));
         await Until(() => !match.Frozen, 5f);
         SpeedUp(30);
         Set(a, Team.Blue, 1f);

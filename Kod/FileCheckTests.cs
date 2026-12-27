@@ -245,19 +245,22 @@ public partial class Tests
                 await Seconds(0.15f);
             }
             await Press("AYARLAR");
+            await Press("BAKIM");
             await Press("AYARLARI SIFIRLA");
             Check(_main.Menu.Texts.Contains(Words.Of("BÜTÜN AYARLAR SIFIRLANSIN MI?")), "sıfırlamadan önce sorulur");
             await Press("VAZGEÇ");
-            Check(GameSettings.PlayerName == "Selcan" && GameSettings.Quality != Quality.Medium && _main.Menu.Texts.Contains(Words.Of("KARE SINIRI")), "vazgeçince hiçbir şey değişmez, ayarlara dönülür");
+            Check(GameSettings.PlayerName == "Selcan" && GameSettings.Quality != Quality.Medium && _main.Menu.Texts.Contains(Words.Of("BÜTÜN AYARLAR")), "vazgeçince hiçbir şey değişmez, aynı bölüme dönülür");
             await Press("AYARLARI SIFIRLA");
             await Press("SIFIRLA");
             string[] left = [.. fields.Where((f, i) => f.Name is not (nameof(GameSettings.PlayerName) or nameof(GameSettings.Language)) && !Equals(f.GetValue(null), first[i])).Select(f => f.Name)];
             Check(left.Length == 0 && TownLight.Quality == Quality.Medium, $"bütün ayarlar oyunla gelen değerine döner {string.Join(", ", left)}");
             Check(GameSettings.PlayerName == "Selcan" && GameSettings.Language == language, "ad ve dil korunur");
-            Check(_main.Menu.ButtonNamed(Words.Of("ORTA")) is not null && _main.Menu.FindChildren("*", "Button", true, false).Cast<Button>().Count(b => b.ButtonPressed && b.Text == Words.Of("EKRAN") && b.IsVisibleInTree()) == 1, "ayar ekranı yeni değerleri gösterir");
+            await Press("GÖRÜNTÜ");
+            Check(_main.Menu.ButtonNamed(Words.Of("ORTA")) is { ButtonPressed: true } && _main.Menu.FindChildren("*", "Button", true, false).Cast<Button>().Count(b => b.ButtonPressed && b.Text == Words.Of("EKRAN") && b.IsVisibleInTree()) == 1, "ayar ekranı yeni değerleri gösterir");
             GameSettings.Quality = Quality.High;
             GameSettings.Load();
             Check(GameSettings.Quality == Quality.Medium && GameSettings.PlayerName == "Selcan", "sıfırlanan ayarlar dosyaya da yazılır");
+            await SettingsWork(fields);
         }
         finally { (GameSettings.Path, GameSettings.ReadOnly) = (path, true); }
     }
@@ -271,17 +274,8 @@ public partial class Tests
         // Godot'tan açılan oyunda güncelleyici yoktur: düğme zararsızdır.
         _main.Menu.ButtonNamed(Words.Of("AYARLAR"))!.EmitSignal(BaseButton.SignalName.Pressed);
         await Seconds(0.2f);
-        Inside(_main.Menu, "d0-ayarlar");
-        // Hata kaydı satırı gibi sonradan eklenecek bir satıra da yer kalsın.
-        // Başsız testte ekran 1600×1600 sayılır, taşma görünmez; o yüzden 16:9 ekranın üst çubuktan (74) artan yerine göre bakılır.
-        Check(_main.Menu.Texts.Contains(Words.Of("NETLİK")) == RenderScale.Available, "NETLİK satırı yalnız işe yaradığı sistemde görünür");
-        foreach (string row in RenderScale.Available ? new[] { "KARE SINIRI", "NETLİK" } : ["KARE SINIRI"])
-        {
-            Control frame = _main.Menu.FindChildren("*", "Label", true, false).Cast<Label>().First(l => l.Text == Words.Of(row)).GetParent().GetParent<Control>();
-            Check(frame.GetCombinedMinimumSize().X <= 500f, $"{Words.Of(row)} satırı 500 piksellik sütuna sığar ({frame.GetCombinedMinimumSize().X:0})");
-        }
-        Rect2 used = _main.Menu.FindChildren("*", "PanelContainer", true, false).Cast<Control>().Where(c => c.IsVisibleInTree()).Select(c => c.GetGlobalRect()).Aggregate((a, b) => a.Merge(b));
-        Check(used.Size.Y <= 900f - 2f * 37f && used.Size.X <= 1560f, $"ayarlar 1600×900 ekrana sığar ({used.Size.X:0}×{used.Size.Y:0})");
+        await Choose(_main.Menu, "BAKIM");
+        await Tidy(_main.Menu, "d0-ayarlar");
         await Shoot(pictures, "d0-ayarlar");
         _main.Menu.ButtonNamed(Words.Of("DOSYALARI DOĞRULA"))!.EmitSignal(BaseButton.SignalName.Pressed);
         await Seconds(0.2f);
@@ -327,13 +321,14 @@ public partial class Tests
         _main.Menu.ShowMain();
         _main.Menu.ButtonNamed(Words.Of("AYARLAR"))!.EmitSignal(BaseButton.SignalName.Pressed);
         await Seconds(0.1f);
+        await Choose(_main.Menu, "BAKIM");
         _main.Menu.ButtonNamed(Words.Of("DOSYALARI DOĞRULA"))!.EmitSignal(BaseButton.SignalName.Pressed);
         await Look(updater, "d2-saglam", Words.Of("BÜTÜN DOSYALAR SAĞLAM"));
         Check(Shown(updater).Contains(Summary(NewGame.Count, 0, 3)), $"sonuç yazar: \"{Summary(NewGame.Count, 0, 3)}\"");
         Check(server.Asked.All(a => a.Path == "/surum.json") && Holds(folder, NewGame), "sağlamken hiçbir dosya inmez");
         Check(!File.Exists(Path.Combine(folder, "KokBori.exe")) && !Directory.Exists(Path.Combine(folder, "data_KokBori_windows_x86_64")) && !File.Exists(Path.Combine(folder, "varlik_eski.pck")) && File.Exists(Path.Combine(folder, "tatil.jpg")), "eski dosyalar gider, oyuncunun dosyası kalır");
         await Click(updater, "TAMAM");
-        Check(!updater.Checking && Shown(updater).Length == 0 && _main.Menu.Texts.Contains(Words.Of("KARE SINIRI")), "pencere kapanınca ayarlar yerinde");
+        Check(!updater.Checking && Shown(updater).Length == 0 && _main.Menu.Texts.Contains(Words.Of("OYUN DOSYALARI")), "pencere kapanınca ayarlar yerinde");
         await End(updater);
 
         // Bozuk ve eksik: onarılır

@@ -65,69 +65,6 @@ public partial class GrenadeIcon : Control
     }
 }
 
-/// <summary>Can panosunun üstünde dört bomba: seçili olan belirgin, biten sönük. Solda ele alma, sağda atma tuşu.</summary>
-public partial class GrenadeStrip : Control
-{
-    private const float Wide = Vitals.Wide, Tall = 44f, Under = Vitals.Tall + 10f, Cell = 46f, Gap = 6f, First = 32f;
-
-    private Soldier _me = null!;
-    private Label _name = null!, _take = null!, _throw = null!;
-    private Shown<(int, GrenadeKind, HeldSlot, bool)> _picture;
-
-    public void Setup(Soldier me) => _me = me;
-
-    public override void _Ready()
-    {
-        MouseFilter = MouseFilterEnum.Ignore;
-        SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight);
-        OffsetLeft = -HudLook.Edge - Wide;
-        OffsetRight = -HudLook.Edge;
-        OffsetTop = -HudLook.Edge - Under - Tall;
-        OffsetBottom = -HudLook.Edge - Under;
-        AddChild(_take = Ui.Text("4", 19, null, HorizontalAlignment.Center, Ui.Bold));
-        AddChild(_throw = Ui.Text("G", 19, null, HorizontalAlignment.Center, Ui.Bold));
-        AddChild(_name = HudLook.Soft(Ui.Text("", 21, null, HorizontalAlignment.Right), 4));
-        HudLook.OnLine(_take, 0f, Tall * 0.5f + 7f, 22f);
-        HudLook.OnLine(_throw, Wide - 22f, Tall * 0.5f + 7f, 22f);
-        HudLook.OnLine(_name, Wide - 200f, -10f, 200f);
-    }
-
-    public static string NameOf(GrenadeKind kind) => kind switch
-    {
-        GrenadeKind.Frag => Words.Of("EL BOMBASI"),
-        GrenadeKind.Flash => Words.Of("FLAŞ"),
-        GrenadeKind.Fire => Words.Of("YANICI"),
-        _ => Words.Of("SİS"),
-    };
-
-    public override void _Process(double delta)
-    {
-        int left = 0;
-        for (int i = 0; i < GrenadeRules.Kinds; i++) left |= _me.Belt.Of((GrenadeKind)i) << i;
-        if (!_picture.Changed((left, _me.Belt.Selected, _me.Held, _me.Alive))) return;
-        _name.Text = _me.Alive && _me.Held == HeldSlot.Bomb ? NameOf(_me.Belt.Selected) : "";
-        Modulate = new Color(1f, 1f, 1f, _me.Alive ? 1f : 0.45f);
-        _take.Visible = _throw.Visible = left != 0;
-        QueueRedraw();
-    }
-
-    public override void _Draw()
-    {
-        bool held = _me.Held == HeldSlot.Bomb;
-        for (int i = 0; i < GrenadeRules.Kinds; i++)
-        {
-            var kind = (GrenadeKind)i;
-            bool have = _me.Belt.Of(kind) > 0, on = have && kind == _me.Belt.Selected;
-            var box = new Rect2(First + i * (Cell + Gap), 0f, Cell, Tall);
-            Ui.Fill(this, box, on && held ? Ui.Chosen : HudLook.Dark with { A = have ? HudLook.Dark.A : 0.4f });
-            if (on) Ui.Edge(this, box, held ? Palette.Accent : Palette.Text with { A = 0.75f });
-            GrenadeIcon.Paint(this, kind, box.GetCenter(), 31f, on ? Palette.Text : new Color(1f, 1f, 1f, have ? 0.62f : 0.13f), have ? HudLook.Ink : new Color(0f, 0f, 0f, 0f));
-        }
-        if (!_take.Visible) return;
-        foreach (float left in new[] { 0f, Wide - 22f }) Ui.Fill(this, new Rect2(left, Tall * 0.5f - 12f, 22f, 24f), HudLook.Dark, Ui.Tiny); // Tuşların zemini
-    }
-}
-
 /// <summary>Flaşın beyazı ve sisin içinde kalan gözün önündeki perde. Göstergelerin altında kalır.</summary>
 public partial class Veil : ColorRect
 {

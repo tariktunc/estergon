@@ -23,7 +23,7 @@ public static class HeavyGuns
         Kind = WeaponKind.Shotgun, Name = Names.Shotgun, Hint = "Pompalı, burun buruna",
         MagazineSize = 6, StartReserve = 30, FireInterval = 0.9f, ReloadTime = 3.55f, Pellets = Blast.Count, ShellTime = 0.5f,
         NearDamage = 15f, FarDamage = 4f, FalloffStart = 5f, FalloffEnd = 16f, HeadMultiplier = 1.4f,
-        AimTime = 0.17f, AimZoom = 0.8f, Mobility = 1.02f, Sound = (1f, 2f),
+        AimTime = 0.17f, AimZoom = 0.8f, Mobility = 1.02f, Sound = (1f, 1f),
     };
 
     /// <summary>Bol mermili ve ağır: taşıyan yavaş koşar, doldurması uzun sürer.</summary>

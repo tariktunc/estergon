@@ -127,12 +127,12 @@ public partial class Tests
         game.All(f => File.Exists(Path.Combine(folder, f.Key)) && File.ReadAllBytes(Path.Combine(folder, f.Key)).AsSpan().SequenceEqual(f.Value)) && File.Exists(Path.Combine(folder, "gitti.txt")) == game.ContainsKey("gitti.txt");
 
     /// <summary>Yolu yerinden oynatılamaz yapar. Windows'ta dosyayı açık tutmak yeter; macOS açık dosyanın adını değiştirtir, orada Finder'ın "Kilitli" işareti (uchg) konur.</summary>
-    private sealed class Held : IDisposable
+    private sealed class HeldFile : IDisposable
     {
         private readonly FileStream? _open;
         private readonly string _path;
 
-        public Held(string path, FileShare share)
+        public HeldFile(string path, FileShare share)
         {
             _path = path;
             if (OS.HasFeature("macos")) OS.Execute("/usr/bin/chflags", ["uchg", path]);
@@ -236,7 +236,7 @@ public partial class Tests
         Check(store.Pending && server.Asked.Count(a => a.Path != "/surum.json") <= 1, "sağlam inenler yeniden inmez");
 
         // Ya hep ya hiç: tutulan dosya
-        using (new Held(Path.Combine(folder, "Estergon.exe"), FileShare.None))
+        using (new HeldFile(Path.Combine(folder, "Estergon.exe"), FileShare.None))
             problem = await Fail(() => { store.Apply(); return Task.CompletedTask; });
         Check(problem.Contains("yerine konamadı") && Holds(folder, OldGame) && store.Pending, $"tek dosya bile konamazsa hepsi geri alınır: \"{problem}\"");
         store = new UpdateStore(folder);
@@ -271,7 +271,7 @@ public partial class Tests
         }
         File.WriteAllText(Path.Combine(work, "hazir.json"), """{"Version":"0.4.0","Backup":"b","Files":["Estergon.app"],"Removed":[]}""");
         store = new UpdateStore(folder, true);
-        using (new Held(OS.HasFeature("macos") ? app : Path.Combine(app, inside), FileShare.Read)) // Windows'ta içindeki açık dosya klasörü tutar.
+        using (new HeldFile(OS.HasFeature("macos") ? app : Path.Combine(app, inside), FileShare.Read)) // Windows'ta içindeki açık dosya klasörü tutar.
             try { store.Apply(); Check(false, "engellenen paket fark edilmeliydi"); }
             catch (UpdateException e) { Check(e.Folder && File.ReadAllText(Path.Combine(app, inside)) == "eski", $"paket değiştirilemezse eskisi kalır, indirme sayfası önerilir: \"{e.Message}\""); }
         store.Apply();

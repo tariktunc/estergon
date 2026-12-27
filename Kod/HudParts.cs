@@ -22,7 +22,7 @@ public struct Shown<T>
 public static class HudLook
 {
     /// <summary>Göstergelerin ekran kenarına uzaklığı.</summary>
-    public const float Edge = 44f;
+    public const float Edge = 20f;
     public const int LowHealth = 30;
 
     /// <summary>Oyun içi zemin: beyaz duvarın önünde de yazı okunur, arkası yine seçilir.</summary>
@@ -36,6 +36,9 @@ public static class HudLook
     public static Color Fill(Team team) => team == Team.Blue ? new Color("2b63e6") : new Color("c9333d");
     /// <summary>Koyu zeminde okunan takım rengi.</summary>
     public static Color Name(Team team) => Palette.Of(team).Lightened(0.28f);
+
+    /// <summary>Çok geniş ekranda köşelerin içeri çekildiği pay: ortadaki 16:9 alanın en çok 200 birim dışına açılırlar.</summary>
+    public static float Inset(float width) => Mathf.Max(0f, (width - 1600f) * 0.5f - 200f);
 
     /// <summary>Kazanmak için gereken skor, oyun türünün diliyle.</summary>
     public static string Goal(MatchSettings s) => Words.Of(s.Mode switch { GameMode.Conquest => "HEDEF {0} PUAN", GameMode.Deathmatch => "HEDEF {0} ÖLDÜRME", _ => "HEDEF {0}" }, s.ScoreLimit);
@@ -69,14 +72,13 @@ public static class HudLook
     }
 }
 
-/// <summary>Bir silahın yandan silueti: kutusuna oranı bozulmadan sığar ve ortalanır. Namlu sağa bakar; flip ile sola.</summary>
+/// <summary>Bir silahın yandan silueti: kutusuna oranı bozulmadan sığar ve ortalanır (right: sağa yaslanır). Namlu sağa bakar; flip ile sola.</summary>
 public partial class RifleIcon : Control
 {
-    private readonly bool _flip;
+    private readonly bool _flip, _right;
     private readonly Color _color;
     private Vector2[] _points = [], _edge = [];
     private WeaponKind _kind;
-    private Vector2[]? _shape;
 
     public RifleIcon() : this(WeaponKind.Carbine, 78f) { }
 
@@ -86,30 +88,21 @@ public partial class RifleIcon : Control
         get => _kind;
         set
         {
-            _kind = value;
-            Shape = WeaponShapes.Of(value);
-        }
-    }
-
-    /// <summary>Gösterilen siluet; WeaponKind olmayanlar (bomba) için doğrudan verilir.</summary>
-    public Vector2[] Shape
-    {
-        set
-        {
-            if (_shape == value) return;
-            Vector2[] shape = _shape = value;
+            if (_kind == value && _points.Length > 0) return;
+            Vector2[] shape = WeaponShapes.Of(_kind = value);
             Vector2 low = shape[0], high = shape[0], box = CustomMinimumSize;
             foreach (Vector2 p in shape) (low, high) = (low.Min(p), high.Max(p));
             float scale = Mathf.Min(box.X / (high.X - low.X), box.Y / (high.Y - low.Y));
-            _points = System.Array.ConvertAll(shape, p => box * 0.5f + (p - (low + high) * 0.5f) * new Vector2(_flip ? -scale : scale, scale));
+            Vector2 middle = _right ? new Vector2(box.X - (high.X - low.X) * scale * 0.5f, box.Y * 0.5f) : box * 0.5f;
+            _points = System.Array.ConvertAll(shape, p => middle + (p - (low + high) * 0.5f) * new Vector2(_flip ? -scale : scale, scale));
             _edge = [.. _points, _points[0]];
             QueueRedraw();
         }
     }
 
-    public RifleIcon(WeaponKind kind, float width, Color? color = null, bool flip = false, float tall = 0f)
+    public RifleIcon(WeaponKind kind, float width, Color? color = null, bool flip = false, float tall = 0f, bool right = false)
     {
-        (_flip, _color) = (flip, color ?? Palette.Text);
+        (_flip, _right, _color) = (flip, right, color ?? Palette.Text);
         CustomMinimumSize = new Vector2(width, tall > 0f ? tall : width * 0.38f);
         Kind = kind;
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -152,33 +145,34 @@ public partial class SkullIcon : Control
     }
 }
 
-/// <summary>Bir takımın dolu skor çubuğu: sayı ortaya bakan uçta, dolgu ortadan dışa doğru büyür. Dış uçta adın yoksa takım işareti durur.</summary>
+/// <summary>
+/// Bir yanın skoru, takım renginde. Takımlı türlerde dar kutudur, hedefe kalan altındaki ince çizgide görünür.
+/// Deathmatch'te adlı geniş çubuktur: sayı ortaya bakan uçta durur, dolgu ortadan dışa doğru büyür.
+/// </summary>
 public partial class ScoreBar : Control
 {
     private const float Cell = 60f;
 
     private Team _team;
     private int _limit;
+    private bool _wide, _isBot;
     private Label _number = null!, _caption = null!;
     private Shown<int> _score;
     private Shown<string> _name;
-    private bool _named;
+    private Shown<bool> _bot;
     private float _target, _share;
 
-    /// <summary>Çubuğun dış ucundaki ad (Deathmatch'te kimin skoru olduğu).</summary>
+    /// <summary>Geniş çubuğun dış ucundaki ad (kimin skoru olduğu).</summary>
     public string Caption
     {
         set
         {
             if (!_name.Changed(value)) return;
-            _named = value.Length > 0;
             HudLook.Fit(_caption, value, 170f);
             QueueRedraw();
         }
     }
 
-    private Shown<bool> _bot;
-    private bool _isBot;
     /// <summary>Çubukta adı yazan bir bot mu?</summary>
     public bool Bot
     {
@@ -190,25 +184,23 @@ public partial class ScoreBar : Control
         }
     }
 
-    public void Setup(Team team, int limit, string caption = "")
+    public void Setup(Team team, int limit, bool wide)
     {
-        _team = team;
-        _limit = Mathf.Max(1, limit);
-        CustomMinimumSize = new Vector2(270f, 36f);
+        (_team, _limit, _wide) = (team, Mathf.Max(1, limit), wide);
+        CustomMinimumSize = new Vector2(wide ? 270f : 74f, 36f);
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
         MouseFilter = MouseFilterEnum.Ignore;
         bool blue = team == Team.Blue;
-        _number = Ui.Text("0", 31, Colors.White, blue ? HorizontalAlignment.Right : HorizontalAlignment.Left, Ui.Bold);
+        _number = Ui.Text("0", 31, Colors.White, !wide ? HorizontalAlignment.Center : blue ? HorizontalAlignment.Right : HorizontalAlignment.Left, Ui.Bold);
         _number.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _number.OffsetLeft = 14f;
-        _number.OffsetRight = -14f;
+        (_number.OffsetLeft, _number.OffsetRight) = wide ? (14f, -14f) : (0f, 0f);
+        if (!wide) (_number.OffsetTop, _number.OffsetBottom) = (-5f, -5f); // Altındaki çizgi rakama değmesin.
         AddChild(_number);
         _caption = HudLook.Soft(Ui.Text("", 21, Colors.White, blue ? HorizontalAlignment.Left : HorizontalAlignment.Right, Ui.Bold), 4);
         _caption.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _caption.OffsetLeft = 12f;
         _caption.OffsetRight = -12f;
         AddChild(_caption);
-        Caption = caption;
     }
 
     public void Display(int score)
@@ -227,173 +219,163 @@ public partial class ScoreBar : Control
 
     public override void _Draw()
     {
+        // Verilen genişlikteki dolgu ortaya yaslıdır.
+        Rect2 Filled(Rect2 area, float width) => new(_team == Team.Blue ? area.End.X - width : area.Position.X, area.Position.Y, width, area.Size.Y);
+        var all = new Rect2(Vector2.Zero, Size);
         Color fill = HudLook.Fill(_team);
-        float width = Cell + (Size.X - Cell) * _share, x = _team == Team.Blue ? Size.X - width : 0f;
-        Ui.Fill(this, new Rect2(Vector2.Zero, Size), HudLook.Dark);
-        Ui.Fill(this, new Rect2(x, 0f, width, Size.Y), fill);
-        if (!_named) Ui.Mark(this, new Vector2(_team == Team.Blue ? 19f : Size.X - 19f, Size.Y * 0.5f), 6f, _team, Colors.White with { A = 0.85f });
-        if (_isBot) BotTag.Paint(this, new Vector2(Size.X - 12f - _caption.CustomMinimumSize.X - BotTag.Gap - BotTag.Measure(21).X * 0.5f, Size.Y * 0.5f), 21);
+        if (_wide)
+        {
+            Ui.Fill(this, all, HudLook.Dark);
+            Ui.Fill(this, Filled(all, Cell + (Size.X - Cell) * _share), fill);
+            if (_isBot) BotTag.Paint(this, new Vector2(Size.X - 12f - _caption.CustomMinimumSize.X - BotTag.Gap - BotTag.Measure(21).X * 0.5f, Size.Y * 0.5f), 21);
+            return;
+        }
+        Ui.Fill(this, all, fill);
+        var line = new Rect2(9f, Size.Y - 6f, Size.X - 18f, 3f);
+        Ui.Fill(this, line, new Color(0f, 0f, 0f, 0.35f), 1);
+        if (_share > 0f) Ui.Fill(this, Filled(line, Mathf.Max(3f, line.Size.X * _share)), Colors.White, 1);
     }
 }
 
-/// <summary>Sağ alttaki tek pano: üstte silah ve mermi, altta can. İnce çubuklar şarjörün ve canın kalanını gösterir.</summary>
+/// <summary>
+/// Skorun yanındaki takım: her oyuncu için küçük bir simge, ölünün yerinde soluk kurukafa. Can çizgisi yalnız takım
+/// arkadaşlarındadır; rakibin canı gösterilmez. Sen skora en yakın, turuncu çerçeveli yerdesin. Adlar skor tablosunda.
+/// </summary>
+public partial class TeamStrip : Control
+{
+    private const float Cell = 28f, Gap = 3f, Tall = 36f;
+
+    private readonly List<Soldier> _side = [];
+    private Shown<(Soldier?, bool, int)>[] _places = [];
+    private Match _match = null!;
+    private Team _team;
+
+    /// <summary>Yer sayısı iki takımda aynıdır: kişi eksik de olsa skor tam ortada kalır.</summary>
+    public void Setup(Match match, Team team)
+    {
+        (_match, _team) = (match, team);
+        _places = new Shown<(Soldier?, bool, int)>[match.Settings.TeamSize];
+        CustomMinimumSize = new Vector2(_places.Length * (Cell + Gap) - Gap, Tall);
+        SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        MouseFilter = MouseFilterEnum.Ignore;
+    }
+
+    public override void _Process(double delta)
+    {
+        _side.Clear();
+        foreach (Soldier s in _match.Soldiers)
+            if (s.Active && s.Team == _team) _side.Insert(s.IsLocal ? 0 : _side.Count, s);
+        bool news = false, ours = _team == _match.ViewTeam;
+        for (int i = 0; i < _places.Length; i++)
+        {
+            Soldier? s = i < _side.Count ? _side[i] : null;
+            news |= _places[i].Changed((s, s is { Alive: true }, ours && s is not null ? Mathf.CeilToInt(s.Health) : 0));
+        }
+        if (news) QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        for (int i = 0; i < Mathf.Min(_side.Count, _places.Length); i++)
+        {
+            Soldier s = _side[i];
+            float left = i * (Cell + Gap);
+            var box = new Rect2(_team == Team.Blue ? Size.X - left - Cell : left, 0f, Cell, Size.Y);
+            Ui.Fill(this, box, s.IsLocal ? Ui.Chosen with { A = 0.86f } : HudLook.Dark with { A = s.Alive ? HudLook.Dark.A : 0.55f }, Ui.Tiny);
+            if (s.IsLocal) Ui.Edge(this, box, Palette.Accent, Ui.Tiny);
+            Vector2 c = box.Position + new Vector2(Cell * 0.5f, 15f);
+            if (!s.Alive)
+            {
+                SkullIcon.Paint(this, c + Vector2.Down * 3f, 18f, new Color(0.62f, 0.64f, 0.66f), HudLook.Ink);
+                continue;
+            }
+            Color color = HudLook.Name(_team);
+            DrawCircle(c + Vector2.Up * 4.5f, 4.6f, color, antialiased: true); // Baş ve omuzlar
+            Ui.Fill(this, new Rect2(c + new Vector2(-8f, 1.5f), new Vector2(16f, 9f)), color, 5);
+            if (_team != _match.ViewTeam) continue;
+            var bar = new Rect2(box.Position + new Vector2(4f, Size.Y - 7f), new Vector2(Cell - 8f, 3f));
+            DrawRect(bar, new Color(1f, 1f, 1f, 0.2f));
+            DrawRect(bar with { Size = new Vector2(bar.Size.X * Mathf.Clamp(s.Health / Soldier.MaxHealth, 0f, 1f), bar.Size.Y) }, s.Health <= HudLook.LowHealth ? HudLook.Warn : Palette.Text);
+        }
+    }
+}
+
+/// <summary>Alt ortadaki ince pano: solda can, sağda mermi; altlarındaki çizgiler canın ve şarjörün kalanıdır. Bıçakta ve bombada sağı boştur. Silahın adı ve simgesi sağdaki listededir.</summary>
 public partial class Vitals : Control
 {
-    // Birinci şahıs silahı ekranın %50-80'inde durur; pano onun sağında kalacak kadar dardır.
-    public const float Wide = 272f, Tall = 150f;
-    private const float Pad = 18f, Life = 106f; // Life: can çubuğunun solu
+    public const float Wide = 350f, Tall = 60f;
+    private const float Pad = 18f, Half = 144f, Right = Wide - Pad - Half; // Half: iki yanın çizgi boyu
 
     private Soldier _me = null!;
-    private Label _title = null!, _health = null!, _ammo = null!, _reserve = null!, _name = null!;
-    private RifleIcon _gun = null!;
+    private Label _health = null!, _ammo = null!, _reserve = null!;
     private Shown<int> _healthShown, _ammoShown, _reserveShown;
-    private Shown<bool> _low, _dry, _alive;
-    private Shown<(WeaponKind, bool, bool)> _nameShown;
+    private Shown<bool> _low, _alive;
+    private Shown<Color> _ammoColor;
     private Shown<(WeaponKind, bool, int, int, int)> _picture;
     private float _reload = -1f;
 
     public void Setup(Soldier me) => _me = me;
 
+    /// <summary>Bıçağın ve bombanın mermisi yok.</summary>
+    private bool Plain => _me.Held == HeldSlot.Bomb || _me.Weapon.Spec.Melee;
+
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight);
-        OffsetLeft = -HudLook.Edge - Wide;
-        OffsetRight = -HudLook.Edge;
-        OffsetTop = -HudLook.Edge - Tall;
-        OffsetBottom = -HudLook.Edge;
+        SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
+        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-Wide * 0.5f, Wide * 0.5f, -HudLook.Edge - Tall, -HudLook.Edge);
 
-        Label Put(int size, Color color, Font font, float left, float baseline, float width, HorizontalAlignment align = HorizontalAlignment.Left)
+        Label Put(int size, Color color, Font font, float left, float width, HorizontalAlignment align = HorizontalAlignment.Left)
         {
             Label label = Ui.Text("", size, color, align, font);
             AddChild(label);
-            HudLook.OnLine(label, left, baseline, width);
+            HudLook.OnLine(label, left, 41f, width);
             return label;
         }
-        _name = Put(19, HudLook.Dim, Ui.Semi, Pad, 31f, Wide - Pad * 2f);
-        _ammo = Put(56, Colors.White, Ui.Bold, 112f, 84f, 84f, HorizontalAlignment.Right);
-        _reserve = Put(25, HudLook.Dim, Ui.Semi, 202f, 84f, 56f);
-        _health = Put(36, Palette.Text, Ui.Bold, Pad + 22f, 134f, 60f);
-        _title = Put(17, HudLook.Dim, Ui.Semi, Life, 117f, Wide - Pad - Life);
-        _title.Text = Words.Of("CAN");
-        AddChild(_gun = new RifleIcon(_me.Weapon.Kind, 88f, Palette.Text, flip: true, tall: 38f));
-        _gun.Position = new Vector2(Pad, 46f);
+        _health = Put(40, Palette.Text, Ui.Bold, Pad + 24f, 80f);
+        _ammo = Put(44, Colors.White, Ui.Bold, Right, 84f, HorizontalAlignment.Right);
+        _reserve = Put(25, HudLook.Dim, Ui.Semi, Right + 90f, Half - 90f);
     }
 
     public override void _Process(double delta)
     {
-        bool bomb = _me.Held == HeldSlot.Bomb, plain = bomb || _me.Weapon.Spec.Melee; // Bıçağın ve bombanın mermisi yok.
+        bool plain = Plain;
         int health = Mathf.CeilToInt(_me.Health), ammo = plain ? -1 : _me.Weapon.Magazine, reserve = plain ? -1 : _me.Weapon.Reserve;
         bool low = _me.Alive && health <= HudLook.LowHealth, busy = _me.Alive && _me.Weapon.Reloading;
         if (_healthShown.Changed(health)) _health.Text = health.ToString();
         if (_ammoShown.Changed(ammo)) _ammo.Text = plain ? "" : ammo.ToString();
         if (_reserveShown.Changed(reserve)) _reserve.Text = plain ? "" : $"/ {reserve}";
-        if (_low.Changed(low))
-        {
-            _title.Text = low ? Words.Of("CAN DÜŞÜK") : Words.Of("CAN");
-            _title.AddThemeColorOverride("font_color", low ? HudLook.Warn : HudLook.Dim);
-            _health.AddThemeColorOverride("font_color", low ? HudLook.Warn : Palette.Text);
-        }
+        if (_low.Changed(low)) _health.AddThemeColorOverride("font_color", low ? HudLook.Warn : Palette.Text);
         if (_alive.Changed(_me.Alive)) Modulate = new Color(1f, 1f, 1f, _me.Alive ? 1f : 0.45f);
-        if (_dry.Changed(ammo <= _me.Weapon.LowAmmo)) _ammo.AddThemeColorOverride("font_color", ammo <= _me.Weapon.LowAmmo ? HudLook.Warn : Colors.White);
-        if (_nameShown.Changed((_me.Weapon.Kind, bomb, busy)))
-        {
-            _name.Text = busy ? Words.Of("ŞARJÖR DEĞİŞİYOR") : bomb ? Words.Of("BOMBA") : _me.Weapon.Spec.Title;
-            _name.AddThemeColorOverride("font_color", busy ? Palette.Accent : HudLook.Dim);
-            _gun.Shape = bomb ? WeaponShapes.Bomb : WeaponShapes.Of(_me.Weapon.Kind);
-        }
+        Color color = !plain && ammo <= _me.Weapon.LowAmmo ? HudLook.Warn : Colors.White;
+        if (_ammoColor.Changed(color)) _ammo.AddThemeColorOverride("font_color", color);
         _reload = busy ? _me.Weapon.ReloadShare : -1f;
-        if (_picture.Changed((_me.Weapon.Kind, bomb, _me.Alive ? health : -1, ammo, busy ? Mathf.FloorToInt(_reload * _me.Weapon.Spec.MagazineSize) : -1))) QueueRedraw();
+        if (_picture.Changed((_me.Weapon.Kind, plain, _me.Alive ? health : -1, ammo, busy ? Mathf.FloorToInt(_reload * _me.Weapon.Spec.MagazineSize) : -1))) QueueRedraw();
     }
 
     public override void _Draw()
     {
         Ui.Fill(this, new Rect2(Vector2.Zero, Size), HudLook.Dark, Ui.Round);
 
-        // Şarjörde kalan; doldururken vurgu renginde dolar.
-        if (_me.Held != HeldSlot.Bomb && !_me.Weapon.Spec.Melee)
-        {
-            bool busy = _reload >= 0f;
-            int size = _me.Weapon.Spec.MagazineSize, full = busy ? Mathf.FloorToInt(_reload * size) : _me.Weapon.Magazine;
-            Gauge(new Rect2(Pad, 93f, Wide - Pad * 2f, 4f), full / (float)size, busy ? Palette.Accent : full <= _me.Weapon.LowAmmo ? HudLook.Warn : Palette.Text);
-        }
-
         Color life = _me.Alive && _me.Health <= HudLook.LowHealth ? HudLook.Warn : Palette.Text;
-        Gauge(new Rect2(Life, 125f, Wide - Pad - Life, 8f), _me.Health / Soldier.MaxHealth, life);
-        Ui.Fill(this, new Rect2(Pad + 5f, 114f, 5f, 15f), life, 2); // Artı işareti
-        Ui.Fill(this, new Rect2(Pad, 119f, 15f, 5f), life, 2);
+        Gauge(Pad, _me.Health / Soldier.MaxHealth, life);
+        Ui.Fill(this, new Rect2(Pad + 6f, 18f, 5f, 17f), life, 2); // Artı işareti
+        Ui.Fill(this, new Rect2(Pad, 24f, 17f, 5f), life, 2);
+        if (Plain) return;
+
+        // Şarjörde kalan; doldururken vurgu renginde dolar.
+        bool busy = _reload >= 0f;
+        int size = _me.Weapon.Spec.MagazineSize, full = busy ? Mathf.FloorToInt(_reload * size) : _me.Weapon.Magazine;
+        Gauge(Right, full / Mathf.Max(1f, size), busy ? Palette.Accent : full <= _me.Weapon.LowAmmo ? HudLook.Warn : Palette.Text);
     }
 
-    /// <summary>Yuvarlak uçlu ince çubuk.</summary>
-    private void Gauge(Rect2 bar, float share, Color color)
+    /// <summary>Panonun altındaki yuvarlak uçlu ince çizgi.</summary>
+    private void Gauge(float left, float share, Color color)
     {
-        Ui.Fill(this, bar, new Color(1f, 1f, 1f, 0.16f), 4);
+        var bar = new Rect2(left, 48f, Half, 4f);
+        Ui.Fill(this, bar, new Color(1f, 1f, 1f, 0.16f), 2);
         share = Mathf.Clamp(share, 0f, 1f);
-        if (share > 0f) Ui.Fill(this, bar with { Size = new Vector2(Mathf.Max(bar.Size.Y, bar.Size.X * share), bar.Size.Y) }, color, 4);
-    }
-}
-
-/// <summary>Takım listesinin bir satırı: takım işareti (ölüyse kurukafa), ad, canı eksikse ince can çizgisi, ölüyse doğuş sayacı.</summary>
-public partial class SquadRow : Control
-{
-    private Soldier _mate = null!;
-    private bool _me;
-    private BotTag _bot = null!;
-    private Label _name = null!, _note = null!;
-    private Shown<string> _nameShown;
-    private Shown<int> _noteShown;
-    private Shown<(bool, int)> _state;
-
-    public void Setup(Soldier mate, bool me)
-    {
-        _mate = mate;
-        _me = me;
-        CustomMinimumSize = new Vector2(232f, 30f);
-        MouseFilter = MouseFilterEnum.Ignore;
-        HBoxContainer row = Ui.Row(6);
-        row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        row.OffsetLeft = 34f;
-        row.OffsetRight = -10f;
-        AddChild(row);
-        _name = Ui.Text("", 21);
-        _name.ClipText = true;
-        _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        _name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _note = Ui.Text("", 19, me ? Palette.Accent : Palette.Muted, HorizontalAlignment.Right, Ui.Bold);
-        row.AddChild(_bot = new BotTag(21));
-        row.AddChild(_name);
-        row.AddChild(_note);
-    }
-
-    public void Refresh(Match match)
-    {
-        Visible = _mate.Active;
-        if (!_mate.Active) return;
-        bool alive = _mate.Alive;
-        if (_nameShown.Changed(_mate.DisplayName)) _name.Text = _mate.DisplayName;
-        _bot.Visible = _mate.IsBot;
-        // 0: yaşıyor, artı sayı: yeniden doğuşa kalan saniye
-        int wait = alive ? 0 : Mathf.CeilToInt(match.RespawnLeft(_mate));
-        if (_noteShown.Changed(wait)) _note.Text = wait > 0 ? wait.ToString() : _me ? Words.Of("SEN") : "";
-        if (!_state.Changed((alive, Mathf.CeilToInt(_mate.Health)))) return;
-        _name.AddThemeColorOverride("font_color", !alive ? Palette.Muted : _me ? Palette.Accent.Lightened(0.35f) : Palette.Text);
-        QueueRedraw();
-    }
-
-    public override void _Draw()
-    {
-        bool alive = _mate.Alive;
-        Color color = _me ? Palette.Accent : HudLook.Name(_mate.Team);
-        Ui.Fill(this, new Rect2(Vector2.Zero, Size), _me && alive ? Ui.Chosen with { A = 0.78f } : HudLook.Dark with { A = alive ? HudLook.Dark.A : 0.6f });
-        var c = new Vector2(19f, Size.Y * 0.5f);
-        if (alive) Ui.Mark(this, c, 5.5f, _mate.Team, color);
-        else SkullIcon.Paint(this, c, 18f, new Color(0.62f, 0.64f, 0.66f), HudLook.Ink);
-
-        float share = _mate.Health / Soldier.MaxHealth;
-        if (!alive || share >= 1f) return;
-        var bar = new Rect2(34f, Size.Y - 4f, Size.X - 44f, 2f);
-        DrawRect(bar, new Color(1f, 1f, 1f, 0.16f));
-        DrawRect(bar with { Size = new Vector2(bar.Size.X * Mathf.Max(0f, share), 2f) }, _mate.Health <= HudLook.LowHealth ? HudLook.Warn : color);
+        if (share > 0f) Ui.Fill(this, bar with { Size = new Vector2(Mathf.Max(bar.Size.Y, bar.Size.X * share), bar.Size.Y) }, color, 2);
     }
 }
 
@@ -410,21 +392,21 @@ public partial class RankRow : Control
 
     public override void _Ready()
     {
-        CustomMinimumSize = new Vector2(232f, 30f);
+        CustomMinimumSize = new Vector2(0f, 27f);
         MouseFilter = MouseFilterEnum.Ignore;
-        HBoxContainer row = Ui.Row(8);
+        HBoxContainer row = Ui.Row(7);
         row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        row.OffsetLeft = 12f;
-        row.OffsetRight = -12f;
+        row.OffsetLeft = 6f;
+        row.OffsetRight = -10f;
         AddChild(row);
-        _rank = Ui.Text("", 20, Palette.Muted, HorizontalAlignment.Right, Ui.Bold);
-        _rank.CustomMinimumSize = new Vector2(24f, 0f);
-        _name = Ui.Text("", 21);
+        _rank = Ui.Text("", 18, Palette.Muted, HorizontalAlignment.Right, Ui.Bold);
+        _rank.CustomMinimumSize = new Vector2(22f, 0f);
+        _name = Ui.Text("", 19);
         _name.ClipText = true;
         _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         _name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _kills = Ui.Text("", 22, null, HorizontalAlignment.Right, Ui.Bold);
-        foreach (Control part in new Control[] { _rank, _bot = new BotTag(21), _name, _kills }) row.AddChild(part);
+        _kills = Ui.Text("", 20, null, HorizontalAlignment.Right, Ui.Bold);
+        foreach (Control part in new Control[] { _rank, _bot = new BotTag(19), _name, _kills }) row.AddChild(part);
     }
 
     public void Display(int rank, Soldier? soldier)
@@ -444,11 +426,15 @@ public partial class RankRow : Control
     }
 }
 
-/// <summary>Sol üstteki olay akışı: kim kimi vurdu. Satırlar baştan kurulur, sırayla yeniden kullanılır.</summary>
+/// <summary>Sağ üstteki olay akışı: kim kimi vurdu. Satırlar sağa yaslıdır; baştan kurulur, sırayla yeniden kullanılır.</summary>
 public partial class KillFeed : VBoxContainer
 {
-    private const int Rows = 6;
-    private const float Stay = 6f, FadeTime = 0.5f, NameWidth = 150f, HelperWidth = 136f;
+    private const int Rows = 5, Letters = 19;
+    private const float Stay = 6f, FadeTime = 0.5f, NameWidth = 140f; // En uzun satır üst ortadaki yazılara değmez.
+
+    /// <summary>Yardım edenin yazı boyu ve rozetiyle birlikte eni: akıştaki en dar ad.</summary>
+    public const int Small = 18;
+    public const float HelperWidth = 116f, Space = 8f;
 
     private sealed class Row
     {
@@ -468,28 +454,28 @@ public partial class KillFeed : VBoxContainer
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeConstantOverride("separation", 4);
+        AddThemeConstantOverride("separation", 3);
         for (int i = 0; i < Rows; i++) _rows.Add(Build());
     }
 
     private Row Build()
     {
-        var row = new Row { Box = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, Visible = false, CustomMinimumSize = new Vector2(0f, 30f), SizeFlagsHorizontal = SizeFlags.ShrinkBegin } };
-        row.Box.AddThemeStyleboxOverride("panel", new StyleBoxEmpty { ContentMarginLeft = 12f, ContentMarginRight = 14f });
+        var row = new Row { Box = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, Visible = false, CustomMinimumSize = new Vector2(0f, 28f), SizeFlagsHorizontal = SizeFlags.ShrinkEnd } };
+        row.Box.AddThemeStyleboxOverride("panel", new StyleBoxEmpty { ContentMarginLeft = 11f, ContentMarginRight = 11f });
         row.Box.Draw += () => Ui.Fill(row.Box, new Rect2(Vector2.Zero, row.Box.Size), row.Mine ? Ui.Chosen with { A = 0.86f } : HudLook.Dark);
-        HBoxContainer line = Ui.Row(10);
+        HBoxContainer line = Ui.Row((int)Space);
         row.Box.AddChild(line);
-        line.AddChild(row.AttackerBot = new BotTag(21));
-        line.AddChild(row.Attacker = HudLook.Soft(Ui.Text("", 21), 3));
-        line.AddChild(row.Plus = Ui.Text("+", 19, Palette.Muted));
-        line.AddChild(row.HelperBot = new BotTag(19));
-        line.AddChild(row.Helper = HudLook.Soft(Ui.Text("", 19), 3));
-        line.AddChild(row.Gun = new RifleIcon(WeaponKind.Carbine, 56f));
-        line.AddChild(row.Bomb = new GrenadeIcon(GrenadeKind.Frag, 24f, Palette.Text));
-        line.AddChild(row.Head = new SkullIcon(21f, Palette.Accent));
-        line.AddChild(row.VictimBot = new BotTag(21));
-        line.AddChild(row.Victim = HudLook.Soft(Ui.Text("", 21), 3));
-        line.AddChild(row.Fell = Ui.Text(Words.Of("düştü"), 21, Palette.Muted));
+        line.AddChild(row.AttackerBot = new BotTag(Letters));
+        line.AddChild(row.Attacker = HudLook.Soft(Ui.Text("", Letters), 3));
+        line.AddChild(row.Plus = Ui.Text("+", Small, Palette.Muted));
+        line.AddChild(row.HelperBot = new BotTag(Small));
+        line.AddChild(row.Helper = HudLook.Soft(Ui.Text("", Small), 3));
+        line.AddChild(row.Gun = new RifleIcon(WeaponKind.Carbine, 52f));
+        line.AddChild(row.Bomb = new GrenadeIcon(GrenadeKind.Frag, 22f, Palette.Text));
+        line.AddChild(row.Head = new SkullIcon(19f, Palette.Accent));
+        line.AddChild(row.VictimBot = new BotTag(Letters));
+        line.AddChild(row.Victim = HudLook.Soft(Ui.Text("", Letters), 3));
+        line.AddChild(row.Fell = Ui.Text(Words.Of("düştü"), Letters, Palette.Muted));
         AddChild(row.Box);
         return row;
     }
@@ -527,7 +513,7 @@ public partial class KillFeed : VBoxContainer
     {
         if (_rows.FindLast(r => r.Left > 0f && r.Dead == info.Victim) is not { } row) return;
         Soldier helper = info.Helpers.FirstOrDefault(h => h.IsLocal) ?? info.Helpers[0];
-        HudLook.Fit(row.Helper, helper.DisplayName, HelperWidth - BotTag.Room(helper, 19, 10f));
+        HudLook.Fit(row.Helper, helper.DisplayName, HelperWidth - BotTag.Room(helper, Small, Space));
         row.Helper.AddThemeColorOverride("font_color", HudLook.Name(helper.Team));
         row.Plus.Visible = row.Helper.Visible = true;
         row.HelperBot.Visible = helper.IsBot;
@@ -538,7 +524,7 @@ public partial class KillFeed : VBoxContainer
 
     private static void Write(Label label, Soldier soldier)
     {
-        HudLook.Fit(label, soldier.DisplayName, NameWidth - BotTag.Room(soldier, 21, 10f)); // Rozet satırı uzatmaz.
+        HudLook.Fit(label, soldier.DisplayName, NameWidth - BotTag.Room(soldier, Letters, Space)); // Rozet satırı uzatmaz.
         label.AddThemeColorOverride("font_color", HudLook.Name(soldier.Team));
     }
 
@@ -613,7 +599,7 @@ public partial class Notice : PanelContainer
     }
 }
 
-/// <summary>Alt ortadaki kısa uyarı: tuş kapağı ve ne işe yaradığı.</summary>
+/// <summary>Can ve mermi panosunun üstündeki kısa uyarı: tuş kapağı ve ne işe yaradığı.</summary>
 public partial class KeyHint : PanelContainer
 {
     private PanelContainer _cap = null!;
@@ -627,7 +613,6 @@ public partial class KeyHint : PanelContainer
         SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
         GrowHorizontal = GrowDirection.Both;
         GrowVertical = GrowDirection.Begin;
-        Rise(150f);
         HBoxContainer row = Ui.Row(10);
         AddChild(row);
         row.AddChild(_cap = Ui.Cap(_key = Ui.Text("", 21, HudLook.Ink, HorizontalAlignment.Center, Ui.Bold)));
@@ -651,82 +636,10 @@ public partial class KeyHint : PanelContainer
     }
 }
 
-/// <summary>
-/// Alt ortadaki dört yuva kartı: 1 ana silah, 2 tabanca, 3 bıçak, 4 bomba. Maç öncesinde ve eldeki değişince
-/// bir süre görünür.
-/// </summary>
-public partial class WeaponStrip : HBoxContainer
-{
-    private const float Wide = 132f, Tall = 74f, Stay = 3f;
-
-    private readonly List<Control> _cards = [];
-    private Soldier _me = null!;
-    private Label _main = null!;
-    private RifleIcon _gun = null!;
-    private Shown<(HeldSlot, WeaponKind, bool, bool)> _held;
-    private float _glow, _left;
-
-    public void Setup(Soldier me) => _me = me;
-
-    public override void _Ready()
-    {
-        MouseFilter = MouseFilterEnum.Ignore;
-        AddThemeConstantOverride("separation", 8);
-        SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
-        GrowHorizontal = GrowDirection.Both;
-        GrowVertical = GrowDirection.Begin;
-        OffsetTop = OffsetBottom = -HudLook.Edge;
-        Visible = false;
-        (_main, _gun) = Build(HeldSlot.Main, _me.Main.Spec.Name, WeaponShapes.Of(_me.Main.Kind));
-        Build(HeldSlot.Pistol, Names.Pistol, WeaponShapes.Of(WeaponKind.Pistol));
-        Build(HeldSlot.Knife, Words.Of("BIÇAK"), WeaponShapes.Of(WeaponKind.Knife));
-        Build(HeldSlot.Bomb, Words.Of("BOMBA"), WeaponShapes.Bomb);
-    }
-
-    private (Label Name, RifleIcon Icon) Build(HeldSlot slot, string title, Vector2[] shape)
-    {
-        var card = new Control { CustomMinimumSize = new Vector2(Wide, Tall), MouseFilter = MouseFilterEnum.Ignore };
-        Label name = Ui.Text(title, 20, font: Ui.Bold), key = Ui.Text(((int)slot + 1).ToString(), 18, Palette.Muted, HorizontalAlignment.Center, Ui.Semi);
-        var icon = new RifleIcon(WeaponKind.Carbine, 92f, tall: 30f) { Shape = shape };
-        foreach (Control part in new Control[] { name, key, icon }) card.AddChild(part);
-        HudLook.OnLine(name, 13f, 24f, 90f);
-        HudLook.OnLine(key, Wide - 30f, 24f, 20f);
-        icon.Position = new Vector2((Wide - 92f) * 0.5f, 35f);
-        card.Draw += () =>
-        {
-            bool on = _me.Held == slot;
-            var all = new Rect2(Vector2.Zero, card.Size);
-            Ui.Fill(card, all, on ? Ui.Chosen : HudLook.Dark, 12);
-            if (on) Ui.Edge(card, all, Palette.Accent, 12);
-        };
-        AddChild(card);
-        _cards.Add(card);
-        return (name, icon);
-    }
-
-    public void Display(bool show, bool stay, float delta)
-    {
-        if (_held.Changed((_me.Held, _me.Main.Kind, _me.Belt.Any, _me.Alive)))
-        {
-            _left = Stay;
-            (_main.Text, _gun.Shape) = (_me.Main.Spec.Name, WeaponShapes.Of(_me.Main.Kind));
-            _cards[^1].Modulate = new Color(1f, 1f, 1f, _me.Belt.Any ? 1f : 0.45f);
-            foreach (Control card in _cards) card.QueueRedraw();
-        }
-        _left = stay ? Stay : _left - delta;
-        float glow = Mathf.MoveToward(_glow, show && _left > 0f ? 1f : 0f, delta * 6f);
-        if (glow != _glow)
-        {
-            Visible = glow > 0f;
-            Modulate = new Color(1f, 1f, 1f, _glow = glow);
-        }
-    }
-}
-
 /// <summary>Tab ile açılan skor tablosu. Satırlar bir kez kurulur, sonra yalnızca yazıları değişir.</summary>
 public partial class Board : PanelContainer
 {
-    private const float Wide = 540f, Every = 0.25f;
+    private const float Wide = 515f, Every = 0.25f; // İki sütun mini haritaya değmez.
 
     private sealed class Row
     {
@@ -818,13 +731,13 @@ public partial class Board : PanelContainer
         }
         row.Rank = Cell(10f, 38f, HorizontalAlignment.Center);
         bool zones = _match.Zones.Count > 0;
-        row.Name = Cell(48f, zones ? 254f : 306f, HorizontalAlignment.Left);
+        row.Name = Cell(48f, zones ? 229f : 281f, HorizontalAlignment.Left);
         row.Box.AddChild(row.Bot = new BotTag(size) { Visible = false });
-        row.Captures = Cell(254f, 306f, HorizontalAlignment.Right);
+        row.Captures = Cell(229f, 281f, HorizontalAlignment.Right);
         row.Captures.Visible = zones;
-        row.Kills = Cell(306f, 390f, HorizontalAlignment.Right);
-        row.Assists = Cell(390f, 462f, HorizontalAlignment.Right);
-        row.Deaths = Cell(462f, Wide - 14f, HorizontalAlignment.Right);
+        row.Kills = Cell(281f, 365f, HorizontalAlignment.Right);
+        row.Assists = Cell(365f, 437f, HorizontalAlignment.Right);
+        row.Deaths = Cell(437f, Wide - 14f, HorizontalAlignment.Right);
         if (!title) row.Box.Draw += () =>
         {
             var all = new Rect2(Vector2.Zero, row.Box.Size);
