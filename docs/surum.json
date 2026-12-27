@@ -1,29 +1,20 @@
 {
- "surum": "0.5.1",
+ "surum": "0.5.2",
  "tarih": "2026-12-27",
  "zorunlu": true,
  "notlar": [
-  "Ateş sesleri düzeldi: BOZKURT, PARS ve DOĞAN artık her atışta duyulur; dört silahın sesi gerçek kayıtlarla yenilendi",
-  "Silah, bıçak ve bomba göze daha yakın, sağ altta durur; ekranın ortasını kapatmaz",
-  "Yeni ekran düzeni: harita sol üstte, can ve mermi alt ortada, taşıdığın silahlar hep sağ altta",
-  "Ayarlar altı bölüme ayrıldı; menüler artık iç içe geçmez",
-  "Crosshair küçüldü: dokuz hazır seçenek ve daha kolay ayar. Yeni varsayılan için AYARLAR › CROSSHAIR › VARSAYILAN",
-  "Ayak sesleri belirgin biçimde kısıldı",
-  "Çok ses üst üste binince cızırdamaz",
-  "Öldürme listesi sağ üstte, en çok beş satır; eskiler solarak kaybolur",
-  "Skorun iki yanında oyuncular görünür: kim ayakta, kim ölü. Takım arkadaşlarının canı da çizgiyle gösterilir",
-  "Deathmatch sıralaması haritanın altında",
-  "Geniş ekranda göstergeler köşelere kaçmaz",
-  "Bıçak tutarken sol altta görünen kopuk eldiven kalktı",
-  "Bölümler: OYUN, GÖRÜNTÜ, SES, CROSSHAIR, FARE VE TUŞLAR, BAKIM",
-  "Crosshair'in yatay ve dikey kolları artık birlikte ayarlanır. Eski crosshair kodların çalışmaya devam eder"
+  "Mac paketi onarıldı: 0.5.1 paketinin imzası bozuktu, Mac'te açılmayabilirdi. Mac'te oynayan yeni paketi indirsin",
+  "Aynı evde ya da aynı ağda oynarken askerlerin sıçraması büyük ölçüde azaldı",
+  "Ana menünün arkasında artık oyunun kendi BOZKIR görüntüsü var",
+  "Mac'te güncellemeden sonra oyunun açılış seçenekleri korunur",
+  "Künye ekranındaki lisans bilgileri tamamlandı"
  ],
  "platformlar": {
   "windows": {
    "kurulum": {
-    "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/Estergon-Kurulum.exe",
-    "boyut": 191084546,
-    "sha256": "10c22d6372add74a9e97f369369f19bc55f793cdf7791bd33ee65c586be3b026"
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.2/Estergon-Kurulum.exe",
+    "boyut": 191072015,
+    "sha256": "4b125d4c68e3930bd65fb8fa25c62a35891e808013ee6a062ef28d564e9d3694"
    },
    "dosyalar": [
     {
@@ -92,10 +83,10 @@
     },
     {
      "yol": "data_Estergon_windows_x86_64/Estergon.dll",
-     "boyut": 3245056,
-     "sha256": "0ca90d004ae902e3975b1567b8e2d31fefafeaf8c7ee0863cdf4a072ca734c57",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/parca-0ca90d004ae902e3975b.gz",
-     "indirme": 1013955,
+     "boyut": 3246592,
+     "sha256": "3d137855ec19c26998a47c04fd99acaf0e1f8b05a19f1e854e1aecffd7754457",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.2/parca-3d137855ec19c26998a4.gz",
+     "indirme": 1014673,
      "sikistirma": "gzip"
     },
     {
@@ -1588,10 +1579,10 @@
     },
     {
      "yol": "Estergon.pck",
-     "boyut": 2190968,
-     "sha256": "7e79de841df1a3beba005faab0dd232f758ed7042e59ed77d8abfce22d6408f5",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/parca-7e79de841df1a3beba00.gz",
-     "indirme": 1834981,
+     "boyut": 2162840,
+     "sha256": "2d06147c203219681db177191f35f0026f6695f0ed46731fe632988e490150a5",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.2/parca-2d06147c203219681db1.gz",
+     "indirme": 1806269,
      "sikistirma": "gzip"
     },
     {
@@ -1604,10 +1595,10 @@
     },
     {
      "yol": "Lisanslar.txt",
-     "boyut": 22180,
-     "sha256": "4ecb151bb3573d9c19cb3c534b1c0d1074e91eb5b9183082fd0f3892361afe13",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/parca-4ecb151bb3573d9c19cb.gz",
-     "indirme": 8242,
+     "boyut": 36826,
+     "sha256": "a24789b31aefd1760823f5e824c241736d1300b299b621006171079c0ac6b82d",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.2/parca-a24789b31aefd1760823.gz",
+     "indirme": 12763,
      "sikistirma": "gzip"
     },
     {
@@ -1870,9 +1861,9 @@
   },
   "macos": {
    "zip": {
-    "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/Estergon-macOS.zip",
-    "boyut": 301970671,
-    "sha256": "c3f9d20220b916efe073ab997f6e8f04009a13e211995f6cd6fd53ea8d87d60f"
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.2/Estergon-macOS.zip",
+    "boyut": 301941749,
+    "sha256": "0316a2162cb3db050f65376b1d6861a5c5b19b17ac271a096fc23fae4dd87b0e"
    },
    "dosyalar": [],
    "silinecek": []
