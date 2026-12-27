@@ -235,6 +235,16 @@ SİPAHİ (oyunda daha açılmadı)
   şarjörün açık yüzleri kapatıldı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
+GÜRZ (oyunda daha açılmadı)
+  "Benelli M4", BenSloane (Sketchfab)
+  https://sketchfab.com/3d-models/benelli-m4-4bf675e04af949238666d8d2688f49c9
+  Fişekleri: "Benelli M3 Tactical", Amapsis (Sketchfab)
+  https://sketchfab.com/3d-models/benelli-m3-tactical-1eaea0239fdf43ad92eb276fbf9c60dd
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: model parçalara ayrıldı, ağ sadeleştirildi, uzaktan görülen
+  hafif sürümü üretildi, yazılar ve amblemler silindi, yeniden boyandı.
+  Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
