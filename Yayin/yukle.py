@@ -121,6 +121,7 @@ def upload(info, tag, files, repo):
             if i + BATCH < len(todo):
                 time.sleep(max(0.0, PAUSE - (time.monotonic() - began)))
     print("[2/4] Sürüm açılıyor...")
+    do("git", "push", cwd=repo)  # Sürüm etiketi main'in ucuna konur, kaynak önce gitsin. surum.json henüz eskidir; oyunlar bir şey görmez.
     do("gh", "release", "edit", tag, "--repo", REPO, "--draft=false", "--latest")
     print("[3/4] Bütün indirme bağlantıları deneniyor...")
     links = {row[0]: row for row in rows(info)}
