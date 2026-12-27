@@ -1,8 +1,8 @@
 """Silah kaplamalarındaki ahşabı ve haki boyayı koyu, mat polimere çevirir, metalin aşınmış boyasını yatıştırır; mermiler olduğu gibi kalır.
 PARS'ın boyası bütünüyle metaldir: onda kenarlardaki dökülme, çizik ve üretici yazısı silinir, biçim ayrıntısı kalır.
 DOĞAN'ın metali ve dipçiği ayrı ayrı tek tona getirilir, dürbünündeki marka yazısı silinir.
-BOZKURT'ta yalnız yazılar gider: gövdesine kazınmış amblem, ülke ve model yazıları normal haritadan,
-nişangâhındaki marka yazıları renk haritasından silinir.
+BOZKURT bütünüyle tek renk, mat bir kaplamayla örtülür; kamuflaj gibi duran metallik lekesi de gider. Gövdesine kazınmış amblem,
+ülke ve model yazıları normal haritadan, nişangâhındaki marka yazıları renk haritasından silinir.
 
 Çalıştırma: python -X utf8 -I Kaynak/silah/polimer.py Kaynak/indirilen/silah_ham Varliklar/silah [ad ...]
 İlk klasörde agir.py ile hazirla.py'nin yazdığı ham kaplamalar (<ad>_renk, _normal, _arm.jpg) durur ve hiç değişmez; betik hep onlardan başlar.
@@ -21,6 +21,7 @@ GUNS = ("pompali", "tufek", "agir")
 KINDS = {"renk": 93, "normal": 93, "arm": 90}  # agir.py'deki jpg kaliteleri
 WARM = 12  # Kırmızısı mavisinden ortalama bu kadar fazla olan ada ahşap ya da haki boyadır; metal ve siyah plastik nötrdür.
 TONE, ROUGH = np.array([33, 28.5, 27.5]), 0.70  # Polimerin rengi (mavi, yeşil, kırmızı; sarı güneş altında kahverengi görünmesin diye soğuk) ve pürüzü
+COOL = np.array([40, 34, 30.5])  # BOZKURT'un kaplaması (mavi, yeşil, kırmızı); en çok görülen silah olduğu için güneşte de soğuk gri durur
 WORN, TINT = 0.3, 0.3  # Metalde adanın ortancasından açık duran aşınmanın ve kahverengi kirin bırakılan payı
 CHIP, SEAM = 0.06, 0.5  # Yenilenen boyada, boyanın kendi renginden açık (dökülme) ve koyu (girinti) duran yerlerin bırakılan payı
 MATTE, CLOUDY = 0.60, 0.4  # Yenilenen boyanın pürüzü; kirli sayılan adada yarı metal piksellerin en az payı
@@ -138,6 +139,14 @@ def renew(color, normal, arm, room, ammo):
             "arm": 255 * np.dstack([solid, rough + (ROUGH - rough) * bare, shadow])}
 
 
+def coat(color, normal, arm, room, ammo):
+    """Bütün silahı metal olmayan, tek renk, mat bir kaplamayla örter; parçaların açıklık farkından küçük bir pay kalır."""
+    light, rough = (cv2.medianBlur(image, 15).astype(np.float32) for image in (color.max(-1), arm[..., 1]))  # ince çizikler ortancada kaybolur
+    middle, even = (np.median(image[room > 0]) for image in (light, rough))
+    return {"renk": COOL * (1 + (light - middle) / middle * CHIP)[..., None], "normal": normal.astype(np.float32),
+            "arm": np.dstack([np.zeros_like(light), 255 * ROUGH + (rough - even) * CHIP, arm[..., 2]])}
+
+
 def relabel(color, normal, arm, room, ammo):
     """Dürbünün rengi ve ölçü yazıları kalır, siyahın üstündeki soluk sürtünme lekesi gider."""
     faint = (color.max(-1, keepdims=True) < 75) & (arm[..., 2:] > 190)
@@ -147,6 +156,8 @@ def relabel(color, normal, arm, room, ammo):
 # Boyası yenilenen kaplamalar: hangi glb'de olduğu, nasıl yenilendiği, silinecek marka ve model yazıları (x, y, x, y) ve hangi resimlerde durduğu
 PAINTED = {"makineli": ("makineli", repaint, ((18, 974, 90, 1086), (160, 974, 232, 1086), (232, 964, 252, 1086)), tuple(KINDS)),
            "makineli_sarjor": ("makineli", repaint, (), ()),
+           "karabina_alt": ("karabina", coat, (), ()),
+           "karabina_ust": ("karabina", coat, (), ()),
            "keskin": ("keskin", renew, (), ()),
            "keskin_durbun": ("keskin", relabel, ((121, 1798, 232, 1844),), ("renk",))}
 
@@ -184,19 +195,16 @@ def renewed(name, room, ammo, **old):
 
 def main(raw, out, *names):
     assert not os.path.samefile(raw, out), "Ham kaplamaların üstüne yazılmaz."
-    for name in names or (*GUNS, *PAINTED, *CARVED):
+    for name in names or (*GUNS, *PAINTED):
+        old = {end: cv2.imdecode(np.fromfile(f"{raw}/{name}_{end}.jpg", np.uint8), cv2.IMREAD_COLOR) for end in KINDS}
         if name in CARVED:
             kind, areas = CARVED[name]
-            picture = uncarve(cv2.imdecode(np.fromfile(f"{raw}/{name}_{kind}.jpg", np.uint8), cv2.IMREAD_COLOR), kind, areas)
-            cv2.imencode(".jpg", picture, [cv2.IMWRITE_JPEG_QUALITY, KINDS[kind]])[1].tofile(f"{out}/{name}_{kind}.jpg")
-            print(f"{name}: yazılar silindi")
-            continue
-        color, normal, arm = (cv2.imdecode(np.fromfile(f"{raw}/{name}_{end}.jpg", np.uint8), cv2.IMREAD_COLOR) for end in KINDS)
-        room, ammo = rooms(f"{out}/{PAINTED[name][0] if name in PAINTED else name}.glb", name, color.shape[0])
+            old[kind] = uncarve(old[kind], kind, areas)
+        room, ammo = rooms(f"{out}/{PAINTED[name][0] if name in PAINTED else name}.glb", name, old["renk"].shape[0])
         if name in PAINTED:
-            images, done = renewed(name, room, ammo, renk=color, normal=normal, arm=arm), "boyası yenilendi"
+            images, done = renewed(name, room, ammo, **old), "boyası yenilendi"
         else:
-            images, warm = polymer(color, normal, arm, room, ammo)
+            images, warm = polymer(*old.values(), room, ammo)
             done = f"{warm.sum()} parça polimere çevrildi, kaplamanın %{100 * warm[room].mean():.0f}'i"
         for end, quality in KINDS.items():
             cv2.imencode(".jpg", images[end], [cv2.IMWRITE_JPEG_QUALITY, quality])[1].tofile(f"{out}/{name}_{end}.jpg")
