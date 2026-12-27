@@ -6,7 +6,7 @@ namespace Estergon;
 public partial class PlayerController : Node3D
 {
     /// <summary>Hassasiyet 1 iken farenin bir adımı 0,022 derece döndürür: nişancı oyunlarının çoğundaki ölçü, oyuncu bildiği sayıyı yazar.</summary>
-    private const float RadiansPerPixel = 0.022f * Mathf.Pi / 180f;
+    public const float RadiansPerPixel = 0.022f * Mathf.Pi / 180f;
     private const float PitchLimit = 1.5f;
 
     private Soldier _soldier = null!;

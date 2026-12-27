@@ -180,7 +180,7 @@ public partial class Updater : CanvasLayer
     /// <summary>Yayındaki sürümün dosya listesi; bu sistem için paket yoksa null.</summary>
     private Task<Release?> FetchAsync(CancellationToken stop)
     {
-        string platform = OS.HasFeature("macos") ? "macos" : "windows";
+        string platform = _store.Bundle ? "macos" : "windows";
         // Ad çözme ve ilk bağlantı ana akışı bekletebilir, oyun takılmasın diye arka planda.
         return Task.Run(async () => Release.Parse(await _source.InfoAsync(stop), platform, _source), stop).WaitAsync(stop);
     }
@@ -295,7 +295,9 @@ public partial class Updater : CanvasLayer
         else
         {
             GD.Print("Güncelleme tamam, oyun yeniden açılıyor.");
-            OS.SetRestartOnExit(true, RestartArgs([.. System.Environment.GetCommandLineArgs().Skip(1)]));
+            // macOS'ta .NET komut satırını boş görür; oyunun kendi seçenekleri ("--" sonrası) Godot'dan alınır.
+            string[] given = !OS.HasFeature("macos") ? [.. System.Environment.GetCommandLineArgs().Skip(1)] : OS.GetCmdlineUserArgs() is { Length: > 0 } own ? ["--", .. own] : [];
+            OS.SetRestartOnExit(true, RestartArgs(given));
             GetTree().Quit();
         }
     }

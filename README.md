@@ -22,7 +22,7 @@ Get-FileHash "$HOME\Downloads\Estergon-Kurulum.exe"
 
 Aynıysa ve bize güveniyorsan **Ek bilgi**, sonra **Yine de çalıştır** de. Farklıysa ya da dosya başka yerden geldiyse açma.
 
-**macOS sürümü hiçbir Mac'te denenmedi.** Açılmayabilir. Ayrıntısı [aşağıda](#macos).
+**macOS sürümü tek bir Mac'te denendi** (Apple M2, macOS 27.2.1). Intel işlemcili bir Mac'te denenmedi. Ayrıntısı [aşağıda](#macos).
 
 ## Oyun
 
@@ -126,11 +126,11 @@ godot --headless --path . -- --test=botlar --takim=4 --sure=120
 python -X utf8 Test/ag_testi.py oda
 ```
 
-`Oyna.cmd`, `SurumCikar.cmd` ve `ag_testi.py` Godot'yu depo klasörünün yanındaki `Araclar/Godot_4.8/Godot_v4.8-stable_mono_win64/` klasöründe arar.
+`Oyna.cmd`, `SurumCikar.cmd` ve `ag_testi.py` Godot'yu depo klasörünün yanındaki `Araclar/Godot_4.8/Godot_v4.8-stable_mono_win64/` klasöründe arar; `ag_testi.py` Mac'te `Araclar/Godot_4.8/Godot_mono.app`'i kullanır.
 
 ## macOS
 
-**Bu sürüm hiçbir Mac'te denenmedi;** açılmayabilir ya da hatalı çalışabilir. Bir Mac'te denersen sonucu [bildir](https://github.com/tariktunc/estergon/issues/new).
+**Tek bir Mac'te denendi: Apple M2, macOS 27.2.1.** Orada botlara karşı maç ve aynı bilgisayarda iki kopyayla yerel ağ odası çalıştı. İnternet odası kuruldu ama başka bir bilgisayardan katılma denenmedi. Intel kısmı yalnız bu Mac'te, Rosetta ile ve penceresiz çalıştırıldı; gerçek bir Intel Mac'te denenmedi. Başka bir Mac'te denersen sonucu [bildir](https://github.com/tariktunc/estergon/issues/new).
 
 macOS 14 ve yenisi; Apple işlemcili ve Intel Mac'ler (tek paket). Görüntü Apple işlemcide Metal ile, Intel'de MoltenVK (Vulkan) ile çizilir.
 
@@ -147,12 +147,12 @@ macOS 14 ve yenisi; Apple işlemcili ve Intel Mac'ler (tek paket). Görüntü Ap
 2. Epic Online Services Godot 3.1.0'ın macOS sürümünden `bin/macos` klasörünü `addons/epic-online-services-godot/bin/` içine koy.
 3. `MacSurumCikar.cmd`'yi çalıştır. Sonuç: `Dagitim/Estergon-macOS.zip`.
 
-Zip'i açıp yeniden sıkıştırma ve `.app`'in içine sonradan dosya koyma: çalıştırma izni ve imza bozulur, macOS "hasarlı" der. Eklenecek dosyalar `Dagitim/mac-ek/` klasörüne konur; dışa aktarma sırasında, imzadan önce pakete girer.
+Zip'i açıp yeniden sıkıştırma ve `.app`'in içine sonradan dosya koyma: çalıştırma izni ve imza bozulur, macOS "hasarlı" der. Eklenecek dosyalar `Dagitim/mac-ek/` klasörüne konur; dışa aktarma sırasında, imzadan önce pakete girer. Epic'in kitaplığındaki sertifikalı imzayı `addons/mac-paketi` dışa aktarırken sertifikasız olana çevirir; Godot sertifikalı olanı pakete bozuk yazıyor.
 
 **Deneme.** `.github/workflows/mac-dene.yml` yayımlanan zip'i GitHub'ın Mac makinelerinde açıp denemek için hazırlandı; elle başlatılır.
 
 ## Lisans ve künye
 
-Kodun bütün hakları saklıdır; okuyabilir ve kendi bilgisayarında derleyebilirsin, başka kullanım için izin iste ([LICENSE](LICENSE)). Modeller, dokular, menü görselleri, yazı tipi ve eklentiler başkalarına aittir ve kendi lisanslarıyla gelir; kimden alındıkları ve neyin değiştirildiği [Lisanslar.txt](Lisanslar.txt) dosyasındadır. Bir parçayı kendi işinde kullanacaksan önce oradaki lisansına bak.
+Kodun bütün hakları saklıdır; okuyabilir ve kendi bilgisayarında derleyebilirsin, başka kullanım için izin iste ([LICENSE](LICENSE)). Modeller, dokular, yazı tipi ve eklentiler başkalarına aittir ve kendi lisanslarıyla gelir; kimden alındıkları ve neyin değiştirildiği [Lisanslar.txt](Lisanslar.txt) dosyasındadır. Bir parçayı kendi işinde kullanacaksan önce oradaki lisansına bak.
 
 Bu oyunun hiçbir ticari oyunla, burada ya da `Lisanslar.txt` içinde adı geçen kişi ve şirketlerle bağı yoktur; onlar tarafından onaylanmış değildir.

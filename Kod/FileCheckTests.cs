@@ -274,7 +274,8 @@ public partial class Tests
         Inside(_main.Menu, "d0-ayarlar");
         // Hata kaydı satırı gibi sonradan eklenecek bir satıra da yer kalsın.
         // Başsız testte ekran 1600×1600 sayılır, taşma görünmez; o yüzden 16:9 ekranın üst çubuktan (74) artan yerine göre bakılır.
-        foreach (string row in new[] { "KARE SINIRI", "NETLİK" })
+        Check(_main.Menu.Texts.Contains(Words.Of("NETLİK")) == RenderScale.Available, "NETLİK satırı yalnız işe yaradığı sistemde görünür");
+        foreach (string row in RenderScale.Available ? new[] { "KARE SINIRI", "NETLİK" } : ["KARE SINIRI"])
         {
             Control frame = _main.Menu.FindChildren("*", "Label", true, false).Cast<Label>().First(l => l.Text == Words.Of(row)).GetParent().GetParent<Control>();
             Check(frame.GetCombinedMinimumSize().X <= 500f, $"{Words.Of(row)} satırı 500 piksellik sütuna sığar ({frame.GetCombinedMinimumSize().X:0})");

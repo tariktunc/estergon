@@ -348,8 +348,9 @@ public partial class Tests : Node
         float yaw = me.Cmd.Yaw, pitch = me.Cmd.Pitch;
         Input.ParseInputEvent(new InputEventMouseMotion { Relative = new Vector2(200f, -100f), ScreenRelative = new Vector2(200f, -100f) });
         await Ticks(4);
-        Check(Mathf.AngleDifference(yaw, me.Cmd.Yaw) < -0.2f, "fare sağa: sağa döner");
-        Check(me.Cmd.Pitch - pitch > 0.1f, "fare yukarı: yukarı bakar");
+        float right = -Mathf.AngleDifference(yaw, me.Cmd.Yaw), up = me.Cmd.Pitch - pitch, step = PlayerController.RadiansPerPixel * GameSettings.Sensitivity;
+        Check(Mathf.Abs(right - 200f * step) < 0.01f, $"fare sağa: ayarlanan hassasiyet kadar sağa döner ({Mathf.RadToDeg(right):0.0}°)");
+        Check(Mathf.Abs(up - 100f * step) < 0.01f, $"fare yukarı: o kadar yukarı bakar ({Mathf.RadToDeg(up):0.0}°)");
 
         Click(MouseButton.Right, true);
         await Ticks(15);
@@ -366,10 +367,11 @@ public partial class Tests : Node
         await Ticks(4);
         Press(Key.R, false);
         Check(me.Weapon.Reloading, "R şarjör değiştirir");
-        Press(Key.Ctrl, true);
+        Key crouch = OS.HasFeature("macos") ? Key.Alt : Key.Ctrl; // GameSettings.RegisterInput
+        Press(crouch, true);
         await Ticks(20);
-        Check(me.Crouching, "Ctrl eğilir");
-        Press(Key.Ctrl, false);
+        Check(me.Crouching, $"{crouch} eğilir");
+        Press(crouch, false);
         await Ticks(20);
         Press(Key.W, true);
         Press(Key.C, true);

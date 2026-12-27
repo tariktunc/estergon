@@ -125,7 +125,7 @@ public partial class Updater
             {
                 _check = new FileCheck(_store.Root, found.Files);
                 FileCheck check = _check;
-                ReleaseFile[] bad = await Task.Run(() => OS.HasFeature("macos") ? CheckBundle(found.Files) : check.Run(cancel.Token), cancel.Token);
+                ReleaseFile[] bad = await Task.Run(() => _store.Bundle ? CheckBundle(found.Files) : check.Run(cancel.Token), cancel.Token);
                 if (bad.Length > 0)
                 {
                     GD.Print($"Dosya doğrulama: {found.Files.Length} dosya denetlendi, {bad.Length} bozuk ya da eksik: {string.Join(", ", bad.Take(20).Select(f => f.Path))}");
@@ -134,7 +134,7 @@ public partial class Updater
                 }
                 await _cleaning;
                 await Task.Run(() => _store.Clean(keep: false)); // Güncellemenin kendi artıkları sayıya girmesin.
-                (string[] gone, string[] left) = OS.HasFeature("macos") ? ([], []) : await Task.Run(() => new FolderSweep(_store.Root, found, FolderSweep.Active()).Run(cancel.Token), cancel.Token);
+                (string[] gone, string[] left) = _store.Bundle ? ([], []) : await Task.Run(() => new FolderSweep(_store.Root, found, FolderSweep.Active()).Run(cancel.Token), cancel.Token);
                 GD.Print($"Dosya doğrulama: {found.Files.Length} dosya denetlendi, {repaired} onarıldı, {gone.Length} eski dosya silindi, {left.Length} silinemedi");
                 CheckGood(found.Files.Length, repaired, gone.Length, left.Length);
             }

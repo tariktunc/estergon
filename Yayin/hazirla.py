@@ -229,6 +229,13 @@ def mac_ready(path, version):
         return info is not None and plistlib.loads(source.read(info)).get("CFBundleShortVersionString") == version
 
 
+def mac_sealed(path):
+    """Paketin mührü sağlam mı? Epic'in sertifika koşulu mühürde duruyorsa Godot onu bozuk yazmıştır (addons/mac-paketi çevirememiş)."""
+    with zipfile.ZipFile(path) as source:
+        seal = next((n for n in source.namelist() if n.endswith("libeosg.macos.template_release.framework/_CodeSignature/CodeResources")), None)
+        return seal is not None and b"anchor apple" not in source.read(seal)
+
+
 def release(version, notes, live, day, with_zip):
     """Dagitim/yayin klasörünü kurar: parçalar, surum.json, sürüm notu."""
     shutil.rmtree(RELEASE, ignore_errors=True)
@@ -238,6 +245,8 @@ def release(version, notes, live, day, with_zip):
     platforms = {"windows": platform("windows", windows, files, version, live)}
     if (OUT / MAC_ZIP).exists():
         if mac_ready(OUT / MAC_ZIP, version):
+            if not mac_sealed(OUT / MAC_ZIP):
+                raise Stop(f"{MAC_ZIP} imzası bozuk, macOS oyuna \"hasarlı\" der. MacSurumCikar.cmd'yi yeniden çalıştır.")
             # macOS'ta uygulama bütün olarak değişir: oyun zip'in kendisini indirir, parça gerekmez.
             platforms["macos"] = platform("macos", {"zip": OUT / MAC_ZIP}, [], version, live)
         else:
@@ -247,7 +256,7 @@ def release(version, notes, live, day, with_zip):
     lines = [f"- {note}" for note in notes] + ["", f"**Windows:** `{SETUP}` dosyasını indir ve aç. Yönetici izni gerekmez; sonraki sürümleri oyun kendisi indirir.",
                                                f"SHA-256: `{platforms['windows']['kurulum']['sha256']}`"]
     if "macos" in platforms:
-        lines.append(f"**macOS:** `{MAC_ZIP}` dosyasını indir. Deneme sürümüdür; gerçek bir Mac'te henüz denenmedi.")
+        lines.append(f"**macOS:** `{MAC_ZIP}` dosyasını indir. Deneme sürümüdür; tek bir Mac'te denendi (Apple M2, macOS 27.2.1), Intel işlemcili Mac'te denenmedi.")
     lines += ["", "`parca-` ile başlayan dosyalar oyunun kendi güncellemesi içindir; elle indirmen gerekmez."]
     (RELEASE / "surum_notu.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     if big := [p.name for p in [*RELEASE.iterdir(), *windows.values()] if p.stat().st_size >= LIMIT]:
