@@ -66,11 +66,16 @@ def entry(app_id):
 
 
 def finish(app):
-    """Kaldırma programı kendini geçici klasöre kopyalayıp sürer; bitmesi beklenir."""
+    """Kaldırma programı kendini geçici klasöre kopyalayıp sürer; kendi dosyasını silmesi bitti demek değildir.
+    Kurulumla ilgili klasörlerde bir saniye hiçbir şey değişmeyene dek beklenir."""
     done = subprocess.run([app / "unins000.exe", *SILENT]).returncode
-    for _ in range(100):
-        if not (app / "unins000.exe").exists():
+    root, last, still = app.parent.parent, None, 0
+    for _ in range(300):
+        now = sorted(str(path) for path in root.rglob("*"))
+        still = still + 1 if now == last and (done or not (app / "unins000.exe").exists()) else 0
+        if still == 10:
             break
+        last = now
         time.sleep(0.1)
     return done
 

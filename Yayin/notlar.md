@@ -3,6 +3,34 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.5.1
+
+### Öne çıkanlar
+
+- Ateş sesleri düzeldi: BOZKURT, PARS ve DOĞAN artık her atışta duyulur; dört silahın sesi gerçek kayıtlarla yenilendi
+- Silah, bıçak ve bomba göze daha yakın, sağ altta durur; ekranın ortasını kapatmaz
+- Yeni ekran düzeni: harita sol üstte, can ve mermi alt ortada, taşıdığın silahlar hep sağ altta
+- Ayarlar altı bölüme ayrıldı; menüler artık iç içe geçmez
+- Crosshair küçüldü: dokuz hazır seçenek ve daha kolay ayar. Yeni varsayılan için AYARLAR › CROSSHAIR › VARSAYILAN
+
+### Ses
+
+- Ayak sesleri belirgin biçimde kısıldı
+- Çok ses üst üste binince cızırdamaz
+
+### Ekran
+
+- Öldürme listesi sağ üstte, en çok beş satır; eskiler solarak kaybolur
+- Skorun iki yanında oyuncular görünür: kim ayakta, kim ölü. Takım arkadaşlarının canı da çizgiyle gösterilir
+- Deathmatch sıralaması haritanın altında
+- Geniş ekranda göstergeler köşelere kaçmaz
+- Bıçak tutarken sol altta görünen kopuk eldiven kalktı
+
+### Ayarlar
+
+- Bölümler: OYUN, GÖRÜNTÜ, SES, CROSSHAIR, FARE VE TUŞLAR, BAKIM
+- Crosshair'in yatay ve dikey kolları artık birlikte ayarlanır. Eski crosshair kodların çalışmaya devam eder
+
 ## 0.5.0
 
 ### Öne çıkanlar

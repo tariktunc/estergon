@@ -1,9 +1,69 @@
-// Sürüm bilgisini surum.json'dan okur. Okunamazsa düğmeler HTML'deki adreste, GitHub'daki son sürüm sayfasında kalır.
+// Filmleri oynatır ve sürüm bilgisini surum.json'dan okur. Betik çalışmazsa filmlerin yerinde ilk kareleri durur,
+// düğmeler de HTML'deki adreste, GitHub'daki son sürüm sayfasında kalır.
 "use strict";
 
 const RELEASES = "https://github.com/tariktunc/estergon/releases/";
 const all = (query) => document.querySelectorAll(query);
 
+// --- Filmler: yalnız ekranda görünürken oynar. Hareket istemeyen ya da veri tasarrufu açık olan ziyaretçide düğmeye basılmadan inmez.
+const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData === true;
+const upright = matchMedia("(max-aspect-ratio: 4/5)"); // film.py'deki TALL ile aynı
+
+for (const box of all("[data-film]")) {
+  const film = document.createElement("video");
+  Object.assign(film, { muted: true, loop: true, playsInline: true, preload: "none", tabIndex: -1 });
+  film.setAttribute("aria-hidden", "true");
+  const button = document.createElement("button");
+  button.type = "button";
+  let wanted = !quiet, seen = false;
+
+  const turn = () => {
+    button.className = wanted ? "" : "oynat";
+    button.setAttribute("aria-label", wanted ? "Filmi durdur" : "Filmi oynat");
+    if (!wanted || !seen || document.hidden) return film.pause();
+    const address = `${box.dataset.film}${"dik" in box.dataset && upright.matches ? "-dik" : ""}.mp4`;
+    if (film.getAttribute("src") !== address) {
+      film.className = "";
+      film.src = address;
+    }
+    film.play().catch(() => {}); // Tarayıcı izin vermezse ilk kare görünür kalır.
+  };
+
+  film.addEventListener("playing", () => (film.className = "oynuyor"));
+  film.addEventListener("error", () => {
+    film.className = "";
+    button.hidden = true;
+  });
+  button.addEventListener("click", () => {
+    wanted = !wanted;
+    turn();
+  });
+  new IntersectionObserver((entries) => {
+    const entry = entries.at(-1);
+    if (seen === entry.isIntersecting) return;
+    seen = entry.isIntersecting;
+    if (seen && box.closest(".gorus") && film.readyState) film.currentTime = 0; // Seçilen silah baştan gösterilir.
+    turn();
+  }, { threshold: 0.05 }).observe(box);
+  document.addEventListener("visibilitychange", turn);
+  upright.addEventListener("change", turn);
+  box.append(film, button);
+  turn();
+}
+
+// --- Kapalı duran bir konuya giden bağlantı onu açar.
+const unfold = () => {
+  const topic = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (topic instanceof HTMLDetailsElement) {
+    topic.open = true;
+    topic.scrollIntoView();
+  }
+};
+addEventListener("hashchange", unfold);
+for (const link of all('a[href^="#"]')) link.addEventListener("click", () => setTimeout(unfold)); // Aynı bağlantıya ikinci kez basılınca da.
+unfold();
+
+// --- Sürüm bilgisi
 const size = (bytes) => {
   const mb = bytes / 1048576;
   const [value, unit] = mb >= 1024 ? [mb / 1024, "GB"] : [mb, "MB"];
@@ -44,7 +104,7 @@ function show(data) {
   const date = new Date(`${data.tarih}T12:00:00`);
   const day = isNaN(date) ? "" : date.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
   const sizes = macos ? `Windows ${size(windows.boyut)}, macOS ${size(macos.boyut)}` : size(windows.boyut);
-  for (const line of all("[data-surum]")) line.textContent = [`Sürüm ${data.surum}`, day, sizes, "hesap gerekmez"].filter(Boolean).join("  ·  ");
+  for (const line of all("[data-surum]")) line.textContent = [`Sürüm ${data.surum}`, day, sizes].filter(Boolean).join("  ·  ");
 
   const open = (parts.windows.dosyalar ?? []).reduce((sum, file) => sum + (file.boyut || 0), 0);
   for (const row of all("[data-disk]")) {

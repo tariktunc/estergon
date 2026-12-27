@@ -214,52 +214,61 @@ public static class Ui
         return row;
     }
 
-    /// <summary>Ayar satırının zemini.</summary>
-    public static PanelContainer Field()
-    {
-        var frame = new PanelContainer();
-        frame.AddThemeStyleboxOverride("panel", Box(new Color(1f, 1f, 1f, 0.045f), 16));
-        return frame;
-    }
+    /// <summary>Ayar satırının en az yüksekliği.</summary>
+    private const float SettingTall = 54f;
 
-    /// <summary>Kaydırıcıyla aynı görünüşte, birkaç seçenekli ayar satırı.</summary>
-    public static Control Options(string title, string[] options, int selected, Action<int> changed)
+    /// <summary>Ayar satırı: solda ad ve varsa altında kısa açıklama, sağda hep aynı enle duran denetim (wide).</summary>
+    public static PanelContainer Setting(string title, Control control, float wide, string hint = "")
     {
-        PanelContainer frame = Field();
+        var frame = new PanelContainer { CustomMinimumSize = new Vector2(0f, hint.Length > 0 ? SettingTall + 14f : SettingTall) };
+        StyleBoxFlat box = Box(new Color(1f, 1f, 1f, 0.045f), 16);
+        box.ContentMarginTop = box.ContentMarginBottom = 5f;
+        frame.AddThemeStyleboxOverride("panel", box);
         HBoxContainer row = Row(16);
-        Label name = Text(title, 21);
-        name.CustomMinimumSize = new Vector2(190f, 0f);
-        row.AddChild(name);
-        row.AddChild(Choice(options, selected, changed));
         frame.AddChild(row);
+        VBoxContainer words = Column(0);
+        words.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        words.Alignment = BoxContainer.AlignmentMode.Center;
+        words.AddChild(Text(title, 21));
+        if (hint.Length > 0) words.AddChild(Text(hint, 17, Palette.Muted));
+        row.AddChild(words);
+        control.CustomMinimumSize = new Vector2(wide, 42f);
+        control.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
+        control.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        row.AddChild(control);
         return frame;
     }
 
-    public static Control Slider(string title, float min, float max, float step, float value, Func<float, string> format, Action<float> changed)
+    /// <summary>Birkaç seçenekli ayar satırı.</summary>
+    public static Control Options(string title, string[] options, int selected, float wide, Action<int> changed, string hint = "") =>
+        Setting(title, Choice(options, selected, changed), wide, hint);
+
+    /// <summary>Kaydırıcılı ayar satırı; değeri sağında yazar.</summary>
+    public static Control Slider(string title, float min, float max, float step, float value, float wide, Func<float, string> format, Action<float> changed, string hint = "")
     {
-        PanelContainer frame = Field();
-        var row = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 40f) };
-        row.AddThemeConstantOverride("separation", 16);
-        frame.AddChild(row);
-        Label name = Text(title, 21);
-        name.CustomMinimumSize = new Vector2(190f, 0f);
+        HBoxContainer row = Row(16);
         Label number = Text(format(value), 22, null, HorizontalAlignment.Right);
-        number.CustomMinimumSize = new Vector2(62f, 0f);
+        number.CustomMinimumSize = new Vector2(54f, 0f);
+        row.AddChild(Track(min, max, step, value, v =>
+        {
+            number.Text = format(v);
+            changed(v);
+        }));
+        row.AddChild(number);
+        return Setting(title, row, wide, hint);
+    }
+
+    /// <summary>Yazısız kaydırıcı. Renk verilirse dolu yanı o renktedir.</summary>
+    public static HSlider Track(float min, float max, float step, float value, Action<float> changed, Color? color = null)
+    {
         var slider = new HSlider
         {
             MinValue = min, MaxValue = max, Step = step, Value = value,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
-            CustomMinimumSize = new Vector2(200f, 26f),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(0f, 26f),
         };
-        slider.ValueChanged += v =>
-        {
-            number.Text = format((float)v);
-            changed((float)v);
-        };
-        row.AddChild(name);
-        row.AddChild(slider);
-        row.AddChild(number);
-        return frame;
+        if (color is { } fill) foreach (string part in new[] { "grabber_area", "grabber_area_highlight" }) slider.AddThemeStyleboxOverride(part, Bar(fill));
+        slider.ValueChanged += v => changed((float)v);
+        return slider;
     }
 
     public static LineEdit Input(string text, string hint, int size, int limit, HorizontalAlignment align = HorizontalAlignment.Left)

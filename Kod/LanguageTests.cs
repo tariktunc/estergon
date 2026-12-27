@@ -151,7 +151,7 @@ public partial class Tests
         match.Player.Scripted = new SoldierCommand { Fire = true };
         await Until(() => me.Weapon.Reloading, 6f);
         match.ApplyDamage(foe, me, 80f, false);
-        await Look(Screen(), "l7-sarjor-ve-can", Words.Of("ŞARJÖR DEĞİŞİYOR"), Words.Of("CAN DÜŞÜK"));
+        await Look(Screen(), "l7-sarjor-ve-can", Words.Of("ŞARJÖR DEĞİŞİYOR"));
         me.Weapon.Refill();
         me.Weapon.AddReserve(-me.Weapon.Reserve);
         await Until(() => me.Weapon.Magazine <= 3, 6f);
@@ -217,10 +217,11 @@ public partial class Tests
         menu.ShowMain();
         menu.ButtonNamed(Words.Of("AYARLAR"))!.EmitSignal(BaseButton.SignalName.Pressed);
         await Seconds(0.2f);
+        await this.Choose(menu, "OYUN");
         await Choose(Language.Turkish);
-        Check(menu.Texts.Contains("FARE HASSASİYETİ") && !menu.Texts.Contains("FARE DUYARLILIĞI"), "ayarlarda TÜRKÇE seçilince ekran hemen Türkçe olur");
+        Check(menu.Texts.Contains("BOT SEVİYESİ") && !menu.Texts.Contains("BOT GÜCÜ"), "ayarlarda TÜRKÇE seçilince ekran hemen Türkçe olur");
         await Choose(Language.Gokturk);
-        Check(menu.Texts.Contains("FARE DUYARLILIĞI") && !menu.Texts.Contains("FARE HASSASİYETİ"), "ÖZ TÜRKÇE seçilince hemen geri döner");
+        Check(menu.Texts.Contains("BOT GÜCÜ") && !menu.Texts.Contains("BOT SEVİYESİ"), "ÖZ TÜRKÇE seçilince hemen geri döner");
         Inside(menu, "dil-ayarlar");
 
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
@@ -228,10 +229,12 @@ public partial class Tests
         await Until(() => !match.Frozen, 5f);
         GetTree().Paused = true;
         menu.ShowPause(false);
+        await this.Choose(menu, "AYARLAR");
         await Choose(Language.Turkish);
+        menu.GoBack();
         Hud hud = _main.GetChildren().OfType<CanvasLayer>().SelectMany(l => l.GetChildren()).OfType<Hud>().Single();
         string[] shown = [.. hud.FindChildren("*", "Label", true, false).Cast<Label>().Where(l => l.IsVisibleInTree()).Select(l => l.Text)];
-        Check(menu.Texts.Contains("DURAKLATILDI") && shown.Contains("CAN") && shown.Contains("100"), "duraklatınca göstergeler de çevrilir, sayıları dolu kalır");
+        Check(menu.Texts.Contains("DURAKLATILDI") && shown.Contains($"TAKIM SAVAŞI  –  HEDEF {match.Settings.ScoreLimit}") && shown.Contains("100"), "duraklatınca göstergeler de çevrilir, sayıları dolu kalır");
         Check(hud.ProcessMode == ProcessModeEnum.Pausable, "çevrilen göstergeler oyunla birlikte durur");
         GetTree().Paused = false;
         _main.ShowMenu();

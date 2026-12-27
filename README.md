@@ -149,7 +149,7 @@ macOS 14 ve yenisi; Apple işlemcili ve Intel Mac'ler (tek paket). Görüntü Ap
 
 Zip'i açıp yeniden sıkıştırma ve `.app`'in içine sonradan dosya koyma: çalıştırma izni ve imza bozulur, macOS "hasarlı" der. Eklenecek dosyalar `Dagitim/mac-ek/` klasörüne konur; dışa aktarma sırasında, imzadan önce pakete girer.
 
-**Deneme.** `.github/workflows/mac-dene.yml` yayımlanan zip'i GitHub'ın Mac makinelerinde açıp denemek için hazırlandı; elle başlatılır.
+**Deneme.** Mac paketi henüz hiçbir Mac'te denenmedi.
 
 ## Lisans ve künye
 

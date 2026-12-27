@@ -32,6 +32,8 @@ public partial class Tests
     private static bool Shows(Control root, string text) => root.FindChildren("*", "Label", true, false).Cast<Label>().Any(l => l.IsVisibleInTree() && !l.IsQueuedForDeletion() && l.Text == text);
     /// <summary>Rozetli bir bot adı üç noktayla mı kısalmış? Oyunun kendi bot adları kısalmaz (SideLabels denetler).</summary>
     private static bool Shortened(Label label) => label is { ClipText: true, TextOverrunBehavior: TextServer.OverrunBehavior.TrimEllipsis } && label.GetParent().GetChildren().OfType<BotTag>().Any(t => t.Visible);
+    /// <summary>Skorun yanında simgesi olan oyuncular.</summary>
+    private Soldier[] Strip(Team team) => [.. ScreenHud().FindChildren("*", "Control", true, false).OfType<TeamStrip>().Select(s => s.Seen().Select(p => p.Who).ToArray()).Single(s => s.Length > 0 && s[0].Team == team)];
     /// <summary>Ekranda görünen bot rozetlerinin sayısı.</summary>
     private static int Badges(Control root) => root.FindChildren("*", "Control", true, false).OfType<BotTag>().Count(t => t.IsVisibleInTree() && !t.IsQueuedForDeletion());
 
@@ -84,7 +86,6 @@ public partial class Tests
         await Until(() => !match.Frozen, 8f);
 
         int[] Sizes() => [match.Soldiers.Count(s => s.Team == Team.Blue), match.Soldiers.Count(s => s.Team == Team.Red)];
-        List<string> Squad() => [.. hud.FindChildren("*", "Control", true, false).OfType<SquadRow>().Where(r => !r.IsQueuedForDeletion()).Select(r => r.FindChildren("*", "Label", true, false).Cast<Label>().First().Text)];
         void Agree(string when) => Check(match.Soldiers.All(s => match.Slots[s.Id].Team == s.Team) && Sizes().All(n => n == 4), $"{when}: iki takım da dört kişi, yerlerle askerler aynı");
 
         // Skorlar farklı olsun; en az puanlı bot geçsin.
@@ -115,7 +116,7 @@ public partial class Tests
         Check(match.RespawnLeft(me) is > 3f and <= Match.RespawnDelay, $"olağan doğuş süresi beklenir ({match.RespawnLeft(me):0.0} sn)");
         SpeedUp(8);
         await Frames(2);
-        Check(Squad().Count == 4 && Squad().Contains(me.DisplayName) && !Squad().Contains(partner.DisplayName), "takım listesi yeni takımı gösteriyor");
+        Check(Strip(me.Team) is { Length: 4 } side && side[0] == me && !side.Contains(partner) && Strip(partner.Team).Contains(partner), "skorun yanındaki simgeler yeni takımları gösteriyor");
 
         SoldierModel old = me.Model;
         await Until(() => me.Alive && partner.Alive, 6f);
@@ -243,7 +244,7 @@ public partial class Tests
         await Until(() => !match.Frozen, 5f);
         Check(!me.IsBot && match.Soldiers.Where(s => s != me).All(s => s.IsBot), "botlar biliniyor; adına BOT yazan oyuncu bot sayılmıyor");
         await Seconds(0.2f);
-        Check(Badges(hud) == 3, $"takım listesinde üç botun rozeti var, oyuncunun yok ({Badges(hud)})");
+        Check(Badges(hud) == 0 && Strip(me.Team).Length == 4, $"takım simgelerinde ad ve rozet yok ({Badges(hud)})");
         Label3D tag = match.Soldiers[1].Model.FindChildren("*", "Label3D", true, false).Cast<Label3D>().First(), extra = tag.GetChild<Label3D>(0);
         Check(tag.Visible && tag.Text == match.Soldiers[1].DisplayName && extra is { Visible: true, Text: BotTag.Word } && extra.Modulate != tag.Modulate && extra.Offset.X < tag.Offset.X, "baş üstünde adın solunda ayrı renkte BOT yazıyor");
         float gap = tag.Offset.X - Ui.Bold.GetStringSize(tag.Text, fontSize: tag.FontSize).X * 0.5f - (extra.Offset.X + Ui.Bold.GetStringSize(extra.Text, fontSize: extra.FontSize).X * 0.5f);
@@ -270,7 +271,7 @@ public partial class Tests
         Input.ActionRelease("harita");
         Inside(hud, "t3-harita");
 
-        float widest = Names.Bots.Max(n => Ui.Semi.GetStringSize(n, fontSize: 21).X), room = 136f - BotTag.Room(match.Soldiers[1], 21, 10f);
+        float widest = Names.Bots.Max(n => Ui.Semi.GetStringSize(n, fontSize: KillFeed.Small).X), room = KillFeed.HelperWidth - BotTag.Room(match.Soldiers[1], KillFeed.Small, KillFeed.Space);
         Check(widest + 2f <= room, $"oyunun bütün bot adları en dar satırda da kısalmadan sığar ({widest:0} <= {room:0})");
 
         // En geniş ad (14 harf) rozetle birlikte satırında kalır; sığmayan kısmı üç noktayla kısalır.
@@ -279,10 +280,10 @@ public partial class Tests
         match.ApplyDamage(match.Soldiers[1], match.Soldiers[7], 999f, false);
         await Seconds(0.4f);
         Label[] Wide() => [.. hud.FindChildren("*", "Label", true, false).Cast<Label>().Where(l => l.IsVisibleInTree() && l.Text == wide)];
-        Trimmed("takım listesinde ve öldürme akışında", 2);
+        Trimmed("öldürme akışında", 1);
         Input.ActionPress("tablo"); // Tablo açıkken akış gizlenir.
         await Seconds(0.4f);
-        Trimmed("takım listesinde ve skor tablosunda", 2);
+        Trimmed("skor tablosunda", 1);
         Input.ActionRelease("tablo");
         void Trimmed(string where, int count)
         {
@@ -309,6 +310,9 @@ public partial class Tests
         await Until(() => !match.Frozen, 5f);
         await Seconds(0.5f);
         Check(Badges(hud) == 3, $"Deathmatch sıralamasında üç botun rozeti var ({Badges(hud)})");
+        Label[] ranked = [.. hud.FindChildren("*", "Control", true, false).OfType<RankRow>().SelectMany(r => r.FindChildren("*", "Label", true, false).Cast<Label>()).Where(l => match.Soldiers.Any(s => s.IsBot && s.DisplayName == l.Text))];
+        float longest = Names.Bots.Max(n => Ui.Semi.GetStringSize(n, fontSize: ranked[0].GetThemeFontSize("font_size")).X);
+        Check(ranked.Length == 3 && ranked.All(l => l.Size.X >= longest), $"sıralamada bütün bot adları kısalmadan sığar ({longest:0} <= {ranked.Min(l => l.Size.X):0})");
         Inside(hud, "t6-deathmatch");
         match.Soldiers[2].Kills = match.Settings.ScoreLimit;
         await Seconds(0.6f);
@@ -411,7 +415,7 @@ public partial class Tests
         await Until(() => !match.Frozen, 6f);
         Check(me is { Team: Team.Blue, IsBot: false } && !host.IsBot && match.Soldiers.Count(s => s.IsBot) == 2, "konuk da kimin bot olduğunu biliyor");
         await Seconds(0.3f);
-        Check(Badges(ScreenHud()) == 0, "takım listesinde iki oyuncu, rozet yok");
+        Check(Strip(me.Team) is { Length: 2 } both && !both.Any(s => s.IsBot), "takım simgelerinde iki oyuncu, bot yok");
         var answers = new List<(SwitchAnswer Answer, int Seconds)>();
         match.SwitchAnswered += (a, s) => answers.Add((a, s));
         Tell("hazir");
@@ -423,7 +427,7 @@ public partial class Tests
         Check((me.Kills, me.Deaths) == (4, 1), $"skorum kaldı ({me.Kills}/{me.Deaths})");
         await Until(() => match.Soldiers.Count(s => s.Team == Team.Blue) == 2, 3f);
         await Seconds(0.2f);
-        Check(match.Soldiers.Single(s => s.Team == Team.Blue && s != host).IsBot && Badges(ScreenHud()) == 1, "bot karşıya geçti, takım listesinde şimdi bir bot var");
+        Check(match.Soldiers.Single(s => s.Team == Team.Blue && s != host).IsBot && Strip(me.Team).Count(s => s.IsBot) == 1, "bot karşıya geçti, takım simgelerinde şimdi bir bot var");
         await Until(() => Net.Members[1].Team == Team.Red, 3f);
         Check(Net.Members[1].Team == Team.Red, "oda listesinde de kırmızıyım");
         await Until(() => me.Alive, 8f);

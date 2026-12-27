@@ -59,7 +59,8 @@ public partial class ZoneBadge : Control
 /// </summary>
 public partial class ZoneMarks : Control
 {
-    private const float Radius = 20f, SideGap = 66f, Lift = 50f, Roof = 150f, NoticeRoof = 362f, FeedRoof = 318f, Floor = 334f, Stack = 66f;
+    private const float Radius = 20f, SideGap = 66f, Lift = 50f, Roof = 150f, NoticeRoof = 362f, Floor = 240f, Stack = 66f;
+    private const float SideRoof = HudLook.Edge + Minimap.Side + Radius + 10f;
 
     private sealed class Mark
     {
@@ -145,8 +146,9 @@ public partial class ZoneMarks : Control
         float reach = half.X - SideGap;
         side = p.Z < 0f && Mathf.Abs(at.X) <= reach ? 0 : p.X < 0f ? -1 : 1;
         if (side != 0) at = new Vector2(side * reach, at.Y * reach / Mathf.Max(1f, Mathf.Abs(at.X)));
-        // Yanlarda olay listesinin, maç öncesinde duyurunun altından; her yerde haritanın ve can bloğunun üstünden geçer.
-        float roof = Mathf.Lerp(FeedRoof, _match.Frozen ? NoticeRoof : Roof, Mathf.SmoothStep(350f, 480f, half.X - Mathf.Abs(at.X)));
+        // Solda mini haritanın, sağda olay akışının, maç öncesinde duyurunun altından; altta silah listesi ile panonun üstünden geçer.
+        float edge = half.X - Mathf.Abs(at.X) - HudLook.Inset(Size.X), wide = at.X < 0f || _match.Frozen ? 285f : 570f;
+        float roof = Mathf.Lerp(SideRoof, _match.Frozen ? NoticeRoof : Roof, Mathf.SmoothStep(wide, wide + 110f, edge));
         return half + at with { Y = Mathf.Clamp(at.Y - Lift, roof - half.Y, half.Y - Floor) };
     }
 
@@ -246,6 +248,9 @@ public partial class ZoneNews : Control
     private Label _text = null!;
     private float _left;
 
+    /// <summary>Skor tablosu ya da büyük harita açıkken haber gizlenir; ikisi de bölgelerin son hâlini gösterir.</summary>
+    public bool Covered;
+
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(Wide, Tall);
@@ -279,7 +284,7 @@ public partial class ZoneNews : Control
             _text.AddThemeColorOverride("font_color", Palette.Of(change.By).Lightened(0.45f));
             QueueRedraw();
         }
-        Visible = _left > 0f;
+        Visible = _left > 0f && !Covered;
         if (Visible) Modulate = new Color(1f, 1f, 1f, Mathf.Min(1f, Mathf.Min(_left, Stay - _left + 0.05f) / FadeTime));
     }
 

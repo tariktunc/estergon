@@ -74,8 +74,6 @@ public partial class Match
 
     /// <summary>Bu ekrandaki oyuncunun takım isteğinin sonucu; beklemesi gerekiyorsa kaç saniye.</summary>
     public event Action<SwitchAnswer, int>? SwitchAnswered;
-    /// <summary>Bir askerin takımı değişti.</summary>
-    public event Action? SidesChanged;
 
     /// <summary>Takım değiştirme bu oyun türünde ve bu ekranda var mı?</summary>
     public bool CanChangeSides => !Settings.Solo && LocalSoldier is not null;
@@ -135,7 +133,6 @@ public partial class Match
         if (soldier.Active && Warmup <= 0f) _respawns.TryAdd(soldier, RespawnTime); // Zaten ölüyse sayacı baştan başlamaz.
         _net?.SendSlot(slot);
         if (Authority && Warmup > 0f) Respawn(soldier);
-        SidesChanged?.Invoke();
         if (soldier.IsLocal) ShowAnswer(SwitchAnswer.Done, 0);
     }
 
@@ -215,24 +212,8 @@ public partial class ViewModel
 
 public partial class Hud
 {
-    private VBoxContainer? _squadList;
-    private bool _squadStale;
     private string _sideNews = "", _sideKey = "";
     private float _sideLeft;
-
-    private void WatchSides()
-    {
-        _match.SidesChanged += OnSides;
-        _match.SwitchAnswered += OnSwitchAnswer;
-    }
-
-    private void LeaveSides()
-    {
-        _match.SidesChanged -= OnSides;
-        _match.SwitchAnswered -= OnSwitchAnswer;
-    }
-
-    private void OnSides() => _squadStale = true; // İki asker art arda değişir; liste bir kez kurulur.
 
     private void OnSwitchAnswer(SwitchAnswer answer, int seconds)
     {
@@ -242,33 +223,12 @@ public partial class Hud
         _sideLeft = 3f;
     }
 
-    /// <summary>Takım tuşu, yanıtın süresi ve takım listesinin yenilenmesi.</summary>
+    /// <summary>Takım tuşu ve yanıtın süresi.</summary>
     private void StepSides(float dt)
     {
         // Menü açıkken tuş çalışmaz; orada düğmesi var. Silah seçme ekranında (ölünce kendiliğinden açılır) fare serbesttir, tuş çalışır.
         if (Input.IsActionJustPressed("takim") && (Tests.Quiet || Picking || Input.MouseMode == Input.MouseModeEnum.Captured)) _match.AskSwitch();
         _sideLeft = Mathf.Max(0f, _sideLeft - dt);
-        if (_squadStale && _match.LocalSoldier is { } me) FillSquad(me);
-        _squadStale = false;
-    }
-
-    /// <summary>Sol alttaki takım listesi.</summary>
-    private void FillSquad(Soldier me)
-    {
-        if (_squadList is not { } list) return;
-        foreach (SquadRow old in _squad)
-        {
-            list.RemoveChild(old);
-            old.QueueFree();
-        }
-        _squad.Clear();
-        foreach (Soldier mate in _match.Soldiers.Where(s => s.Team == me.Team))
-        {
-            var row = new SquadRow();
-            row.Setup(mate, mate == me);
-            list.AddChild(row);
-            _squad.Add(row);
-        }
     }
 }
 

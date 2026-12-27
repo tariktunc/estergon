@@ -77,7 +77,7 @@ public partial class Effects
             if (!was.Jumped && was.Air < 0.25f && height - was.Ground > Mathf.Max(0.05f, was.Air * 2.5f)) // Kenardan düşen yükselmez.
             {
                 was.Jumped = true;
-                From(soldier, Sounds.Jump, -13f, -1f, 6f, 30f);
+                From(soldier, Sounds.Jump, -21f, -8f, 10f, 30f);
             }
         }
 
@@ -142,7 +142,10 @@ public partial class Effects
         if (shell) From(soldier, Sounds.ShellIn, -9f, -3f, 4f, 20f);
     }
 
-    /// <summary>Asker bir adım attı. Eğilenin adımını yalnız kendisi, çok hafif duyar.</summary>
+    /// <summary>
+    /// Asker bir adım attı. Kendi adımın atışından en az 20 dB kısık, arka planda kalır; rakibinki yakında kulağı doldurmaz, uzaktan yönü seçilir.
+    /// Eğilenin adımını yalnız kendisi, çok hafif duyar.
+    /// </summary>
     public void Footstep(Soldier soldier)
     {
         if (soldier.Crouching && !soldier.IsLocal) return;
@@ -152,18 +155,18 @@ public partial class Effects
         was.Take = (was.Take + GD.RandRange(1, takes.Length - 1)) % takes.Length; // Aynı kayıt art arda çalmaz.
         bool slow = soldier.HorizontalSpeed < Soldier.RunSpeed * 0.75f;
         (float own, float volume, float unit, float reach) =
-            soldier.Crouching ? (-24f, 0f, 0f, 0f) : soldier.Sprinting ? (-9.5f, 2f, 8f, 55f) : slow ? (-17f, -6f, 6f, 24f) : (-12.5f, -1f, 7f, 38f);
+            soldier.Crouching ? (-29f, 0f, 0f, 0f) : soldier.Sprinting ? (-18.5f, -5f, 14f, 55f) : slow ? (-24.5f, -12f, 10f, 24f) : (-21.5f, -8f, 12f, 38f);
         From(soldier, takes[was.Take], own, volume, unit, reach);
     }
 
     /// <summary>Asker yerde kaymaya başladı.</summary>
-    public void Slide(Soldier soldier) => From(soldier, Sounds.Slide, -9f, 0f, 7f, 38f);
+    public void Slide(Soldier soldier) => From(soldier, Sounds.Slide, -20f, -7f, 12f, 38f);
 
     /// <summary>Yere iniş; hızlı düşen daha gür ve uzaktan duyulur.</summary>
     private void Landed(Soldier soldier, float speed)
     {
         float hard = Mathf.Clamp((speed - 2.5f) / 6f, 0f, 1f);
-        From(soldier, Under(soldier) == Footing.Sand ? Sounds.LandSand : Sounds.Land, Mathf.Lerp(-16f, -7f, hard), Mathf.Lerp(-6f, 3f, hard), 7f, Mathf.Lerp(28f, 50f, hard));
+        From(soldier, Under(soldier) == Footing.Sand ? Sounds.LandSand : Sounds.Land, Mathf.Lerp(-25f, -18.5f, hard), Mathf.Lerp(-13f, -4f, hard), 12f, Mathf.Lerp(28f, 50f, hard));
     }
 
     /// <summary>Askerden çıkan ses: kendininki düz, başkasınınki yerinden ve yönlü.</summary>

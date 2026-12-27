@@ -211,7 +211,7 @@ public partial class Menu : Control
         tabs.SetAnchorsAndOffsetsPreset(LayoutPreset.LeftWide);
         tabs.OffsetLeft = 58f;
         bar.AddChild(tabs);
-        (string Name, Action Go)[] items = [(Words.Of("ANA MENÜ"), () => ShowMain()), (Words.Of("AYARLAR"), ShowSettings), (Words.Of("ÇIKIŞ"), () => QuitRequested?.Invoke())];
+        (string Name, Action Go)[] items = [(Words.Of("ANA MENÜ"), () => ShowMain()), (Words.Of("AYARLAR"), () => ShowSettings()), (Words.Of("ÇIKIŞ"), () => QuitRequested?.Invoke())];
         for (int i = 0; i < items.Length; i++)
         {
             Button tab = Ui.Button(items[i].Name, 25, items[i].Go, ButtonLook.Quiet);
@@ -544,93 +544,28 @@ public partial class Menu : Control
         start?.GrabFocus();
     }
 
-    // ---------------------------------------------------------------- Ayarlar ve duraklatma
-
-    private void ShowSettings()
-    {
-        Control root = Open("ayarlar", 0.2f);
-        _back = () => ShowMain();
-        TopBar(root, 1);
-        HBoxContainer row = Ui.Row(26);
-        row.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
-        row.GrowHorizontal = GrowDirection.Both;
-        row.GrowVertical = GrowDirection.Both;
-        root.AddChild(row);
-        PanelContainer panel = Ui.Panel(30);
-        VBoxContainer column = Ui.Column(10);
-        column.CustomMinimumSize = new Vector2(680f, 0f);
-        panel.AddChild(column);
-        column.AddChild(Ui.Text(Words.Of("AYARLAR"), 46));
-        column.AddChild(Ui.Gap(6f));
-        column.AddChild(TwoColumns(rows =>
-        {
-            AddSettings(rows, bots: true, ShowSettings);
-            AddPace(rows);
-        }));
-        column.AddChild(CareRow(CrosshairButton(ShowSettings)));
-        row.AddChild(panel);
-        PanelContainer keys = Ui.Panel(30);
-        VBoxContainer list = Ui.Column(1);
-        list.CustomMinimumSize = new Vector2(300f, 0f);
-        keys.AddChild(list);
-        list.AddChild(Ui.Text(Words.Of("TUŞLAR"), 30));
-        foreach ((string key, string what) in new[] { ("W A S D", Words.Of("Hareket")), ("SHIFT", Words.Of("Koş")), (OS.HasFeature("macos") ? "OPTION" : "CTRL", Words.Of("Eğil")), ("C", Words.Of("Kay")), (Words.Of("BOŞLUK"), Words.Of("Zıpla")), (Words.Of("SOL TIK"), Words.Of("Ateş")), (Words.Of("SAĞ TIK"), Words.Of("Nişan")), ("R", Words.Of("Şarjör")), ("1", Words.Of("Ana silah")), ("2", Words.Of("Tabanca")), ("3", Words.Of("Bıçak")), ("4", Words.Of("Bomba")), ("G", Words.Of("Bomba at")), ("Q", Words.Of("Önceki silah")), ("E", Words.Of("Yerden silah al")), ("B", Words.Of("Silah seç")), ("TAB", Words.Of("Skor tablosu")), ("M", Words.Of("Büyük harita")), (TeamSwitch.KeyName, Words.Of("Takım değiştir")), ("ESC", Words.Of("Menü")) })
-        {
-            HBoxContainer line = Ui.Row(10);
-            Label left = Ui.Text(key, 18);
-            left.CustomMinimumSize = new Vector2(116f, 0f);
-            line.AddChild(left);
-            line.AddChild(Ui.Text(what, 18, Palette.Muted));
-            list.AddChild(line);
-        }
-        row.AddChild(keys);
-    }
-
-    /// <summary>Ayar satırları. Odada bot seviyesini oda sahibi belirler; o yüzden orada görünmez.</summary>
-    private void AddSettings(VBoxContainer column, bool bots, Action reopen)
-    {
-        column.AddChild(Ui.Options(Words.Title, Words.Languages, (int)GameSettings.Language, i =>
-        {
-            if (GameSettings.Language == (Language)i) return;
-            GameSettings.Language = (Language)i;
-            GameSettings.Save();
-            LanguageChanged?.Invoke();
-            Callable.From(() =>
-            {
-                reopen();
-                ButtonNamed(Words.Languages[i])?.GrabFocus();
-            }).CallDeferred();
-        }));
-        column.AddChild(Ui.Slider(Words.Of("FARE HASSASİYETİ"), GameSettings.MinSensitivity, GameSettings.MaxSensitivity, 0.05f, GameSettings.Sensitivity, v => v.ToString("0.00"), v => { GameSettings.Sensitivity = v; GameSettings.Save(); }));
-        column.AddChild(Ui.Slider(Words.Of("GÖRÜŞ AÇISI"), GameSettings.MinFov, GameSettings.MaxFov, 1f, GameSettings.Fov, v => $"{v:0}°", v => { GameSettings.Fov = v; GameSettings.Save(); }));
-        column.AddChild(Ui.Slider(Words.Of("SES"), 0f, 1f, 0.01f, GameSettings.Volume, v => $"%{v * 100f:0}", v => { GameSettings.Volume = v; GameSettings.Save(); }));
-        column.AddChild(Ui.Options(Words.Of("GÖRÜNTÜ"), [Words.Of("DÜŞÜK"), Words.Of("ORTA"), Words.Of("YÜKSEK")], (int)GameSettings.Quality, i => { TownLight.Quality = GameSettings.Quality = (Quality)i; GameSettings.Save(); }));
-        column.AddChild(Ui.Options(Words.Of("EKRAN"), [Words.Of("TAM EKRAN"), Words.Of("PENCERE")], GameSettings.Fullscreen ? 0 : 1, i => { GameSettings.Fullscreen = i == 0; GameSettings.Save(); GameSettings.ApplyWindow(); }));
-        column.AddChild(Ui.Options(Words.Of("FPS GÖSTER"), [Words.Of("KAPALI"), Words.Of("AÇIK")], GameSettings.ShowFps ? 1 : 0, i => { GameSettings.ShowFps = i == 1; GameSettings.Save(); }));
-        if (bots) column.AddChild(Ui.Options(Words.Of("BOT SEVİYESİ"), Words.Each(Levels), (int)GameSettings.Difficulty, i => { GameSettings.Difficulty = (Difficulty)i; GameSettings.Save(); DifficultyChanged?.Invoke(); }));
-    }
+    // ---------------------------------------------------------------- Duraklatma
 
     public void ShowPause(bool online)
     {
         Control root = Open(null, 0.5f);
-        PanelContainer panel = Ui.Panel(34, new Color(0.03f, 0.04f, 0.05f, 0.88f));
+        PanelContainer panel = Ui.Panel(34, new Color(0.03f, 0.04f, 0.05f, 0.97f));
         panel.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
         panel.GrowHorizontal = GrowDirection.Both;
         panel.GrowVertical = GrowDirection.Both;
         root.AddChild(panel);
-        VBoxContainer column = Ui.Column(9);
-        column.CustomMinimumSize = new Vector2(580f, 0f);
+        VBoxContainer column = Ui.Column(10);
+        column.CustomMinimumSize = new Vector2(480f, 0f);
         panel.AddChild(column);
         column.AddChild(Ui.Text(online ? Words.Of("MENÜ") : Words.Of("DURAKLATILDI"), 46, null, HorizontalAlignment.Center));
         if (online) column.AddChild(Ui.Text(_net.IsHost ? Words.Of("Maç sürüyor  ·  Oda: {0}", _net.RoomCode) : Words.Of("Maç sürüyor, askerin savunmasız"), 21, Palette.Accent, HorizontalAlignment.Center));
         column.AddChild(Ui.Gap(4f));
-        Button resume = Ui.Button(Words.Of("DEVAM ET"), 30, () => ResumeRequested?.Invoke(), ButtonLook.Primary);
-        column.AddChild(BesideCrosshair(resume, () => ShowPause(online)));
+        Button resume = Ui.Button(Words.Of("DEVAM ET"), 26, () => ResumeRequested?.Invoke(), ButtonLook.Primary);
+        column.AddChild(resume);
         if (Playing() is { CanChangeSides: true, Over: false } match) column.AddChild(TeamSwitch.MenuButton(match, () => ResumeRequested?.Invoke()));
-        column.AddChild(Ui.Gap(4f));
-        column.AddChild(TwoColumns(rows => AddSettings(rows, bots: !online, () => ShowPause(online))));
-        column.AddChild(Ui.Gap(4f));
+        column.AddChild(Ui.Button(Words.Of("AYARLAR"), 23, () => ShowSettings(() => ShowPause(online), online)));
         column.AddChild(Ui.Button(online ? Words.Of("ODADAN ÇIK") : Words.Of("ANA MENÜYE DÖN"), 23, () => LeaveRequested?.Invoke()));
+        foreach (Button button in column.GetChildren().OfType<Button>()) button.CustomMinimumSize = new Vector2(0f, 56f);
         resume.GrabFocus();
     }
 

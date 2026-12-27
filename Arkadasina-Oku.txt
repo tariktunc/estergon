@@ -13,8 +13,8 @@
 5. Herkes aynı sürümü kullanmalı. "Oyun sürümleri farklı" yazısı çıkarsa iki taraf da oyunu kapatıp açsın;
    oyun her açılışta yeni sürüme bakar, varsa kendisi indirir. Oyunu yeniden indirmen gerekmez.
    Eskiden zip olarak indirdiysen o klasör de kendini günceller; dosyalarını birbirinden ayırma.
-6. Oyundaki yazılar öz Türkçedir (otağ: oda, alay: takım, yurt: bölge). Günlük Türkçe için AYARLAR'a gir, DİL satırında TÜRKÇE'yi seç.
-7. Oyun donar, kapanır ya da hata verirse yeniden aç, AYARLAR'da AKSAKLIK KAYDI (hata kaydı) satırında GÖSTER'e bas.
+6. Oyundaki yazılar öz Türkçedir (otağ: oda, alay: takım, yurt: bölge). Günlük Türkçe için AYARLAR'a gir, OYUN bölümündeki DİL satırında TÜRKÇE'yi seç.
+7. Oyun donar, kapanır ya da hata verirse yeniden aç, AYARLAR'ın BAKIM bölümünde AKSAKLIK KAYDI (hata kaydı) satırında GÖSTER'e bas.
    Seçili çıkan estergon-kayit.txt dosyasını sana sorana gönder. Dosya kendiliğinden hiçbir yere gitmez; içinde adın, adresin ya da oda kodun yazmaz.
 8. Kaldırmak için Başlat menüsündeki "Estergon'u kaldır"a bas (Windows'un Ayarlar > Uygulamalar listesinde de vardır).
    Oyun, kısayolları, ayarların ve kayıtların birlikte silinir.

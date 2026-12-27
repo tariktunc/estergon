@@ -674,7 +674,6 @@ public partial class Match : Node3D
         ForgetAssists(soldier);
         if (soldier.Alive) soldier.Die(soldier.GlobalPosition);
         Drive(soldier, slot);
-        SidesChanged?.Invoke(); // Takımı da değişmiş olabilir.
     }
 
     public void ShowTally(int id, int kills, int assists, int deaths, int captures)

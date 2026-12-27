@@ -17,7 +17,9 @@ public partial class Soldier
     private readonly Weapon _blade = new(WeaponKind.Knife);
 
     /// <summary>Eldeki silah. Bomba eldeyken ana silahtır, ama ateş etmez ve nişan almaz.</summary>
-    public Weapon Weapon => Held switch { HeldSlot.Pistol => Sidearm, HeldSlot.Knife => _blade, _ => Main };
+    public Weapon Weapon => In(Held);
+    /// <summary>Yuvadaki silah.</summary>
+    public Weapon In(HeldSlot slot) => slot switch { HeldSlot.Pistol => Sidearm, HeldSlot.Knife => _blade, _ => Main };
 
     private bool Aiming => Cmd.Aim && Held != HeldSlot.Bomb && !Weapon.Spec.Melee;
 

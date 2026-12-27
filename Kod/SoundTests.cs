@@ -14,7 +14,6 @@ public partial class Tests
 
     private async Task Hear()
     {
-        Sounds.Build();
         Recordings();
 
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
@@ -197,7 +196,7 @@ public partial class Tests
         Check(runs[0].Loud > runs[1].Loud + 8f && runs[1].Loud > walks[1].Loud && runs[2].Loud > -52f, $"koşan rakip 5 m'de {runs[0].Loud:0}, 27 m'de {runs[1].Loud:0}, 40 m'de {runs[2].Loud:0} dB");
 
         Level own = await Out(() => match.Effects.Footstep(me));
-        Check(Mathf.Abs(own.Left - own.Right) < 0.5f && own.Loud is > -44f and < -26f, $"kendi adımın ortada ve kısık ({own.Loud:0} dB)");
+        Check(Mathf.Abs(own.Left - own.Right) < 0.5f && own.Loud is > -52f and < -38f, $"kendi adımın ortada ve kısık ({own.Loud:0} dB)");
 
         // Ölünce dinleyici ölüm kamerasıdır.
         foe.GlobalPosition = near + street * 8f;
@@ -218,6 +217,158 @@ public partial class Tests
         await Seconds(0.3f);
     }
 
+    /// <summary>
+    /// Atışlar çıkışta ölçülür (--test=atissesi): ses hangi adımda başlıyor, adımların ne kadar üstünde, kırpılıyor mu, uzaktan duyuluyor mu?
+    /// "--write-movie C:/...avi --fixed-fps 60" ile (pencereli) karışım kareyle eş yürür: başlama süresi milisaniyesine ölçülür, WAV'ı dinlenebilir.
+    /// </summary>
+    private async Task GunLevels()
+    {
+        Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
+        Soldier me = match.LocalSoldier!, foe = match.Soldiers[1];
+        PlayerController player = match.Player!;
+        Silence(match);
+        await Until(() => !match.Frozen, 8f);
+        using var tap = new AudioEffectCapture { BufferLength = 3f };
+        AudioServer.AddBusEffect(0, tap);
+        bool exact = OS.HasFeature("movie");
+        float rate = AudioServer.GetMixRate();
+        (Vector3 near, Vector3 end) = Place.Street;
+        Vector3 street = (end - near).Normalized();
+        float ahead = Mathf.Atan2(-street.X, -street.Z), look = ahead;
+
+        void Order(Soldier who, SoldierCommand cmd)
+        {
+            (cmd.Yaw, cmd.Pitch) = (look, cmd.Fire ? 1.2f : 0f); // Göğe ateş: isabet sesi karışmasın.
+            if (who == me) player.Scripted = cmd;
+            else who.Cmd = cmd;
+        }
+        bool Sounding(WeaponKind kind) => Sounds.ShotOf(kind) is { } bang && match.Effects.GetChildren().Any(c =>
+            c is AudioStreamPlayer { Playing: true } flat && flat.Stream == bang || c is AudioStreamPlayer3D { Playing: true } voice && voice.Stream == bang);
+        // Bilgisayar yavaşlayınca adımlar toplu atılır ama ses gerçek zamanda akar: adımlar kadar sesin de geçmesi beklenir.
+        async Task Pass(int ticks, ulong since)
+        {
+            await Ticks(ticks);
+            int due = (int)(((Engine.GetPhysicsFrames() - since) / 60f + 0.12f) * rate);
+            for (int i = 0; !exact && i < 300 && tap.GetFramesAvailable() < due; i++) await Ticks(1);
+        }
+        async Task<(Level Out, float Peak, float Start)> Listen(int ticks, Func<Task> act)
+        {
+            tap.ClearBuffer();
+            await Pass(30, Engine.GetPhysicsFrames()); // Önceki ses bitsin.
+            tap.ClearBuffer();
+            ulong began = Engine.GetPhysicsFrames();
+            await act();
+            await Pass(ticks, began);
+            Vector2[] frames = tap.GetBuffer(tap.GetFramesAvailable());
+            static float Top(Vector2 f) => Mathf.Max(Mathf.Abs(f.X), Mathf.Abs(f.Y));
+            float peak = frames.Length == 0 ? 0f : frames.Max(Top);
+            return (Measure(frames, rate), Mathf.LinearToDb(Mathf.Max(peak, 1e-6f)), Array.FindIndex(frames, f => Top(f) > peak * 0.1f) / rate * 1000f);
+        }
+
+        // Hareket sesleri
+        match.Teleport(foe, end, ahead);
+        async Task<float> Own(SoldierCommand cmd)
+        {
+            match.Teleport(me, near + street, ahead);
+            float loud = (await Listen(55, async () => { Order(me, cmd); await Ticks(1); })).Out.Loud;
+            Order(me, default);
+            return loud;
+        }
+        var forward = new Vector2(0f, -1f);
+        float run = await Own(new SoldierCommand { Move = forward }), sprint = await Own(new SoldierCommand { Move = forward, Sprint = true });
+        float jump = await Own(new SoldierCommand { Jump = true }), slide = await Own(new SoldierCommand { Move = forward, Sprint = true, Slide = true });
+        GD.Print($"  kendi koşun {run:0.0}, deparın {sprint:0.0}, zıplayıp inişin {jump:0.0}, kayman {slide:0.0} dB");
+        float loudest = new[] { run, sprint, jump, slide }.Max();
+
+        match.Teleport(me, near, ahead);
+        foe.SetPhysicsProcess(false);
+        typeof(Soldier).GetProperty(nameof(Soldier.Sprinting))!.SetValue(foe, true);
+        float[] meters = [5f, 10f, 20f, 40f], steps = new float[meters.Length];
+        for (int i = 0; i < meters.Length; i++)
+        {
+            (foe.GlobalPosition, foe.Velocity) = (near + street * meters[i], street * Soldier.SprintSpeed);
+            steps[i] = (await Listen(1, async () => { for (int k = 0; k < 3; k++) { match.Effects.Footstep(foe); await Ticks(20); } })).Out.Loud;
+        }
+        foe.SetPhysicsProcess(true);
+        GD.Print($"  rakibin deparı {string.Join(", ", meters.Zip(steps).Select(m => $"{m.First:0} m'de {m.Second:0.0}"))} dB");
+        Check(steps[0] > sprint + 5f && steps[1] > sprint + 3f, "yakındaki rakibin adımı kendi adımının altında kalmaz");
+
+        float quietest = 0f, nearest = -120f;
+        foreach (WeaponSpec gun in Arsenal.All.Where(g => !g.Melee))
+        {
+            int first = -1;
+            async Task<(Level Out, float Peak, float Start)> Fire(Soldier who, int hold)
+            {
+                first = -1;
+                return await Listen(25, async () =>
+                {
+                    Order(who, new SoldierCommand { Fire = true });
+                    for (int i = 1; i <= Math.Max(hold, 6); i++)
+                    {
+                        await Ticks(1);
+                        if (first < 0 && Sounding(gun.Kind)) first = i;
+                        if (i == hold) Order(who, default);
+                    }
+                });
+            }
+            match.Teleport(foe, near + street * 10f, ahead);
+            me.Weapon.Equip(gun.Kind);
+            foe.Weapon.Equip(gun.Kind);
+            await Ticks(20);
+            var own = await Fire(me, 1);
+            int mine = first;
+            var close = await Fire(foe, 1);
+            int theirs = first;
+            var burst = await Fire(me, 50);
+            match.Teleport(foe, near + street * 40f, ahead);
+            await Ticks((int)(gun.FireInterval * 40f));
+            var far = await Fire(foe, 1);
+            float lead = Enumerable.Range(0, 6).Max(_ => Lead(Sounds.ShotOf(gun.Kind), rate));
+            GD.Print($"  {gun.Name}: tek {own.Out.Loud:0.0} (tepe {own.Peak:0.0}), seri {burst.Out.Loud:0.0} (tepe {burst.Peak:0.0}), rakip 10 m'de {close.Out.Loud:0.0}, 40 m'de {far.Out.Loud:0.0} dB; kaydın başında {lead:0} ms sessizlik{(exact ? $", çıkışta {own.Start:0} ve {close.Start:0} ms" : "")}");
+            Check(mine is 1 or 2 && theirs is 1 or 2 && lead < 12f && (!exact || own.Start < 45f && close.Start < 45f), $"{gun.Name}: ses ateşle birlikte başlar (kendi {mine}., rakip {theirs}. adım)");
+            Check(own.Out.Loud > loudest + 20f, $"{gun.Name}: kendi atışın kendi hareket seslerinden {own.Out.Loud - loudest:0} dB gür");
+            (quietest, nearest) = (Mathf.Min(quietest, own.Out.Loud), Mathf.Max(nearest, close.Out.Loud));
+            Check(close.Out.Loud > steps[1] + 6f, $"{gun.Name}: 10 m'deki rakibin atışı adımının çok üstünde");
+            Check(far.Out.Loud > -32f, $"{gun.Name}: 40 m'deki atış seçilir ({far.Out.Loud:0} dB)");
+            Check(own.Peak < -0.3f && burst.Peak < -0.3f, $"{gun.Name}: ses kırpılmaz (tepe {burst.Peak:0.0} dB)");
+
+            // Konuğun yolu: atış, oda sahibinin paketinden gelir.
+            var packet = new Snapshot { Time = double.NegativeInfinity };
+            packet.Shots.Add(new Snapshot.Shot((byte)foe.Id, foe.EyePosition, foe.EyePosition + Vector3.Up * 50f, Vector3.Up, false, gun.Kind));
+            await Until(() => !Sounding(gun.Kind), 3f);
+            match.ShowSnapshot(Snapshot.Read(packet.Write()));
+            await Ticks(2);
+            Check(Sounding(gun.Kind), $"{gun.Name}: ağdan gelen atış da duyulur");
+        }
+
+        Check(quietest > nearest, $"en hafif silahın bile ({quietest:0.0} dB) 10 m'deki en gür silahtan ({nearest:0.0} dB) baskın");
+
+        look = ahead + Mathf.Pi / 2f; // Sokağa yan dön: rakip sağda kalır.
+        match.Teleport(foe, near + street * 10f, look);
+        match.Teleport(me, near, look);
+        Order(me, default);
+        foe.Weapon.Equip(WeaponKind.Carbine);
+        await Ticks(50);
+        Level side = (await Listen(25, async () => { Order(foe, new SoldierCommand { Fire = true }); await Ticks(1); Order(foe, default); })).Out;
+        Check(side.Right > side.Left + 8f, $"sağdaki rakibin atışı sağ kulakta {side.Right - side.Left:0} dB güçlü");
+
+        AudioServer.RemoveBusEffect(0, AudioServer.GetBusEffectCount(0) - 1);
+        _main.ShowMenu();
+        await Seconds(0.3f);
+    }
+
+    /// <summary>Kaydın başındaki sessizlik (ms): çıkışa gitmeden, kayıttan okunur.</summary>
+    private static float Lead(AudioStream? stream, float rate)
+    {
+        if (stream?.InstantiatePlayback() is not { } play) return float.PositiveInfinity;
+        using (play)
+        {
+            play.Start();
+            Vector2[] frames = play.MixAudio(1f, (int)(rate * 0.1f));
+            return Array.FindIndex(frames, f => Mathf.Abs(f.X) > 0.1f) is var first and >= 0 ? first / rate * 1000f : float.PositiveInfinity;
+        }
+    }
+
     /// <summary>Her kayıt yükleniyor mu; tek kanallı, sessiz başlamayan ve gürlüğü dengeli mi?</summary>
     private void Recordings()
     {
@@ -228,6 +379,8 @@ public partial class Tests
         var named = typeof(Sounds).GetProperties().Where(p => typeof(AudioStream).IsAssignableFrom(p.PropertyType)).ToArray();
         Check(named.All(p => p.GetValue(null) is not null), $"adı olan {named.Length} ses de hazır");
         Check(Sounds.Steps.Length == Enum.GetValues<Footing>().Length && Sounds.Steps.All(takes => takes.Distinct().Count() >= 6), "her zeminin en az altı ayrı adımı var");
+        AudioStream?[] shots = [.. Arsenal.All.Select(w => Sounds.ShotOf(w.Kind))];
+        Check(shots.All(s => s is not null) && shots.Distinct().Count() == shots.Length, "her silahın kendi ateş sesi var"); // Bir kez üç silah boş sesle, sessiz çıktı.
         Check(Sounds.FireLoop is AudioStreamOggVorbis { Loop: true } && Sounds.SmokeHiss is AudioStreamOggVorbis { Loop: false }, "yalnız ateş sesi başa sarar");
     }
 

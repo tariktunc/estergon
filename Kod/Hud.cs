@@ -15,7 +15,7 @@ public partial class Hud : Control
     private AssistNote _assist = null!;
     private Notice _notice = null!;
     private KeyHint _hint = null!;
-    private WeaponStrip? _weapons;
+    private WeaponList? _weapons;
     private GunPicker _picker = null!;
     private ZoneMarks _marks = null!;
     private CaptureBar? _capture;
@@ -24,8 +24,8 @@ public partial class Hud : Control
     private BigMap? _map;
     private TextureRect _hurt = null!;
     private PanelContainer _linkBox = null!;
+    private Control _corners = null!;
     private Minimap _mini = null!;
-    private readonly List<SquadRow> _squad = [];
     private readonly List<RankRow> _ranks = [];
     private float _rankTimer;
     private bool _mapOpen;
@@ -79,27 +79,30 @@ public partial class Hud : Control
         AddChild(reticle);
 
         BuildScore();
+        _corners = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        _corners.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(_corners);
+        Resized += FitCorners;
+        FitCorners();
         BuildLink();
         _feed = new KillFeed();
-        _feed.SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
-        _feed.OffsetLeft = HudLook.Edge;
-        _feed.OffsetTop = 104f;
-        AddChild(_feed);
+        _feed.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
+        _feed.GrowHorizontal = GrowDirection.Begin;
+        _feed.OffsetLeft = _feed.OffsetRight = -HudLook.Edge;
+        _feed.OffsetTop = 68f; // Oda kodunun ve takım simgelerinin altı
+        _corners.AddChild(_feed);
         if (_match.LocalSoldier is { } me)
         {
-            BuildLeft(me);
+            BuildMap();
             var vitals = new Vitals();
             vitals.Setup(me);
             AddChild(vitals);
-            _weapons = new WeaponStrip();
+            _weapons = new WeaponList();
             _weapons.Setup(me);
-            AddChild(_weapons);
+            _corners.AddChild(_weapons);
             _map = new BigMap();
             _map.Setup(_match, _mini);
             AddChild(_map);
-            var bombs = new GrenadeStrip();
-            bombs.Setup(me);
-            AddChild(bombs);
         }
         AddChild(_picker = new GunPicker());
         _picker.Toggled += open => PickerToggled?.Invoke(open);
@@ -121,7 +124,7 @@ public partial class Hud : Control
         _match.Damaged += OnDamaged;
         _match.Assisted += OnAssisted;
         _match.ZoneChanged += OnZone;
-        WatchSides();
+        _match.SwitchAnswered += OnSwitchAnswer;
     }
 
     public override void _ExitTree()
@@ -129,7 +132,7 @@ public partial class Hud : Control
         _match.Damaged -= OnDamaged;
         _match.Assisted -= OnAssisted;
         _match.ZoneChanged -= OnZone;
-        LeaveSides();
+        _match.SwitchAnswered -= OnSwitchAnswer;
     }
 
     /// <summary>Seçilen silah doğuş bölgesinde hemen, sahada ya da ölüyken bir sonraki doğuşta gelir.</summary>
@@ -148,22 +151,34 @@ public partial class Hud : Control
         GetViewport().SetInputAsHandled();
     }
 
+    private void FitCorners() => (_corners.OffsetLeft, _corners.OffsetRight) = (HudLook.Inset(Size.X), -HudLook.Inset(Size.X));
+
     private void BuildScore()
     {
         VBoxContainer top = Ui.Column(5);
         top.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
         top.GrowHorizontal = GrowDirection.Both;
-        top.OffsetTop = 28f;
+        top.OffsetTop = HudLook.Edge;
         AddChild(top);
-        HBoxContainer row = Ui.Row(10);
-        row.Alignment = BoxContainer.AlignmentMode.Center;
-        top.AddChild(row);
+        HBoxContainer row = Ui.Row(10), all = Ui.Row(8);
+        row.Alignment = all.Alignment = BoxContainer.AlignmentMode.Center;
+        top.AddChild(all);
+        TeamStrip Strip(Team team)
+        {
+            var strip = new TeamStrip();
+            strip.Setup(_match, team);
+            return strip;
+        }
+        if (!_match.Settings.Solo) all.AddChild(Strip(Team.Blue));
+        all.AddChild(row);
+        if (!_match.Settings.Solo) all.AddChild(Strip(Team.Red));
 
         int limit = _match.Settings.ScoreLimit;
         _blue = new ScoreBar();
-        _blue.Setup(Team.Blue, limit, _match.Settings.Solo ? Words.Of("SEN") : "");
+        _blue.Setup(Team.Blue, limit, _match.Settings.Solo);
         _red = new ScoreBar();
-        _red.Setup(Team.Red, limit);
+        _red.Setup(Team.Red, limit, _match.Settings.Solo);
+        if (_match.Settings.Solo) _blue.Caption = Words.Of("SEN");
         bool zones = _match.Zones.Count > 0;
         PanelContainer clock = zones ? new PanelContainer() : Ui.Panel(10);
         clock.MouseFilter = MouseFilterEnum.Ignore;
@@ -178,7 +193,7 @@ public partial class Hud : Control
             return;
         }
 
-        // Kapmaca: çubukların arasında bölge rozetleri; süre altta, tür adı ile hedefin arasında.
+        // Kapmaca: skorların arasında bölge rozetleri; süre altta, tür adı ile hedefin arasında.
         row.AddChild(_blue);
         foreach (Zone zone in _match.Zones) row.AddChild(new ZoneBadge(zone, 22f));
         row.AddChild(_red);
@@ -197,7 +212,7 @@ public partial class Hud : Control
         top.AddChild(_news = new ZoneNews());
     }
 
-    /// <summary>Sağ üst: oda sahibinde oda kodu, konukta gecikme.</summary>
+    /// <summary>Sağ üst, olay akışının üstü: oda sahibinde oda kodu, konukta gecikme.</summary>
     private void BuildLink()
     {
         _linkBox = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
@@ -207,47 +222,35 @@ public partial class Hud : Control
         _linkBox.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         _linkBox.GrowHorizontal = GrowDirection.Begin;
         _linkBox.OffsetLeft = _linkBox.OffsetRight = -HudLook.Edge;
-        _linkBox.OffsetTop = 34f;
+        _linkBox.OffsetTop = 30f; // Köşedeki kare hızının altı
         _linkBox.AddChild(_link = Ui.Text("", 20, Palette.Muted, HorizontalAlignment.Right));
-        AddChild(_linkBox);
+        _corners.AddChild(_linkBox);
     }
 
-    private void BuildLeft(Soldier me)
+    /// <summary>Sol üst: mini harita; Deathmatch'te altında sıralama.</summary>
+    private void BuildMap()
     {
-        const float side = 214f;
-        var card = new Panel { MouseFilter = MouseFilterEnum.Ignore }; // Mini haritanın yumuşak köşeli çerçevesi
+        const float frame = 6f;
+        var card = new Panel { MouseFilter = MouseFilterEnum.Ignore }; // Yumuşak köşeli çerçeve
         card.AddThemeStyleboxOverride("panel", Ui.Box(Ui.Surface with { A = 0.94f }, 0, radius: 16));
-        card.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
-        (card.OffsetLeft, card.OffsetRight, card.OffsetTop, card.OffsetBottom) = (HudLook.Edge - 7f, HudLook.Edge + side + 7f, -HudLook.Edge - side - 7f, -HudLook.Edge + 7f);
-        AddChild(card);
-        var map = _mini = new Minimap();
-        map.Setup(_match);
-        map.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
-        map.OffsetLeft = HudLook.Edge;
-        map.OffsetRight = HudLook.Edge + side;
-        map.OffsetTop = -HudLook.Edge - side;
-        map.OffsetBottom = -HudLook.Edge;
-        AddChild(map);
+        (card.Position, card.Size) = (Vector2.One * HudLook.Edge, Vector2.One * Minimap.Side);
+        _corners.AddChild(card);
+        _mini = new Minimap();
+        _mini.Setup(_match);
+        (_mini.Position, _mini.Size) = (Vector2.One * (HudLook.Edge + frame), Vector2.One * (Minimap.Side - frame * 2f));
+        _corners.AddChild(_mini);
+        if (!_match.Settings.Solo) return;
 
         VBoxContainer list = Ui.Column(3);
-        list.Alignment = BoxContainer.AlignmentMode.End;
-        list.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
-        list.GrowVertical = GrowDirection.Begin;
-        list.OffsetLeft = HudLook.Edge + side + 26f;
-        list.OffsetTop = list.OffsetBottom = -HudLook.Edge;
-        AddChild(list);
-        if (_match.Settings.Solo)
+        list.Position = new Vector2(HudLook.Edge, HudLook.Edge + Minimap.Side + 8f);
+        list.CustomMinimumSize = new Vector2(Minimap.Side, 0f);
+        _corners.AddChild(list);
+        for (int i = 0; i < Mathf.Min(RankRow.Shown, _match.Settings.Places); i++)
         {
-            for (int i = 0; i < Mathf.Min(RankRow.Shown, _match.Settings.Places); i++)
-            {
-                var rank = new RankRow();
-                list.AddChild(rank);
-                _ranks.Add(rank);
-            }
-            return;
+            var rank = new RankRow();
+            list.AddChild(rank);
+            _ranks.Add(rank);
         }
-        _squadList = list;
-        FillSquad(me);
     }
 
     private static readonly StringName TableKey = "tablo", MapKey = "harita"; // Her karede sorulur.
@@ -267,11 +270,16 @@ public partial class Hud : Control
         StepSides(dt);
 
         bool table = !_match.Over && Input.IsActionPressed(TableKey);
+        if (Input.IsActionJustPressed(MapKey))
+        {
+            // Silah seçme ekranı açılınca harita ona yer verir; o sırada tuş haritayı öne alır.
+            _mapOpen = !_mapOpen || Picking;
+            if (_mapOpen) _picker.Toggle(false);
+        }
         if (_match.LocalSoldier is { } me)
         {
-            foreach (SquadRow row in _squad) row.Refresh(_match);
             bool swap = _match.CanSwapWeapon(me);
-            _weapons!.Display(!table && !_match.Over && !Picking && me.Alive, _match.Warmup > 0f, dt);
+            _weapons!.Display(dt);
             if (_born.Changed(me.Alive))
             {
                 _picker.Advise(me.Alive ? [] : _match.Advice.Tips());
@@ -281,17 +289,17 @@ public partial class Hud : Control
             _tipLeft = Picking ? 0f : _tipLeft - dt;
             if (_chosen.Changed(GameSettings.Weapon) && me.Alive && !swap) (_nextGun, _nextLeft) = (Words.Of("SONRAKİ DOĞUŞTA: {0}", Arsenal.Of(GameSettings.Weapon).Name), 2.6f);
             _nextLeft = _held.Changed(me.Weapon.Kind) || !me.Alive ? 0f : _nextLeft - dt;
-            Hint(me);
             Pain(me, dt);
         }
-        if (Input.IsActionJustPressed(MapKey)) _mapOpen = !_mapOpen;
-        bool map = _mapOpen && !table && !_match.Over;
+        bool map = _mapOpen && !Picking && !table && !_match.Over, covered = table || map;
+        if (_match.LocalSoldier is { } player) Hint(player, map);
         _map?.Display(map);
-        _marks.Covered = table || map;
-        _capture?.Display(_match, _match.LocalSoldier, table);
+        _marks.Covered = covered;
+        _capture?.Display(_match, _match.LocalSoldier, covered);
+        if (_news is { } news) news.Covered = covered;
         _board.Display(table, dt);
-        _feed.Visible = _assist.Visible = !table;
-        Announce(table);
+        _feed.Visible = _assist.Visible = !covered;
+        Announce(covered);
     }
 
     /// <summary>Deathmatch sıralaması: ilk üç ve sen; sen de ilk üçteysen ilk dört.</summary>
@@ -319,16 +327,18 @@ public partial class Hud : Control
         _link.Text = !online ? "" : host ? Words.Of("ODA  {0}", _net!.RoomCode) : Words.Of("GECİKME  {0} ms", _net!.Ping);
     }
 
-    private void Hint(Soldier me)
+    private void Hint(Soldier me, bool map)
     {
         Weapon gun = me.Weapon;
         bool full = gun.Spec.Melee || me.Held == HeldSlot.Bomb || gun.Magazine > gun.LowAmmo;
-        _hint.Rise(Picking ? _picker.Size.Y + HudLook.Edge + 12f : 150f); // Silah seçme ekranı açıkken onun üstünde durur.
-        if (_sideLeft > 0f) _hint.Display(_sideKey, _sideNews);
+        _hint.Rise(HudLook.Edge + Vitals.Tall + 12f + (Picking ? _picker.Size.Y + 8f : 0f)); // Silah seçme ekranı açıkken onun üstünde durur.
+        if (map) _hint.Display("", ""); // Harita ipucunun yerini kaplar.
+        else if (_sideLeft > 0f) _hint.Display(_sideKey, _sideNews);
         else if (Picking) _hint.Display("", "");
         else if (_nextLeft > 0f) _hint.Display("", _nextGun);
         else if (_match.Drops.Target is { } drop) _hint.Display("E", Words.Of("{0} AL", Arsenal.Of(drop.Gun.Kind).Name));
-        else if (!me.Alive || _match.Over || gun.Reloading) _hint.Display("", "");
+        else if (!me.Alive || _match.Over) _hint.Display("", "");
+        else if (gun.Reloading) _hint.Display("", Words.Of("ŞARJÖR DEĞİŞİYOR"));
         else if (full && _tipLeft > 0f) _hint.Display("B", Words.Of("SİLAH SEÇ"));
         else if (full) _hint.Display("", "");
         else if (gun.Reserve > 0 || gun.InfiniteReserve) _hint.Display("R", Words.Of("ŞARJÖR DEĞİŞTİR"));
@@ -452,9 +462,11 @@ public partial class Hud : Control
     }
 }
 
-/// <summary>Sol alttaki mini harita: koyu zeminde açık renk yollar. Oyuncunun baktığı yön hep yukarıdadır.</summary>
+/// <summary>Sol üstteki mini harita: koyu zeminde açık renk yollar. Oyuncunun baktığı yön hep yukarıdadır.</summary>
 public partial class Minimap : Control
 {
+    /// <summary>Çerçevesiyle birlikte kenarı.</summary>
+    public const float Side = 217f;
     private const float PixelsPerMeter = 3.3f, SeenFor = 1.6f;
     private const int Cells = 4; // Yapı alanlarını bulurken metre başına hücre
 
@@ -642,7 +654,7 @@ public partial class Minimap : Control
             _marks.DrawSetTransform(Vector2.Zero);
         }
         Ui.Fill(_marks, new Rect2(Size.X - 27f, 7f, 20f, 21f), HudLook.Dark with { A = 0.85f }, Ui.Tiny);
-        _marks.DrawString(Ui.Bold, new Vector2(Size.X - 27f, 23f), "M", HorizontalAlignment.Center, 20f, 16, Palette.Text); // Büyük haritanın tuşu
+        _marks.DrawString(Ui.Bold, new Vector2(Size.X - 27f, 24f), "M", HorizontalAlignment.Center, 20f, 18, Palette.Text); // Büyük haritanın tuşu
     }
 }
 
@@ -653,12 +665,11 @@ public partial class Reticle : Control
 
     private readonly Vector2[] _wedge = new Vector2[3];
     private readonly CrosshairOpening _open = new();
-    private readonly List<ImageTexture> _pictures = [];
     private Match _match = null!;
     private float _hit, _hitDuration = 0.16f, _damage;
     private bool _hitFatal, _hitHead;
     private Vector3 _damageFrom;
-    private Shown<(float, float, float, float, float, float, int, float)> _picture;
+    private Shown<(float, float, float, float, float, int, float)> _picture;
 
     public void Setup(Match match) => _match = match;
 
@@ -693,8 +704,10 @@ public partial class Reticle : Control
         _hit = Mathf.Max(0f, _hit - (float)delta);
         _damage = me.Alive ? Mathf.Max(0f, _damage - (float)delta) : 0f;
         _open.Update(me, player.Camera.Fov, (float)delta);
-        if (_picture.Changed((_open.Move, _open.Fire, CrossOf(me), _hit, _damage, _damage > 0f ? me.Cmd.Yaw : 0f, CrosshairSettings.Version, Crosshair.UnitOf(GetViewport())))) QueueRedraw();
+        if (_picture.Changed((Open, CrossOf(me), _hit, _damage, _damage > 0f ? me.Cmd.Yaw : 0f, CrosshairSettings.Version, Crosshair.UnitOf(GetViewport())))) QueueRedraw();
     }
+
+    private float Open => CrosshairSettings.Current.Moves ? _open.Now : 0f;
 
     /// <summary>Nişangâhın görünürlüğü: nişan alınca kaybolur, koşarken solar.</summary>
     private static float CrossOf(Soldier me) => !me.Alive || me.AimAmount >= 0.6f ? 0f : (1f - me.AimAmount / 0.6f) * (me.Sprinting ? 0.37f : 1f);
@@ -704,7 +717,7 @@ public partial class Reticle : Control
         if (!_match.IsInsideTree() || _match.LocalSoldier is not { } me || _match.Over) return;
         Vector2 c = Size * 0.5f;
 
-        if (CrossOf(me) is > 0f and var cross) Crosshair.Draw(this, _pictures, c, CrosshairSettings.Current, cross, _open.Move, _open.Fire);
+        if (CrossOf(me) is > 0f and var cross) Crosshair.Draw(this, c, CrosshairSettings.Current, cross, Open);
 
         if (_hit > 0f)
         {

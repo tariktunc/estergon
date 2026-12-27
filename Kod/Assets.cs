@@ -64,7 +64,7 @@ public static class Assets
             foreach (string file in GunModel.Files) yield return file;
             foreach (string file in Sounds.Files) yield return file;
             yield return "res://Varliklar/gok/gok.hdr";
-            foreach (string name in new[] { "baslik", "menu", "lobi", "sonuc", "kart_bot", "kart_oda", "ayarlar", "asker", "garaj", "harita" }) yield return $"res://Varliklar/ekran/{name}.webp";
+            foreach (string name in new[] { "baslik", "menu", "lobi", "sonuc", "kart_bot", "kart_oda", "ayarlar", "asker", "garaj", "harita", "nisangah_aydinlik", "nisangah_golge" }) yield return $"res://Varliklar/ekran/{name}.webp";
         }
     }
 

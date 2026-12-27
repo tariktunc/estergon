@@ -80,7 +80,7 @@ public static class Arsenal
             Kind = WeaponKind.Smg, Name = Names.Smg, Hint = "Makineli, yakında güçlü",
             MagazineSize = 32, StartReserve = 160, FireInterval = 60f / 900f, ReloadTime = 1.8f,
             NearDamage = 21f, FarDamage = 11f, FalloffStart = 14f, FalloffEnd = 40f, HeadMultiplier = 1.8f,
-            AimTime = 0.14f, AimZoom = 0.74f, Mobility = 1.08f, Sound = (1.32f, -2f),
+            AimTime = 0.14f, AimZoom = 0.74f, Mobility = 1.08f, Sound = (1f, 0f),
         },
         new WeaponSpec
         {
@@ -88,14 +88,14 @@ public static class Arsenal
             MagazineSize = 5, StartReserve = 25, FireInterval = 1.35f, ReloadTime = 2.9f,
             NearDamage = 110f, FarDamage = 104f, FalloffStart = 40f, FalloffEnd = 90f, HeadMultiplier = 2.5f, LegMultiplier = 0.55f, // Gövde ve kafa tek, bacak iki mermi
             HipSpread = 3f,
-            AimTime = 0.27f, AimZoom = 0.24f, Mobility = 0.93f, Sound = (0.62f, 4f),
+            AimTime = 0.27f, AimZoom = 0.24f, Mobility = 0.93f, Sound = (1f, 1f),
         },
         new WeaponSpec // Herkesin yanında taşıdığı yarı otomatik tabanca
         {
             Kind = WeaponKind.Pistol, Name = Names.Pistol,
             MagazineSize = 15, StartReserve = 45, FireInterval = 1f / 6.5f, HoldInterval = 0.2f, ReloadTime = 1.5f, DrawTime = 0.45f,
             NearDamage = 30f, FarDamage = 16f, FalloffStart = 12f, FalloffEnd = 40f, HeadMultiplier = 2.5f,
-            AimTime = 0.13f, AimZoom = 0.84f, Mobility = 1.06f, Sound = (1f, -2f),
+            AimTime = 0.13f, AimZoom = 0.84f, Mobility = 1.06f, Sound = (1f, 0f),
         },
         Knife.Spec,
         HeavyGuns.Rifle,
@@ -139,6 +139,8 @@ public sealed partial class Weapon
     public int LowAmmo => Mathf.Max(1, Mathf.RoundToInt(Spec.MagazineSize * 0.2f));
     /// <summary>Botlarda yedek mermi bitmez.</summary>
     public bool InfiniteReserve { get; set; }
+    /// <summary>Şarjörü de yedeği de bitti.</summary>
+    public bool Empty => !Spec.Melee && Magazine == 0 && Reserve == 0 && !InfiniteReserve;
 
     public Weapon(WeaponKind kind = WeaponKind.Carbine)
     {

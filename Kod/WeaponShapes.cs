@@ -68,12 +68,5 @@ public static class WeaponShapes
         new(34.3f, 12.1f), new(20.4f, 12.8f), new(13.3f, 12.5f), new(5.3f, 11.9f), new(3.8f, 12.5f), new(1.8f, 12.2f), new(0.5f, 11.0f),
     ];
 
-    /// <summary>El bombası: yuvarlak gövde, boyun ve yandan inen kol.</summary>
-    public static readonly Vector2[] Bomb =
-    [
-        new(34f, 0f), new(56f, 0f), new(66f, 5f), new(84f, 38f), new(80f, 42f), new(70f, 26f), new(72f, 34f), new(84f, 48f), new(90f, 66f), new(86f, 86f),
-        new(74f, 102f), new(54f, 110f), new(36f, 110f), new(16f, 102f), new(4f, 86f), new(0f, 66f), new(6f, 48f), new(18f, 34f), new(32f, 26f), new(32f, 12f),
-    ];
-
     public static Vector2[] Of(WeaponKind kind) => kind switch { WeaponKind.Smg => Smg, WeaponKind.Sniper => Sniper, WeaponKind.Pistol => Pistol, WeaponKind.Knife => Knife, WeaponKind.Rifle => HeavyShapes.Rifle, WeaponKind.Shotgun => HeavyShapes.Shotgun, WeaponKind.Lmg => HeavyShapes.Lmg, _ => Carbine };
 }

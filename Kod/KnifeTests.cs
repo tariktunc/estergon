@@ -409,7 +409,7 @@ public partial class Tests
         me.Main.Equip(before);
     }
 
-    /// <summary>Altı silahlı ekran da harita, takım listesi, can göstergesi ve ölüm yazısıyla üst üste gelmez.</summary>
+    /// <summary>Altı silahlı ekran da harita, silah listesi, can göstergesi ve ölüm yazısıyla üst üste gelmez.</summary>
     private async Task SixCards(Hud hud)
     {
         var six = new GunPicker { Guns = Arsenal.Mains };
@@ -421,7 +421,7 @@ public partial class Tests
         Rect2 box = six.GetGlobalRect();
         Vector2 screen = six.GetViewportRect().Size;
         Check(six.Cards.Count >= 6 && six.GetViewportRect().Encloses(box) && box.Position.Y > screen.Y * 0.5f, $"altı kart ve üç öneri ekrana sığar ({box.Position.X:0}-{box.End.X:0}, {box.Position.Y:0}-{box.End.Y:0} / {screen})");
-        foreach (Control other in hud.GetChildren().OfType<Control>().Where(c => c is Minimap or Vitals or Notice || c is VBoxContainer && c.OffsetLeft > 0f))
+        foreach (Control other in hud.FindChildren("*", "Control", true, false).OfType<Control>().Where(c => c is Minimap or Vitals or WeaponList or Notice))
             Check(!other.GetGlobalRect().Intersects(box), $"seçme ekranı {other.GetType().Name} ile üst üste değil {other.GetGlobalRect()}");
         Inside(six, "altı kart");
         six.QueueFree();
