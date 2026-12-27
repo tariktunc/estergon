@@ -25,8 +25,10 @@ public sealed class GunModel
     public float ShellDelay { get; init; }
 
     /// <summary>Silah ve eller, oyuncunun görüş açısı ayarından bağımsız hep bu açılarla çizilir (kalça, nişan).</summary>
-    public float HipFov { get; init; } = 50f;
+    public float HipFov { get; init; } = 54f;
     public float AimFov { get; init; } = 40f;
+    /// <summary>Nişanda silah, kayıttaki yerinden bu kadar (metre) göze yaklaşır, eksiyse uzaklaşır; nişan çizgisi bozulmaz.</summary>
+    public float AimNear { get; init; }
     /// <summary>Nişanda bütün ekranı kaplayan dürbün görüntüsü açılır.</summary>
     public bool Scoped { get; init; }
 
@@ -58,7 +60,7 @@ public sealed class GunModel
         new GunModel
         {
             Kind = WeaponKind.Smg, Name = "makineli",
-            Muzzle = new(-0.0076f, 0.003f, -0.255f), Port = new(0.014f, 0.020f, -0.060f), Kick = 0.30f, FlashSize = 1.3f, ShellSize = 0.8f,
+            Muzzle = new(-0.0076f, 0.003f, -0.255f), Port = new(0.014f, 0.020f, -0.060f), Kick = 0.30f, FlashSize = 1.3f, ShellSize = 0.8f, AimNear = -0.06f,
             Hold = new GunHold
             {
                 Butt = new(-0.008f, -0.105f, 0.441f), Eye = new(-0.008f, 0.050f, 0.327f),
@@ -310,8 +312,10 @@ public sealed class GunModel
         Texture2D pack = Load("_arm");
         return new StandardMaterial3D
         {
+            AlbedoColor = surface == Glove ? new Color(0.6f, 0.6f, 0.6f) : Colors.White, // Eldiven güneşin altında da siyah durur.
             AlbedoTexture = Load(look + "_renk"), NormalEnabled = true, NormalTexture = Load("_normal"),
             Metallic = 1f, MetallicTexture = pack, MetallicTextureChannel = BaseMaterial3D.TextureChannel.Blue,
+            MetallicSpecular = look.Length > 0 ? 0.2f : 0.5f, // Kumaş ve deri güneşte grileşmez.
             RoughnessTexture = pack, RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Green,
             AOEnabled = true, AOTexture = pack, AOTextureChannel = BaseMaterial3D.TextureChannel.Red,
             TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,

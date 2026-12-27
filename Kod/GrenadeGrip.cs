@@ -14,11 +14,15 @@ public sealed class GrenadeGrip
     private const int Slices = 72;
     private const float Step = 0.002f, Sunk = 0.0006f, Pressed = 0.008f, Thick = 0.013f; // Dilim yüksekliği; parmağın yüzeyde, avucun maşanın üstünde ezilebileceği kadar; parmağın yarı kalınlığı
 
-    /// <summary>Kemiklerin üstündeki eldiven noktaları, kemiğin kendi uzayında.</summary>
+    /// <summary>Kemiklerin üstündeki eldiven noktaları. Bükülen boğumda deri iki kemiğin arasında çizilir; nokta bağlı olduğu bütün kemikleri taşır.</summary>
     public sealed class Glove
     {
         private const float Grain = 0.004f; // Bu aralıkta bir nokta yeter.
-        private readonly Dictionary<int, HashSet<Vector3I>> _points = [];
+
+        /// <summary>At: noktanın o kemiğin uzayındaki yeri.</summary>
+        public readonly record struct Pull(int Bone, Vector3 At, float Weight);
+
+        private readonly Dictionary<int, Dictionary<Vector3I, Pull[]>> _points = []; // En çok bağlı olduğu kemiğe göre
 
         public Glove(Skeleton3D bones, IEnumerable<MeshInstance3D> arms)
         {
@@ -33,17 +37,25 @@ public sealed class GrenadeGrip
                 Vector3[] points = data[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 int[] joints = data[(int)Mesh.ArrayType.Bones].AsInt32Array();
                 float[] weights = data[(int)Mesh.ArrayType.Weights].AsFloat32Array();
-                for (int i = 0; i < joints.Length; i++)
+                int each = joints.Length / points.Length;
+                for (int i = 0; i < points.Length; i++)
                 {
-                    if (weights[i] < 0.6f) continue;
-                    (int bone, Transform3D bind) = binds[joints[i]];
-                    if (!_points.TryGetValue(bone, out HashSet<Vector3I>? set)) _points[bone] = set = [];
-                    set.Add((Vector3I)(bind * points[i / (joints.Length / points.Length)] / Grain).Round());
+                    Pull[] pulls = [.. Enumerable.Range(i * each, each).Where(k => weights[k] > 0f).Select(k => new Pull(binds[joints[k]].Bone, binds[joints[k]].Bind * points[i], weights[k]))];
+                    if (pulls.Length == 0) continue;
+                    Pull most = pulls.MaxBy(pull => pull.Weight);
+                    if (!_points.TryGetValue(most.Bone, out Dictionary<Vector3I, Pull[]>? set)) _points[most.Bone] = set = [];
+                    set.TryAdd((Vector3I)(most.At / Grain).Round(), pulls);
                 }
             }
         }
 
-        public Vector3[] On(int bone) => _points.TryGetValue(bone, out HashSet<Vector3I>? set) ? [.. set.Select(p => (Vector3)p * Grain)] : [];
+        public IEnumerable<Pull[]> On(int bone) => _points.TryGetValue(bone, out Dictionary<Vector3I, Pull[]>? set) ? set.Values : [];
+    }
+
+    /// <summary>Parmağın derisindeki nokta: Still parmağın dışındaki kemiklerden gelen, kalanı üç boğumla dönen payı.</summary>
+    private readonly record struct Spot(Vector3 Still, Vector3 A, Vector3 B, Vector3 C, float First, float Second, float Third)
+    {
+        public Vector3 On(Transform3D[] poses) => Still + poses[0].Basis * A + poses[0].Origin * First + poses[1].Basis * B + poses[1].Origin * Second + poses[2].Basis * C + poses[2].Origin * Third;
     }
 
     private readonly float[,] _wide; // Bombanın yarıçapı: yükseklik ve yön dilimleri
@@ -65,15 +77,15 @@ public sealed class GrenadeGrip
         Vector3 At(string bone) => pose(bones.FindBone($"DEF-{bone}_R")).Origin;
         Vector3 away = (At("f_middle_01") - At("hand")).Cross(At("f_index_01") - At("f_pinky_01")).Normalized();
         if (away.Dot(At("f_middle_03") - At("f_middle_01")) < 0f) away = -away;
-        Vector3[] hand = [.. Enumerable.Range(0, bones.GetBoneCount()).Where(b => bones.GetBoneName(b) is var name && name.EndsWith("_R") && (name.Contains("palm") || name.Contains("hand"))).SelectMany(bone => glove.On(bone).Select(p => pose(bone) * p))];
+        Vector3[] hand = [.. Enumerable.Range(0, bones.GetBoneCount()).Where(b => bones.GetBoneName(b) is var name && name.EndsWith("_R") && (name.Contains("palm") || name.Contains("hand"))).SelectMany(glove.On).Select(pulls => Drawn(pulls, _ => true))];
         Vector3[] roots = [At("f_index_01"), At("f_middle_01"), At("f_ring_01"), At("f_pinky_01")]; // Bükülerek kurtulamayan boğum dipleri
-        for (int i = 0; i < 40 && (Gaps(hand, Transform3D.Identity).Min() < -Pressed || Gaps(roots, Transform3D.Identity).Min() < Thick); i++) Place = Place.Translated(away * 0.001f);
+        for (int i = 0; i < 40 && (Gaps(hand).Min() < -Pressed || Gaps(roots).Min() < Thick); i++) Place = Place.Translated(away * 0.001f);
 
-        // Parmaklar: dördü birlikte kapanır, sonra her biri birkaç derece kendi yerini bulur.
+        // Parmaklar: dördü birlikte kapanır, sonra her biri kendi yerini bulur.
+        Finger thumb = Read("thumb");
         Finger[] four = [.. new[] { "f_index", "f_middle", "f_ring", "f_pinky" }.Select(Read)];
         (float, float) all = Best((0f, 0f), 60f, 10f, v => four.Sum(finger => Cost(finger, v)));
         foreach (Finger finger in four) Settle(finger, all);
-        Finger thumb = Read("thumb");
         Settle(thumb, Best((0f, 0f), 36f, 12f, v => Cost(thumb, v)));
 
         Finger Read(string name)
@@ -81,30 +93,40 @@ public sealed class GrenadeGrip
             int[] chain = [.. Enumerable.Range(1, 3).Select(k => bones.FindBone($"DEF-{name}_0{k}_R"))];
             Transform3D[] old = [.. chain.Select(pose)];
             Vector3 hinge = old[1].Basis.X.Normalized();
-            return new Finger(chain, old, [.. chain.Select(glove.On)], hinge * Mathf.Sign(old[0].Basis.Y.Cross(old[1].Basis.Y).Dot(hinge)));
+            return new Finger(chain, old, [.. chain.Select(bone => glove.On(bone).Select(Skin).ToArray())], hinge * Mathf.Sign(old[0].Basis.Y.Cross(old[1].Basis.Y).Dot(hinge)));
+
+            Spot Skin(Glove.Pull[] pulls)
+            {
+                (Vector3 At, float Weight) Of(int bone) => pulls.Where(pull => pull.Bone == bone).Aggregate((At: Vector3.Zero, Weight: 0f), (sum, pull) => (sum.At + pull.At * pull.Weight, sum.Weight + pull.Weight));
+                var (a, b, c) = (Of(chain[0]), Of(chain[1]), Of(chain[2]));
+                return new Spot(Drawn(pulls, bone => !chain.Contains(bone)), a.At, b.At, c.At, a.Weight, b.Weight, c.Weight);
+            }
         }
+
+        Vector3 Drawn(Glove.Pull[] pulls, Func<int, bool> chosen) => pulls.Where(pull => chosen(pull.Bone)).Aggregate(Vector3.Zero, (sum, pull) => sum + pose(pull.Bone) * pull.At * pull.Weight);
 
         void Settle(Finger finger, (float, float) best)
         {
-            foreach (float step in new[] { 6f, 3f, 1f }) best = Best(best, step, step, v => Cost(finger, v));
+            foreach (float step in new[] { 12f, 6f, 3f, 1f }) best = Best(best, 2f * step, step, v => Cost(finger, v));
             _fingers.AddRange(finger.Chain.Zip(Bent(finger, best)));
         }
 
         float Cost(Finger finger, (float First, float Others) bend)
         {
             float cost = 0.012f * (Mathf.Abs(bend.First) + Mathf.Abs(bend.Others)), weight = 30f; // Boğum uca yaklaştıkça değmesi daha önemli.
+            if (finger != thumb) cost += 0.03f * Mathf.Max(bend.Others - bend.First, 0f); // Dibi açık, ucu kapalı parmak pençe gibi durur; el böyle kavramaz.
             Transform3D[] poses = Bent(finger, bend);
             for (int k = 0; k < 3; k++, weight += 45f)
             {
-                float[] gaps = Gaps(finger.Skin[k], poses[k]);
-                if (gaps.Length > 0) cost += gaps.Average(gap => Mathf.Max(-Sunk - gap, 0f)) * 3000f + Mathf.Max(gaps.Min(), 0f) * weight;
+                float[] gaps = Gaps([.. finger.Skin[k].Select(spot => spot.On(poses))]);
+                if (gaps.Length > 0) cost += gaps.Average(gap => Mathf.Max(-Sunk - gap, 0f)) * 3000f + Mathf.Max(-Sunk - gaps.Min(), 0f) * 400f + Mathf.Max(gaps.Min(), 0f) * weight; // Tek nokta bile derine girmesin.
             }
             return cost;
         }
     }
 
     /// <summary>Bir parmağın üç boğumu: silahı tutarkenki duruşları, üstlerindeki noktalar ve büküldüğü eksen.</summary>
-    private sealed record Finger(int[] Chain, Transform3D[] Old, Vector3[][] Skin, Vector3 Hinge);
+    private sealed record Finger(int[] Chain, Transform3D[] Old, Spot[][] Skin, Vector3 Hinge);
 
     /// <summary>Parmağın ilk boğumu First, ötekiler Others derece daha kapanır.</summary>
     private static Transform3D[] Bent(Finger finger, (float First, float Others) bend)
@@ -143,9 +165,9 @@ public sealed class GrenadeGrip
     }
 
     /// <summary>Noktaların bombanın yüzeyine uzaklığı; içeride eksi.</summary>
-    private float[] Gaps(Vector3[] points, Transform3D pose)
+    private float[] Gaps(Vector3[] points)
     {
-        Transform3D into = Place.AffineInverse() * pose;
+        Transform3D into = Place.AffineInverse();
         int last = _wide.GetLength(0) - 1;
         var gaps = new float[points.Length];
         for (int i = 0; i < gaps.Length; i++)

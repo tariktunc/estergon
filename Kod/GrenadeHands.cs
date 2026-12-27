@@ -58,9 +58,11 @@ public partial class GrenadeHand : Node3D
 {
     /// <summary>Elin görünmediği yer; kalkışın başı ve savruluşun sonu.</summary>
     private static readonly Vector3 Low = new(0.04f, -0.30f, 0.12f);
-    /// <summary>Sol elin halkaya göre yolu (göz uzayı): ekranın dışı, halkaya varmadan geçtiği yer, tuttuğu yer, pimi çekişi; sonunda çıktığı yer ve parmaklarının baktığı yön.</summary>
-    private static readonly Vector3 Entry = new(-0.30f, -0.20f, 0.10f), Above = new(-0.12f, 0.03f, 0.04f), Edge = new(-0.018f, 0.007f, -0.007f), Draw = new(-0.10f, -0.04f, 0.02f), Exit = new(-0.30f, -0.50f, 0.10f);
-    private static readonly Basis Reaching = Basis.LookingAt(new Vector3(-0.67f, 0f, -0.72f), Vector3.Up) * new Basis(Vector3.Back, 0.45f) * new Basis(Vector3.Right, -1.10f);
+    /// <summary>Sol elin parmaklarının baktığı yön: kol sol alttan gelir, nişangâhın altında kalır.</summary>
+    private static readonly Vector3 Fingers = new Vector3(0.55f, 0.58f, -0.60f).Normalized(), Level = (Vector3.Up - Fingers * Fingers.Y).Normalized();
+    /// <summary>Sol elin halkaya göre yolu (göz uzayı): ekranın dışı, halkaya varmadan geçtiği yer, tuttuğu yer, pimi çekişi; sonunda çıktığı yer ve elin duruşu.</summary>
+    private static readonly Vector3 Entry = new(-0.20f, -0.25f, 0.10f), Above = new(-0.06f, -0.03f, 0.03f), Edge = new(-0.018f, 0.007f, -0.007f), Draw = new(-0.10f, -0.06f, 0.03f), Exit = new(-0.30f, -0.50f, 0.10f);
+    private static readonly Basis Reaching = new Basis(Fingers, Mathf.DegToRad(-75f)) * new Basis(Fingers, Level, Fingers.Cross(Level));
 
     private readonly Soldier _soldier;
     private readonly MeshInstance3D[] _bombs = new MeshInstance3D[GrenadeRules.Kinds], _pins = new MeshInstance3D[GrenadeRules.Kinds];
@@ -156,8 +158,8 @@ public partial class GrenadeHand : Node3D
         Transform3D grip = _grips[kind]!.Place, home = _homes[kind];
         _grips[kind]!.Apply(_skeleton);
         float Part(float length) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp(belt.Time / length, 0f, 1f));
-        // Duruşun üstüne eklenen hareket (göz uzayı): bomba aşağıdan kalkar, pim çekilirken biraz yükselir, geride bekler, atarken öne savrulur.
-        Vector3 pin = new(-0.03f, 0.03f, 0f), back = new(0.05f, 0.05f, 0.12f), front = new(-0.08f, 0.04f, -0.14f);
+        // Duruşun üstüne eklenen hareket (göz uzayı): bomba aşağıdan kalkar, pim çekilirken biraz iner, geride bekler, atarken öne savrulur.
+        Vector3 pin = new(-0.01f, -0.035f, 0f), back = new(0.05f, 0.05f, 0.12f), front = new(-0.08f, 0.04f, -0.14f);
         if (_step != belt.Now)
         {
             (_step, _start) = (belt.Now, _place);
