@@ -83,6 +83,25 @@ def sar(P, F, pc, W):
     print(f'  bacağa sarılan parça {say}'); return W
 
 
+def bol(P, N, T, F, mal, W, esik, r=.17):
+    """Seyrek örülmüş diz, dirsek ve kasık çevresinde uzun kenarları yuvarlatarak böler; ağırlık geçişini yumuşatır (bükülünce köşe yapmasın)."""
+    ek = np.array([G[y + ' ' + a] for y in 'LR' for a in ('Calf', 'Forearm', 'Thigh')]); yakin = lambda p: np.linalg.norm(p[:, None] - ek[None], axis=2).min(1); birimler = lambda v: v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-12); once = len(F)
+    for tur in range(2):
+        m = np.unique(np.round(P * 20000).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); n = np.zeros((m.max() + 1, 3)); np.add.at(n, m, N); n = birimler(n)[m]
+        kn = np.sort(np.concatenate([F[:, [i, (i + 1) % 3]] for i in range(3)]), 1); u, ters = np.unique(kn, axis=0, return_inverse=True); ters = ters.ravel().reshape(3, -1).T; a, b = u.T; o = (P[a] + P[b]) / 2
+        kes = (np.linalg.norm(P[a] - P[b], axis=1) > esik) & (yakin(o) < r); d = lambda i: o - n[i] * ((o - P[i]) * n[i]).sum(1)[:, None]; o = o * .4 + (d(a) + d(b)) * .3; no = np.full(len(u), -1); no[kes] = len(P) + np.arange(kes.sum())
+        P, N, T, W = np.concatenate([P, o[kes]]), np.concatenate([N, birimler(N[a] + N[b])[kes]]), np.concatenate([T, ((T[a] + T[b]) / 2)[kes]]), np.concatenate([W, ((W[a] + W[b]) / 2)[kes]]); yf, ym = [], []
+        for f, e, mm in zip(F.tolist(), no[ters].tolist(), mal.tolist()):   # e[i]: i. ile sonraki köşenin arası
+            s = [i for i in range(3) if e[i] >= 0]
+            if not s: y = [f]
+            elif len(s) == 3: y = [[f[0], e[0], e[2]], [e[0], f[1], e[1]], [e[2], e[1], f[2]], [e[0], e[1], e[2]]]
+            elif len(s) == 1: i = s[0]; y = [[f[i], e[i], f[i - 1]], [e[i], f[(i + 1) % 3], f[i - 1]]]
+            else: i = next(i for i in range(3) if e[i] < 0); a_, b_, c_ = f[i], f[(i + 1) % 3], f[i - 1]; y = [[a_, b_, e[(i + 1) % 3]], [a_, e[(i + 1) % 3], e[i - 1]], [e[i - 1], e[(i + 1) % 3], c_]]
+            yf += y; ym += [mm] * len(y)
+        F, mal = np.array(yf), np.array(ym, np.int32)
+    m, kn = komsular(P, F); u = yumus(r, r * .6, yakin(P))[:, None]; W = W * (1 - u) + yumusat(W, m, kn, 6) * u; print(f'  eklem çevresinde {once} üçgen {len(F)} oldu'); return P, N, T, F, mal, W, m
+
+
 def kaynak():
     """FBX karakter önce fbx.gd ile <çalışma>/glb klasörüne çevrilmiş olmalı."""
     return f'{CAL}/glb/{AD}.glb' if K['kok'] is None else f"{HAM}/{K['dosya']}"
@@ -98,7 +117,10 @@ def poz():
     m, kn = komsular(P, F); W = yumusat(W, m, kn, 2); ayaksiz = 'L Toe0' not in k
     if ayaksiz: # Ayak ucu kemiği yok: yeri tabandan bulunur.
         for y in 'LR': f = P[W[:, I(y + ' Foot')] > .5]; uc = f[:, 2].max(); b = k[y + ' Foot']; k[y + ' Toe0'] = np.array([f[f[:, 2] > uc - .04, 0].mean(), .035, b[2] + (uc - b[2]) * .58])
-    P, N = giydir(k, P, N, W, **K.get('ayar', {})); pc = parcalar(P, F); P = uzaklastir(P, F, pc, T, mal, K.get('uzak', ())); W = son_agirlik(P, sar(P, F, pc, W), ayaksiz); at = [pc[ucgende(T, F, mal, *z)] for z in K.get('cikar', ())]; kal = ~np.isin(pc, np.concatenate(at) if at else []); F, mal = F[kal], mal[kal]; print('  sınırlar', P.min(0).round(3), P.max(0).round(3), len(F), 'üçgen')
+    P, N = giydir(k, P, N, W, **K.get('ayar', {}))
+    if 'sirt' in K: z, o = K['sirt']; a = (np.abs(P[:, 0]) < .3) & (P[:, 1] > .85) & (P[:, 1] < 1.45) & (P[:, 2] < z); P[a, 2] = z + (P[a, 2] - z) * o   # Çanta sırta yaklaşır
+    if 'bol' in K: P, N, T, F, mal, W, m = bol(P, N, T, F, mal, W, K['bol'])
+    pc = parcalar(P, F); P = uzaklastir(P, F, pc, T, mal, K.get('uzak', ())); W = son_agirlik(P, sar(P, F, pc, W), ayaksiz); at = [pc[ucgende(T, F, mal, *z)] for z in K.get('cikar', ())]; kal = ~np.isin(pc, np.concatenate(at) if at else []); F, mal = F[kal], mal[kal]; print('  sınırlar', P.min(0).round(3), P.max(0).round(3), len(F), 'üçgen')
     J, w = dort(W); ag_yaz(D + '/tam.ham', P, N, T % 1 if (T < -.01).any() or (T > 1.01).any() else T, F, J, w); mal.tofile(D + '/tam_mal.i4'); arac('aciklik', D + '/tam.ham', D + '/tam_acik.f4', 96)
     # Hiç görünmeyen üçgenler atılır; görünenin komşusu kalır (hareket ederken açılabilir).
     a = np.fromfile(D + '/tam_acik.f4', '<f4'); gor = np.zeros(m.max() + 1, bool); gor[m[F[a > .002]]] = True; kal = gor[m[F]].any(1); F, mal, a = F[kal], mal[kal], a[kal]; print(f'  gizli {int((~kal).sum())} üçgen atıldı, kalan {len(F)}')
@@ -146,6 +168,14 @@ KENDI, ZIRH, KUMAS, BANT = 0, 1, 2, 3
 LEKE = ((0, 0), (.22, .06), (.45, .24), (.62, .46), (.85, .86), (1, 1))
 
 
+def bulut(P, hucre, tohum):
+    """Yerden okunan yumuşak gürültü (0-1): dokunun dikişinde kesilmez."""
+    r = np.random.RandomState(tohum).rand(64, 64, 64).astype(np.float32); q = P / hucre + 32; i = np.floor(q).astype(int); f = q - i; f = f * f * (3 - 2 * f); t = 0
+    for a in range(8):
+        k = [(a >> b) & 1 for b in range(3)]; t = t + np.prod([f[..., b] if k[b] else 1 - f[..., b] for b in range(3)], 0) * r[tuple((i[..., b] + k[b]) % 64 for b in range(3))]
+    return t
+
+
 def boya():
     """Kumaş kendi kamuflajıyla koyu-açık arası yazılır, yelek ve kask koyu takım tonuna, iki kola parlak banda ayrılır; renklerini oyun verir.
     Öbür parçalar nötr koyudur. Kir ve büyük lekeler bastırılır."""
@@ -171,14 +201,16 @@ def boya():
         if cok: mk = np.zeros((1024, 1024), np.uint8); cv2.fillPoly(mk, [np.round(np.array(c) * 1024).astype(np.int32) for c in cok], 1); i = np.clip((ilk * 1024).astype(int), 0, 1023); b &= mk[i[..., 1], i[..., 0]] > 0
         kum, zirh, ten = [np.where(b, tur == n, x) for n, x in (('kumas', kum), ('zirh', zirh), ('ten', ten))]; kat = np.where(b, k, kat)
     for y in 'LR':
-        a, d = G[y + ' UpperArm'], G[y + ' Forearm'] - G[y + ' UpperArm']; r = (yer - a) @ d / (d @ d); m = (kol[y] > .08) & (np.linalg.norm(yer - a - r[..., None] * d, axis=-1) < .125) & (r > b0) & (r < b1) & (kum | kl); bant |= m; kenar = np.where(m, .62 + .38 * yumus(0, .035, np.minimum(r - b0, b1 - r)), kenar)
+        a, d = G[y + ' UpperArm'], G[y + ' Forearm'] - G[y + ' UpperArm']; r = (yer - a) @ d / (d @ d); m = (kol[y] > K.get('bant_kol', .08)) & (np.linalg.norm(yer - a - r[..., None] * d, axis=-1) < .125) & (r > b0) & (r < b1) & (kum | kl); bant |= m; kenar = np.where(m, .62 + .38 * yumus(0, .035, np.minimum(r - b0, b1 - r)), kenar)
     kum &= ~bant; zirh &= ~bant; bol = np.where(bant, BANT, np.where(kum, KUMAS, np.where(zirh, ZIRH, KENDI))).astype(np.float32); Y = lin(renk) @ np.float32([.0722, .7152, .2126]); L = np.log(np.maximum(Y, .0015)); nk = K.get('nokta', 0); L = np.minimum(L, cv2.morphologyEx(L.astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (nk, nk))) + .1) if nk else L; gen = lambda a, s: cv2.GaussianBlur(a.astype(np.float32), (0, 0), s)
     def dag(m, leke, ince, dip, s=11):
         """Büyük lekeler 'leke' oranında, ince doku 'ince' oranında kalır; ortası 0."""
         x = L[m & ok]; o = np.median(x) if len(x) else 0; l = np.maximum(L, o - dip); a = (m & dolu) + 1e-5; h = gen(l * a, s) / gen(a, s); return (l - h) * ince + (h - o) * leke
     ko = kum | bant; k = K.get('desen', 1); L_ = gen(L, .8); L_ = L_ - K.get('duz', .5) * (gen(L_ * (ko & dolu), 50) / (gen(ko & dolu, 50) + 1e-4) - np.median(L_[ko & ok])); x = L_[ko & ok]; x = x[x > np.median(x) - 1.2]; sira = np.interp(L_, np.quantile(x, np.linspace(0, 1, 201)), np.linspace(0, 1, 201)); duz = np.clip(.52 + dag(ko, .3, .5, 1.6), 0, 1); oy = gen(L_ * L_ * (ko & dolu), 22) / (gen(ko & dolu, 22) + 1e-4) - (gen(L_ * (ko & dolu), 22) / (gen(ko & dolu, 22) + 1e-4)) ** 2; k = k * yumus(.05, .13, np.sqrt(np.maximum(oy, 0)))   # Desensiz kumaş (yelek altı gömleği) orta tonda düz kalır
+    km = np.isin(hz, K.get('kamuflaj', ())) & ko   # Düz kumaşa kareli kamuflaj çizilir
+    if km.any(): q_ = np.floor(yer / .011) * .011; b = bulut(q_, .062, 3) * .65 + bulut(q_, .027, 5) * .35; b = np.interp(b, np.quantile(b[km & ok], np.linspace(0, 1, 101)), np.linspace(0, 1, 101)); sira = np.where(km, np.choose(np.digitize(b, (.30, .62, .86)), (.10, .36, .60, .84)), sira); k = np.where(km, .9, k)
     al = np.interp(sira * k + duz * (1 - k), *zip(*LEKE)).astype(np.float32)[..., None] * kat[..., None]
-    tk = lambda m, leke, ince, a, b: np.exp(np.clip(dag(m, leke, ince, 1.8), a, b))[..., None]; c = lin(renk); oz = ~ko & ~zirh & ~ten
+    tk = lambda m, leke, ince, a, b: np.exp(np.clip(dag(m, leke, ince, 1.8), a, b))[..., None]; c = lin(renk); c = c @ np.float32([.0722, .7152, .2126])[:, None] * np.float32([1.03, 1, .97]) if K.get('gri') else c; oz = ~ko & ~zirh & ~ten
     al = np.where(bant[..., None], .5 * tk(ko, .12, .55, -1.2, .4) * kenar[..., None], al); al = np.where(zirh[..., None], .5 * tk(zirh, .2, .7, -1.1, .5), al); al = np.where(oz[..., None], tk(oz, .42, .8, -1.0, 1.3) * np.float32([.0165, .0130, .0110]), al); al = al * np.ones(3, np.float32); al = np.where(ten[..., None], c * .8 * kat[..., None], al); al = np.where(cam[..., None], np.float32([.016, .012, .010]), al)
     if K.get('ten_kapali'): al = np.where(ten[..., None], np.float32([.012, .010, .009]) * tk(ten, .3, .8, -1, 1), al)
     ow = lambda y, a, k: cv2.imwrite(f'{D}/cikti/{AD}_{y}.jpg', np.clip(a, 0, 255).round().astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, k, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])

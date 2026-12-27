@@ -18,9 +18,9 @@ public static class Characters
         new(CharacterKind.Tunga, "TUNGA", "tunga", true),
         new(CharacterKind.Barlas, "BARLAS", "barlas", true),
         new(CharacterKind.Toygar, "TOYGAR", "toygar", true),
-        new(CharacterKind.Cakir, "ÇAKIR", "cakir", false),
-        new(CharacterKind.Alpagut, "ALPAGUT", "alpagut", false),
-        new(CharacterKind.Demirkan, "DEMİRKAN", "demirkan", false),
+        new(CharacterKind.Cakir, "ÇAKIR", "cakir", SealedModel.Has("cakir")),
+        new(CharacterKind.Alpagut, "ALPAGUT", "alpagut", true),
+        new(CharacterKind.Demirkan, "DEMİRKAN", "demirkan", SealedModel.Has("demirkan")),
     ];
 
     /// <summary>Tanınmayan ya da modeli olmayan karakterin yerine ÇERİ gelir.</summary>
