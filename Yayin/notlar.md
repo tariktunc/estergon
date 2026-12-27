@@ -8,26 +8,18 @@ Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyun
 ### Öne çıkanlar
 
 - Yeni silah: MEHMETÇİK. Yerli tüfek, şarjöründe yirmi sert mermi var
-- İlk kez oynayan MEHMETÇİK ile başlar; kayıtlı silahın değişmez
-- Silah seçme ekranında silahlar artık türlerine göre ayrılır
+- Eller baştan yapıldı: siyah eldiven, takımının renginde kol. Parmaklar silahları, dört bıçağı ve bombaları sarar
+- BOZKURT yeniden boyandı: çizik ve aşınma yok, tek renk mat koyu
+- Maçı kaybedince çalan müzik değişti
 - Birlikte oynayacak herkes bu sürüme geçmeli; oyun açılınca kendini günceller
 
 ### Diğer
 
-- Silahın modelini yapanın adı künyeye eklendi
-
-## 0.6.2
-
-### Öne çıkanlar
-
-- Eller baştan yapıldı: siyah eldiven, takımının renginde kol. Parmaklar silahları, dört bıçağı ve bombaları sarar
+- İlk kez oynayan MEHMETÇİK ile başlar; kayıtlı silahın değişmez
+- Silah seçme ekranında silahlar artık türlerine göre ayrılır
 - Silah artık göze daha yakın durur
-- BOZKURT yeniden boyandı: çizik ve aşınma yok, tek renk mat koyu
 - Bıçağın iki vuruşu da sağ alttan gelir; bombanın pimi çekilirken kol nişangâhı kapatmaz
-
-### Diğer
-
-- El modelinin yapımcısı künyeye eklendi
+- MEHMETÇİK'in, ellerin ve kaybetme müziğinin yapımcıları künyeye eklendi
 
 ## 0.6.1
 

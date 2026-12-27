@@ -13,8 +13,8 @@ KULLANIM KOŞULLARI (oyunu oynayan herkes için)
   paylaşabilirsin.
 - Oyun dosyalarındaki modelleri, dokuları, sesleri ve programları oyundan
   çıkarıp başka yerde kullanma, satma ya da ayrı dağıtma. Aşağıda kendi
-  lisansı buna izin verdiği yazan parçalar (CC BY, CC BY-SA, CC0, MIT, OFL,
-  Apache 2.0 ve BSD) bu kuralın dışındadır; onlarda o lisans geçerlidir.
+  lisansı buna izin verdiği yazan parçalar (CC BY, CC0, MIT, OFL, Apache 2.0
+  ve BSD) bu kuralın dışındadır; onlarda o lisans geçerlidir.
 - Epic Online Services ile Microsoft'un kapalı dosyalarını yalnız bu oyunun
   parçası olarak kullan; kaynak koduna çevirmeye çalışma.
 - Oyun "olduğu gibi" verilir. Oyunu yapan, Epic Games, Microsoft ve
@@ -363,13 +363,13 @@ Kazanma müziği
   ayarlandı.
 
 Kaybetme müziği
-  "WoodenYaylıTanbur recording Dr. Ozan Yarman", yaylı tanbur solosu,
-  Dr. Ozan Yarman (Wikimedia Commons)
-  https://commons.wikimedia.org/wiki/File:WoodenYayl%C4%B1Tanbur_recording_Dr._Ozan_Yarman.ogg
-  Lisans: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
-  Değişiklik: baştaki sessizlik kesildi, son vuruşu hafifletildi, sonu
-  kısıldı, yüksekliği ayarlandı. Oyundaki hâli (kaybetme.ogg) de aynı
-  lisansla, CC BY-SA 3.0 ile sunulur.
+  "Whistling_Winds", PeriTune
+  https://peritune.com/blog/2024/07/11/whistling_winds/
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  (Şubat 2026 ve öncesinde yayımlanan parçalar için:
+  https://peritune.com/about/)
+  Değişiklik: kısaltıldı (yalnız sondaki 34 saniyelik bölümü alındı),
+  sonu kısıldı, yüksekliği ayarlandı.
 
 ==========================================================================
 2. PROGRAMLAR
