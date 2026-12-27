@@ -209,7 +209,8 @@ public partial class Tests
         for (int i = 0; i < all.Length; i++)
         {
             string name = all[i]?.Name ?? "bomba", number = $"{Array.IndexOf(GunModel.All, all[i]) + 1}"; // Üç bıçağın numarası yok: 0
-            if (only == "" ? i % part[1] == part[0] - 1 : only == name || (only == number && only != "0")) await Held(match, all[i], folder);
+            if (only == "" ? i % part[1] == part[0] - 1 && (all[i] is not { } gun || Arsenal.Shown(gun.Kind)) : // Modeli gelmeyen gizli silahlar yalnız adıyla ya da numarasıyla ölçülür.
+                only == name || (only == number && only != "0")) await Held(match, all[i], folder);
         }
     }
 
