@@ -58,7 +58,7 @@ public partial class Tests
         const float yaw = -Mathf.Pi / 2f;
         var idle = new SoldierCommand { Yaw = yaw, Slot = HeldSlot.Knife };
         match.Teleport(me, Open, yaw);
-        match.Teleport(other, Open + new Vector3(12f, 0f, 6f), 0f);
+        match.Teleport(other, Open + new Vector3(12f, 0f, 1.5f), 0f);
         other.Cmd = new SoldierCommand { Slot = HeldSlot.Knife };
         me.KnifeLook = other.KnifeLook = look;
         player.Scripted = idle;

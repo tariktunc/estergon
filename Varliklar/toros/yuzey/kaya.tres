@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/bozkir/yuzey/bozkir.gdshader" id="1_i30jf"]
+[ext_resource type="Texture2D" path="res://Varliklar/bozkir/doku/leke.jpg" id="2_xfj8w"]
+[ext_resource type="Texture2D" path="res://Varliklar/bozkir/doku/beton_normal.jpg" id="3_1pjkw"]
+[ext_resource type="Texture2D" path="res://Varliklar/bozkir/doku/beton_orm.jpg" id="4_sbfaa"]
+[ext_resource type="Texture2D" path="res://Varliklar/bozkir/doku/beton_renk.jpg" id="5_viy45"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_i30jf")
+shader_parameter/renk = ExtResource("5_viy45")
+shader_parameter/normal = ExtResource("3_1pjkw")
+shader_parameter/orm = ExtResource("4_sbfaa")
+shader_parameter/leke = ExtResource("2_xfj8w")
+shader_parameter/ton = Vector3(0.35469, 0.43388, 0.50708)
+shader_parameter/isik = Vector3(0, 0, 0)
+shader_parameter/olcek = 0.012
+shader_parameter/puruz = 1.0
+shader_parameter/parlak = 0.1
+shader_parameter/metal = 0.0
+shader_parameter/dokulu = true

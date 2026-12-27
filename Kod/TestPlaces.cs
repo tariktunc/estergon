@@ -10,7 +10,7 @@ namespace Estergon;
 /// </summary>
 public sealed record TestPlace
 {
-    /// <summary>+X yönünde boş, düz şeridin başı: BOZKIR'da 25 m boyunda ve 5 m eninde, MARMARA'da 23 m ve 4 m.</summary>
+    /// <summary>+X yönünde boş, düz şeridin başı: BOZKIR'da 25 m boyunda ve 5 m eninde, MARMARA ile TOROS'ta 23 m ve 4 m.</summary>
     public required Vector3 Open { get; init; }
     /// <summary>Askerlerin duruş ve hareket ölçüldüğü yer: iki yanında 2 m, önünde 5 m boşluk.</summary>
     public required Vector3 Stage { get; init; }
@@ -70,6 +70,25 @@ public partial class Tests
                 ("kasa", 9.2f, 1.2f, -1.75f, Footing.Metal), ("kasa", 3.1f, 2.2f, 32f, Footing.Metal), ("basamaklı yığın", 17.57f, 1.62f, 17.14f, Footing.Metal), ("yüksek kutular", 0.25f, 3.8f, 22.11f, Footing.Metal),
                 ("otomobil", -29.3f, 1.5f, 0.1f, Footing.Metal), ("dağıtım aracı", -2.75f, 2.64f, -18.95f, Footing.Metal),
                 ("ağaç saksısı", 3.4f, 1.2f, -4.8f, Footing.Sand), ("sahil çiçekliği", -13.2f, 0.45f, 32.2f, Footing.Sand),
+            ],
+        },
+        ["toros"] = new()
+        {
+            Open = new(-11.2f, 0.05f, 13.2f), Stage = new(-8.2f, 0.05f, 13.2f), Field = new(31.9f, 0.05f, -21.2f),
+            Cover = (new(7.6f, 1.05f, -5.85f), new(7.6f, 1.05f, -9.6f), new(7.6f, 1.05f, -14.4f)),
+            Step = (new(44.8f, 0.05f, -18.5f), 0f),
+            Street = (new(34.4f, 0.05f, -6.1f), new(-3.8f, 1.05f, -19.4f)),
+            Covers =
+            [
+                ("batarya", 7.6f, -7.2f, 1f, 1f), ("batarya", -7.6f, -7.2f, 1f, 1f), ("kutu", 3.4f, -20.6f, 1f, 1f), ("kutu", -3.4f, -2.9f, 1f, 1f), ("peron oturağı", 30.2f, -2.8f, 1f, 0f), ("dönüş bataryası", -33.7f, -9.6f, 1f, 0f),
+                ("batarya", 0f, 10.2f, 1f, 0f), ("çıkış bataryası", 44.2f, 24.3f, 1f, 1f), ("şarj babası", 25.6f, 9.6f, 1f, 0f), ("peron oturağı", -35.6f, 2.8f, 1f, 0f),
+            ],
+            Grounds =
+            [
+                ("B bölgesi", -11.2f, 0f, 13.2f, Footing.Stone), ("A bölgesi", 0f, 1f, -17.4f, Footing.Stone), ("kuzey peronu", 44.8f, 0.2f, -23f, Footing.Stone), ("kırmızı üs", 49.6f, 0f, -3.3f, Footing.Stone),
+                ("kutu", 3.4f, 2.2f, -20.6f, Footing.Metal), ("A bataryası", 7.6f, 2.2f, -7.2f, Footing.Metal), ("B bataryası", 0f, 1.2f, 10.2f, Footing.Metal), ("şarj babası", 25.6f, 1.2f, 9.6f, Footing.Metal), ("peron dolabı", -21.6f, 2.2f, -7.6f, Footing.Metal),
+                ("dış yol saksısı", 39.2f, 1.4f, -24.8f, Footing.Sand), ("B saksısı", -7.6f, 1.2f, 22.6f, Footing.Sand), ("çarşı çiçekliği", 5f, 0.26f, 8.95f, Footing.Sand),
+                ("peron oturağı", 30.2f, 1.2f, -2.8f, Footing.Wood), ("peron oturağı", -35.6f, 1.2f, 2.8f, Footing.Wood),
             ],
         },
     };

@@ -75,8 +75,13 @@ public partial class BigMap : Control
         Write(new Vector2(0f, half.Y + 24f), $"M   {Words.Of("KAPAT")}", 20, Palette.Muted);
 
         if (!_match.Settings.Solo)
+        {
+            // Üsler kuzey ile güneydeyse ad haritanın ortasına, doğu ile batıdaysa üssün kendi üstüne yazılır.
+            var bases = _match.Map.Plan.Bases;
+            bool sides = Mathf.Abs(bases[0].Center.Z - bases[1].Center.Z) < 5f;
             foreach (Team team in new[] { Team.Blue, Team.Red })
-                Write(At(_match.Map.SpawnsOf(team)[0]) with { X = 0f }, Palette.NameOf(team), 24, HudLook.Name(team));
+                Write(sides ? At(bases[(int)team].Center) : At(_match.Map.SpawnsOf(team)[0]) with { X = 0f }, Palette.NameOf(team), 24, HudLook.Name(team));
+        }
         foreach (Zone zone in _match.Zones)
         {
             Vector2 at = At(zone.Center);

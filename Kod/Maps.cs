@@ -50,7 +50,7 @@ public sealed record MapPlan
 public static class Maps
 {
     /// <summary>Yeni harita buraya, sona eklenir; menü, oda ve denetimler listeyi kendileri okur (HARITA_EKLEME.md).</summary>
-    public static MapPlan[] All { get; set; } = [TownMap.Bozkir, TownMap.Marmara];
+    public static MapPlan[] All { get; set; } = [TownMap.Bozkir, TownMap.Marmara, TownMap.Toros];
 
     /// <summary>Ayarda belirtilmeyince oynanan harita. Testler --harita=1 ile değiştirir.</summary>
     public static int Default { get; set; }

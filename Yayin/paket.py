@@ -13,6 +13,7 @@ PACKS = {
     "asker": "varlik_sahne.pck",
     "bozkir": "varlik_bozkir.pck",  # BOZKIR'ın bütünü: yapılar, çarpışma, dokular
     "marmara": "varlik_marmara.pck",
+    "toros": "varlik_toros.pck",  # Dokuları varlik_bozkir.pck içindedir
     "gok": "varlik_yuzey.pck",  # Gökyüzü
     "silah": "varlik_silah.pck", "ses": "varlik_ses.pck", "muzik": "varlik_ses.pck",
     "yazi": MAIN, "ekran": MAIN,  # Küçükler; varlık paketi eksikse hata ekranı da bunlarla çizilir.
