@@ -189,6 +189,7 @@ public partial class ViewModel : Node3D
         GunRig rig = _gun.Rig;
         Weapon weapon = _soldier.Weapon;
         float free = aim; // Kalça duruşundan ayrılış: 1 iken kayıt olduğu yerde oynar.
+        Transform3D swing = Transform3D.Identity;
         _breath += dt;
         _sinceShot += dt;
         _draw += dt * (_soldier.Cmd.Aim ? 2.5f : 1f) * rig.Length("Draw") / weapon.Spec.DrawTime; // Ateşe hazır olduğu anda kalkmış olur.
@@ -213,15 +214,12 @@ public partial class ViewModel : Node3D
         else if (drawing) rig.Mix("Draw", _draw);
         else if (weapon.Spec.Melee)
         {
-            string clip = _back ? "Fire" : "FireBack";
-            float part = _sinceShot / rig.Length(clip);
-            if (part < 1f) rig.Mix(clip, _sinceShot, Mathf.Min(1f, _sinceShot * 25f));
-            free = part < 1f ? Mathf.Min(1f, _sinceShot * 12f) * (1f - Mathf.SmoothStep(0.55f, 1f, part)) : 0f; // Bıçak ekranı boydan boya keser, sonra köşesine döner.
-            free = Mathf.Max(free, 0.4f * Mathf.SmoothStep(0f, 1f, _sprint)); // Koşarken bütünüyle ekrandan çıkmasın.
+            if (_sinceShot < KnifeSwing.Time) swing = KnifeSwing.At(_sinceShot / KnifeSwing.Time, _back, _gun.Hip * rig.Body.Transform * _gun.Model.Wrist);
+            free = 0.4f * Mathf.SmoothStep(0f, 1f, _sprint); // Koşarken bütünüyle ekrandan çıkmasın.
         }
         else if (_sinceShot < rig.Length("Fire")) rig.Shake("Fire", _sinceShot, 1f - 0.65f * aim);
         rig.Apply();
-        _gun.Scene.Transform = _gun.Hip.InterpolateWith(Transform3D.Identity, free); // Nişan çizgisi kayıttaki gibi tam ortada kalır.
+        _gun.Scene.Transform = swing * _gun.Hip.InterpolateWith(new Transform3D(Basis.Identity, Vector3.Back * _gun.Model.AimNear), free); // Nişan çizgisi kayıttaki gibi tam ortada kalır.
         rig.Reach(_pivot);
     }
 }

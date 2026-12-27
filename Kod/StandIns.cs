@@ -86,7 +86,7 @@ public static class StandIns
         WeaponKind.Smg => new GunModel
         {
             Kind = t.Kind, Name = "makineli",
-            Muzzle = new(-0.0076f, 0.003f, -0.255f), Port = new(0.014f, 0.020f, -0.060f), Kick = 0.30f, FlashSize = 1.3f, ShellSize = 0.8f,
+            Muzzle = new(-0.0076f, 0.003f, -0.255f), Port = new(0.014f, 0.020f, -0.060f), Kick = 0.30f, FlashSize = 1.3f, ShellSize = 0.8f, AimNear = -0.06f,
             Hold = new GunHold
             {
                 Butt = new(-0.008f, -0.105f, 0.441f), Eye = new(-0.008f, 0.050f, 0.327f),
@@ -122,7 +122,7 @@ public static class StandIns
         WeaponKind.Shotgun => new GunModel
         {
             Kind = t.Kind, Name = "pompali", ShellDelay = 0.50f, Scoped = t.Scoped,
-            Muzzle = new(0f, 0.049f, -0.7665f), Port = new(0.015f, 0.040f, -0.205f), Kick = 0.95f, FlashSize = 1.9f, ShellSize = 1.9f,
+            Muzzle = new(0f, 0.049f, -0.7665f), Port = new(0.015f, 0.040f, -0.205f), Kick = 0.95f, FlashSize = 1.9f, ShellSize = 1.9f, AimNear = 0.2f,
             Hold = new GunHold
             {
                 Butt = new(0f, -0.065f, 0.385f), Eye = new(0f, 0.067f, 0.271f),
