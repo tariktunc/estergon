@@ -112,7 +112,7 @@ public partial class Effects
         // Çıkarma, takma ve kurma kolu: ReloadTime'ın payı olarak. Başkalarının eli SoldierModel'deki hareketi yapar.
         (float pulled, float seated, float cocked) = !soldier.IsLocal ? (0.22f, 0.74f, moves == WeaponKind.Sniper ? 0.8f : 9f) : moves switch
         {
-            WeaponKind.Carbine => (0.34f, 0.53f, was.Empty ? 0.68f : 9f),
+            WeaponKind.Carbine or WeaponKind.Tazi or WeaponKind.Karakulak or WeaponKind.Ari or WeaponKind.Cevik or WeaponKind.Golge => (0.34f, 0.53f, was.Empty ? 0.68f : 9f),
             WeaponKind.Smg => was.Empty ? (0.08f, 0.42f, 0.6f) : (0.14f, 0.5f, 9f),
             WeaponKind.Sniper => (0.19f, 0.39f, 0.72f),
             WeaponKind.Rifle => (0.19f, 0.53f, 0.73f),
@@ -137,7 +137,7 @@ public partial class Effects
             was.Reload += dt;
             if (before <= 0f) From(soldier, Sounds.MagazineOutOf(gun.Kind), -9f, -3f, 4f, 20f);
         }
-        static int In(float time, WeaponSpec gun) => Mathf.FloorToInt((time - Weapon.ShellEntry) / gun.ShellTime);
+        static int In(float time, WeaponSpec gun) => Mathf.FloorToInt((time - gun.ShellEntry) / gun.ShellTime);
         bool shell = soldier.IsLocal ? was.Rounds == had + 1 : now && In(was.Reload, gun) > Mathf.Max(0, In(before, gun));
         if (shell) From(soldier, Sounds.ShellIn, -9f, -3f, 4f, 20f);
     }

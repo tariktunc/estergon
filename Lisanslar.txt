@@ -107,6 +107,16 @@ Askerlerin depar, çömelme, zıplama ve iniş hareketleri
   Değişiklik: hareketler oyunun iskeletine aktarıldı. Açık kaynak deposunda
   bütün asker hareketleri bu kütüphanedendir.
 
+Eldivenli kollar (oyuncunun gözünden)
+  El ağı: "GenericHand_Arm", Ultraleap Plugin for Unity 7.3.0,
+  Ultraleap Limited
+  https://github.com/ultraleap/UnityPlugin
+  Copyright 2025 Ultraleap Limited.
+  Lisans: Apache License 2.0 (metni aşağıda)
+  Değişiklik: ağın biçimi yumuşatıldı, oyunun iskeletine oturtuldu ve sağ kol
+  için aynalandı. Eldivenin sert parçaları, bilek bandı, kol kumaşı ve bütün
+  dokular bu oyun için kodla üretildi (Kaynak/silah/el/kol.py).
+
 Karabina (AR-15) ve şarjör hareketleri
   "AR-15 Animations Miniset", TheParaziT (Sketchfab)
   https://sketchfab.com/3d-models/ar-15-animations-miniset-e3b0951ec7a54de188f7fe3e6c38a9ad
@@ -114,11 +124,11 @@ Karabina (AR-15) ve şarjör hareketleri
   https://sketchfab.com/3d-models/ar-15-8f566f036a87474b804c493397d0e3f3
   Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
   Değişiklik: yalnızca silah ve hareketler alındı, modeldeki kollar
-  kullanılmadı; hareketler aşağıdaki eldivenli kollara aktarıldı, silah
+  kullanılmadı; hareketler yukarıdaki eldivenli kollara aktarıldı, silah
   siyaha boyandı, büyüteç ve susturucu çıkarıldı, nişangâh camı yeniden
   yazıldı.
 
-Hafif makineli (UZI), eldivenli kollar ve hareketleri
+Hafif makineli (UZI) ve hareketleri
   "UZI | First Person Animations (2026 Remake)", 1Matzh (Sketchfab)
   https://sketchfab.com/3d-models/uzi-first-person-animations-2026-remake-73266e9f1eb949b69a3ab11d8f636048
   İçindeki silah: "UZI", Gintoki1234 (Sketchfab)
@@ -126,10 +136,10 @@ Hafif makineli (UZI), eldivenli kollar ve hareketleri
   İçindeki kollar: "Division Agent (Rigged)", Blue-Spirit (Sketchfab)
   https://sketchfab.com/3d-models/division-agent-rigged-6c6645e00f6446339dd5ace4a63e49e3
   Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-  Değişiklik: yalnızca silah, kollar ve hareketler alındı; kol kumaşı ve
-  eldiven takımlara göre yeniden boyandı, sol kola da uzun kol takıldı, gez
-  deliği büyütüldü, bazı hareketler kısaltıldı. Kollar ile duruş, yürüme,
-  koşma ve tepme hareketleri öteki silahlarda da kullanıldı.
+  Değişiklik: yalnızca silah, hareketler ve kolların iskelet ölçüleri alındı;
+  modeldeki kolların ağı ve dokuları kullanılmadı. Gez deliği büyütüldü, bazı
+  hareketler kısaltıldı. Duruş, yürüme, koşma ve tepme hareketleri öteki
+  silahlarda da kullanıldı.
 
 Keskin nişancı tüfeği (M24)
   "M24 Sniper Rifle - Custom Scope", M37_R / ahmettanju.2013 (Sketchfab)
@@ -162,9 +172,9 @@ Ağır tüfek, pompalı ve makineli tüfek
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
-  değildir. Kollar ile duruş, yürüme, koşma ve şarjör hareketleri
-  yukarıdaki "UZI | First Person Animations" kaynağından alındı ve
-  uyarlandı (CC BY 4.0). Savuruş hareketleri bu oyun için yazıldı.
+  değildir. Duruş, yürüme, koşma ve şarjör hareketleri yukarıdaki
+  "UZI | First Person Animations" kaynağından alındı ve uyarlandı
+  (CC BY 4.0). Savuruş hareketleri bu oyun için yazıldı.
 
 Kelebek, pala ve çakı bıçakları
   Kelebek: "Butterfly Knife NOX Balisong", Frobin_G (Sketchfab)
@@ -508,10 +518,13 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==========================================================================
-5. APACHE LICENSE 2.0 (MoltenVK, SPIRV-Cross, SPIRV-Tools)
+5. APACHE LICENSE 2.0 (eldivenli kollar, MoltenVK, SPIRV-Cross, SPIRV-Tools)
 ==========================================================================
 
 Bu metin aşağıdaki telif sahiplerinin parçaları için geçerlidir:
+
+  Eldivenli kolların el ağı (GenericHand_Arm, Ultraleap Plugin for Unity)
+    Copyright 2025 Ultraleap Limited.
 
   MoltenVK
     Copyright (c) 2015-2026 The Brenwill Workshop Ltd.

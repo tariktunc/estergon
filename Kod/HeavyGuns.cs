@@ -56,7 +56,7 @@ public static class HeavyModels
         new GunModel
         {
             Kind = WeaponKind.Shotgun, Name = "pompali", ShellDelay = 0.50f, // Pompa geri çekilince
-            Muzzle = new(0f, 0.049f, -0.7665f), Port = new(0.015f, 0.040f, -0.205f), Kick = 0.95f, FlashSize = 1.9f, ShellSize = 1.9f,
+            Muzzle = new(0f, 0.049f, -0.7665f), Port = new(0.015f, 0.040f, -0.205f), Kick = 0.95f, FlashSize = 1.9f, ShellSize = 1.9f, AimNear = 0.2f,
             Hold = new GunHold
             {
                 Butt = new(0f, -0.065f, 0.385f), Eye = new(0f, 0.067f, 0.271f), // Dipçiği kısa: omuzla arası boştur.

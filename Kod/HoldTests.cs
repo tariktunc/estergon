@@ -17,12 +17,15 @@ public partial class Tests
     /// <summary>Ucun kalçadan dururken ekrandaki yeri (sol üstten yüzde): namlu, bıçak ucu, bombanın tepesi.</summary>
     private static readonly Dictionary<string, Vector2> TipPlaces = new()
     {
-        ["karabina"] = new(60f, 63f), ["makineli"] = new(65f, 62f), ["tufek"] = new(62f, 60f), ["agir"] = new(63f, 61f), ["keskin"] = new(59f, 60f),
-        ["pompali"] = new(58f, 61f), ["tabanca"] = new(60f, 60f), ["bicak"] = new(54f, 62f), ["bomba"] = new(69f, 69f),
+        ["karabina"] = new(63f, 66f), ["makineli"] = new(64f, 64f), ["tufek"] = new(62f, 65f), ["agir"] = new(63f, 61f), ["keskin"] = new(59f, 60f),
+        ["pompali"] = new(60f, 66f), ["tabanca"] = new(58f, 63f), ["bicak"] = new(54f, 62f), ["bomba"] = new(69f, 69f),
+        ["sahin"] = new(63f, 66f), ["baykus"] = new(63f, 66f), ["yildirim"] = new(59f, 60f),
+        ["tazi"] = new(63f, 66f), ["karakulak"] = new(63f, 66f), ["sahbaz"] = new(58f, 63f), ["balaban"] = new(58f, 63f), ["cavus"] = new(58f, 63f), ["kuzgun"] = new(58f, 63f),
+        ["demir"] = new(58f, 63f), ["altipatlar"] = new(58f, 63f), ["ari"] = new(64f, 64f), ["cevik"] = new(64f, 64f), ["golge"] = new(63f, 66f),
     };
 
-    /// <summary>Ekranda görünenin ölçüsü, hep yüzde: kapladığı alan, sol üstten uzaklık. Bottom, Side: silahın alt ve sağ kenardaki yeri; Sleeves: kolların alt kenardaki yeri.</summary>
-    private sealed record Sight(float Gun, float Arms, float Middle, float Hollow, float Top, float Depth, Vector2 Bottom, Vector2 Side, Vector2 Sleeves)
+    /// <summary>Ekranda görünenin ölçüsü, hep yüzde: kapladığı alan, sol üstten uzaklık. Cover: sağ kolun örttüğü silah (tabancada avucun içindeki kabza sayılmaz, tetiğin üstüne bakılır); Aimed: gez ile arpacığın çevresindeki kol; Bottom, Side: silahın alt ve sağ kenardaki yeri; Sleeves: kolların alt kenardaki yeri; Butt: silahın arka ucu ekranda mı.</summary>
+    private sealed record Sight(float Gun, float Arms, float Middle, float Hollow, float Top, float Depth, float Cover, float Aimed, Vector2 Bottom, Vector2 Side, Vector2 Sleeves, bool Butt)
     {
         public float All => Gun + Arms;
     }
@@ -45,21 +48,34 @@ public partial class Tests
     }
 
     /// <summary>Eldekini ekran kartının çizdiği gibi (kendi görüş açısı ve yakın kesim düzlemiyle) çizip ölçer.</summary>
-    private static Sight Look(PlayerController player, int tall = 216, string? picture = null)
+    private static Sight Look(PlayerController player, int tall = 216, string? picture = null, bool pistol = false)
     {
         int wide = tall * 16 / 9;
         var depth = new float[wide * tall];
-        var kind = new byte[wide * tall]; // 0 boş, 1 silah, 2 kol; +4: arka yüzü, yani içi görünüyor
+        var kind = new byte[wide * tall]; // 0 boş, 1 silah, 2 sol kol, 3 sağ kol; +4: arka yüzü, yani içi görünüyor
+        var whole = new bool[wide * tall]; // Kolun arkasında kalanıyla birlikte silah
+        var butt = new List<Vector3>();
         Array.Fill(depth, float.MaxValue);
         Transform3D view = player.Camera.GlobalTransform.AffineInverse();
         float tan = Mathf.Tan(Mathf.DegToRad(GunModel.Fov * 0.5f)), near = player.Camera.Near;
+        Transform3D body = Transform3D.Identity; // Gözden silahın gövdesine
+        float palm = float.MinValue; // Gövdede bu yüksekliğin altı avucun içindedir.
+        if (pistol)
+        {
+            var trigger = player.View.FindChildren("tetik", "MeshInstance3D", true, false).Cast<MeshInstance3D>().First(p => p.IsVisibleInTree());
+            body = (view * trigger.GetParent<Node3D>().GlobalTransform).AffineInverse();
+            palm = (trigger.Transform * trigger.Mesh.GetAabb()).End.Y;
+        }
         foreach (MeshInstance3D part in player.View.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().Where(p => p.IsVisibleInTree() && p.Mesh is not (null or QuadMesh)))
         {
             Transform3D[] moves = [view * part.GlobalTransform];
+            bool[] right = [];
             if (part.Skin is { } skin)
             {
                 var bones = part.GetNode<Skeleton3D>(part.Skeleton);
                 moves = [.. Enumerable.Range(0, skin.GetBindCount()).Select(i => view * bones.GlobalTransform * bones.GetBoneGlobalPose(skin.GetBindName(i) != "" ? bones.FindBone(skin.GetBindName(i)) : skin.GetBindBone(i)) * skin.GetBindPose(i))];
+                HashSet<int> arm = [.. GunRig.Side(bones, "R")];
+                right = [.. Enumerable.Range(0, skin.GetBindCount()).Select(i => arm.Contains(skin.GetBindName(i) != "" ? bones.FindBone(skin.GetBindName(i)) : skin.GetBindBone(i)))];
             }
             foreach (Shell shell in Unpack(part.Mesh))
             {
@@ -68,7 +84,8 @@ public partial class Tests
                 for (int v = 0; v < at.Length; v++)
                     if (part.Skin is null) at[v] = moves[0] * shell.Points[v];
                     else for (int k = v * each; k < (v + 1) * each; k++) if (shell.Weights[k] > 0f) at[v] += moves[shell.Bones[k]] * shell.Points[v] * shell.Weights[k];
-                for (int f = 0; f < shell.Faces.Length; f += 3) Paint(at[shell.Faces[f]], at[shell.Faces[f + 1]], at[shell.Faces[f + 2]], part.Skin is null ? (byte)1 : (byte)2);
+                if (part.Skin is null) butt.AddRange(at);
+                for (int f = 0; f < shell.Faces.Length; f += 3) Paint(at[shell.Faces[f]], at[shell.Faces[f + 1]], at[shell.Faces[f + 2]], part.Skin is null ? (byte)1 : right[shell.Bones[shell.Faces[f] * each]] ? (byte)3 : (byte)2);
             }
         }
 
@@ -84,10 +101,11 @@ public partial class Tests
                 if (-p.Z >= near) kept[count++] = p;
                 if (-p.Z >= near != -q.Z >= near) kept[count++] = p.Lerp(q, (-near - p.Z) / (q.Z - p.Z));
             }
-            for (int i = 2; i < count; i++) Fill(kept[0], kept[i - 1], kept[i], what);
+            bool counted = what == 1 && (body * ((a + b + c) / 3f)).Y > palm;
+            for (int i = 2; i < count; i++) Fill(kept[0], kept[i - 1], kept[i], what, counted);
         }
 
-        void Fill(Vector3 a, Vector3 b, Vector3 c, byte what)
+        void Fill(Vector3 a, Vector3 b, Vector3 c, byte what, bool counted)
         {
             Vector2 On(Vector3 p) => new((p.X / -p.Z / tan * 9f / 16f + 1f) * 0.5f * wide, (1f - p.Y / -p.Z / tan) * 0.5f * tall);
             (Vector2 p, Vector2 q, Vector2 r) = (On(a), On(b), On(c));
@@ -102,6 +120,7 @@ public partial class Tests
                 var s = new Vector2(x + 0.5f, y + 0.5f);
                 float u = (q - s).Cross(r - s) / area, v = (r - s).Cross(p - s) / area, w = 1f - u - v;
                 if (u < 0f || v < 0f || w < 0f) continue;
+                whole[y * wide + x] |= counted;
                 float z = 1f / (u / -a.Z + v / -b.Z + w / -c.Z);
                 if (z >= depth[y * wide + x]) continue;
                 (depth[y * wide + x], kind[y * wide + x]) = (z, what);
@@ -112,19 +131,23 @@ public partial class Tests
         {
             var image = Image.CreateEmpty(wide, tall, false, Image.Format.Rgb8);
             for (int i = 0; i < kind.Length; i++)
-                image.SetPixel(i % wide, i / wide, kind[i] == 0 ? Colors.White : kind[i] > 4 ? Colors.Red : new Color(kind[i] == 1 ? "3a5f8a" : "c08a4a").Darkened(Mathf.Clamp(depth[i], 0f, 0.8f)));
+                image.SetPixel(i % wide, i / wide, kind[i] == 0 ? Colors.White : kind[i] > 4 ? Colors.Red : new Color(kind[i] == 1 ? "3a5f8a" : kind[i] == 2 ? "c08a4a" : "7aa05a").Darkened(Mathf.Clamp(depth[i], 0f, 0.8f)));
             image.SavePng(picture);
         }
         float Share(Func<int, bool> chosen) => 100f * Enumerable.Range(0, kind.Length).Count(chosen) / kind.Length;
         // Nişangâhın çevresi: yarıçapı ekran yüksekliğinin sekizde biri
-        bool Middle(int i) => new Vector2(i % wide + 0.5f - wide * 0.5f, i / wide + 0.5f - tall * 0.5f).Length() < tall * 0.125f;
+        float Off(int i) => new Vector2(i % wide + 0.5f - wide * 0.5f, i / wide + 0.5f - tall * 0.5f).Length() / tall;
+        bool Middle(int i) => Off(i) < 0.125f;
         float ring = Share(Middle);
         Vector2 Range(IEnumerable<float> places) => places.DefaultIfEmpty(float.NaN).ToArray() is var all ? new Vector2(all.Min(), all.Max()) : default;
-        Vector2 Low(int what) => Range(Enumerable.Range(0, wide).Where(x => (kind[(tall - 1) * wide + x] & 3) == what).Select(x => 100f * x / wide));
-        return new Sight(Share(i => (kind[i] & 3) == 1), Share(i => (kind[i] & 3) == 2), 100f * Share(i => kind[i] > 0 && Middle(i)) / ring, Share(i => kind[i] > 4),
+        Vector2 Low(bool gun) => Range(Enumerable.Range(0, wide).Where(x => kind[(tall - 1) * wide + x] > 0 && (kind[(tall - 1) * wide + x] & 3) == 1 == gun).Select(x => 100f * x / wide));
+        float rear = butt.Select(p => p.Z).DefaultIfEmpty(0f).Max();
+        return new Sight(Share(i => (kind[i] & 3) == 1), Share(i => (kind[i] & 3) > 1), 100f * Share(i => kind[i] > 0 && Middle(i)) / ring, Share(i => kind[i] > 4),
             100f * Array.FindIndex(kind, k => k > 0) / wide / tall,
             Enumerable.Range(0, kind.Length).Where(i => (kind[i] & 3) == 1).Select(i => depth[i]).DefaultIfEmpty(0f).Min(),
-            Low(1), Range(Enumerable.Range(0, tall).Where(y => (kind[y * wide + wide - 1] & 3) == 1).Select(y => 100f * y / tall)), Low(2));
+            100f * Share(i => whole[i] && (kind[i] & 3) == 3) / Mathf.Max(0.01f, Share(i => whole[i])), 100f * Share(i => (kind[i] & 3) > 1 && Off(i) < 0.09f) / Share(i => Off(i) < 0.09f),
+            Low(true), Range(Enumerable.Range(0, tall).Where(y => (kind[y * wide + wide - 1] & 3) == 1).Select(y => 100f * y / tall)), Low(false),
+            butt.Any(p => p.Z > rear - 0.03f && -p.Z > near && Mathf.Abs(p.X * 9f / 16f) < -p.Z * tan && Mathf.Abs(p.Y) < -p.Z * tan));
     }
 
     /// <summary>Dirseğin açısı (derece): 180 dümdüz uzanmış kol.</summary>
@@ -133,6 +156,25 @@ public partial class Tests
         var bones = scene.FindChildren("*", "Skeleton3D", true, false).Cast<Skeleton3D>().First();
         Vector3 At(string bone) => bones.GetBoneGlobalPose(bones.FindBone($"DEF-{bone}_{side}")).Origin;
         return Mathf.RadToDeg((At("upper_arm") - At("forearm")).AngleTo(At("hand") - At("forearm")));
+    }
+
+    /// <summary>Elin ön kola göre açıları (derece): X bükülme, Y ön kolun ekseninde burulma; 0 modelin düz duruşu.</summary>
+    private static Vector2 Wrist(Node3D scene, string side)
+    {
+        MeshInstance3D arms = scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().First(m => m.Skin is not null);
+        var bones = arms.GetNode<Skeleton3D>(arms.Skeleton);
+        // Kemiğin çıplak ağa göre dönüşü
+        Quaternion Turned(string bone)
+        {
+            int at = bones.FindBone($"DEF-{bone}_{side}");
+            int bind = Enumerable.Range(0, arms.Skin.GetBindCount()).First(i => arms.Skin.GetBindName(i) == bones.GetBoneName(at) || arms.Skin.GetBindBone(i) == at);
+            return (bones.GetBoneGlobalPose(at) * arms.Skin.GetBindPose(bind)).Basis.GetRotationQuaternion();
+        }
+        Quaternion hand = Turned("forearm").Inverse() * Turned("hand");
+        Transform3D Bare(string bone) => bones.GetBoneGlobalPose(bones.FindBone($"DEF-{bone}_{side}"));
+        Vector3 axis = new Basis(Turned("forearm").Inverse()) * (Bare("hand").Origin - Bare("forearm").Origin).Normalized(), moved = new Basis(hand) * axis;
+        Quaternion twist = Rig.Shortest(moved, axis).GetRotationQuaternion() * hand;
+        return new Vector2(Mathf.RadToDeg(axis.AngleTo(moved)), Mathf.RadToDeg(2f * Mathf.Acos(Mathf.Min(1f, Mathf.Abs(twist.W)))));
     }
 
     private async Task Hold()
@@ -190,7 +232,8 @@ public partial class Tests
             return;
         }
 
-        Sight hip = Look(player, 540, folder.Length > 0 ? $"{folder}/{name}.png" : null);
+        bool pistol = gun is not null && Arsenal.Of(gun.Kind).Class == GunClass.Pistol;
+        Sight hip = Look(player, 540, folder.Length > 0 ? $"{folder}/{name}.png" : null, pistol);
         var scene = (Node3D)player.View.FindChild((gun?.Kind ?? WeaponKind.Smg).ToString(), true, false);
         if (gun is null) scene = player.View.FindChildren("*", "Node3D", true, false).OfType<GrenadeHand>().First();
         Transform3D view = player.Camera.GlobalTransform.AffineInverse();
@@ -203,10 +246,16 @@ public partial class Tests
         Vector3 tipAt = gun is null ? view * bomb!.GlobalTransform * (bomb.Mesh.GetAabb() is var box ? box.GetCenter() with { Y = box.End.Y } : default) : view * body.GlobalTransform * gun.Muzzle;
         Vector3 rootAt = gun is null ? view * bomb!.GlobalTransform * bomb.Mesh.GetAabb().GetCenter() : view * body.GlobalTransform * (gun.Kind == WeaponKind.Knife ? gun.Wrist : gun.Wrist with { Y = gun.Muzzle.Y });
         (Vector2 tip, Vector2 root) = (On(tipAt), On(rootAt));
-        GD.Print($"  {name,-9} uç {tip.X:0},{tip.Y:0} dip {root.X:0},{root.Y:0} sol el {Hand("L")} sağ el {Hand("R")} | eğim {Mathf.RadToDeg(Mathf.Atan2((root.Y - tip.Y) * 9f, (root.X - tip.X) * 16f)):0}°, üst sınır y {hip.Top:0} | alt kenar x {hip.Bottom.X:0}-{hip.Bottom.Y:0}, sağ kenar y {hip.Side.X:0}-{hip.Side.Y:0}, kollar x {hip.Sleeves.X:0}-{hip.Sleeves.Y:0} | alan %{hip.All:0.0} (silah {hip.Gun:0.0}), orta %{hip.Middle:0.0}, iç yüz %{hip.Hollow:0.00} | bilek {-Bone("DEF-hand_R").Z * 100f:0} cm, en yakın {hip.Depth * 100f:0} cm | dirsek sağ {Bend(scene, "R"):0}°, sol {Bend(scene, "L"):0}°");
+        GD.Print($"  {name,-9} uç {tip.X:0},{tip.Y:0} dip {root.X:0},{root.Y:0} sol el {Hand("L")} sağ el {Hand("R")} | eğim {Mathf.RadToDeg(Mathf.Atan2((root.Y - tip.Y) * 9f, (root.X - tip.X) * 16f)):0}°, üst sınır y {hip.Top:0} | alt kenar x {hip.Bottom.X:0}-{hip.Bottom.Y:0}, sağ kenar y {hip.Side.X:0}-{hip.Side.Y:0}, kollar x {hip.Sleeves.X:0}-{hip.Sleeves.Y:0} | alan %{hip.All:0.0} (silah {hip.Gun:0.0}), orta %{hip.Middle:0.0}, iç yüz %{hip.Hollow:0.00}, sağ kolun örttüğü silah %{hip.Cover:0} | bilek {-Bone("DEF-hand_R").Z * 100f:0} cm, en yakın {hip.Depth * 100f:0} cm | dirsek sağ {Bend(scene, "R"):0}°, sol {Bend(scene, "L"):0}°");
+        bool stocked = gun is not null && !pistol && gun.Kind != WeaponKind.Knife;
+        float room = stocked ? 22f : 14f;
         Check(tip.DistanceTo(TipPlaces[name]) <= 3f, $"{name}: ucu ekranda yerinde ({tip.X:0},{tip.Y:0})");
-        Check(hip.Top >= 51f && hip.Middle < 0.5f && hip.All < 15f, $"{name}: ekranın ortası açık (üst sınır y {hip.Top:0}, alan %{hip.All:0.0})");
+        Check(hip.Top >= 51f && hip.Middle < 0.5f && hip.All < room, $"{name}: ekranın ortası açık (üst sınır y {hip.Top:0}, alan %{hip.All:0.0})");
         Check(Bend(scene, "R") < 150f && Bend(scene, "L") < 150f, $"{name}: dirsekler bükük");
+        Check(hip.Cover < 15f, $"{name}: sağ kol silahı örtmüyor (%{hip.Cover:0})");
+        if (stocked) Check(!hip.Butt, $"{name}: dipçiğin arkası ekranın dışında");
+        Vector2 wrist = Wrist(scene, "R");
+        Check(wrist.X < 60f && wrist.Y < 80f, $"{name}: sağ bilek insan sınırında (bükülme {wrist.X:0}°, burulma {wrist.Y:0}°)");
         if (_args.ContainsKey("kisa")) return;
 
         async Task Watch(string move, SoldierCommand cmd, float seconds)
@@ -243,6 +292,9 @@ public partial class Tests
         Restart(idle);
         await Seconds(1f);
         await Watch("nisana", idle with { Aim = true }, 0.5f);
+        await Seconds(0.5f);
+        Sight aimed = Look(player, 540, folder.Length > 0 ? $"{folder}/{name}-nisan.png" : null, pistol);
+        Check(aimed.Cover < 15f && aimed.Aimed == 0f, $"{name}: nişanda kollar silahı ve nişangâhı örtmüyor (silah %{aimed.Cover:0}, nişangâh %{aimed.Aimed:0.0})");
         player.Scripted = idle with { Fire = true };
         await Until(() => me.Weapon.Reloading, 20f);
         await Watch("bos", idle, me.Weapon.Spec.ReloadTime + 0.1f);

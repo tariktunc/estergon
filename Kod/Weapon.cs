@@ -42,6 +42,8 @@ public sealed record WeaponSpec
     public required float ReloadTime { get; init; }
     /// <summary>Fişek fişek doldurulan silahta bir fişeğin girme süresi (saniye); şarjörlüde 0.</summary>
     public float ShellTime { get; init; }
+    /// <summary>İlk fişekten önceki açılış (saniye): tüfekte yan yatma, toplu tabancada topun açılıp kovanların dökülmesi. Kayıttaki süreyle aynıdır.</summary>
+    public float ShellEntry { get; init; } = Weapon.ShellEntry;
     /// <summary>Bir atışta çıkan saçma sayısı; hasar tek saçmanındır.</summary>
     public int Pellets { get; init; } = 1;
     /// <summary>Saçma deseninin genişliği (1: Blast.Pattern'deki açılar).</summary>

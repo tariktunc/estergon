@@ -11,9 +11,11 @@ public partial class ViewModel : Node3D
     private sealed record Gun(GunModel Model, Node3D Scene, GunRig Rig, Transform3D Hip)
     {
         public Node3D Body => Rig.Body;
+        /// <summary>En son ne zaman gerekebileceği görüldü (_breath saatiyle).</summary>
+        public float Wanted { get; set; }
     }
 
-    /// <summary>Kurulu silahlar: hepsi ve seçilen bıçak.</summary>
+    /// <summary>Kurulu silahlar: hafif dosyası olmayanların hepsi, ağırlardan (seçilen bıçak dahil) yalnız gerekebilecekler (Prepare).</summary>
     private readonly List<Gun> _guns = [];
     private Gun _gun = null!;
     private Scope _scope = null!;
@@ -38,7 +40,7 @@ public partial class ViewModel : Node3D
     public override void _Ready()
     {
         AddChild(_pivot = new Node3D());
-        foreach (GunModel model in GunModel.All.Append(KnifeModels.Of(_soldier.KnifeLook)).Distinct()) _guns.Add(Build(model));
+        foreach (GunModel model in GunModel.All.Where(gun => !gun.Light).Concat([_soldier.InHand, GunModel.Of(GameSettings.Weapon), KnifeModels.Of(_soldier.KnifeLook)]).Distinct()) _guns.Add(Build(model));
         _gun = Built(_soldier.InHand)!;
         _gun.Scene.Visible = true;
         GunModel.Fov = _gun.Model.HipFov;
@@ -49,7 +51,6 @@ public partial class ViewModel : Node3D
         _pivot.AddChild(_light);
         AddChild(_scope = new Scope());
         VisibilityChanged += () => { if (!Visible) _scope.Close(); };
-
         Plain(this);
     }
 
@@ -76,20 +77,49 @@ public partial class ViewModel : Node3D
 
     private Gun? Built(GunModel model) => _guns.Find(gun => gun.Model == model);
 
-    /// <summary>Seçilen bıçağın ağır dosyası arka planda yüklenip kurulur, elden bırakılan eskisi bellekten kalkar.</summary>
-    private void Sharpen()
+    // ---------------------------------------------------------------- Ağır dosyaların yüklenmesi
+
+    /// <summary>Kurulu kalan ağır silah sayısı (biri yaklaşık 12 MB ekran kartı belleği) ve yerdeki silahın önceden yüklendiği uzaklık (m).</summary>
+    private const int Kept = 6;
+    private const float Nearby = 8f;
+
+    /// <summary>
+    /// Ele alınabilecek silahlar (taşınan, seçilen, yakında yerde duran) ve seçilen bıçak alınmadan önce arka planda yüklenir ve gizli kurulur;
+    /// uzun süredir gerekmeyenler bellekten kalkar. Bir karede en çok bir silah kurulur.
+    /// </summary>
+    private void Prepare()
     {
-        GunModel knife = KnifeModels.Of(_soldier.KnifeLook);
-        if (_guns.Find(gun => gun.Model is { Light: true, Kind: WeaponKind.Knife } && gun.Model != knife && gun != _gun) is { } old)
+        bool built = false;
+        foreach (GunModel model in Likely())
         {
-            _guns.Remove(old);
-            old.Scene.Free();
-            old.Model.Release();
+            if (!model.Light) continue;
+            if (Built(model) is { } gun) gun.Wanted = _breath;
+            else if (!built && model.Fetch())
+            {
+                built = true;
+                Gun made = Build(model);
+                made.Wanted = _breath;
+                Plain(made.Scene);
+                _guns.Add(made);
+            }
         }
-        if (Built(knife) is not null || !knife.Fetch()) return;
-        Gun made = Build(knife);
-        Plain(made.Scene);
-        _guns.Add(made);
+        if (!built || _guns.Count(gun => gun.Model.Light) <= Kept) return;
+        Gun old = _guns.Where(gun => gun.Model.Light).MinBy(gun => gun.Wanted)!;
+        if (old.Wanted == _breath || old == _gun) return;
+        _guns.Remove(old);
+        old.Scene.Free();
+        old.Model.Release();
+    }
+
+    private IEnumerable<GunModel> Likely()
+    {
+        yield return _soldier.InHand;
+        yield return GunModel.Of(_soldier.Main.Kind);
+        yield return GunModel.Of(_soldier.Sidearm.Kind);
+        yield return KnifeModels.Of(_soldier.KnifeLook);
+        yield return GunModel.Of(GameSettings.Weapon);
+        foreach (Drop drop in _soldier.GetParent<Match>().Drops.All)
+            if (drop.Spot.DistanceSquaredTo(_soldier.GlobalPosition) < Nearby * Nearby) yield return GunModel.Of(drop.Gun.Kind);
     }
 
     private Vector3 OnScreen(Vector3 world)
@@ -134,8 +164,8 @@ public partial class ViewModel : Node3D
 
     public override void _Process(double delta)
     {
+        Prepare();
         if (!Visible) return;
-        Sharpen();
         if (Select()) Draw();
         bool bomb = _bomb.Pose(_breath, out bool thrown);
         if (thrown)
@@ -221,7 +251,7 @@ public partial class ViewModel : Node3D
         }
         else if (_sinceShot < rig.Length("Fire")) rig.Shake("Fire", _sinceShot, 1f - 0.65f * aim);
         rig.Apply();
-        _gun.Scene.Transform = _gun.Hip.InterpolateWith(Transform3D.Identity, free); // Nişan çizgisi kayıttaki gibi tam ortada kalır.
+        _gun.Scene.Transform = _gun.Hip.InterpolateWith(new Transform3D(Basis.Identity, Vector3.Back * _gun.Model.AimNear), free); // Nişan çizgisi kayıttaki gibi tam ortada kalır.
         rig.Reach(_pivot);
     }
 }
