@@ -216,13 +216,15 @@ BALABAN, DEMİR ve ÇEVİK (oyunda daha açılmadı)
   yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
   (CC BY 4.0).
 
-KARAKULAK, GÖLGE ve ÇAVUŞ (oyunda daha açılmadı)
+KARAKULAK, GÖLGE, ÇAVUŞ ve TUFAN (oyunda daha açılmadı)
   KARAKULAK: "Low Poly Akdas SA-9", D_U (Sketchfab)
   https://sketchfab.com/3d-models/low-poly-akdas-sa-9-a97b43c56e2740e9bceebce33297edec
   GÖLGE: "MP5SD", TORI106 (Sketchfab)
   https://sketchfab.com/3d-models/mp5sd-b91cd6acaf4d44a888f9ce7288263013
   ÇAVUŞ: "P200 Pistol", TORI106 (Sketchfab)
   https://sketchfab.com/3d-models/p200-pistol-c6902220316d4dd6ba9f0902debb3cd9
+  TUFAN: "Kale Kalıp KSR50", Kellot (Sketchfab)
+  https://sketchfab.com/3d-models/kale-kalp-ksr50-21860fce6411485eba965feddae6ce4c
   Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
   Değişiklik: parçalara ayrıldı, ağı sadeleştirildi, uzaktan görülen hafif
   sürümü üretildi, yeniden boyandı. Duruş, yürüme, koşma ve şarjör
