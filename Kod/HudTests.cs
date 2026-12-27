@@ -3,11 +3,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Kapmaca göstergelerinin ve silah seçiminin resimli denemesi:
-///   -- --test=gosterge --klasor=C:/...     (başka boy için Godot'ya --resolution 2560x1080 verilir; iki dilde koşar)
+///   -- --test=gosterge --klasor=C:/...     (başka boy için --ekran=2560x1080; iki dilde koşar)
 /// </summary>
 public partial class Tests
 {
@@ -21,7 +21,10 @@ public partial class Tests
         PlayerController player = match.Player!;
         Silence(match);
         Control hud = _main.GetChildren().OfType<CanvasLayer>().SelectMany(l => l.GetChildren()).OfType<Hud>().Single();
-        Zone a = match.Zones[0], b = match.Zones[1], c = match.Zones[2];
+        Zone a = match.Zones[0], b = match.Zones[1], c = match.Zones[^1], lost = c == b ? a : b; // İki bölgede c ile b aynıdır, kaybedilen A olur.
+        // Haritanın bu noktaya en yakın yürünen yeri; küçük haritada dışarıda ya da duvarın içinde kalmasın.
+        Vector3 Ground(float x, float z) => NavigationServer3D.MapGetClosestPoint(match.Map.NavigationMap, new Vector3(x, 0f, z)) + Vector3.Up * 0.05f;
+        Vector3 field = Field;
 
         async Task Stand(Vector3 position, float yaw, SoldierCommand cmd = default, float wait = 0.5f)
         {
@@ -39,7 +42,7 @@ public partial class Tests
         }
 
         await Seconds(1.2f);
-        await Look("g01-mac-oncesi", Words.Of("Bölgeleri ele geçir, {0} puana ulaş", 200), Names.Sniper, Words.Of("HEDEF {0} PUAN", 200));
+        await Look("g01-mac-oncesi", Words.Of(match.Settings.KillsScore ? "Bölge tut, rakibi vur, {0} puana ulaş" : "Bölgeleri ele geçir, {0} puana ulaş", 200), Names.Carbine, Names.Pistol, Words.Of("BIÇAK"), Words.Of("BOMBA"), Words.Of("HEDEF {0} PUAN", 200));
         await Until(() => !match.Frozen, 5f);
         SpeedUp(30);
         Set(a, Team.Blue, 1f);
@@ -51,7 +54,11 @@ public partial class Tests
         Set(b, null, 0f);
 
         await Stand(match.Map.SpawnsOf(Team.Blue)[0], south, wait: 1f);
-        await Look("g02-dogus-bolgesi", Names.Smg, Names.Carbine);
+        GunPicker picker = hud.GetChildren().OfType<GunPicker>().Single(); // B tuşunun açtığı ekran
+        picker.Toggle(true);
+        await Seconds(0.2f);
+        await Look("g02-dogus-bolgesi", Words.Of("SİLAH SEÇ"), Words.Of("HEMEN ELİNDE"), Words.Of(Arsenal.Of(WeaponKind.Sniper).Hint));
+        picker.Toggle(false);
         await Stand(a.Center + new Vector3(1.9f, 0.05f, 29.85f), 0f, wait: 0.8f);
         await Look("g03-tarafsiz", "30 m");
 
@@ -70,36 +77,36 @@ public partial class Tests
 
         // Dolu ekran: öldürmeler, düşen can, arka arkaya iki bölge haberi
         Set(c, Team.Red, -1f);
-        Set(b, Team.Blue, 0.6f);
+        Set(lost, Team.Blue, 0.6f);
         foe.Weapon.Equip(WeaponKind.Sniper);
         foe2.Weapon.Equip(WeaponKind.Smg);
-        await Stand(new Vector3(37.6f, 0.05f, -21.4f), south, wait: 2.6f);
+        await Stand(field, south, wait: 2.6f);
         match.ApplyDamage(me, foe, 999f, true);
         match.ApplyDamage(foe, mate, 999f, true);
         match.ApplyDamage(foe2, match.Soldiers[2], 999f, false);
         match.ApplyDamage(foe2, me, 76f, false);
-        match.ShowZone(1, -1, (int)Team.Red, []);
-        match.ShowZone(2, (int)Team.Red, (int)Team.Red, [4, 5]);
+        match.ShowZone(lost.Index, -1, (int)Team.Red, []);
+        match.ShowZone(c.Index, (int)Team.Red, (int)Team.Red, [4, 5]);
         await Seconds(0.4f);
-        await Look("g07-haber", Words.Of("{0} BÖLGESİ KAYBEDİLDİ", "B"));
+        await Look("g07-haber", Words.Of("{0} BÖLGESİ KAYBEDİLDİ", lost.Letter));
         await Seconds(1.9f);
-        await Look("g08-haber-sirada", Words.Of("RAKİP {0} BÖLGESİNİ ALDI", "C"));
+        await Look("g08-haber-sirada", Words.Of("RAKİP {0} BÖLGESİNİ ALDI", c.Letter));
         match.ChooseWeapon(WeaponKind.Smg);
         await Seconds(0.3f);
         await Look("g09-sahada-secim", Words.Of("SONRAKİ DOĞUŞTA: {0}", Names.Smg), Names.Carbine);
 
         Set(b, Team.Red, -0.7f);
-        await Stand(b.Center + new Vector3(4f, 0.05f, -4f), 60f);
+        await Stand(Ground(b.Center.X + 4f, b.Center.Z - 4f) is var near && b.Contains(near) ? near : b.Spots[0] + Vector3.Up * 0.05f, 60f);
         await Look("g10-rakip-bolgesi", Words.Of("RAKİP BÖLGESİ"), Names.Smg);
-        await Stand(new Vector3(2.2f, 0.05f, -33.5f), south, new SoldierCommand { Fire = true }, 0.8f);
+        await Stand(Ground(2.2f, -33.5f), south, new SoldierCommand { Fire = true }, 0.8f);
         await Look("g11-ic-mekan-kenarda");
 
-        await Stand(new Vector3(37.6f, 0.05f, -21.4f), south, new SoldierCommand { Aim = true, Pitch = 0.18f }, 0.8f);
+        await Stand(field, south, new SoldierCommand { Aim = true, Pitch = 0.18f }, 0.8f);
         await Look("g12-nisan");
         match.ChooseWeapon(WeaponKind.Sniper);
-        await Stand(new Vector3(37.6f, 0.05f, -21.4f), south, wait: 1f);
+        await Stand(field, south, wait: 1f);
         await Look("g13-keskin-nisanci", Names.Sniper);
-        await Stand(new Vector3(37.6f, 0.05f, -21.4f), south, new SoldierCommand { Aim = true, Pitch = 0.18f }, 0.9f);
+        await Stand(field, south, new SoldierCommand { Aim = true, Pitch = 0.18f }, 0.9f);
         await Look("g14-durbun");
 
         await Seconds(0.8f); // doğuş koruması bitsin
@@ -129,7 +136,7 @@ public partial class Tests
         (me, player) = (match.LocalSoldier!, match.Player!);
         Silence(match);
         await Until(() => !match.Frozen, 5f);
-        await Stand(new Vector3(38.2f, 0.05f, -34.4f), south, wait: 1f);
+        await Stand(field, south, wait: 1f);
         await Look("g18-takim-savasi", $"{Words.Of("TAKIM SAVAŞI")}  –  {Words.Of("HEDEF {0}", 30)}");
         Check(!hud.FindChildren("*", "Label", true, false).Cast<Label>().Any(l => l.IsVisibleInTree() && l.Text.Contains(Words.Of("BÖLGE"))), "takım savaşında bölge göstergesi yok");
     }
@@ -174,9 +181,9 @@ public partial class Tests
         await Look("d2-mac-oncesi", Words.Of("Herkes rakibin! Hedef {0} öldürme", 25), $"{Words.Of("DEATHMATCH")}  –  {Words.Of("HEDEF {0} ÖLDÜRME", 25)}");
         await Until(() => !match.Frozen, 5f);
         Give(match, 9, 14, 3, 11, 12, 6, 2, 8);
-        match.Teleport(me, new Vector3(37.6f, 0.05f, -21.4f), Mathf.Pi);
+        match.Teleport(me, Field, Mathf.Pi);
         match.Player!.Scripted = new SoldierCommand { Yaw = Mathf.Pi };
-        match.Teleport(match.Soldiers[1], new Vector3(38.4f, 0.05f, -13.4f), 0f);
+        match.Teleport(match.Soldiers[1], Field + new Vector3(0.8f, 0f, 8f), 0f);
         await Seconds(3f);
         match.ApplyDamage(match.Soldiers[4], match.Soldiers[2], 999f, false);
         match.ApplyDamage(me, match.Soldiers[5], 999f, true);
@@ -212,8 +219,8 @@ public partial class Tests
         foreach (int angle in new[] { 80, 92, 100, 120 })
         {
             GameSettings.Fov = angle;
-            match.Teleport(me, new Vector3(37.6f, 0.05f, -21.4f), Mathf.Pi);
-            match.Teleport(match.Soldiers[1], new Vector3(38.4f, 0.05f, -12.6f), 0f);
+            match.Teleport(me, Field, Mathf.Pi);
+            match.Teleport(match.Soldiers[1], Field + new Vector3(0.8f, 0f, 8.8f), 0f);
             match.Player!.Scripted = new SoldierCommand { Yaw = Mathf.Pi };
             await Seconds(0.7f);
             Check(Mathf.Abs(match.Player.Camera.Fov - GameSettings.CameraFov) < 0.3f, $"görüş açısı {angle}° kameraya işler (dikey {match.Player.Camera.Fov:0.0}°)");
@@ -231,7 +238,7 @@ public partial class Tests
             if (!label.IsVisibleInTree() || label.IsQueuedForDeletion() || label.Text.Length == 0) continue;
             float width = TextWidth(label);
             if (!screen.Encloses(label.GetGlobalRect())) Check(false, $"{name}: \"{label.Text}\" ekrandan taşıyor {label.GetGlobalRect()}");
-            else if (width > label.Size.X + 1f) Check(false, $"{name}: \"{label.Text}\" kutusuna sığmıyor ({width:0} > {label.Size.X:0})");
+            else if (width > label.Size.X + 1f && !Shortened(label)) Check(false, $"{name}: \"{label.Text}\" kutusuna sığmıyor ({width:0} > {label.Size.X:0})");
             else if (label.GetParent() is Control box and not Container && box.Size.X > 0f)
             {
                 // Elle yerleştirilen yazı: etiket uzun yazıda kendi büyür, o yüzden dış kutuya ve yanındakine bakılır.

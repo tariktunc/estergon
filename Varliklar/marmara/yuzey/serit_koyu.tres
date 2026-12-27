@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/marmara/yuzey/marmara.gdshader" id="1_pre6a"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/beton_normal.jpg" id="2_8tyjv"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/beton_renk.jpg" id="3_2nqf8"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_pre6a")
+shader_parameter/renk = ExtResource("3_2nqf8")
+shader_parameter/normal = ExtResource("2_8tyjv")
+shader_parameter/ton = Vector3(0.2159, 0.2307, 0.2462)
+shader_parameter/parilti = Vector3(0, 0, 0)
+shader_parameter/puruz = 0.73
+shader_parameter/metal = 0.0
+shader_parameter/parlak = 0.04
+shader_parameter/kabart = 1.0
+shader_parameter/ayna = 0.0

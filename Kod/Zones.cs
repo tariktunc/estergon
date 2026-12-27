@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Bölgenin sahibi değişti. Owner boşsa bölge yalnızca rakibin elinden çıktı (tarafsız).</summary>
 public readonly record struct ZoneChange(Zone Zone, Team? Owner, Team By);
 
-/// <summary>Haritadaki ele geçirilebilen bir bölge (A, B ya da C).</summary>
+/// <summary>Haritadaki ele geçirilebilen bir bölge (A, B, varsa C).</summary>
 public sealed class Zone(int index, string place, Vector3 center, float radius, Vector3[] spots)
 {
     private const float Tall = 8f;

@@ -45,7 +45,7 @@ def check(folder, root):
         if FILES.search(name):
             problems.append(f"{name}: pakete girmemeli")
         if path.suffix != ".pck":
-            ours = path.suffix == ".txt" or path.name.startswith("KasabaCephesi.")
+            ours = path.suffix == ".txt" or path.name.startswith("Estergon.") and path.suffix != ".exe"  # exe Godot'nundur
             problems += [f"{name}: {found}" for found in inspect(path.read_bytes(), names, ours)]
             continue
         pack = Pack(path)

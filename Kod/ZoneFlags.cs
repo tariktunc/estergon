@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Kapmaca bölgelerinin sahadaki görüntüsü: yerde ışıklı halka, ortada inip çıkan bayrak.</summary>
 public partial class ZoneFlags(IReadOnlyList<Zone> zones) : Node3D
@@ -15,7 +15,11 @@ public partial class ZoneFlags(IReadOnlyList<Zone> zones) : Node3D
         public ShaderMaterial Cloth = null!, Ring = null!;
         public Color Color = Neutral;
         public float Height;
+        public Shown<Color> ClothShown, RingShown;
+        public Shown<bool> AlarmShown;
     }
+
+    private static readonly StringName Tint = "tint", Alarm = "alarm";
 
     private readonly List<Post> _posts = [];
 
@@ -68,9 +72,9 @@ public partial class ZoneFlags(IReadOnlyList<Zone> zones) : Node3D
         Color cloth = Mathf.Abs(zone.Progress) < 0.03f ? Neutral : Palette.Of(zone.Progress > 0f ? Team.Blue : Team.Red);
         post.Height = Mathf.Lerp(post.Height, Mathf.Lerp(1.5f, PoleHeight - FlagTall * 0.5f - 0.1f, zone.Owner is null && zone.Progress == 0f ? 0.4f : Mathf.Abs(zone.Progress)), blend);
         post.Flag.Position = Vector3.Up * post.Height;
-        post.Cloth.SetShaderParameter("tint", cloth);
-        post.Ring.SetShaderParameter("tint", post.Color);
-        post.Ring.SetShaderParameter("alarm", zone.Contested ? 1f : 0f);
+        if (post.ClothShown.Changed(cloth)) post.Cloth.SetShaderParameter(Tint, cloth);
+        if (post.RingShown.Changed(post.Color)) post.Ring.SetShaderParameter(Tint, post.Color);
+        if (post.AlarmShown.Changed(zone.Contested)) post.Ring.SetShaderParameter(Alarm, zone.Contested ? 1f : 0f);
     }
 
     /// <summary>Halkanın yere serilen kısmı ile kenarından yükselen ışık perdesi.</summary>

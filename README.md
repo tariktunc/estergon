@@ -1,24 +1,92 @@
 # Estergon
 
-Çöl kasabası Ötüken'de geçen, Türk temalı bir FPS. Estergon, Tuna kıyısındaki Osmanlı kalesinin ve ünlü türkünün adıdır. Tek başına botlara karşı ya da arkadaşlarınla 16 kişiye kadar oynanır. Hesap açmak gerekmez.
+2045 yılında geçen, Türkçe bir birinci şahıs nişancı oyunu. Tek başına botlara karşı ya da oda koduyla arkadaşlarınla, 16 kişiye kadar oynanır. Ücretsizdir, hesap açmak gerekmez.
 
 **[Oyunu indir](https://tariktunc.github.io/estergon/)** · [Bütün sürümler](https://github.com/tariktunc/estergon/releases)
 
+## Kurulum
+
+64 bit Windows 10 ya da 11 ve Vulkan destekleyen bir ekran kartı gerekir. Oyun Windows 11'de denendi.
+
+1. [Oyunun sayfasından](https://tariktunc.github.io/estergon/) `Estergon-Kurulum.exe` dosyasını indir.
+2. Aç, **Kur**'a bas. Yönetici izni istemez.
+3. Oyunu masaüstündeki ya da Başlat menüsündeki **Estergon**'dan aç.
+
+Oyun her açılışta yeni sürüme bakar ve yalnız değişen dosyaları indirir. Kaldırmak için Başlat menüsündeki **Estergon'u kaldır**'a bas; ayarların ve kayıtların da silinir.
+
+**Windows uyarı verebilir.** Oyunun ücretli dijital imzası yok; bu yüzden ilk açılışta "Windows bilgisayarınızı korudu" yazısı çıkabilir. Bu yazı dosyanın ne zararlı ne de temiz olduğunu söyler. Önce dosyanın SHA-256 değerini sayfadakiyle karşılaştır:
+
+```
+Get-FileHash "$HOME\Downloads\Estergon-Kurulum.exe"
+```
+
+Aynıysa ve bize güveniyorsan **Ek bilgi**, sonra **Yine de çalıştır** de. Farklıysa ya da dosya başka yerden geldiyse açma.
+
+**macOS sürümü hiçbir Mac'te denenmedi.** Açılmayabilir. Ayrıntısı [aşağıda](#macos).
+
 ## Oyun
 
-- **Yurt Kapmaca:** A, B ve C bölgelerini takımınla al ve elinde tut; 200 puana ilk ulaşan kazanır.
-- **Alay Savaşı:** İki takım; her vuruş takımına bir puan.
-- **Er Meydanı:** Takım yok, herkes tek başına.
-- Üç silah: Bozkurt (karabina), Pars (hafif makineli), Doğan (keskin nişancı).
-- Aynı ev ağında oda adresiyle, internetten 6 karakterlik oda koduyla oynanır. Ayrı bir sunucu yoktur; odayı kuranın bilgisayarı maçı yönetir.
-- Yazılar öz Türkçedir (otağ: oda, alay: takım, pusat: silah). Günlük Türkçe için **AYARLAR → DİL**.
+İki harita var, ikisi de küçük, üstü açık ve A ile B adında iki bölgeli:
+
+- **BOZKIR:** bozkırın ortasında bir güneş enerjisi yerleşkesi
+- **MARMARA:** deniz kıyısında beyaz bir mahalle
+
+Üç oyun türü var:
+
+- **Yurt Kapmaca** (bölge kapmaca): A ve B bölgelerini takımınla al, elinde tut. Tuttuğunuz her bölge 2 saniyede 1, her öldürme de 1 puan getirir; 200 puana ilk ulaşan kazanır.
+- **Alay Savaşı** (takım savaşı): İki takım; her öldürme takıma 1 puan.
+- **Er Meydanı** (Deathmatch): Takım yok, herkes tek başına.
+
+Boş yerleri botlar doldurur: kolay, orta ya da çetin.
+
+## Tuşlar
 
 | Tuş | İş |
 |---|---|
-| WASD / Shift / Boşluk / Ctrl veya C | Yürü / koş / zıpla / eğil |
+| W A S D | Yürü |
+| Shift / Boşluk | Koş / zıpla |
+| Ctrl / C | Eğil / kay |
 | Sol tık / sağ tık / R | Ateş / nişan / şarjör |
-| 1 / 2 / 3 | Silah seç |
-| Tab / Esc | Skor tablosu / menü |
+| 1 / 2 / 3 | Ana silah / tabanca / bıçak |
+| 4 / G | Bomba, yeniden basınca sıradaki / seçili bombayı at |
+| Q / tekerlek | Önceki silah / sıradaki silah |
+| B / E | Ana silahı seç / yerden silah al |
+| M / Tab | Büyük harita / skor tablosu |
+| L | Takım değiştir |
+| Esc | Menü ve ayarlar |
+
+## Silahlar
+
+| Ana silah | Türü | Şarjör | Nerede iyi |
+|---|---|---|---|
+| BOZKURT | Karabina | 30 | Her uzaklıkta dengeli |
+| PARS | Hafif makineli | 32 | Hızlı, yakında güçlü |
+| DOĞAN | Keskin nişancı | 5 | Uzakta tek atış yeter |
+| KARTAL | Tüfek | 20 | Yavaş, uzakta sert vurur |
+| ARSLAN | Pompalı | 6 | Burun buruna tek atış |
+| ŞAHİ | Makineli tüfek | 100 | Ağır, bol atışlı |
+
+Herkesin yanında ATMACA tabanca, bıçak ve birer el, flaş, yanıcı ve sis bombası olur.
+
+## Arkadaşınla oynama
+
+1. **OTAĞ KUR**'a (oda kur) bas, haritayı ve türü seç, **İNTERNETTEN OYNA** de.
+2. Ekrandaki 6 karakterlik kodu arkadaşına yolla. O da **OTAĞA KATIL** (odaya katıl) ekranına yazıp **KATIL**'a basar.
+3. Herkes gelince **BAŞLAT**'a bas.
+
+Aynı evdeyseniz internet gerekmez: **AYNI EV / AYNI AĞ** seçeneğiyle oda kur, arkadaşın kod yerine ekrandaki adresi yazsın.
+
+Ayrı bir sunucu yoktur; maçı odayı kuranın bilgisayarı yönetir. İnternetten oynarken Epic Online Services kullanılır, giriş anonimdir. Herkesin sürümü aynı olmalıdır.
+
+Oyundaki yazılar öz Türkçedir (otağ: oda, alay: takım, yurt: bölge, pusat: silah). Günlük Türkçe için **AYARLAR → DİL → TÜRKÇE**.
+
+## Sorun bildirme
+
+1. Oyunu yeniden aç. **AYARLAR** ekranında **AKSAKLIK KAYDI** (hata kaydı) satırında **GÖSTER**'e bas.
+2. [Yeni kayıt aç](https://github.com/tariktunc/estergon/issues/new), ne yaparken ne olduğunu yaz.
+3. Açılan klasörde seçili gelen `estergon-kayit.txt` dosyasını ekle. İçinde adın, adresin ya da oda kodun yazmaz; işlemcinin ve ekran kartının adı yazar. GitHub'daki kayıtları herkes görür.
+
+Oyun eksik ya da bozuk görünüyorsa önce **AYARLAR → DOSYALARI DOĞRULA**'yı dene.
 
 ## Kaynaktan derleme
 
@@ -40,7 +108,7 @@ Oyunun birkaç parçası başkalarına ait ve yalnız oyunla birlikte dağıtıl
 
 | Eksik | Yokken ne olur | Nereden alınır |
 |---|---|---|
-| `Varliklar/otuken` içindeki bina parçaları, dokular ve pişmiş ışık | Şehir aynı planla ama düz sıva kutular hâlinde çizilir; oyun oynanır | Fab'deki ücretsiz "Historic Pakistan Street" koleksiyonu (Quixel Megascans), kendi [Fab](https://www.fab.com) hesabınla. Şehri kurma adımları: [Kaynak/otuken/OKU.md](Kaynak/otuken/OKU.md) |
+| `Varliklar/asker/hareket.ehr` (kayıtlı asker hareketleri) | Askerler `hareket_acik.ehr` içindeki CC0 hareketlerle yürür, koşar ve ölür; oyun oynanır | [Human Soldier Animations FREE](https://kevdev.itch.io/human-soldier-animations-free) ve `Kaynak/asker/uret.py` |
 | `addons/epic-online-services-godot/bin` (Epic ve Microsoft'un dosyaları) | Oda kurulamaz ve odaya katılınamaz, aynı evde bile; yalnız botlara karşı oynanır. Godot açılışta eklenti hataları yazar | Yukarıdaki 2. adım |
 | `epic.cfg` | İnternetten oynama kapalıdır; aynı ağda oynanır | `epic.ornek.cfg` dosyasını `epic.cfg` adıyla kopyala, kendi [Epic geliştirici](https://dev.epicgames.com/portal) ürününün bilgilerini yaz. Bu dosyayı hiçbir depoya koyma |
 
@@ -62,12 +130,14 @@ python -X utf8 Test/ag_testi.py oda
 
 ## macOS
 
+**Bu sürüm hiçbir Mac'te denenmedi;** açılmayabilir ya da hatalı çalışabilir. Bir Mac'te denersen sonucu [bildir](https://github.com/tariktunc/estergon/issues/new).
+
 macOS 14 ve yenisi; Apple işlemcili ve Intel Mac'ler (tek paket). Görüntü Apple işlemcide Metal ile, Intel'de MoltenVK (Vulkan) ile çizilir.
 
-**Kurulum.** `Estergon-macOS.zip`'i aç, `Estergon`'yi Uygulamalar'a taşı, bir kez açmayı dene. Uyarıdan sonra Sistem Ayarları → Gizlilik ve Güvenlik → **Yine de Aç**. Oyunda Apple geliştirici onayı (notarization) yoktur; macOS 15'ten beri sağ tık → Aç bu uyarıyı geçmez.
+**Kurulum.** `Estergon-macOS.zip`'i aç, `Estergon`'u Uygulamalar'a taşı, bir kez açmayı dene. Uyarıdan sonra Sistem Ayarları → Gizlilik ve Güvenlik → **Yine de Aç**. Oyunda Apple geliştirici onayı (notarization) yoktur; macOS 15'ten beri sağ tık → Aç bu uyarıyı geçmez.
 
 **Windows'tan farkları**
-- Eğilme tuşu Ctrl değil **Option**'dır (C her ikisinde de çalışır). Mac'te Ctrl ile sol tık, sağ tık sayılır.
+- Eğilme tuşu Ctrl değil **Option**'dır. Mac'te Ctrl ile sol tık, sağ tık sayılır.
 - Pencere ekranı kaplayarak açılır. Retina ekranda üç boyutlu görüntü sınırlı çözünürlükte çizilip büyütülür, yazılar keskin kalır.
 - İlk açılışta görüntü kalitesi Orta'dır.
 - Ayarlar `~/Library/Application Support/Godot/app_userdata/Estergon` içindedir.
@@ -79,7 +149,7 @@ macOS 14 ve yenisi; Apple işlemcili ve Intel Mac'ler (tek paket). Görüntü Ap
 
 Zip'i açıp yeniden sıkıştırma ve `.app`'in içine sonradan dosya koyma: çalıştırma izni ve imza bozulur, macOS "hasarlı" der. Eklenecek dosyalar `Dagitim/mac-ek/` klasörüne konur; dışa aktarma sırasında, imzadan önce pakete girer.
 
-**Deneme.** `.github/workflows/mac-dene.yml`, yayımlanan zip'i GitHub'ın Mac makinelerinde açar; imzayı, mimarileri ve testleri denetler, ekran görüntüsünü saklar.
+**Deneme.** `.github/workflows/mac-dene.yml` yayımlanan zip'i GitHub'ın Mac makinelerinde açıp denemek için hazırlandı; elle başlatılır.
 
 ## Lisans ve künye
 

@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/bozkir/yuzey/bozkir.gdshader" id="1_nmlp2"]
+[ext_resource type="Texture2D" path="res://Varliklar/bozkir/doku/leke.jpg" id="2_li5hf"]
+[ext_resource type="Texture2D" path="res://Varliklar/bozkir/doku/hz_elektrik_dolabi0_normal.jpg" id="3_w4p5l"]
+[ext_resource type="Texture2D" path="res://Varliklar/bozkir/doku/hz_elektrik_dolabi0_orm.jpg" id="4_2w0aj"]
+[ext_resource type="Texture2D" path="res://Varliklar/bozkir/doku/hz_elektrik_dolabi0_renk.jpg" id="5_tdpm5"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_nmlp2")
+shader_parameter/renk = ExtResource("5_tdpm5")
+shader_parameter/normal = ExtResource("3_w4p5l")
+shader_parameter/orm = ExtResource("4_2w0aj")
+shader_parameter/leke = ExtResource("2_li5hf")
+shader_parameter/ton = Vector3(1, 1, 1)
+shader_parameter/isik = Vector3(0, 0, 0)
+shader_parameter/olcek = 1.0
+shader_parameter/puruz = 1.8
+shader_parameter/parlak = 0.3
+shader_parameter/metal = 0.08
+shader_parameter/dokulu = true

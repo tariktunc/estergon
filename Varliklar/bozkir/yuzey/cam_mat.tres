@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/bozkir/yuzey/bozkir.gdshader" id="1_qgeqm"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_qgeqm")
+shader_parameter/ton = Vector3(0.21404, 0.30132, 0.34851)
+shader_parameter/isik = Vector3(0, 0, 0)
+shader_parameter/olcek = null
+shader_parameter/puruz = 0.34
+shader_parameter/parlak = 0.7
+shader_parameter/metal = 0.0
+shader_parameter/dokulu = false

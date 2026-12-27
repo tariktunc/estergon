@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/marmara/yuzey/gok.gdshader" id="1_4fdqi"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/gok.webp" id="2_vdd7r"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_4fdqi")
+shader_parameter/renk = ExtResource("2_vdd7r")

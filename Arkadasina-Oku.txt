@@ -1,27 +1,42 @@
 ﻿ESTERGON
 
-1. Zip dosyasına sağ tıkla, "Tümünü ayıkla" de. Çıkan dosyaları birbirinden ayırma; oyun hepsine ihtiyaç duyar.
-2. Klasördeki Estergon.exe dosyasını aç. Kurulum yok, hesap açman da gerekmez.
-3. Windows "bilinmeyen uygulama" uyarısı verebilir. Oyunun ücretli dijital imzası olmadığı için Windows onu tanımaz.
-   Zip'i oyunun kendi sayfasından (https://tariktunc.github.io/estergon/) indirdiysen "Ek bilgi", sonra "Yine de çalıştır" de.
-   Başka yerden geldiyse açma.
+1. Estergon-Kurulum.exe dosyasını aç, "Kur"a bas. Yönetici izni istemez, hesap açman da gerekmez.
+2. Oyunu masaüstündeki ya da Başlat menüsündeki Estergon'dan aç.
+3. Windows "Windows bilgisayarınızı korudu" uyarısı verebilir. Oyunun ücretli dijital imzası olmadığı için Windows onu tanımaz;
+   bu uyarı dosyanın ne zararlı ne de temiz olduğunu söyler.
+   Dosyayı oyunun kendi sayfasından (https://tariktunc.github.io/estergon/) indirdiysen ve bize güveniyorsan "Ek bilgi",
+   sonra "Yine de çalıştır" de. Başka yerden geldiyse açma. Emin olmak için dosyanın SHA-256 özetini sayfadakiyle karşılaştır
+   (PowerShell'de: Get-FileHash, boşluk, dosyanın yolu).
+   SHA-256 özeti: indirme sayfasında yazar
 4. OTAĞA KATIL'a (odaya katıl) bas, arkadaşının verdiği 6 karakterlik oda kodunu yaz, KATIL'a bas.
    Aynı ev ağındaysanız kod yerine onun ekranındaki oda adresini yaz (192.168... diye başlar).
 5. Herkes aynı sürümü kullanmalı. "Oyun sürümleri farklı" yazısı çıkarsa iki taraf da oyunu kapatıp açsın;
-   oyun her açılışta yeni sürüme bakar, varsa kendisi indirir. Klasörü yerinde bırak: güncelleme aynı klasörün içine kurulur.
+   oyun her açılışta yeni sürüme bakar, varsa kendisi indirir. Oyunu yeniden indirmen gerekmez.
+   Eskiden zip olarak indirdiysen o klasör de kendini günceller; dosyalarını birbirinden ayırma.
 6. Oyundaki yazılar öz Türkçedir (otağ: oda, alay: takım, yurt: bölge). Günlük Türkçe için AYARLAR'a gir, DİL satırında TÜRKÇE'yi seç.
+7. Oyun donar, kapanır ya da hata verirse yeniden aç, AYARLAR'da AKSAKLIK KAYDI (hata kaydı) satırında GÖSTER'e bas.
+   Seçili çıkan estergon-kayit.txt dosyasını sana sorana gönder. Dosya kendiliğinden hiçbir yere gitmez; içinde adın, adresin ya da oda kodun yazmaz.
+8. Kaldırmak için Başlat menüsündeki "Estergon'u kaldır"a bas (Windows'un Ayarlar > Uygulamalar listesinde de vardır).
+   Oyun, kısayolları, ayarların ve kayıtların birlikte silinir.
 
 TUŞLAR
-WASD: yürü   Shift: koş   Boşluk: zıpla   Ctrl veya C: eğil
-Sol tık: ateş   Sağ tık: nişan   R: şarjör   Tab: skor tablosu   Esc: menü
-1: BOZKURT (karabina)   2: PARS (hafif makineli)   3: DOĞAN (keskin nişancı)
-(Silah kendi doğuş bölgende hemen, sahadaysan bir sonraki doğuşta değişir. Deathmatch'te doğduktan sonraki 5 saniyede de değiştirebilirsin.)
+WASD: yürü   Shift: koş   Boşluk: zıpla   Ctrl: eğil   C: kay
+Sol tık: ateş   Sağ tık: nişan   R: şarjör   E: yerden silah al   M: harita   L: takım değiştir   Tab: skor tablosu   Esc: menü
+1: ana silah   2: ATMACA (tabanca)   3: bıçak   4: bomba   Q: önceki silah   Tekerlek: sıradaki silah
+4: bombayı eline al, yeniden 4: sıradaki bomba, sol tık: at   G: seçili bombayı hızlı at
+Ana silahlar: BOZKURT (karabina), PARS (hafif makineli), DOĞAN (keskin nişancı), KARTAL (tüfek), ARSLAN (pompalı), ŞAHİ (makineli tüfek)
+B: ana silahı seç (maçın her anında; ölünce kendiliğinden açılır)   Bıçak arkadan tek vuruşta öldürür.
+(Ana silah kendi doğuş bölgende hemen, sahadaysan bir sonraki doğuşta değişir. Deathmatch'te doğduktan sonraki 10 saniyede de değiştirebilirsin.)
+
+HARİTALAR
+BOZKIR (güneş enerjisi yerleşkesi) ve MARMARA (deniz kıyısında mahalle). Oda kurarken resminden seçilir.
 
 YURT KAPMACA (bölge kapmaca)
-A, B ve C bölgelerinde dur, bayrağı takımının rengine çevir. Elinizdeki her bölge puan getirir; 200 puana ilk ulaşan kazanır.
+A ve B bölgelerinde dur, bölgeyi takımının rengine çevir. Elinizdeki her bölge 2 saniyede 1, her öldürme de 1 puan getirir;
+200 puana ilk ulaşan kazanır.
 
 ALAY SAVAŞI (takım savaşı)
-Rakip takımdan birini her vuruşun takımına bir puan. Sınıra ilk ulaşan takım kazanır.
+Her öldürme takıma bir puan getirir. Sınıra ilk ulaşan takım kazanır.
 
 ER MEYDANI (Deathmatch)
 Takım yok, herkes rakibin. Öldürme sınırına ilk ulaşan tek başına kazanır.

@@ -4,24 +4,47 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Komut satırından çalışan testler (oyunda görünmez). Bugünkü Türkçeyle koşar; --dil=gokturk çevirir.
 ///   -- --test=kurallar                         hareket, silah ve hasar kuralları
+///   -- --test=silahlar                         ağır silahlar: denge tablosu, saçma, doldurma, ağ, eldeki duruş, botlar
 ///   -- --test=botlar --takim=8 --sure=180      yalnız botlarla hızlandırılmış maç (--tur=kapmaca/deathmatch, --zorluk=0/1/2)
 ///   -- --test=deathmatch                       herkesin tek olduğu türün kuralları ve doğuş yerleri
+///   -- --test=yerdeki                          yere düşen silahlar: düşme, kaybolma, alma, oda sahibinin denetimi
+///   -- --test=asist                            asist: hasar payı, sıralama ve ekrandaki yazılar
+///   -- --test=bicak                            yuvalar (1-2-3-4, Q), bıçak, tabanca ve ölünce silah seçme (KnifeTests.cs)
+///   -- --test=dagilim                          botların haritaya dağılımı: üste kalma, yığılma, yollar, takım değişimi (BotSpreadTests.cs)
+///   -- --test=takim                            maç sürerken takım değiştirme ve bot rozetleri (TeamTests.cs)
 ///   -- --test=muzik                            maç sonu müziği: üç türde kazanma, kaybetme, beraberlik ve susması
+///   -- --test=ses                              kayıtlar, adım, zıplama ve silah sesleri, sesin yönü, uzaklığı ve duvar arkası
 ///   -- --test=dmresim --klasor=C:/...          Deathmatch ekranları ve görüş açıları (pencere ister)
 ///   -- --test=seviye                           kolay, orta ve zor botların gücü
 ///   -- --test=girdi                            klavye, fare ve duraklatma (pencere ister)
+///   -- --test=tepki                            tıklamadan atışa süre, zıplama hızı, ağ gecikme payı (ResponseTests.cs)
 ///   -- --test=resim --klasor=C:/...            oyun içi ekran görüntüleri (pencere ister)
 ///   -- --test=gosterge --klasor=C:/...         kapmaca göstergeleri ve silah seçimi (pencere ister)
 ///   -- --test=silah --klasor=C:/...            eldeki silahın bütün hareketleri (pencere ister)
 ///   -- --test=ekranlar --klasor=C:/...         menü, oda ve sonuç ekranları (pencere ister)
+///   -- --test=durus                            kayma, sıçrama ve iniş duruşları (PoseTests.cs)
+///   -- --test=film --klasor=C:/...          askerin hareketlerini kare kare dosyaya yazar (FilmTests.cs)
 ///   -- --test=dil                              sözlük, dil değişimi ve bütün ekranların öz Türkçesi (--klasor verilirse resimli)
 ///   -- --test=hiz                              8'e 8 maçta kare hızı (pencere ister)
+///   -- --test=olcek                           askerin boyu, geçitlerin yüksekliği, siperler ve doğuş yerleri (ScaleTests.cs)
+///   -- --test=kare --csv=C:/...csv             altı noktada kare hızı, --akici seçenekleri tek tek (pencere ister, SpeedTests.cs)
+///   -- --test=olcu [--tara=1]                  altı noktada çizim ve üçgen sayısı, pencere açmadan (ViewTests.cs)
+///   -- --test=gezinti, --test=bakis           haritanın her noktasında düşme, takılma ve çökme arar (WalkTests.cs)
+///   -- --test=nisangah                         nişangâh seçenekleri, kodları ve ekranı (--klasor verilirse resmini pencere açmadan çizer)
+///   -- --test=bomba                            dört bomba, botların atışı ve oda sahibinin denetimi (GrenadeTests.cs)
+///   -- --test=harita2                          harita denetimi ve harita değiştirme (MapTests.cs); --harita=1 her testte başka haritayı seçer
+///   -- --test=ikibolge                         iki bölgeli kapmaca: puan, ekran, paket, bot maçı (ZoneTests.cs)
+///   -- --test=kartresmi                        harita kartlarının resmi (MapPictures.cs, pencere ister)
 ///   -- --test=guncelleme                       oyunun kendini güncellemesi (--klasor verilirse resimli)
+///   -- --test=kayit                            hata kaydı: hatalar, donma, gizlilik, dosya düzeni (JournalTests.cs)
+/// Testlerde kayıt tutulmaz; istenirse --kayit=C:/... klasörüne yazılır.
+///   -- --test=dogrula                          dosya doğrulama, ayar sıfırlama, eski ayar dosyası ve kare sınırı
+///   -- --test=yuk --sure=20                    işlemcinin bir kareye harcadığı süre ve ayrılan bellek (--fixed-fps 60 ile)
 /// </summary>
 public partial class Tests : Node
 {
@@ -60,24 +83,53 @@ public partial class Tests : Node
             {
                 case "kurallar": await Rules(); break;
                 case "kapmaca": await Zones(); break;
+                case "ikibolge": await ZonePair(); break;
+                case "bicak": await Slots(); break;
                 case "bayrak": await Flags(); break;
+                case "yerdeki": await Dropped(); break;
                 case "muzik": await Music(); break;
+                case "ses": await Hear(); break;
+                case "takim": await Sides(); break;
                 case "deathmatch": await Alone(); break;
+                case "asist": await AssistRules(); break;
                 case "dmresim": await InBoth(AloneLook); break;
                 case "seviye": await Levels(); break;
                 case "site": await SitePictures(); break;
                 case "asker": await SoldierLook(); break;
                 case "ayak": await Slide(); break;
+                case "olcek": await Proportions(); break;
+                case "durus": await Stances(); break;
+                case "film": await Film(); break;
+                case "gezinti": await Walk(); break;
+                case "harita2": await MapCheck(); break;
+                case "kartresmi": await CardPictures(); break;
+                case "dokum": await Dump(); break;
+                case "bakis": await Gaze(); break;
+                case "yollar": await Paths(); break;
+                case "isaret": Marks(); break;
+                case "dayan": await Endure(); break;
                 case "onalti": await Formation(); break;
                 case "botlar": await Bots(); break;
+                case "dagilim": await Dispersal(); break;
                 case "girdi": await RealInput(); break;
+                case "tepki": await Response(); break;
                 case "resim": await Pictures(); break;
                 case "gosterge": await InBoth(HudStates); break;
                 case "silah": await Hands(); break;
+                case "silahlar": await Arms(); break;
+                case "sacma": await Pellets(); break;
                 case "ekranlar": await InBoth(Screens); break;
                 case "dil": await Tongues(); break;
                 case "hiz": await Speed(); break;
+                case "olcu": await Measure(); break;
+                case "kare": await Frames(); break;
                 case "guncelleme": await Updating(); break;
+                case "kayit": await Journals(); break;
+                case "nisangah": await Crosshairs(); break;
+                case "dogrula": await Checking(); break;
+                case "yuk": await Load(); break;
+                case "bomba": await Bombs(); break;
+                case "bombaoda": await BombRoom(); break;
                 case "oda": await Room(); break;
                 case "kalabalik": await Crowd(); break;
                 case "bekleyen": await Waiting(); break;
@@ -101,7 +153,6 @@ public partial class Tests : Node
     // ---------------------------------------------------------------- Kurallar
 
     /// <summary>Meydanın duvar dibindeki düz ve boş şerit; +X yönünde uzanır.</summary>
-    private static readonly Vector3 Open = new(-14f, 0.05f, -59.2f);
 
     private async Task Rules()
     {
@@ -134,7 +185,28 @@ public partial class Tests : Node
         Near(await Travel(new SoldierCommand { Yaw = east, Move = forward, Sprint = true }, 60), Soldier.SprintSpeed, 0.1f, "koşma hızı");
         Near(await Travel(new SoldierCommand { Yaw = east, Move = forward, Aim = true }, 60), Soldier.AimSpeed, 0.1f, "nişanda hız");
         Near(await Travel(new SoldierCommand { Yaw = east, Move = forward, Crouch = true }, 60), Soldier.CrouchSpeed, 0.1f, "eğilerek hız");
-        Check(me.Crouching && me.EyeHeight < 1.15f, $"eğilince göz alçalır ({me.EyeHeight:0.00} m)");
+        Check(me.Crouching && me.EyeHeight < 1.15f * Soldier.Scale, $"eğilince göz alçalır ({me.EyeHeight:0.00} m)");
+
+        // Kayma: bir kez olur, bittikten 3 saniye sonra yeniden kayılır.
+        me.Spawn(start, east);
+        player.OnSpawn(east);
+        player.Scripted = new SoldierCommand { Yaw = east };
+        await Ticks(20);
+        Vector3 slideFrom = me.GlobalPosition;
+        player.Scripted = new SoldierCommand { Yaw = east, Move = forward, Slide = true }; // Tuşa sürekli basılıyor.
+        int slides = 0, began = -1, ended = -1, again = -1;
+        float far = 0f;
+        for (int tick = 0; tick < 300; tick++)
+        {
+            bool was = me.Sliding;
+            if (ended >= 0 && tick % 40 == 0) player.Scripted = new SoldierCommand { Yaw = player.Scripted!.Value.Yaw + Mathf.Pi, Move = forward, Slide = true }; // Duvara varmasın
+            await Ticks(1);
+            if (me.Sliding && !was) { slides++; if (slides == 1) began = tick; else if (slides == 2) again = tick; }
+            if (!me.Sliding && was && ended < 0) { ended = tick; far = slideFrom.DistanceTo(me.GlobalPosition); player.Scripted = new SoldierCommand { Yaw = east + Mathf.Pi, Move = forward, Slide = true }; }
+        }
+        Near((ended - began) / 60f, Soldier.SlideTime, 0.06f, "kayma süresi");
+        Check(far is > 3.5f and < 7f, $"kayma {far:0.0} m ilerletir");
+        Near((again - ended) / 60f, Soldier.SlideRest, 0.08f, "yeniden kaymak için bekleme");
 
         me.Spawn(start, east);
         player.Scripted = new SoldierCommand { Yaw = east };
@@ -144,7 +216,7 @@ public partial class Tests : Node
         await Ticks(2);
         player.Scripted = new SoldierCommand { Yaw = east };
         for (int i = 0; i < 60; i++) { await Ticks(1); peak = Mathf.Max(peak, me.GlobalPosition.Y); }
-        Check(peak - ground is > 0.8f and < 1.05f, $"zıplama yüksekliği {peak - ground:0.00} m");
+        Check(peak - ground is > 0.8f * Soldier.Scale and < 1.05f * Soldier.Scale, $"zıplama yüksekliği {peak - ground:0.00} m");
         Check(me.IsOnFloor(), "zıpladıktan sonra yere iner");
 
         // Silah: 10 m ötedeki sabit rakibe nişan al.
@@ -168,7 +240,7 @@ public partial class Tests : Node
 
         await Ticks(8); // iki mermi arası süre dolsun
         float before = enemy.Health;
-        player.Scripted = AimAt(enemy.GlobalPosition + Vector3.Up * 1.66f) with { Fire = true };
+        player.Scripted = AimAt(enemy.EyePosition) with { Fire = true };
         await Ticks(1);
         player.Scripted = AimAt(enemy.ChestPosition);
         await Ticks(2);
@@ -189,10 +261,13 @@ public partial class Tests : Node
         var fresh = new Weapon();
         fresh.Equip(WeaponKind.Sniper);
         while (!fresh.Tick(1f / 60f, new SoldierCommand { Fire = true }, true)) { }
-        float first = fresh.SpreadDegrees(0f, true, false, 1f);
-        fresh.Tick(1f / 60f, default, true);
-        Near(first, 0.08f, 0.001f, "duran nişancının ilk mermisi neredeyse sapmaz");
-        Check(fresh.SpreadDegrees(0f, true, false, 1f) > first, "atışın açtığı dağılma sonraki mermiye işler");
+        Near(fresh.SpreadDegrees(0f, 1f), 0f, 0.001f, "atıştan hemen sonra da dürbünlü mermi sapmaz");
+        Check(fresh.SpreadDegrees(0f, 0f) > 1f, "keskin nişancı dürbünsüz sapar");
+        foreach (WeaponSpec spec in Arsenal.All.Where(s => s.Kind != WeaponKind.Sniper))
+        {
+            fresh.Equip(spec.Kind);
+            Check(fresh.SpreadDegrees(0f, 0f) == 0f && fresh.SpreadDegrees(1f, 0f) > 3f, $"{spec.Name}: mermi sekmez, yalnız zıplama saptırır");
+        }
 
         // Atış hızı
         me.Spawn(start, east);
@@ -201,21 +276,23 @@ public partial class Tests : Node
         await Ticks(120);
         Near(match.Shots - shots, 120f / 60f / gun.FireInterval, 1.1f, "2 saniyede atış sayısı");
 
-        // Kum torbası mermiyi keser
-        me.Spawn(new Vector3(-6f, 0.05f, -52.8f), Mathf.Pi);
-        enemy.Spawn(new Vector3(-6f, 0.05f, -49.2f), 0f);
+        // Siper mermiyi keser
+        me.Spawn(Place.Cover.Near, Mathf.Pi);
+        enemy.Spawn(Place.Cover.Behind, 0f);
         await Ticks(110);
         player.Scripted = AimAt(enemy.GlobalPosition + Vector3.Up * 0.5f) with { Fire = true };
         await Ticks(40);
         Check(enemy.Health >= Soldier.MaxHealth, "siper arkasındaki vurulmaz");
 
-        // Yazıt kaidesinin basamağına takılmaz
-        me.Spawn(new Vector3(-1.75f, 0.05f, 4.2f), 0f);
-        player.Scripted = default;
+        // Basamağa takılmaz
+        (Vector3 foot, float uphill) = Place.Step;
+        me.Spawn(foot, uphill);
+        player.Scripted = new SoldierCommand { Yaw = uphill };
         await Ticks(20);
-        player.Scripted = new SoldierCommand { Move = forward };
+        player.Scripted = new SoldierCommand { Yaw = uphill, Move = forward };
         await Ticks(60);
-        Check(me.GlobalPosition.Z < 0.4f, $"basamağa takılmadan çıkılır ({4.2f - me.GlobalPosition.Z:0.0} m)");
+        Vector3 climbed = me.GlobalPosition - foot;
+        Check((climbed with { Y = 0f }).Length() > 3.8f && climbed.Y > 0.15f, $"basamağa takılmadan çıkılır ({(climbed with { Y = 0f }).Length():0.0} m ileri, {climbed.Y:0.00} m yukarı)");
 
         // Can yenilenmesi
         me.Spawn(start, east);
@@ -289,10 +366,19 @@ public partial class Tests : Node
         await Ticks(4);
         Press(Key.R, false);
         Check(me.Weapon.Reloading, "R şarjör değiştirir");
-        Press(Key.C, true);
+        Press(Key.Ctrl, true);
         await Ticks(20);
-        Check(me.Crouching, "C eğilir");
+        Check(me.Crouching, "Ctrl eğilir");
+        Press(Key.Ctrl, false);
+        await Ticks(20);
+        Press(Key.W, true);
+        Press(Key.C, true);
+        await Ticks(6);
+        Check(me.Sliding, "yürürken C kaydırır");
+        await Ticks(60);
+        Check(!me.Sliding, "C basılı kalınca kayma yinelenmez");
         Press(Key.C, false);
+        Press(Key.W, false);
 
         async Task Escape()
         {
@@ -326,8 +412,8 @@ public partial class Tests : Node
         GameMode mode = _args.GetValueOrDefault("tur") switch { "kapmaca" => GameMode.Conquest, "deathmatch" => GameMode.Deathmatch, _ => GameMode.TeamBattle };
         bool zones = mode == GameMode.Conquest;
         Match match = _main.StartMatch(new MatchSettings { Mode = mode, TeamSize = size, Difficulty = difficulty, AllBots = true, TimeLimit = seconds }, captureMouse: false);
-        var taken = new int[3];
-        var held = new float[3];
+        var taken = new int[match.Map.Plan.Zones.Length];
+        var held = new float[taken.Length];
         var kills = new int[Arsenal.All.Count];
         var used = new float[Arsenal.All.Count];
         match.ZoneChanged += c => { if (c.Owner is not null) taken[c.Zone.Index]++; };
@@ -337,7 +423,7 @@ public partial class Tests : Node
             if (!d.Fatal) return;
             deaths++;
             if (d.Victim.Age < 4f) early++;
-            if (d.Attacker != d.Victim) kills[(int)d.Attacker.Weapon.Kind]++;
+            if (d.Attacker != d.Victim) kills[(int)d.Kind]++;
         };
         var distance = new float[size * 2];
         Vector3[] last = match.Soldiers.Select(s => s.GlobalPosition).ToArray();
@@ -359,7 +445,7 @@ public partial class Tests : Node
                 if (step < 1f) distance[i] += step;
                 last[i] = now;
                 if (match.Soldiers[i].Alive) used[(int)match.Soldiers[i].Weapon.Kind] += 1f / 60f;
-                if (Mathf.Abs(now.X) > TownMap.HalfX || Mathf.Abs(now.Z) > TownMap.HalfZ || now.Y < -1f) outside++;
+                if (Mathf.Abs(now.X) > match.Map.HalfX || Mathf.Abs(now.Z) > match.Map.HalfZ || now.Y < -1f) outside++;
             }
         }
         float played = ticks / 60f;
@@ -370,8 +456,8 @@ public partial class Tests : Node
         GD.Print("  silahlar (dakikada öldürme): " + string.Join(", ", Arsenal.All.Select((w, i) => $"{w.Name} {kills[i] / Math.Max(0.01f, used[i] / 60f):0.00} ({kills[i]})")));
         if (zones)
         {
-            GD.Print($"  bölge alma: A {taken[0]}, B {taken[1]}, C {taken[2]}; sahipli geçen süre: A %{100f * held[0] / played:0}, B %{100f * held[1] / played:0}, C %{100f * held[2] / played:0}");
-            Check(taken.Min() >= 1 && taken.Sum() >= 4, "botlar üç bölgeyi de ele geçiriyor");
+            GD.Print($"  bölge alma: {string.Join(", ", match.Zones.Select(z => $"{z.Letter} {taken[z.Index]}"))}; sahipli geçen süre: {string.Join(", ", match.Zones.Select(z => $"{z.Letter} %{100f * held[z.Index] / played:0}"))}");
+            Check(taken.Min() >= 1 && taken.Sum() >= 4, "botlar bütün bölgeleri ele geçiriyor");
             Check(match.Soldiers.Sum(s => s.Captures) >= taken.Sum(), "alanlar skor tablosuna yazılıyor");
         }
         steps.Sort();
@@ -406,23 +492,20 @@ public partial class Tests : Node
         }
 
         Soldier friend = match.Soldiers[1], foe = match.Soldiers[4], foe2 = match.Soldiers[5];
-        foe.Spawn(new Vector3(38f, 0.05f, -13.4f), 0f);
-        foe2.Spawn(new Vector3(39.8f, 0.05f, -9.6f), 0f);
-        friend.Spawn(new Vector3(38.7f, 0.05f, -19.2f), Mathf.Pi);
+        foe.Spawn(Field + new Vector3(0.4f, 0f, 8f), 0f);
+        foe2.Spawn(Field + new Vector3(1.4f, 0f, 11.8f), 0f);
+        friend.Spawn(Field + new Vector3(1.1f, 0f, 2.2f), Mathf.Pi);
 
-        await Pose(new Vector3(-10.4f, 0.05f, 9.2f), -45f, default, 1f);
-        await Shoot(folder, "2-meydan");
-        await Pose(new Vector3(37.6f, 0.05f, -21.4f), 180f, new SoldierCommand { Aim = true, Fire = true }, 0.75f);
+        foreach ((string place, Vector3 eye, Vector3 look) in Views(match.Map))
+        {
+            await Pose(eye - Vector3.Up * 1.6f, Mathf.RadToDeg(Mathf.Atan2(eye.X - look.X, eye.Z - look.Z)), default, 0.6f);
+            await Shoot(folder, $"2-{place.Replace(' ', '-')}");
+        }
+        await Pose(Field, 180f, new SoldierCommand { Aim = true, Fire = true }, 0.75f);
         await Shoot(folder, "3-nisan-ates");
-        await Pose(new Vector3(37.6f, 0.05f, -21.4f), 177f, new SoldierCommand { Fire = true }, 0.35f);
+        await Pose(Field, 177f, new SoldierCommand { Fire = true }, 0.35f);
         await Shoot(folder, "4-kalcadan-ates");
-        await Pose(new Vector3(-2.5f, 0.05f, -55.5f), 165f, default, 0.6f);
-        await Shoot(folder, "5-kemer");
-        await Pose(new Vector3(-43f, 0.05f, -14f), -145f, default, 0.6f);
-        await Shoot(folder, "6-c-meydani");
-        await Pose(new Vector3(36.8f, 0.05f, -38f), 180f, default, 0.6f);
-        await Shoot(folder, "7-uzun-yol");
-        await Pose(new Vector3(0f, 0.05f, 57f), 0f, new SoldierCommand { Reload = true, Fire = true }, 0.9f);
+        await Pose(match.Map.SpawnsOf(Team.Red)[0], Mathf.RadToDeg(match.Map.SpawnYaw(Team.Red)), new SoldierCommand { Reload = true, Fire = true }, 0.9f);
         await Shoot(folder, "8-kirmizi-us");
 
         var overview = new Camera3D { Fov = 60f, Far = 500f };
@@ -452,8 +535,8 @@ public partial class Tests : Node
         close.Fov = 50f;
         (string Name, Vector3 From, Vector3 At, Vector3 Step)[] lanes =
         [
-            ("12-golge-us", new Vector3(13.5f, 1.62f, -52.6f), new Vector3(10f, 0.05f, -50f), new Vector3(-2.2f, 0f, 0f)),
-            ("13-golge-tunel", new Vector3(-36f, 1.62f, -37.5f), new Vector3(-35.4f, 0.05f, -34f), new Vector3(0f, 0f, 2.2f)),
+            ("12-serit", Open + new Vector3(0f, 1.57f, 0f), Open + new Vector3(3.5f, 0f, 0f), new Vector3(2.2f, 0f, 0f)),
+            ("13-yol", Field + new Vector3(0f, 1.57f, -3.5f), Field, new Vector3(0f, 0f, 2.2f)),
         ];
         foreach ((string name, Vector3 from, Vector3 at, Vector3 step) in lanes)
         {
@@ -466,8 +549,8 @@ public partial class Tests : Node
     }
 
     /// <summary>
-    /// Üç silahın her hâli: duruş, nişan, ateş, iki tür şarjör, kaldırma, koşu; sonra diğer askerlerin elinde.
-    /// Yalnız biri için --silah=1/2/3 (4: yalnız dışarıdan), başka görüş açısı için --fov=80.
+    /// Silahların her hâli: duruş, nişan, ateş, iki tür şarjör, kaldırma, koşu; sonra diğer askerlerin elinde.
+    /// Yalnız biri için --silah=1..8 (9: yalnız dışarıdan), başka görüş açısı için --fov=80.
     /// </summary>
     private async Task Hands()
     {
@@ -477,7 +560,7 @@ public partial class Tests : Node
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 4 }, captureMouse: false);
         Silence(match);
         await Until(() => !match.Frozen, 5f);
-        if (only is 0 or 4) await Outside(match, folder);
+        if (only is 0 or 6) await Outside(match, folder);
         foreach (GunModel gun in GunModel.All)
             if (only == 0 || only == (int)gun.Kind + 1) await Inside(match, gun, folder);
         await Changing(match);
@@ -490,12 +573,12 @@ public partial class Tests : Node
         Soldier me = match.LocalSoldier!;
         PlayerController player = match.Player!;
         const float yaw = -Mathf.Pi / 2f;
-        var idle = new SoldierCommand { Yaw = yaw };
+        var idle = new SoldierCommand { Yaw = yaw, Slot = Give(me, gun.Kind) };
         Task Shot(string name) => Shoot(folder, $"{gun.Name}-{name}");
 
         void Restart(SoldierCommand cmd)
         {
-            me.Weapon.Equip(gun.Kind);
+            Give(me, gun.Kind);
             me.Spawn(Open, yaw);
             player.OnSpawn(yaw);
             player.Scripted = cmd;
@@ -534,6 +617,7 @@ public partial class Tests : Node
         player.Scripted = idle with { Move = new Vector2(0f, -1f), Sprint = true };
         await Seconds(0.8f);
         await Shot("6-kosu");
+        if (gun.Kind == WeaponKind.Knife) return;
 
         Restart(idle);
         await Seconds(1.1f);
@@ -572,8 +656,9 @@ public partial class Tests : Node
         player.Scripted = new SoldierCommand { Aim = true };
         foreach (GunModel gun in GunModel.All.Reverse().Append(GunModel.Of(WeaponKind.Sniper)))
         {
-            me.Weapon.Equip(gun.Kind);
-            other.Weapon.Equip(gun.Kind);
+            HeldSlot slot = Give(me, gun.Kind);
+            player.Scripted = new SoldierCommand { Aim = true, Slot = slot };
+            other.Cmd = other.Cmd with { Slot = Give(other, gun.Kind) };
             await Seconds(0.8f);
             string shown = string.Join("+", GunModel.All.Where(g => player.View.FindChild(g.Kind.ToString(), true, false) is Node3D n && n.IsVisibleInTree()).Select(g => g.Name));
             Check(shown == (gun.Scoped ? "" : gun.Name) && scope.Visible == gun.Scoped, $"{gun.Name}: elde görünen \"{shown}\", dürbün {(scope.Visible ? "açık" : "kapalı")}");
@@ -585,7 +670,7 @@ public partial class Tests : Node
             if (shot.Shooter != me) return;
             Vector2 middle = GetViewport().GetVisibleRect().Size / 2f;
             miss = player.Camera.UnprojectPosition(shot.To).DistanceTo(middle);
-            float degrees = me.Weapon.SpreadDegrees(me.HorizontalSpeed, me.IsOnFloor(), me.Crouching, me.AimAmount);
+            float degrees = me.Spread;
             spread = middle.Y * Mathf.DegToRad(degrees) / Mathf.Tan(Mathf.DegToRad(player.Camera.Fov / 2f));
         }
         match.ShotFired += OnShot;
@@ -603,12 +688,12 @@ public partial class Tests : Node
         Check(!scope.Visible, "ölünce dürbün kalkar");
     }
 
-    /// <summary>Üç silah iki takımın askerlerinde: hazır, nişan, şarjör, koşu, eğilme ve ölüm.</summary>
+    /// <summary>Altı ana silah iki takımın askerlerinde: hazır, nişan, şarjör, koşu, eğilme ve ölüm.</summary>
     private async Task Outside(Match match, string folder)
     {
         CanvasLayer ui = _main.GetChildren().OfType<CanvasLayer>().First();
         ui.Visible = false;
-        match.LocalSoldier!.Spawn(Open + new Vector3(4f, 0f, 10f), 0f);
+        match.LocalSoldier!.Spawn(match.Map.SpawnsOf(Team.Red)[0], 0f);
         const float yaw = -Mathf.Pi / 2f;
         Soldier[] row = [match.Soldiers[1], match.Soldiers[2], match.Soldiers[3], match.Soldiers[4], match.Soldiers[5], match.Soldiers[6]];
         var camera = new Camera3D { Fov = 40f, PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off };
@@ -619,7 +704,7 @@ public partial class Tests : Node
         {
             for (int i = 0; i < row.Length; i++)
             {
-                row[i].Weapon.Equip((WeaponKind)(i % 3));
+                row[i].Weapon.Equip(Arsenal.Mains[i].Kind);
                 row[i].Spawn(Open + new Vector3(i * 2f, 0f, 0f), yaw);
                 row[i].Cmd = cmd with { Yaw = yaw };
             }
@@ -635,13 +720,13 @@ public partial class Tests : Node
             Engine.TimeScale = 0; // Koşanlar resim çekilirken kadrajdan çıkmasın.
             for (int i = 0; i < row.Length; i++)
             {
-                Vector3 at = row[i].GlobalPosition, middle = at + new Vector3(0.25f, height, 0f);
-                camera.LookAtFromPosition(at + new Vector3(1.7f, 1.45f, 1.3f), middle, Vector3.Up);
-                foreach (Soldier other in row) other.Model.Scale = Vector3.One * (other == row[i] ? 1f : 0.001f);
+                Vector3 at = row[i].GlobalPosition, middle = at + new Vector3(0.25f, height, 0f) * Soldier.Scale;
+                camera.LookAtFromPosition(at + new Vector3(1.7f, 1.45f, 1.3f) * Soldier.Scale, middle, Vector3.Up);
+                foreach (Soldier other in row) other.Model.Scale = Vector3.One * (other == row[i] ? Soldier.Scale : 0.001f);
                 await Shoot(folder, $"disari-{name}-{GunModel.All[i % 3].Name}-{(i < 3 ? "mavi" : "kirmizi")}");
             }
             Engine.TimeScale = 1;
-            foreach (Soldier s in row) s.Model.Scale = Vector3.One;
+            foreach (Soldier s in row) s.Model.Scale = Vector3.One * Soldier.Scale;
         }
 
         await Pose("hazir", default, 0.6f);
@@ -714,6 +799,7 @@ public partial class Tests : Node
     /// <summary>Menüleri düğmelerine basarak gezer.</summary>
     private async Task Screens()
     {
+        double orphans = Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount);
         string folder = _args.GetValueOrDefault("klasor", "");
         async Task Press(string button)
         {
@@ -743,14 +829,14 @@ public partial class Tests : Node
         await Press(Words.Of("AYARLAR"));
         Inside(_main.Menu, "m4-ayarlar");
         await Shoot(folder, "m4-ayarlar");
+        await CrosshairScreen();
         _main.Menu.ShowMain();
         _main.Menu.ShowSolo();
         await Seconds(0.25f);
         Inside(_main.Menu, "m5-botlar");
         await Shoot(folder, "m5-botlar");
         await Press(Words.Of("TAKIM SAVAŞI"));
-        await Press(Names.Sniper);
-        Check(GameSettings.Mode == GameMode.TeamBattle && GameSettings.Weapon == WeaponKind.Sniper, "oyun türü ve silah menüden seçilir");
+        Check(GameSettings.Mode == GameMode.TeamBattle, "oyun türü menüden seçilir");
         await Press(Words.Of("BÖLGE KAPMACA"));
         await Press(Words.Of("GERİ"));
         _main.Menu.ShowJoin(Words.Problem("Bu kodla açık bir oda bulunamadı. Kodu ve odanın açık olduğunu denetleyin."));
@@ -789,6 +875,10 @@ public partial class Tests : Node
         Check(_main.Match is null && _main.Net.Active, "maçtan odaya dönülür");
         await Press(Words.Of("ODADAN ÇIK"));
         Check(!_main.Net.Active && _main.Menu.ButtonNamed(Words.Of("AYARLAR")) is not null, "odadan ana menüye çıkılır");
+        // Kurulup ekrana eklenmeyen düğme ya da yazı hiç silinmez, her açılışta bir yenisi birikir.
+        await Seconds(0.3f);
+        double lost = Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount) - orphans;
+        Check(lost <= 0.0, $"ekranlardan bellekte kalan parça yok ({lost:0})");
     }
 
     private async Task Shoot(string folder, string name)
@@ -816,6 +906,15 @@ public partial class Tests : Node
     }
 
     private async Task Seconds(float seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+
+    /// <summary>
+    /// İçinde bulunulan karenin ekran hesabı (_Process) bitene dek bekler. Bilgisayar yavaşlayınca bir kareye çok fizik adımı
+    /// sığar; ekranda görünen şey adım sayarak beklenirse hesaplanmadan okunur.
+    /// </summary>
+    private Task Drawn() => Seconds(0f); // Sayaçlar kare hesabından sonra işler.
+
+    /// <summary>Doğuş korumasının bitmesini bekler. Sayaçla beklenmez: uzayan bir kare sayacı oyundan önce bitirir.</summary>
+    private Task Exposed(Soldier soldier) => Until(() => soldier is { Alive: true, Protected: false }, 10f);
 
     private async Task Until(Func<bool> condition, float timeout)
     {

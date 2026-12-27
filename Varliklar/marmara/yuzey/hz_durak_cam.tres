@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/marmara/yuzey/cam.gdshader" id="1_h82uh"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_h82uh")
+shader_parameter/ton = Vector3(0.55, 0.68, 0.7)

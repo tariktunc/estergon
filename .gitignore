@@ -15,12 +15,10 @@ override.cfg
 epic.cfg
 
 # Yalnız oyunla birlikte dağıtılabilen, depoya konmayan parçalar (README, "Depoda olmayan parçalar").
-# "bin/" Epic ve Microsoft dosyalarını, sonrakiler Fab parçalarını dışarıda tutar.
+# "bin/" Epic ve Microsoft dosyalarını dışarıda tutar.
 bin/
 *.dll
 *.pdb
-Varliklar/otuken/*
-!Varliklar/otuken/carpisma.scn
 ham/
 
 # Paketler

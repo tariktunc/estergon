@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Yükleme, başlık, ana menü, oda, ayarlar, duraklatma ve maç sonu ekranları.</summary>
 public partial class Menu : Control
@@ -13,6 +13,10 @@ public partial class Menu : Control
     private static readonly GameMode[] Modes = [GameMode.Conquest, GameMode.TeamBattle, GameMode.Deathmatch];
     private static string[] ModeNames => Array.ConvertAll(Modes, m => new MatchSettings { Mode = m }.ModeName);
     private static readonly string[] ModeHints = ["Bölge tutan takım puan toplar", "Rakibi vuran takım puan toplar", "Takım yok, herkes tek başına"];
+
+    /// <summary>Oyun türünün tek satırlık kuralı; iki bölgeli haritada öldürme de puan getirir.</summary>
+    private static string HintOf(GameMode mode, int map) => mode == GameMode.Conquest && new MatchSettings { Mode = mode, Map = map }.KillsScore
+        ? Words.Of("Bölge tutan da rakibi vuran da puan toplar") : Words.Of(ModeHints[Array.IndexOf(Modes, mode)]);
 
     public event Action? StartRequested;
     public event Action? ResumeRequested;
@@ -25,6 +29,8 @@ public partial class Menu : Control
     /// <summary>Tek kişilikte botların seviyesi ayarlardan değişti.</summary>
     public event Action? DifficultyChanged;
     public event Action? LanguageChanged;
+    /// <summary>Süren maç; duraklatma ekranındaki takım düğmesi bunu kullanır.</summary>
+    public Func<Match?> Playing { get; set; } = () => null;
 
     private Control? _screen;
     private Net _net = null!;
@@ -48,6 +54,7 @@ public partial class Menu : Control
 
     public void HideAll()
     {
+        Journal.Screen("oyun");
         _screen?.QueueFree();
         _screen = null;
         _refresh = null;
@@ -65,7 +72,8 @@ public partial class Menu : Control
 
     // ---------------------------------------------------------------- Yükleme ve başlık
 
-    public void ShowLoading()
+    /// <summary>plan verilmezse son seçilen harita yükleniyordur.</summary>
+    public void ShowLoading(MapPlan? plan = null)
     {
         Control root = Open("yukleme", 0.15f);
         VBoxContainer head = Corner(root, LayoutPreset.TopLeft, 0);
@@ -73,7 +81,7 @@ public partial class Menu : Control
         head.AddChild(Ui.Shadowed(Ui.Text(Names.Game, 92), 3));
         PanelContainer tag = Ui.Panel(16);
         tag.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-        tag.AddChild(Ui.Text(Words.Of("{0}  ·  2–16 ASKER", Names.Map), 22));
+        tag.AddChild(Ui.Text(Words.Of("{0}  ·  2–16 ASKER", (plan ?? Maps.Of(GameSettings.Map)).Name), 22));
         head.AddChild(tag);
 
         VBoxContainer foot = Ui.Column(6);
@@ -91,11 +99,8 @@ public partial class Menu : Control
         line.AddChild(_percent);
         foot.AddChild(line);
         _progress = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0f, 6f), Step = 0.1f };
-        StyleBoxFlat fill = Ui.Box(new Color("58c4ff"), 0);
-        fill.ShadowColor = new Color("3fa9f5") with { A = 0.6f };
-        fill.ShadowSize = 9;
         _progress.AddThemeStyleboxOverride("background", Ui.Box(new Color(1f, 1f, 1f, 0.15f), 0));
-        _progress.AddThemeStyleboxOverride("fill", fill);
+        _progress.AddThemeStyleboxOverride("fill", Ui.Box(Palette.Accent, 0));
         foot.AddChild(_progress);
     }
 
@@ -121,9 +126,10 @@ public partial class Menu : Control
         message.CustomMinimumSize = new Vector2(760f, 0f);
         foreach (Label label in message.GetChildren().Cast<Label>()) label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         column.AddChild(message);
-        Button quit = Ui.Button(Words.Of("ÇIKIŞ"), 28, () => QuitRequested?.Invoke(), ButtonLook.Primary);
-        column.AddChild(quit);
-        quit.GrabFocus();
+        Button check = Ui.Button(Words.Of("DOSYALARI DOĞRULA"), 28, () => CheckRequested?.Invoke(), ButtonLook.Primary);
+        column.AddChild(check);
+        column.AddChild(Ui.Button(Words.Of("ÇIKIŞ"), 24, () => QuitRequested?.Invoke()));
+        check.GrabFocus();
     }
 
     public void ShowTitle()
@@ -166,7 +172,7 @@ public partial class Menu : Control
 
     public void ShowMain(string? notice = null)
     {
-        Control root = Open("menu", 0f);
+        Control root = Open("menu", 0.2f);
         TopBar(root, 0);
 
         VBoxContainer foot = Ui.Column(0);
@@ -176,14 +182,14 @@ public partial class Menu : Control
         foot.OffsetBottom = -46f;
         root.AddChild(foot);
         foot.AddChild(Ui.Shadowed(Ui.Text(Names.Game, 74), 3));
-        foot.AddChild(Ui.Shadowed(Ui.Text($"{Names.Map} · {GameSettings.NewMatch().ModeName}", 30, Palette.Accent)));
+        foot.AddChild(Ui.Shadowed(Ui.Text($"{Maps.Of(GameSettings.Map).Name} · {GameSettings.NewMatch().ModeName}", 28)));
         foot.AddChild(Ui.Gap(22f));
         HBoxContainer cards = Ui.Row(18);
         foot.AddChild(cards);
         Button first = Card(Words.Of("BOTLARA KARŞI"), Words.Of("Tek başına, hemen başla"), Ui.Art("kart_bot"), ShowSolo);
         cards.AddChild(first);
         cards.AddChild(Card(Words.Of("ODA KUR"), Words.Of("Arkadaşlarını kodla çağır"), Ui.Art("kart_oda"), () => ShowHost()));
-        cards.AddChild(Card(Words.Of("ODAYA KATIL"), Words.Of("Arkadaşının kodunu yaz"), new AtlasTexture { Atlas = Ui.Art("harita"), Region = new Rect2(190, 130, 800, 450) }, () => ShowJoin()));
+        cards.AddChild(Card(Words.Of("ODAYA KATIL"), Words.Of("Arkadaşının kodunu yaz"), Ui.Art("harita"), () => ShowJoin()));
         first.GrabFocus();
         Label version = Ui.Shadowed(Ui.Text(Words.Of("SÜRÜM {0}", Packs.Version), 18, Palette.Muted));
         version.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight);
@@ -197,7 +203,7 @@ public partial class Menu : Control
 
     private void TopBar(Control root, int selected)
     {
-        var bar = new ColorRect { Color = new Color(0.03f, 0.04f, 0.055f, 0.78f), CustomMinimumSize = new Vector2(0f, 74f) };
+        var bar = new ColorRect { Color = Ui.Surface with { A = 0.62f }, CustomMinimumSize = new Vector2(0f, 74f) };
         bar.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
         bar.OffsetBottom = 74f;
         root.AddChild(bar);
@@ -213,8 +219,8 @@ public partial class Menu : Control
             tab.FocusMode = FocusModeEnum.None;
             if (i == selected)
             {
-                tab.AddThemeColorOverride("font_color", Palette.Accent);
-                tab.Draw += () => tab.DrawRect(new Rect2(12f, tab.Size.Y - 6f, tab.Size.X - 24f, 4f), Palette.Accent);
+                tab.AddThemeColorOverride("font_color", Palette.Text);
+                tab.Draw += () => Ui.Fill(tab, new Rect2(tab.Size.X * 0.5f - 18f, tab.Size.Y - 12f, 36f, 4f), Palette.Accent, 2);
             }
             tabs.AddChild(tab);
         }
@@ -238,22 +244,14 @@ public partial class Menu : Control
     {
         var card = new Button { CustomMinimumSize = new Vector2(330f, 212f), ClipContents = true, MouseDefaultCursorShape = CursorShape.PointingHand };
         foreach (string state in new[] { "normal", "hover", "pressed", "focus" }) card.AddThemeStyleboxOverride(state, new StyleBoxEmpty());
-        var image = new TextureRect { Texture = picture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore };
+        var image = new RoundPicture { Texture = picture, Shade = 0.95f, Radius = Ui.Round };
         image.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         card.AddChild(image);
-        var shade = new Gradient();
-        shade.SetColor(0, new Color(0f, 0f, 0f, 0.05f));
-        shade.SetColor(1, new Color(0.01f, 0.015f, 0.02f, 0.94f));
-        shade.SetOffset(0, 0.35f);
-        shade.SetOffset(1, 0.82f);
-        var veil = new TextureRect { Texture = new GradientTexture2D { Gradient = shade, FillFrom = Vector2.Zero, FillTo = Vector2.Down, Width = 4, Height = 64 }, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore };
-        veil.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        card.AddChild(veil);
         VBoxContainer words = Ui.Column(-3);
         words.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
         words.GrowVertical = GrowDirection.Begin;
-        words.OffsetLeft = 18f;
-        words.OffsetBottom = -12f;
+        words.OffsetLeft = 22f;
+        words.OffsetBottom = -16f;
         words.AddChild(Ui.Text(title, 33));
         words.AddChild(Ui.Text(text, 20, Palette.Muted));
         card.AddChild(words);
@@ -261,9 +259,7 @@ public partial class Menu : Control
         frame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         frame.Draw += () =>
         {
-            bool on = card.IsHovered() || card.HasFocus();
-            if (on) for (int i = 1; i <= 5; i++) frame.DrawRect(new Rect2(Vector2.One * -i, frame.Size + Vector2.One * i * 2f), Palette.Accent with { A = 0.16f }, false, 2f);
-            frame.DrawRect(new Rect2(Vector2.One, frame.Size - Vector2.One * 2f), on ? Palette.Accent : new Color(1f, 1f, 1f, 0.3f), false, on ? 3f : 1f);
+            if (card.IsHovered() || card.HasFocus()) Ui.Edge(frame, new Rect2(Vector2.Zero, frame.Size).Grow(3f), Palette.Accent, Ui.Round + 3, 3);
         };
         card.AddChild(frame);
         foreach (StringName signal in new[] { Control.SignalName.MouseEntered, Control.SignalName.MouseExited, Control.SignalName.FocusEntered, Control.SignalName.FocusExited })
@@ -275,8 +271,13 @@ public partial class Menu : Control
 
     public void ShowSolo()
     {
-        VBoxContainer column = Form("asker", Words.Of("BOTLARA KARŞI"), Words.Of("Oyunu ve rakiplerini seç, boş yerleri botlar doldurur."), () => ShowMain());
-        Label hint = Ui.Text(Words.Of(ModeHints[Array.IndexOf(Modes, GameSettings.Mode)]), 20, Palette.Accent);
+        VBoxContainer column = Form("asker", Words.Of("BOTLARA KARŞI"), Words.Of("Oyunu ve rakiplerini seç, boş yerleri botlar doldurur."), () => ShowMain(), MapForm);
+        Label hint = Ui.Text(HintOf(GameSettings.Mode, GameSettings.Map), 20);
+        AddMaps(column, 20, MapForm, 4, GameSettings.Map, i =>
+        {
+            GameSettings.Map = i;
+            hint.Text = HintOf(GameSettings.Mode, i);
+        });
         VBoxContainer sizes = Ui.Column(8);
         void ShowSizes()
         {
@@ -287,13 +288,12 @@ public partial class Menu : Control
         column.AddChild(Ui.Choice(ModeNames, Array.IndexOf(Modes, GameSettings.Mode), i =>
         {
             GameSettings.Mode = Modes[i];
-            hint.Text = Words.Of(ModeHints[i]);
+            hint.Text = HintOf(Modes[i], GameSettings.Map);
             ShowSizes();
         }));
         column.AddChild(sizes);
         ShowSizes();
         AddLevels(column, 20, GameSettings.Difficulty, d => GameSettings.Difficulty = d);
-        AddWeapons(column, 20);
         column.AddChild(Ui.Gap(12f));
         Button play = Ui.Button(Words.Of("OYNA"), 32, () => StartRequested?.Invoke(), ButtonLook.Primary);
         column.AddChild(play);
@@ -311,7 +311,7 @@ public partial class Menu : Control
     /// <summary>Botların seviyesi: kolay, orta, zor; yanında ne anlama geldiği.</summary>
     private static void AddLevels(VBoxContainer column, int size, Difficulty selected, Action<Difficulty> changed, bool enabled = true)
     {
-        Label hint = Ui.Text(Words.Of(LevelHints[(int)selected]), size, Palette.Accent);
+        Label hint = Ui.Text(Words.Of(LevelHints[(int)selected]), size);
         column.AddChild(Heading(Words.Of("BOT SEVİYESİ"), size, hint));
         column.AddChild(Ui.Choice(Words.Each(Levels), (int)selected, i =>
         {
@@ -331,36 +331,14 @@ public partial class Menu : Control
         return row;
     }
 
-    /// <summary>Siluetli silah seçimi. Herkesin kendi ayarıdır, ağa gitmez.</summary>
-    private static void AddWeapons(VBoxContainer column, int size)
-    {
-        Label hint = Ui.Text(Words.Of(Arsenal.Of(GameSettings.Weapon).Hint), size, Palette.Accent);
-        column.AddChild(Heading(Words.Of("SİLAHIN"), size, hint));
-        HBoxContainer row = Ui.Choice([.. Arsenal.All.Select(w => w.Name)], (int)GameSettings.Weapon, i =>
-        {
-            GameSettings.Weapon = (WeaponKind)i;
-            hint.Text = Words.Of(Arsenal.All[i].Hint);
-        });
-        column.AddChild(row);
-        for (int i = 0; i < Arsenal.All.Count; i++)
-        {
-            var button = row.GetChild<Button>(i);
-            button.CustomMinimumSize = new Vector2(0f, 84f);
-            foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed" }) button.GetThemeStylebox(state).ContentMarginTop = 48f; // Yazı siluetin altında.
-            var icon = new RifleIcon(Arsenal.All[i].Kind, 108f, tall: 38f);
-            button.AddChild(icon);
-            icon.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
-            icon.OffsetTop = 10f;
-            icon.OffsetBottom = 48f;
-        }
-    }
-
     // ---------------------------------------------------------------- Oda kurma ve katılma
 
     public void ShowHost(string? problem = null)
     {
-        VBoxContainer column = Form("garaj", Words.Of("ODA KUR"), Words.Of("Odayı kuran bilgisayar maçı yönetir; oda kapanırsa maç biter."), () => ShowMain());
+        VBoxContainer column = Form("garaj", Words.Of("ODA KUR"), Words.Of("Odayı kuran bilgisayar maçı yönetir; oda kapanırsa maç biter."), () => ShowMain(), MapForm);
         VBoxContainer status = Status(problem);
+        AddMaps(column, 20, MapForm, 4, GameSettings.Map, i => GameSettings.Map = i);
+        column.AddChild(Ui.Gap(8f));
         Button Option(string title, string text, bool internet, ButtonLook look)
         {
             Button button = Ui.Button(title, 28, () =>
@@ -419,6 +397,7 @@ public partial class Menu : Control
         VBoxContainer box = Ui.Column(0);
         box.Alignment = BoxContainer.AlignmentMode.Center;
         string[] parts = text.Split('\n', 2);
+        if (text.Length > 0) Journal.Note($"Ekrandaki ileti: {parts[^1]}");
         box.AddChild(Ui.Text(parts[0], size, color, HorizontalAlignment.Center));
         if (parts.Length == 1) return box;
         Label plain = Ui.Text(parts[1], size - 3, Palette.Text, HorizontalAlignment.Center);
@@ -449,13 +428,19 @@ public partial class Menu : Control
         Label mode = Ui.Shadowed(Ui.Text("", 70), 3);
         head.AddChild(mode);
 
+        VBoxContainer whole = Ui.Column(18);
+        whole.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
+        whole.GrowVertical = GrowDirection.Begin;
+        whole.OffsetLeft = 58f;
+        whole.OffsetRight = -58f;
+        whole.OffsetBottom = -44f;
+        root.AddChild(whole);
+        PanelContainer map = Ui.Panel(20, new Color(0.03f, 0.04f, 0.05f, 0.84f));
+        whole.AddChild(map);
+        VBoxContainer places = Ui.Column(6); // Harita kartları
+        map.AddChild(places);
         HBoxContainer foot = Ui.Row(26);
-        foot.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
-        foot.GrowVertical = GrowDirection.Begin;
-        foot.OffsetLeft = 58f;
-        foot.OffsetRight = -58f;
-        foot.OffsetBottom = -44f;
-        root.AddChild(foot);
+        whole.AddChild(foot);
 
         PanelContainer people = Ui.Panel(20, new Color(0.03f, 0.04f, 0.05f, 0.84f));
         people.SizeFlagsVertical = SizeFlags.ShrinkEnd;
@@ -486,10 +471,23 @@ public partial class Menu : Control
             copy.Text = Words.Of("KOPYALANDI");
         });
         side.AddChild(copy);
+        if (_net.IsHost && _net.OverInternet)
+        {
+            Button renew = null!;
+            renew = Ui.Button(Words.Of("KODU YENİLE"), 19, async () =>
+            {
+                renew.Disabled = true;
+                bool done = await _net.RenewCodeAsync();
+                if (!IsInstanceValid(renew)) return; // Bu sırada ekran değişti.
+                renew.Disabled = false;
+                renew.Text = done ? Words.Of("KODU YENİLE") : Words.Of("OLMADI, YENİDEN DENE");
+                if (done) copy.Text = Words.Of("KOPYALA");
+            }, ButtonLook.Quiet);
+            side.AddChild(renew);
+        }
         side.AddChild(Ui.Gap(4f));
-        Button start = Ui.Button(Words.Of("BAŞLAT"), 32, () => RoomStartRequested?.Invoke(), ButtonLook.Primary);
-        Label wait = Ui.Text(Words.Of("Oda sahibi başlatınca maç açılır"), 21, Palette.Muted, HorizontalAlignment.Center);
-        side.AddChild(_net.IsHost ? start : wait);
+        Button? start = _net.IsHost ? Ui.Button(Words.Of("BAŞLAT"), 32, () => RoomStartRequested?.Invoke(), ButtonLook.Primary) : null;
+        side.AddChild(start ?? (Control)Ui.Text(Words.Of("Oda sahibi başlatınca maç açılır"), 21, Palette.Muted, HorizontalAlignment.Center)); // Yalnız gösterilecek olan kurulur; öteki bellekte kalırdı.
         side.AddChild(Ui.Button(Words.Of("ODADAN ÇIK"), 21, () => LeaveRequested?.Invoke(), ButtonLook.Quiet));
 
         VBoxContainer? options = null;
@@ -510,7 +508,7 @@ public partial class Menu : Control
                 list.AddChild(solo ? Ui.Text(Words.Of("OYUNCULAR"), 25, Palette.Accent, font: Ui.Bold) : Ui.Text(Words.Of("{0} TAKIM", Palette.NameOf(team)), 25, Palette.Of(team), font: Ui.Bold));
                 foreach (Net.Member m in members)
                 {
-                    PanelContainer row = Ui.Strip(m.Peer == _net.MyPeer ? Palette.Accent : Palette.Green, 0.5f);
+                    PanelContainer row = Ui.Strip(m.Peer == _net.MyPeer ? Palette.Accent : solo ? Palette.Muted : Palette.Of(m.Team), 0.5f);
                     HBoxContainer inside = Ui.Row(8);
                     Label name = Ui.Text(m.Name, 21);
                     name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -529,20 +527,21 @@ public partial class Menu : Control
             rules.AddChild(options);
             bool mine = _net.IsHost;
             MatchSettings s = _net.Settings;
-            void Set(Action change) { change(); GameSettings.Mode = s.Mode; GameSettings.TeamSize = s.TeamSize; GameSettings.Difficulty = s.Difficulty; GameSettings.FillWithBots = s.FillWithBots; GameSettings.Save(); Callable.From(_net.SendRoom).CallDeferred(); }
+            void Set(Action change) { change(); GameSettings.Mode = s.Mode; GameSettings.Map = s.Map; GameSettings.TeamSize = s.TeamSize; GameSettings.Difficulty = s.Difficulty; GameSettings.FillWithBots = s.FillWithBots; GameSettings.Save(); Callable.From(_net.SendRoom).CallDeferred(); }
             int kind = Array.IndexOf(Modes, s.Mode);
-            options.AddChild(Heading(Words.Of("OYUN TÜRÜ"), 18, Ui.Text(Words.Of(ModeHints[kind]), 18, Palette.Accent)));
+            foreach (Node old in places.GetChildren()) { places.RemoveChild(old); old.QueueFree(); }
+            AddMaps(places, 18, 1444f, 6, s.Map, i => Set(() => s.Map = i), mine);
+            options.AddChild(Heading(Words.Of("OYUN TÜRÜ"), 18, Ui.Text(HintOf(s.Mode, s.Map), 18)));
             options.AddChild(Ui.Choice(ModeNames, kind, i => Set(() => s.Mode = Modes[i]), mine));
             AddSizes(options, 18, s.Mode, s.TeamSize, n => Set(() => s.TeamSize = n), mine);
             options.AddChild(Ui.Text(Words.Of("BOŞ YERLER"), 18, Palette.Muted));
             options.AddChild(Ui.Choice([Words.Of("BOTLAR DOLDURSUN"), Words.Of("BOŞ KALSIN")], s.FillWithBots ? 0 : 1, i => Set(() => s.FillWithBots = i == 0), mine));
             AddLevels(options, 18, s.Difficulty, d => Set(() => s.Difficulty = d), mine);
         }
-        AddWeapons(peopleColumn, 18);
         peopleColumn.AddChild(switchTeam = Ui.Button(Words.Of("TAKIM DEĞİŞTİR"), 22, _net.SwitchTeam));
         _refresh = Refresh;
         Refresh();
-        if (_net.IsHost) start.GrabFocus();
+        start?.GrabFocus();
     }
 
     // ---------------------------------------------------------------- Ayarlar ve duraklatma
@@ -563,20 +562,25 @@ public partial class Menu : Control
         panel.AddChild(column);
         column.AddChild(Ui.Text(Words.Of("AYARLAR"), 46));
         column.AddChild(Ui.Gap(6f));
-        AddSettings(column, bots: true, ShowSettings);
+        column.AddChild(TwoColumns(rows =>
+        {
+            AddSettings(rows, bots: true, ShowSettings);
+            AddPace(rows);
+        }));
+        column.AddChild(CareRow(CrosshairButton(ShowSettings)));
         row.AddChild(panel);
         PanelContainer keys = Ui.Panel(30);
-        VBoxContainer list = Ui.Column(5);
-        list.CustomMinimumSize = new Vector2(330f, 0f);
+        VBoxContainer list = Ui.Column(1);
+        list.CustomMinimumSize = new Vector2(300f, 0f);
         keys.AddChild(list);
-        list.AddChild(Ui.Text(Words.Of("TUŞLAR"), 30, Palette.Accent));
-        foreach ((string key, string what) in new[] { ("W A S D", Words.Of("Hareket")), ("SHIFT", Words.Of("Koş")), (OS.HasFeature("macos") ? "OPTION / C" : "CTRL / C", Words.Of("Eğil")), (Words.Of("BOŞLUK"), Words.Of("Zıpla")), (Words.Of("SOL TIK"), Words.Of("Ateş")), (Words.Of("SAĞ TIK"), Words.Of("Nişan")), ("R", Words.Of("Şarjör")), ("1 2 3", Words.Of("Silah seç")), ("TAB", Words.Of("Skor tablosu")), ("ESC", Words.Of("Menü")) })
+        list.AddChild(Ui.Text(Words.Of("TUŞLAR"), 30));
+        foreach ((string key, string what) in new[] { ("W A S D", Words.Of("Hareket")), ("SHIFT", Words.Of("Koş")), (OS.HasFeature("macos") ? "OPTION" : "CTRL", Words.Of("Eğil")), ("C", Words.Of("Kay")), (Words.Of("BOŞLUK"), Words.Of("Zıpla")), (Words.Of("SOL TIK"), Words.Of("Ateş")), (Words.Of("SAĞ TIK"), Words.Of("Nişan")), ("R", Words.Of("Şarjör")), ("1", Words.Of("Ana silah")), ("2", Words.Of("Tabanca")), ("3", Words.Of("Bıçak")), ("4", Words.Of("Bomba")), ("G", Words.Of("Bomba at")), ("Q", Words.Of("Önceki silah")), ("E", Words.Of("Yerden silah al")), ("B", Words.Of("Silah seç")), ("TAB", Words.Of("Skor tablosu")), ("M", Words.Of("Büyük harita")), (TeamSwitch.KeyName, Words.Of("Takım değiştir")), ("ESC", Words.Of("Menü")) })
         {
             HBoxContainer line = Ui.Row(10);
-            Label left = Ui.Text(key, 21);
-            left.CustomMinimumSize = new Vector2(130f, 0f);
+            Label left = Ui.Text(key, 18);
+            left.CustomMinimumSize = new Vector2(116f, 0f);
             line.AddChild(left);
-            line.AddChild(Ui.Text(what, 21, Palette.Muted));
+            line.AddChild(Ui.Text(what, 18, Palette.Muted));
             list.AddChild(line);
         }
         row.AddChild(keys);
@@ -597,10 +601,12 @@ public partial class Menu : Control
                 ButtonNamed(Words.Languages[i])?.GrabFocus();
             }).CallDeferred();
         }));
-        column.AddChild(Ui.Slider(Words.Of("FARE HASSASİYETİ"), 0.1f, 4f, 0.05f, GameSettings.Sensitivity, v => v.ToString("0.00"), v => { GameSettings.Sensitivity = v; GameSettings.Save(); }));
+        column.AddChild(Ui.Slider(Words.Of("FARE HASSASİYETİ"), GameSettings.MinSensitivity, GameSettings.MaxSensitivity, 0.05f, GameSettings.Sensitivity, v => v.ToString("0.00"), v => { GameSettings.Sensitivity = v; GameSettings.Save(); }));
         column.AddChild(Ui.Slider(Words.Of("GÖRÜŞ AÇISI"), GameSettings.MinFov, GameSettings.MaxFov, 1f, GameSettings.Fov, v => $"{v:0}°", v => { GameSettings.Fov = v; GameSettings.Save(); }));
         column.AddChild(Ui.Slider(Words.Of("SES"), 0f, 1f, 0.01f, GameSettings.Volume, v => $"%{v * 100f:0}", v => { GameSettings.Volume = v; GameSettings.Save(); }));
         column.AddChild(Ui.Options(Words.Of("GÖRÜNTÜ"), [Words.Of("DÜŞÜK"), Words.Of("ORTA"), Words.Of("YÜKSEK")], (int)GameSettings.Quality, i => { TownLight.Quality = GameSettings.Quality = (Quality)i; GameSettings.Save(); }));
+        column.AddChild(Ui.Options(Words.Of("EKRAN"), [Words.Of("TAM EKRAN"), Words.Of("PENCERE")], GameSettings.Fullscreen ? 0 : 1, i => { GameSettings.Fullscreen = i == 0; GameSettings.Save(); GameSettings.ApplyWindow(); }));
+        column.AddChild(Ui.Options(Words.Of("FPS GÖSTER"), [Words.Of("KAPALI"), Words.Of("AÇIK")], GameSettings.ShowFps ? 1 : 0, i => { GameSettings.ShowFps = i == 1; GameSettings.Save(); }));
         if (bots) column.AddChild(Ui.Options(Words.Of("BOT SEVİYESİ"), Words.Each(Levels), (int)GameSettings.Difficulty, i => { GameSettings.Difficulty = (Difficulty)i; GameSettings.Save(); DifficultyChanged?.Invoke(); }));
     }
 
@@ -612,16 +618,17 @@ public partial class Menu : Control
         panel.GrowHorizontal = GrowDirection.Both;
         panel.GrowVertical = GrowDirection.Both;
         root.AddChild(panel);
-        VBoxContainer column = Ui.Column(10);
+        VBoxContainer column = Ui.Column(9);
         column.CustomMinimumSize = new Vector2(580f, 0f);
         panel.AddChild(column);
         column.AddChild(Ui.Text(online ? Words.Of("MENÜ") : Words.Of("DURAKLATILDI"), 46, null, HorizontalAlignment.Center));
         if (online) column.AddChild(Ui.Text(_net.IsHost ? Words.Of("Maç sürüyor  ·  Oda: {0}", _net.RoomCode) : Words.Of("Maç sürüyor, askerin savunmasız"), 21, Palette.Accent, HorizontalAlignment.Center));
         column.AddChild(Ui.Gap(4f));
         Button resume = Ui.Button(Words.Of("DEVAM ET"), 30, () => ResumeRequested?.Invoke(), ButtonLook.Primary);
-        column.AddChild(resume);
+        column.AddChild(BesideCrosshair(resume, () => ShowPause(online)));
+        if (Playing() is { CanChangeSides: true, Over: false } match) column.AddChild(TeamSwitch.MenuButton(match, () => ResumeRequested?.Invoke()));
         column.AddChild(Ui.Gap(4f));
-        AddSettings(column, bots: !online, () => ShowPause(online));
+        column.AddChild(TwoColumns(rows => AddSettings(rows, bots: !online, () => ShowPause(online))));
         column.AddChild(Ui.Gap(4f));
         column.AddChild(Ui.Button(online ? Words.Of("ODADAN ÇIK") : Words.Of("ANA MENÜYE DÖN"), 23, () => LeaveRequested?.Invoke()));
         resume.GrabFocus();
@@ -647,7 +654,13 @@ public partial class Menu : Control
         words.AddChild(Ui.Text(verdict, 88, color, HorizontalAlignment.Center));
         HBoxContainer score = Ui.Row(18);
         score.Alignment = BoxContainer.AlignmentMode.Center;
-        if (solo) score.AddChild(Ui.Text(match.Champion is { } first ? $"{Words.Of("KAZANAN: {0}", first.DisplayName)}  ·  {Words.Of("{0} öldürme", first.Kills)}" : Words.Of("En iyiler eşit kaldı"), 32));
+        if (solo && match.Champion is { IsBot: true } bot)
+        {
+            score.AddChild(Ui.Text(Words.Of("KAZANAN: {0}", bot.DisplayName), 32));
+            BotTag.Add(score, bot, 32);
+            score.AddChild(Ui.Text($"·  {Words.Of("{0} öldürme", bot.Kills)}", 32));
+        }
+        else if (solo) score.AddChild(Ui.Text(match.Champion is { } first ? $"{Words.Of("KAZANAN: {0}", first.DisplayName)}  ·  {Words.Of("{0} öldürme", first.Kills)}" : Words.Of("En iyiler eşit kaldı"), 32));
         else
         {
             score.AddChild(Ui.Text(match.ScoreOf(Team.Blue).ToString(), 48, Palette.Blue));
@@ -672,11 +685,12 @@ public partial class Menu : Control
         {
             HBoxContainer mvp = Ui.Row(12);
             mvp.AddChild(Ui.Text(Words.Of("MAÇIN EN İYİSİ"), 24, Palette.Accent, font: Ui.Bold));
+            BotTag.Add(mvp, best, 24);
             mvp.AddChild(Ui.Text($"{best.DisplayName}{(zones ? $"  ·  {Words.Of("{0} bölge", best.Captures)}" : "")}  ·  {Words.Of("{0} öldürme", best.Kills)}", 24, Palette.Of(best.Team).Lightened(0.2f)));
             board.AddChild(mvp);
         }
         var grid = new GridContainer();
-        grid.AddThemeConstantOverride("h_separation", 20);
+        grid.AddThemeConstantOverride("h_separation", 14);
         grid.AddThemeConstantOverride("v_separation", 5);
         Hud.FillTable(match, grid, 21, 168f);
         board.AddChild(grid);
@@ -693,8 +707,8 @@ public partial class Menu : Control
         side.AddChild(column);
         if (match.LocalSoldier is { } me)
         {
-            column.AddChild(Ui.Text(Words.Of("SENİN MAÇIN"), 26, Palette.Accent, font: Ui.Bold));
-            foreach ((string what, string value) in new[] { (Words.Of("Bölge"), zones ? me.Captures.ToString() : ""), (Words.Of("Öldürme"), me.Kills.ToString()), (Words.Of("Ölüm"), me.Deaths.ToString()), (Words.Of("Oran"), (me.Kills / (float)Mathf.Max(1, me.Deaths)).ToString("0.0")) })
+            column.AddChild(Ui.Text(Words.Of("SENİN MAÇIN"), 26, font: Ui.Bold));
+            foreach ((string what, string value) in new[] { (Words.Of("Bölge"), zones ? me.Captures.ToString() : ""), (Words.Of("Öldürme"), me.Kills.ToString()), (Words.Of("Asist"), me.Assists.ToString()), (Words.Of("Ölüm"), me.Deaths.ToString()), (Words.Of("Oran"), (me.Kills / (float)Mathf.Max(1, me.Deaths)).ToString("0.0")) })
             {
                 if (value.Length == 0) continue;
                 HBoxContainer line = Ui.Row(8);
@@ -707,10 +721,10 @@ public partial class Menu : Control
             column.AddChild(Ui.Gap(14f));
         }
         HBoxContainer bests = Ui.Row(8);
-        Label title = Ui.Text(Words.Of("EN İYİLER"), 26, Palette.Accent, font: Ui.Bold);
+        Label title = Ui.Text(Words.Of("EN İYİLER"), 26, font: Ui.Bold);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         bests.AddChild(title);
-        if (zones) bests.AddChild(Ui.Text(Words.Of("PUAN"), 20, Palette.Muted));
+        bests.AddChild(Ui.Text(Words.Of("PUAN"), 20, Palette.Muted));
         column.AddChild(bests);
         foreach (Soldier top in match.Ranked.Take(5))
         {
@@ -718,6 +732,7 @@ public partial class Menu : Control
             HBoxContainer line = Ui.Row(8);
             Label left = Ui.Text(top.DisplayName, 22, top.IsLocal ? Palette.Accent.Lightened(0.25f) : Palette.Text);
             left.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            BotTag.Add(line, top, 22);
             line.AddChild(left);
             line.AddChild(Ui.Text(top.Points.ToString(), 24));
             strip.AddChild(line);
@@ -749,6 +764,7 @@ public partial class Menu : Control
 
     private Control Open(string? picture, float dark)
     {
+        Journal.Screen(picture ?? "duraklatma");
         Visible = true;
         AnyKey = false;
         _refresh = null;
@@ -774,7 +790,7 @@ public partial class Menu : Control
     }
 
     /// <summary>Solda tek panelden oluşan form ekranı; altında geri düğmesi.</summary>
-    private VBoxContainer Form(string picture, string title, string text, Action back)
+    private VBoxContainer Form(string picture, string title, string text, Action back, float width = 620f)
     {
         Control root = Open(picture, 0.35f);
         _back = back;
@@ -784,10 +800,10 @@ public partial class Menu : Control
         panel.OffsetLeft = 90f;
         root.AddChild(panel);
         VBoxContainer outer = Ui.Column(10);
-        outer.CustomMinimumSize = new Vector2(620f, 0f);
+        outer.CustomMinimumSize = new Vector2(width, 0f);
         panel.AddChild(outer);
         outer.AddChild(Ui.Text(title, 58));
-        Label sub = Ui.Text(text, 23, Palette.Accent);
+        Label sub = Ui.Text(text, 23, Palette.Muted);
         sub.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         outer.AddChild(sub);
         outer.AddChild(Ui.Gap(12f));

@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using EOSG;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Epic Online Services bilgileri ve girişi. Bilgiler epic.cfg dosyasından okunur
@@ -26,7 +26,9 @@ public static class EpicAccess
             foreach (string path in new[] { GameFolder.Files.PathJoin("epic.cfg"), "res://epic.cfg" })
                 if (_file.Load(path) == Error.Ok) break;
         }
-        return _file.GetValue("epic", key, "").AsString().Trim();
+        string value = _file.GetValue("epic", key, "").AsString().Trim();
+        Privacy.Secret(value);
+        return value;
     }
 
     /// <summary>

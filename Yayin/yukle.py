@@ -34,7 +34,8 @@ def do(*command, cwd=ROOT):
 def rows(info):
     """surum.json'daki bütün bağlantılar: adres, indirilecek boyut, içeriğin özeti ve gzip olup olmadığı."""
     for side in info["platformlar"].values():
-        yield side["zip"]["url"], side["zip"]["boyut"], side["zip"]["sha256"], False
+        for package in (side[kind] for kind in ("kurulum", "zip") if kind in side):
+            yield package["url"], package["boyut"], package["sha256"], False
         for row in side["dosyalar"]:
             yield row["url"], row["indirme"], row["sha256"], row["sikistirma"] == "gzip"
 

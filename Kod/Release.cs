@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Sürümün tek dosyası. Path oyun klasörüne göredir; Size ile Sha açılmış dosyanın, Download inecek bayttır.</summary>
 public sealed record ReleaseFile(string Path, long Size, string Sha, Uri Url, long Download, bool Gzip);

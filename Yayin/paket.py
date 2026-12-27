@@ -9,15 +9,15 @@ import collections, hashlib, json, re, struct
 MAIN, LIST = "Estergon.pck", "paketler.json"  # Listeyi Kod/Packs.cs okur.
 
 # Varliklar altındaki klasörlerin paketleri. Sık değişenle seyrek değişen ayrı durur: güncellemede az dosya iner.
-# Lisans kuralı: otuken içindeki bina parçaları (Fab) tek başına dağıtılamaz, hep oyunun başka varlıklarıyla aynı pakette durur.
 PACKS = {
-    "otuken": "varlik_sahne.pck", "asker": "varlik_sahne.pck",  # Haritanın yerleşimi ve ışığı, askerler
-    "otuken/doku": "varlik_yuzey.pck", "model": "varlik_yuzey.pck", "gok": "varlik_yuzey.pck",  # Bina dokuları, eşyalar, gökyüzü
-    "doku": "varlik_doku.pck", "silah": "varlik_silah.pck", "ses": "varlik_ses.pck", "muzik": "varlik_ses.pck",
+    "asker": "varlik_sahne.pck",
+    "bozkir": "varlik_bozkir.pck",  # BOZKIR'ın bütünü: yapılar, çarpışma, dokular
+    "marmara": "varlik_marmara.pck",
+    "gok": "varlik_yuzey.pck",  # Gökyüzü
+    "silah": "varlik_silah.pck", "ses": "varlik_ses.pck", "muzik": "varlik_ses.pck",
     "yazi": MAIN, "ekran": MAIN,  # Küçükler; varlık paketi eksikse hata ekranı da bunlarla çizilir.
 }
 OTHER = "varlik_yuzey.pck"  # Listede olmayan yeni klasör
-NOT_ALONE = "Varliklar/otuken/"
 
 HEADER, BASE, ALIGN = struct.Struct("<4s5I2Q64x"), 128, 32  # Başlık, dosyaların başladığı yer, dosyaların hizası
 Entry = collections.namedtuple("Entry", "name offset size md5 flags")
@@ -110,7 +110,7 @@ def home(source):
     root, *folders = source.split("/")[:-1] or [""]
     if root != "Varliklar" or not folders:
         return MAIN
-    return PACKS.get("/".join(folders[:2])) or PACKS.get(folders[0], OTHER)
+    return PACKS.get(folders[0], OTHER)
 
 
 def split(source, folder, root, links):
@@ -123,9 +123,6 @@ def split(source, folder, root, links):
             left[owner[entry.name]] += entry.size
         else:
             groups[home(owner[entry.name])].append((entry.name, lambda e=entry: pack.read(e), entry.md5, entry.flags))
-    for name, items in groups.items():
-        if all(owner[item[0]].startswith(NOT_ALONE) for item in items):
-            raise ValueError(f"{name} yalnız {NOT_ALONE} dosyalarından oluşuyor; lisansı gereği başka varlıklarla birleşmeli (PACKS listesi).")
     main, stamps = groups.pop(MAIN), {}
     for name in sorted(groups):
         stamps[name] = write(folder / name, pack.godot, groups[name])

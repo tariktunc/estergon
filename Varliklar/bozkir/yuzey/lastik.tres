@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/bozkir/yuzey/bozkir.gdshader" id="1_e24gd"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_e24gd")
+shader_parameter/ton = Vector3(0.01002, 0.01002, 0.01165)
+shader_parameter/isik = Vector3(0, 0, 0)
+shader_parameter/olcek = null
+shader_parameter/puruz = 0.7
+shader_parameter/parlak = 0.3
+shader_parameter/metal = 0.0
+shader_parameter/dokulu = false

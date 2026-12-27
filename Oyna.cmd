@@ -8,9 +8,9 @@ if not exist "%GODOT%" (
   exit /b 1
 )
 cd /d "%~dp0"
-if not exist ".godot\mono\temp\bin\Debug\KasabaCephesi.dll" (
+if not exist ".godot\mono\temp\bin\Debug\Estergon.dll" (
   echo Ilk acilis hazirlaniyor...
-  dotnet build KasabaCephesi.csproj -v q -nologo || (pause & exit /b 1)
+  dotnet build Estergon.csproj -v q -nologo || (pause & exit /b 1)
   "%GODOT%" --headless --path . --import
 )
 start "" "%GODOT%" --path .

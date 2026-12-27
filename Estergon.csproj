@@ -1,0 +1,23 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Estergon</RootNamespace>
+    <Nullable>enable</Nullable>
+    <!-- Derlenen dosyaya git kaydının numarası yazılmasın: aynı kod hep aynı dosyayı versin, güncellemede boşuna inmesin. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Kaynak/asker/arac ayrı bir programdır; oyunla derlenmez. -->
+    <Compile Remove="Kaynak/**" />
+  </ItemGroup>
+  <!-- mscordaccore.dll'in uzun adlı ikizi yalnız hata ayıklama araçları içindir. 0.4.x ve öncesi aynı içerikli iki dosyayı
+       birlikte indiremiyor, güncelleme yarıda kalıyor; bu yüzden pakete girmez. -->
+  <Target Name="DropTwin" AfterTargets="ResolveRuntimePackAssets">
+    <ItemGroup>
+      <Twin Include="@(RuntimePackAsset)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('mscordaccore_'))" />
+      <RuntimePackAsset Remove="@(Twin)" />
+      <ReferenceCopyLocalPaths Remove="@(Twin)" />
+    </ItemGroup>
+  </Target>
+</Project>

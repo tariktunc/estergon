@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/marmara/yuzey/marmara.gdshader" id="1_3hk8n"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/hz_guvenlik_kulubesi_govde_normal.jpg" id="2_g3lcj"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/hz_guvenlik_kulubesi_govde_renk.jpg" id="3_mlqdb"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_3hk8n")
+shader_parameter/renk = ExtResource("3_mlqdb")
+shader_parameter/normal = ExtResource("2_g3lcj")
+shader_parameter/ton = Vector3(1, 1, 1)
+shader_parameter/parilti = Vector3(0, 0, 0)
+shader_parameter/puruz = 0.369
+shader_parameter/metal = 0.0
+shader_parameter/parlak = 0.04
+shader_parameter/kabart = 1.0
+shader_parameter/ayna = 0.0

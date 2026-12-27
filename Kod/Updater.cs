@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Oyunun kendini güncellemesi. Açılışta, menüden önce yeni sürüme bakar; varsa indirip yerine koyar ve oyunu yeniden açar.
@@ -70,7 +70,9 @@ public partial class Updater : CanvasLayer
         try
         {
             GD.Print($"Sürüm {Current}");
-            return await Create(main, SourceOf(OS.GetCmdlineUserArgs()), UpdateStore.OfGame(), Current).BeginAsync();
+            Updater updater = Create(main, SourceOf(OS.GetCmdlineUserArgs()), UpdateStore.OfGame(), Current);
+            updater.Recheck(OS.GetCmdlineUserArgs());
+            return await updater.BeginAsync();
         }
         catch (Exception e)
         {
@@ -146,15 +148,17 @@ public partial class Updater : CanvasLayer
         {
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
             limit.CancelAfter(TimeSpan.FromSeconds(patience));
-            string platform = OS.HasFeature("macos") ? "macos" : "windows";
-            // Ad çözme ve ilk bağlantı ana akışı bekletebilir, oyun takılmasın diye arka planda.
-            Release? found = await Task.Run(async () => Release.Parse(await _source.InfoAsync(limit.Token), platform, _source), limit.Token).WaitAsync(limit.Token);
+            Release? found = await FetchAsync(limit.Token);
             _repeated = found is not null && found.Version > _version && _store.AlreadyApplied(found.Version);
             if (_repeated) GD.Print($"Sürüm {found!.Version} kurulmuştu ama oyun {_version} görünüyor; yeniden kurulmuyor.");
             if (found is null || found.Version <= _version || _repeated) _release = null;
             else
             {
-                if (found.Version != _release?.Version) _told = false;
+                if (found.Version != _release?.Version)
+                {
+                    _told = false;
+                    Journal.Note($"Yeni sürüm bulundu: {_version} → {found.Version}{(found.Required ? " (zorunlu)" : "")}");
+                }
                 _release = found;
             }
             _upToDate = _release is null && !_repeated;
@@ -173,8 +177,17 @@ public partial class Updater : CanvasLayer
         }
     }
 
+    /// <summary>Yayındaki sürümün dosya listesi; bu sistem için paket yoksa null.</summary>
+    private Task<Release?> FetchAsync(CancellationToken stop)
+    {
+        string platform = OS.HasFeature("macos") ? "macos" : "windows";
+        // Ad çözme ve ilk bağlantı ana akışı bekletebilir, oyun takılmasın diye arka planda.
+        return Task.Run(async () => Release.Parse(await _source.InfoAsync(stop), platform, _source), stop).WaitAsync(stop);
+    }
+
     public override void _Process(double delta)
     {
+        if (Checking) { ShowCheck(); return; }
         double now = Now;
         if (_working) ShowProgress(now);
         if (_main.Map is null || _working) return;
@@ -183,7 +196,8 @@ public partial class Updater : CanvasLayer
             // Bu sürüm açılıp yüklendi; eski dosyalara gerek kalmadı. Yarım inenler, işe yaramayacağı kesinleşmeden silinmez.
             _cleaned = true;
             bool keep = !_upToDate;
-            _ = Task.Run(() => _store.Clean(keep));
+            _cleaning = Task.Run(() => _store.Clean(keep));
+            if (_recheck) { _ = CheckAsync(); return; }
         }
         if (now > _next && !_looking) _ = LookAsync(15);
 
@@ -218,7 +232,9 @@ public partial class Updater : CanvasLayer
                 try
                 {
                     await AloneAsync();
+                    Journal.Note($"Güncelleme indiriliyor: {release.Version}");
                     await Task.Run(() => _store.PrepareAsync(release, _source, _stop.Token), _stop.Token);
+                    Journal.Note("Güncelleme indi, yerine konuyor");
                     await AloneAsync();
                     _bar = null;
                     _status!.Text = Words.Of("Dosyalar yerine konuyor, oyun yeniden açılacak…");
@@ -279,7 +295,7 @@ public partial class Updater : CanvasLayer
         else
         {
             GD.Print("Güncelleme tamam, oyun yeniden açılıyor.");
-            OS.SetRestartOnExit(true, [.. System.Environment.GetCommandLineArgs().Skip(1)]);
+            OS.SetRestartOnExit(true, RestartArgs([.. System.Environment.GetCommandLineArgs().Skip(1)]));
             GetTree().Quit();
         }
     }
@@ -312,8 +328,8 @@ public partial class Updater : CanvasLayer
     private void ShowWork(Release? release)
     {
         VBoxContainer column = Window(0.45f, "yukleme");
-        column.AddChild(Ui.Text(Words.Of("GÜNCELLENİYOR"), 52, Palette.Accent));
-        if (release is not null) AddRelease(column, release, HorizontalAlignment.Left);
+        column.AddChild(Ui.Text(_repairing ? Words.Of("ONARILIYOR") : Words.Of("GÜNCELLENİYOR"), 52, Palette.Accent));
+        if (release is not null && !_repairing) AddRelease(column, release, HorizontalAlignment.Left);
         column.AddChild(Ui.Gap(10f));
         HBoxContainer line = Ui.Row(12);
         _status = Ui.Text(Words.Of("Dosyalar denetleniyor…"), 22);

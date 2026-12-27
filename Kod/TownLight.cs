@@ -1,13 +1,14 @@
+using System.Collections.Generic;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 public enum Quality { Low, Medium, High }
 
 /// <summary>
-/// Kasabanın ışığı: gökyüzü, ikindi güneşi, toz ve renk düzeni. Seken ışık önceden pişmiştir
-/// (Varliklar/otuken/isik.lmbake); güneşin yönü ya da gücü değişirse Kaynak/otuken/kur.gd ile yeniden pişmelidir.
-/// Pahalı etkilerin hepsi <see cref="Quality"/> değerine bağlıdır; oyun sürerken de değiştirilebilir.
+/// Kasabanın ışığı: gökyüzü, ikindi güneşi ve renk düzeni. Hava hep açıktır, sis yoktur. Haritanın klasöründe
+/// isik.lmbake varsa seken ışık ondan gelir; yoksa ortam ışığı <see cref="MapPlan.Ambient"/> kadardır.
+/// Pahalı etkilerin hepsi <see cref="Quality"/> değerine ve ölçülmekte olan <see cref="Tuning"/> seçeneklerine bağlıdır; oyun sürerken de değiştirilebilir.
 /// </summary>
 public partial class TownLight : Node3D
 {
@@ -17,8 +18,14 @@ public partial class TownLight : Node3D
     private static Quality _quality = Quality.High;
     private static TownLight? _current;
 
+    /// <summary>Haritanın ortam ışığı (MapPlan.Ambient).</summary>
+    public float Ambient { get; init; } = 1.6f;
+    /// <summary>Haritanın güneşi (MapPlan.Sun); boşsa gökyüzü resmindeki.</summary>
+    public (float Azimuth, float Height)? Sun { get; init; }
+
     private readonly Godot.Environment _look = new();
     private readonly DirectionalLight3D _sun = new();
+    private readonly List<DirectionalLight3D> _rims = [];
 
     /// <summary>Görüntü kalitesi. Menü buradan ayarlar; harita kurulmadan önce de verilebilir.</summary>
     public static Quality Quality
@@ -32,13 +39,12 @@ public partial class TownLight : Node3D
     }
 
     /// <summary>Güneşe doğru birim yön.</summary>
-    public static Vector3 ToSun
+    public static Vector3 ToSun => Way(SunAzimuth - SkyTurn, SunHeight);
+
+    private static Vector3 Way(float azimuth, float height)
     {
-        get
-        {
-            float azimuth = Mathf.DegToRad(SunAzimuth - SkyTurn), height = Mathf.DegToRad(SunHeight);
-            return new Vector3(Mathf.Sin(azimuth) * Mathf.Cos(height), Mathf.Sin(height), -Mathf.Cos(azimuth) * Mathf.Cos(height));
-        }
+        (azimuth, height) = (Mathf.DegToRad(azimuth), Mathf.DegToRad(height));
+        return new Vector3(Mathf.Sin(azimuth) * Mathf.Cos(height), Mathf.Sin(height), -Mathf.Cos(azimuth) * Mathf.Cos(height));
     }
 
     public override void _Ready()
@@ -48,7 +54,7 @@ public partial class TownLight : Node3D
         _look.Sky = new Sky { SkyMaterial = new PanoramaSkyMaterial { Panorama = GD.Load<Texture2D>("res://Varliklar/gok/gok.hdr"), EnergyMultiplier = 1.25f }, RadianceSize = Sky.RadianceSizeEnum.Size256 };
         _look.SkyRotation = new Vector3(0f, Mathf.DegToRad(SkyTurn), 0f);
         _look.AmbientLightSource = Godot.Environment.AmbientSource.Sky;
-        _look.AmbientLightEnergy = 1.6f; // Işık haritasının dışında kalan her şey için.
+        _look.AmbientLightEnergy = Ambient; // Işık haritasının dışında kalan her şey için.
         _look.TonemapMode = Godot.Environment.ToneMapper.Agx;
         _look.TonemapExposure = 1.02f;
         _look.SsaoRadius = 1.1f;
@@ -61,17 +67,6 @@ public partial class TownLight : Node3D
         _look.GlowIntensity = 0.35f;
         _look.GlowBloom = 0.02f;
         _look.GlowHdrThreshold = 1.2f;
-        _look.VolumetricFogDensity = 0.0008f;
-        _look.VolumetricFogAlbedo = new Color("e4dccf");
-        _look.VolumetricFogAnisotropy = 0.4f;
-        _look.VolumetricFogLength = 90f;
-        _look.VolumetricFogAmbientInject = 0.35f;
-        _look.VolumetricFogSkyAffect = 0.1f;
-        _look.VolumetricFogGIInject = 0.6f;
-        _look.FogEnabled = true;
-        _look.FogLightColor = new Color("b3b4b2");
-        _look.FogSkyAffect = 0.08f;
-        _look.FogSunScatter = 0.12f;
         _look.AdjustmentEnabled = true;
         _look.AdjustmentContrast = 1.18f;
         _look.AdjustmentSaturation = 1.08f;
@@ -86,19 +81,22 @@ public partial class TownLight : Node3D
         _sun.ShadowNormalBias = 1.0f;
         AddChild(_sun);
         if (OS.HasFeature("macos")) GetViewport().SizeChanged += Fit;
-        _sun.LookAtFromPosition(ToSun * 50f, Vector3.Zero, Vector3.Up);
-        // Koyu üniformalar gölgede ve pusta seçilsin: iki yandan gelen zayıf ışık yalnız askerlere, silahlara ve siperlere düşer.
+        _sun.LookAtFromPosition((Sun is { } own ? Way(own.Azimuth, own.Height) : ToSun) * 50f, Vector3.Zero, Vector3.Up);
+        // Koyu üniformalar gölgede seçilsin: iki yandan gelen zayıf ışık yalnız askerlere, silahlara ve siperlere düşer.
         foreach (float azimuth in new[] { 75f, 255f })
         {
             var rim = new DirectionalLight3D { LightColor = new Color("dfe6f0"), LightEnergy = 0.7f, LightSpecular = 0.3f, LightCullMask = 1u, SkyMode = DirectionalLight3D.SkyModeEnum.LightOnly };
             AddChild(rim);
+            _rims.Add(rim);
             rim.RotationDegrees = new Vector3(-28f, 180f - azimuth, 0f);
         }
+        Tuning.Changed += Apply;
         Apply();
     }
 
     public override void _ExitTree()
     {
+        Tuning.Changed -= Apply;
         if (_current == this) _current = null;
         if (OS.HasFeature("macos")) GetViewport().SizeChanged -= Fit;
     }
@@ -106,17 +104,22 @@ public partial class TownLight : Node3D
     private void Apply()
     {
         bool high = _quality == Quality.High, low = _quality == Quality.Low;
-        _look.SsaoEnabled = !low;
-        _look.SsilEnabled = high;
-        _look.VolumetricFogEnabled = !low;
-        _look.FogDensity = low ? 0.0014f : 0.0010f;
-        _sun.DirectionalShadowMaxDistance = low ? 60f : 95f;
-        _sun.DirectionalShadowMode = high ? DirectionalLight3D.ShadowMode.Parallel4Splits : DirectionalLight3D.ShadowMode.Parallel2Splits;
+        _look.SsaoEnabled = high || (!low && !Tuning.On("ssao"));
+        _look.SsilEnabled = high && !Tuning.On("ssil");
+        _look.GlowEnabled = !Tuning.On("parlama");
+        foreach (DirectionalLight3D rim in _rims) rim.Visible = !Tuning.On("yanisik");
+        bool brief = Tuning.On("basamak");
+        _sun.DirectionalShadowMaxDistance = low ? brief ? 50f : 60f : high || !brief ? 95f : 80f;
+        _sun.DirectionalShadowMode = low && brief ? DirectionalLight3D.ShadowMode.Orthogonal : high && !brief ? DirectionalLight3D.ShadowMode.Parallel4Splits : DirectionalLight3D.ShadowMode.Parallel2Splits;
+        _sun.DirectionalShadowSplit1 = brief && high ? 0.22f : 0.1f; // Dört basamağın ilk ikisinin yerini tutsun
         RenderingServer.DirectionalSoftShadowFilterSetQuality(high ? RenderingServer.ShadowQuality.SoftMedium : low ? RenderingServer.ShadowQuality.Hard : RenderingServer.ShadowQuality.SoftLow);
         RenderingServer.DirectionalShadowAtlasSetSize(low ? 2048 : 4096, true);
         Viewport view = GetViewport();
-        view.Msaa3D = high ? Viewport.Msaa.Msaa4X : low ? Viewport.Msaa.Disabled : Viewport.Msaa.Msaa2X;
-        Surfaces.Detailed = !low;
+        bool less = Tuning.On("msaa");
+        view.Msaa3D = high && !less ? Viewport.Msaa.Msaa4X : low || !high && less ? Viewport.Msaa.Disabled : Viewport.Msaa.Msaa2X;
+        view.ScreenSpaceAA = !low && !high && less ? Viewport.ScreenSpaceAAEnum.Smaa : !low && Tuning.On("fxaa") ? Viewport.ScreenSpaceAAEnum.Disabled : Viewport.ScreenSpaceAAEnum.Fxaa;
+        view.MeshLodThreshold = !Tuning.On("lod") ? 1f : high ? 1.5f : low ? 3f : 2f; // Uzak parçalar ekranda bu kadar nokta kayana dek sadeleşir.
+        view.UseOcclusionCulling = Tuning.On("ortucu");
         if (OS.HasFeature("macos")) Fit();
     }
 

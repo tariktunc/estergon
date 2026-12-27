@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Birden çok oyun kopyasıyla ağ testleri. Test/ag_testi.py başlatır; aradaki bağlantıya gecikme ve kayıp ekler.
@@ -24,6 +24,7 @@ public partial class Tests
 
     private bool Hosting => _args.GetValueOrDefault("rol") == "kurucu";
     private Net Net => _main.Net;
+    private static int ZoneCount => Maps.Of(Maps.Default).Zones.Length;
     /// <summary>--internet: yerel ağ yerine gerçek Epic odası ve oda kodu.</summary>
     private bool OverEpic => _args.ContainsKey("internet");
 
@@ -143,6 +144,7 @@ public partial class Tests
         Check(guest is { Remote: true, Alive: true, Team: Team.Red }, "konuğun askeri sahada");
         await Until(() => guest.Weapon.Kind == WeaponKind.Smg, 3f);
         Check(guest.Weapon.Kind == WeaponKind.Smg && me.Weapon.Kind == WeaponKind.Carbine, "konuğun seçtiği silah oda sahibinde görünüyor");
+        Check(match.ChoiceOf(guest) == WeaponKind.Smg && match.RejectedChoices == 0, "konuğun seçimi oda sahibine bildirildi");
 
         // 1) Karşılıklı koşu: herkes diğerini akıcı görmeli
         const float east = -Mathf.Pi / 2f;
@@ -207,6 +209,8 @@ public partial class Tests
         // Ölüm haberi konuğa varana kadar atılan birkaç mermi sayılmaz; bunun dışında geri çevrilen olmamalı.
         Check(seen > 2 && match.RejectedShots == rejected && (hits == seen || me.Deaths > deaths && hits >= seen - 3), "gecikmeye rağmen görülen isabet sayılıyor");
 
+        await AssistHost(match, me, guest);
+
         // 5) Serbest oyun, sonra konuk çıkar ve geri gelir
         foreach (BotController b in bots) b.SetPhysicsProcess(true);
         await Seconds(3f);
@@ -234,7 +238,7 @@ public partial class Tests
         Net.Begin();
         await Hear("hazir");
         match = _main.Match!;
-        Check(match.Soldiers.Count == 16 && match.Zones.Count == 3, "16 kişilik kapmaca açıldı");
+        Check(match.Soldiers.Count == 16 && match.Zones.Count == ZoneCount, "16 kişilik kapmaca açıldı");
         foreach (BotController b in match.Soldiers.SelectMany(s => s.GetChildren().OfType<BotController>())) b.SetPhysicsProcess(false);
         await Until(() => !match.Frozen, 5f);
         match.Teleport(match.LocalSoldier!, match.Zones[0].Center + Vector3.Up * 0.05f, east);
@@ -354,6 +358,8 @@ public partial class Tests
         Check(host.GlobalPosition.DistanceTo(truth) < 0.12f, $"oda sahibinin durduğu yer aynı ({host.GlobalPosition.DistanceTo(truth) * 100f:0.0} cm fark)");
         Tell("baktim");
         GD.Print($"  gidiş-dönüş gecikmesi {Net.Ping} ms");
+        string meter = _main.GetNode<FpsMeter>("Fps").Line(144);
+        Check(meter == $"144 FPS  {Net.Ping} ms  %{Net.LossPercent}" && Net.Ping > 0 && Net.LossPercent <= 20, $"FPS göstergesinde ping ve kayıp da yazıyor (\"{meter}\"; 200 ms'den uzun ağ kesintisi {Net.Stalls})");
 
         await Hear("vur");
         Check(host.GlobalPosition.DistanceTo(me.GlobalPosition) is > 9.5f and < 10.5f, "oda sahibinin yerleştirdiği yerdeyim");
@@ -387,6 +393,7 @@ public partial class Tests
         }
         player.Scripted = new SoldierCommand { Yaw = west };
         Tell("isabet", predicted.ToString());
+        await AssistGuest(match, me, host);
 
         await Hear("cik");
         await Net.LeaveAsync();
@@ -397,6 +404,7 @@ public partial class Tests
         await Until(() => _main.Match?.LocalSoldier is { Alive: true }, 12f);
         match = _main.Match!;
         Check(match.LocalSoldier is { Alive: true }, "süren maçta yerimi aldım");
+        Check(match.LocalSoldier!.Assists == 0 && match.Soldiers.First(s => s.DisplayName == "Kurucu").Assists == 1, "sonradan girince asistler de doğru");
         await Seconds(1f);
         Check(match.Soldiers.Where(s => s.Alive && s.Remote).All(s => !s.Buffer.Empty), "herkesin hareketi geliyor");
         Tell("hazir");
@@ -413,7 +421,7 @@ public partial class Tests
         await Until(() => _main.Match is { Soldiers.Count: 16 }, 15f);
         await Until(() => _main.Match?.LocalSoldier is { Alive: true }, 10f);
         match = _main.Match!;
-        Check(match.Soldiers.Count == 16 && match.Settings.Mode == GameMode.Conquest && match.Zones.Count == 3, "ikinci maç 16 kişilik kapmaca olarak açıldı");
+        Check(match.Soldiers.Count == 16 && match.Settings.Mode == GameMode.Conquest && match.Zones.Count == ZoneCount, "ikinci maç 16 kişilik kapmaca olarak açıldı");
         Check(match.LocalSoldier!.Weapon.Kind == WeaponKind.Smg, "silah seçimim yeni maçta da geçerli");
         ZoneChange? change = null;
         float middle = 0f;
@@ -441,7 +449,7 @@ public partial class Tests
     {
         int people = int.Parse(_args.GetValueOrDefault("kisi", "4"));
         GameSettings.PlayerName = _args.GetValueOrDefault("ad", "Oyuncu");
-        GameSettings.Weapon = (WeaponKind)(int.Parse(_args.GetValueOrDefault("sira", "0")) % Arsenal.All.Count);
+        GameSettings.Weapon = Arsenal.Mains[int.Parse(_args.GetValueOrDefault("sira", "0")) % Arsenal.Mains.Count].Kind;
         Match match;
         if (Hosting)
         {
@@ -470,7 +478,7 @@ public partial class Tests
         }
         await Seconds(0.8f);
         Check(match.Over, "maç süresi dolunca bitti");
-        string table = string.Join(",", match.Soldiers.OrderBy(s => s.Id).Select(s => $"{s.DisplayName}:{s.Kills}/{s.Deaths}/{s.Captures}")) + " " + string.Concat(match.Zones.Select(z => $"{z.Letter}{(z.Owner is { } o ? (int)o : "-")}"));
+        string table = string.Join(",", match.Soldiers.OrderBy(s => s.Id).Select(s => $"{s.DisplayName}:{s.Kills}/{s.Assists}/{s.Deaths}/{s.Captures}")) + " " + string.Concat(match.Zones.Select(z => $"{z.Letter}{(z.Owner is { } o ? (int)o : "-")}"));
         // Deathmatch'te herkes kendi skorunu görür; ortak olan kazanan ile tablodur.
         GD.Print($"VERI sonuc {(match.Settings.Solo ? $"kazanan {match.Champion?.DisplayName ?? "yok"}" : $"{match.ScoreOf(Team.Blue)}-{match.ScoreOf(Team.Red)}")} {table}");
         if (Hosting)
@@ -589,6 +597,16 @@ public partial class Tests
         if (!ready) return;
         problem = await Net.HostAsync(true, new MatchSettings());
         Check(problem is null, $"internet odası kuruldu, kod {Net.RoomCode} {problem}");
+        string code = Net.RoomCode;
+        await Net.LeaveAsync();
+        problem = await Net.HostAsync(true, new MatchSettings());
+        Check(problem is null && Net.RoomCode == code, $"oda yeniden kurulunca kod aynı kalır ({Net.RoomCode}) {problem}");
+        bool renewed = await Net.RenewCodeAsync();
+        string next = Net.RoomCode;
+        Check(renewed && next != code && next.Length == 6, $"istenince kod değişir ({code} → {next})");
+        await Net.LeaveAsync();
+        problem = await Net.HostAsync(true, new MatchSettings());
+        Check(problem is null && Net.RoomCode == next, "yeni kod da kalıcıdır");
         await Net.LeaveAsync();
     }
 }

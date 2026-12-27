@@ -1,6 +1,8 @@
 ﻿ESTERGON - KULLANILAN PARÇALAR VE LİSANSLARI
 
-Oyunun kodu bu oyun için yazıldı; müzik dışındaki sesleri kodla üretildi.
+Oyunun kodu bu oyun için yazıldı; aşağıda sayılanların dışındaki atış ve
+isabet sesleri kodla üretildi.
+El, flaş, yanıcı ve sis bombasının modelleri ve etkileri de kodla çizildi.
 Aşağıdaki parçalar başkalarına aittir. Oyunun hiçbir ticari oyunla ya da
 burada adı geçen kişi ve şirketlerle bağı yoktur; onlar tarafından
 onaylanmış da değildir.
@@ -15,7 +17,7 @@ KULLANIM KOŞULLARI (oyunu oynayan herkes için)
   OpenGame) bu kuralın dışındadır; onlarda o lisans geçerlidir.
 - Epic Online Services ile Microsoft'un kapalı dosyalarını yalnız bu oyunun
   parçası olarak kullan; kaynak koduna çevirmeye çalışma.
-- Oyun "olduğu gibi" verilir. Oyunu yapan, Epic Games, Quixel, Microsoft ve
+- Oyun "olduğu gibi" verilir. Oyunu yapan, Epic Games, Microsoft ve
   aşağıdaki parçaların sahipleri hiçbir garanti vermez, taahhütte bulunmaz ve
   oyunun kullanımından doğan zararlardan sorumlu olmaz.
 - Oyunu kullanarak bu koşulları kabul edersin; kabul etmiyorsan sil.
@@ -30,48 +32,64 @@ doğrudan kurulabilir; aynı odadakiler internet adresini (IP) görebilir.
 1. GÖRSELLER, MODELLER VE MÜZİK
 ==========================================================================
 
-Menü arka planları ve menü resimleri
+Ana menünün arka planı
   The Lowland Front ekran seti, OpenGame Game UI Database
   https://opengame.io/gui?set=the-lowland-front
   Lisans: OpenGame Game UI Database License, sürüm 1.1
   https://github.com/opengamehq/game-ui-database/blob/main/LICENSE.md
   Ücretsiz kullanılabilir ve değiştirilebilir; görseller tek başına satılamaz.
-  Değişiklik: üzerlerindeki yazılar silindi, bazı yerler bulanıklaştırıldı,
-  görseller kırpıldı ve küçültüldü.
+  Değişiklik: üstündeki yazılar silindi, bazı yerler bulanıklaştırıldı,
+  görsel kırpıldı ve küçültüldü. Öteki menü resimleri oyunun kendi
+  haritalarından alındı.
 
-Ötüken (harita)
-  Şehrin planı bu oyun için çizildi. Bina cephelerinin parçaları:
-  "Historic Pakistan Street" koleksiyonu, Quixel Megascans (Fab)
-  https://www.fab.com
-  Lisans: Fab Standard License, https://www.fab.com/eula
-  Parçalar oyunla birlikte dağıtılabilir; oyundan ayrı, tek başına
-  verilemez ve satılamaz.
-  Değişiklik: parçalar birleştirildi, dokular küçültüldü ve döşenebilir hâle
-  getirildi, ışık bu harita için pişirildi. Minare, kubbe, kuyu, arabalar,
-  tezgâhlar, küpler, kilimler, sandıklar, hurmalar, kapılar ve tabelalar
-  kodla çizildi.
-  Meydandaki dikilitaşın yazısı Kül Tigin yazıtındandır (732, kamu malı).
+Bozkır (harita)
+  Şehrin planı, yapıları ve dokuları bu oyun için hazırlandı. Hazır parçalar:
+  Güvenlik kulübesi: "Turkish Security Booth", Nolarth
+  https://nolarth.itch.io/securitybooth
+  Not: Model yapay zekâ desteğiyle üretilmiştir.
+  Elektrik dolabı, donanım sandığı, bilgi ekranı ve bank:
+  "Free CC0 3D Sci-fi Props", 3dmodelscc0
+  https://3dmodelscc0.itch.io/free-cc0-scifi-props
+  Lisans (ikisi de): CC0 (kamu malı),
+  https://creativecommons.org/publicdomain/zero/1.0/
 
-Asker modelleri
-  "S.W.A.T. Operator" (mavi takım), jeandiz / SpatialNeglect (Sketchfab)
-  https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab
-  "FSB Operator" (kırmızı takım), jeandiz / SpatialNeglect (Sketchfab)
-  https://sketchfab.com/3d-models/fsb-operator-43a561e941704eefb1ab0614be4f0049
-  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-  Yapımcının teşekkür ettiği parça sahipleri: ErhanMatur, Bzovius,
-  SrGeneroso, shedmon, Albin, Mayess. Ceplerdeki şarjörler (CC BY 4.0):
-  "Assault rifle M4A1" (M4 carabine), bobeer (Sketchfab)
-  https://sketchfab.com/3d-models/assault-rifle-m4a1-1b858701dd7142d9b82bbe3fd121a97b
-  "Krinkov - AKS-74u", N-GONE (Sketchfab)
-  https://sketchfab.com/3d-models/krinkov-aks-74u-9f88c016b5524e36850e1961a249dbf1
-  Değişiklik: eldeki silahlar çıkarıldı, kumaş ve teçhizat takımlara göre
-  yeniden boyandı, kurum yazı ve armaları kaldırıldı, dokular birleştirildi,
-  kollar uzatıldı, iskelet oyunun hareketlerine bağlandı.
+Marmara (harita)
+  Şehrin planı, yapıları ve dokuları bu oyun için hazırlandı. Hazır parçalar:
+  Durak: "Turkish Bus Stop", Nolarth
+  https://nolarth.itch.io/busstop
+  Güvenlik kulübesi: "Turkish Security Booth", Nolarth
+  https://nolarth.itch.io/securitybooth
+  Elektrik dolabı ve bank: "Free CC0 3D Sci-fi Props", 3dmodelscc0
+  https://3dmodelscc0.itch.io/free-cc0-scifi-props
+  Servi: "Horrd Garden (compact)", horrd
+  https://horrd.itch.io/horrd-garden
+  Not: Durak, kulübe ve servi yapay zekâ desteğiyle üretilmiştir.
+  Lisans (hepsi): CC0 (kamu malı),
+  https://creativecommons.org/publicdomain/zero/1.0/
 
-Asker hareketleri
-  Microsoft Rocketbox Avatar Library
-  https://github.com/microsoft/Microsoft-Rocketbox
-  Lisans: MIT (metni aşağıda)
+Asker modeli
+  "Soldier", Grab3D
+  https://grab3d.com/models/characters/soldier/
+  Lisans: CC0 (kamu malı), https://creativecommons.org/publicdomain/zero/1.0/
+  Not: Model yapay zekâ desteğiyle üretilmiştir.
+  Değişiklik: ağ sadeleştirildi, ayrıntı normal haritasına aktarıldı, parmak
+  kemikleri eklendi, kumaş ve teçhizat takımlara göre yeniden boyandı.
+
+Askerlerin yürüme, koşma, nişan, ateş, şarjör, vurulma ve ölüm hareketleri
+  "Human Soldier Animations FREE", Kevin Iglesias
+  https://kevdev.itch.io/human-soldier-animations-free
+  Lisans: Unity Asset Store standart kullanım koşulları (Standard Asset Store
+  EULA); oyun içinde ücretsiz ve ticari kullanılabilir, dosyaları ayrıca
+  paylaşılamaz ve satılamaz. https://www.keviniglesias.com/#license
+  Değişiklik: hareketler oyunun iskeletine aktarıldı ve kısaltıldı. Bu
+  hareketler yalnız oyun paketindedir, açık kaynak deposunda yoktur.
+
+Askerlerin depar, çömelme, zıplama ve iniş hareketleri
+  "Universal Animation Library (Standard)", Quaternius
+  https://quaternius.itch.io/universal-animation-library
+  Lisans: CC0 (kamu malı), https://creativecommons.org/publicdomain/zero/1.0/
+  Değişiklik: hareketler oyunun iskeletine aktarıldı. Açık kaynak deposunda
+  bütün asker hareketleri bu kütüphanedendir.
 
 Karabina (AR-15) ve şarjör hareketleri
   "AR-15 Animations Miniset", TheParaziT (Sketchfab)
@@ -109,68 +127,144 @@ Keskin nişancı tüfeği (M24)
   Değişiklik: susturucu, lazer ve ikinci nişangâh çıkarıldı, dürbün camı
   yeniden boyandı, hareketler bölümlere ayrılıp eldivenli kollara aktarıldı.
 
-  Üç silahın da diğer askerler için kolsuz bir kopyası ve gösterge için
+Ağır tüfek, pompalı ve makineli tüfek
+  "Rifle Animated", DJMaesen / bumstrum (Sketchfab)
+  https://sketchfab.com/3d-models/rifle-animated-55e18a2851ba4a23a207015decdbe260
+  "shotgun animated", DJMaesen / bumstrum (Sketchfab)
+  https://sketchfab.com/3d-models/shotgun-animated-c3d3cf425869463a84d650c15e3af0d2
+  "lmg animated", DJMaesen / bumstrum (Sketchfab)
+  https://sketchfab.com/3d-models/lmg-animated-c02dc6663f344008a502148e751c9974
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: yalnızca silahlar ve hareketler alındı, modellerdeki kollar
+  kullanılmadı; hareketler bölümlere ayrıldı, süreleri değiştirildi ve
+  eldivenli kollara aktarıldı, gez delikleri büyütüldü, kaplamaları
+  matlaştırıldı.
+
+  Bütün silahların diğer askerler için kolsuz bir kopyası ve gösterge için
   yandan siluetleri hazırlandı.
 
-Dokular, eşyalar ve gökyüzü
-  Poly Haven, https://polyhaven.com
+Tabanca (ATMACA) ve bıçak
+  Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
+  (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
+  değildir. Kollar ile duruş, yürüme, koşma ve şarjör hareketleri
+  yukarıdaki "UZI | First Person Animations" kaynağından alındı ve
+  uyarlandı (CC BY 4.0). Savuruş hareketleri bu oyun için yazıldı.
+
+Ağır tüfek, pompalı ve makineli tüfek sesleri
+  Freesound, https://freesound.org
+  Lisans: hepsi CC0 1.0 (kamu malı),
+  https://creativecommons.org/publicdomain/zero/1.0/
+    "M1 Garand Rifle", nioczkus
+    https://freesound.org/s/386842/
+    "Rifle Shot (M1 Garand)", Rijam
+    https://freesound.org/s/385785/
+    "20 gauge shotgun gunshot", michorvath
+    https://freesound.org/s/427595/
+    "Pump Action Shotgun", awrmacd
+    https://freesound.org/s/387190/
+    "Pump Action Shotgun Reload", AugustSandberg
+    https://freesound.org/s/508746/
+    "M240 Machine Gun Single Shot", qubodup
+    https://freesound.org/s/854641/
+    "Assault Rifle Reload", qubodup
+    https://freesound.org/s/815879/
+    "An M1 Garand being reloaded while empty; full sequence", serøutōnin--deprivəd
+    https://freesound.org/s/725399/
+    "Metal Ammo Box", wchrapcynski
+    https://freesound.org/s/320353/
+    "ammo box opening.wav", tommy_mooney
+    https://freesound.org/s/386698/
+  Değişiklik: kayıtlar kesildi, bazıları üst üste bindirildi, gürlükleri
+  eşitlendi.
+
+Gökyüzü
+  "Kloofendal 38d Partly Cloudy (Pure Sky)", Poly Haven
+  https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky
   Lisans: CC0 1.0 (kamu malı), https://polyhaven.com/license
-  Dokular: asphalt_02, blue_painted_planks, concrete_debris,
-    concrete_pavement, concrete_wall_009, cracked_concrete_wall,
-    damaged_concrete_floor, dense_sand, dirt_aerial_03, green_metal_rust,
-    grey_plaster_03, hessian_230, painted_metal_shutter,
-    painted_plaster_wall, pavement_01, precast_stone_paving, rocky_trail,
-    rough_plaster_broken, rubble, rusted_shutter, sandstone_cracks,
-    wall_bricks_plaster,
-    wood_planks_dirt, worn_corrugated_iron, worn_plaster_wall
-  Modeller: ammo_box, Barrel_01, Barrel_02, barrel_03, cardboard_box_01,
-    cement_bag, concrete_road_barrier, covered_car,
-    dry_branches_medium_01, exterior_aircon_unit, metal_trash_can,
-    modular_electricity_poles,
-    old_military_crate, old_tyre, plastic_crate_02,
-    plastic_monobloc_chair_01, power_box_01, trashbag, utility_box_02,
-    wild_rooibos_bush
-  Gökyüzü: kloofendal_38d_partly_cloudy_puresky
-  Değişiklik: elektrik direği ve klima oyun için tek ağa indirildi,
-    dokuları birleştirildi.
-
-Çevredeki yıkık binalar
-  "destroyed buildings", rodrigogelmi (gelmi.com.br, Sketchfab)
-  https://sketchfab.com/3d-models/3fb7160b6d0c4350a0abc80962c47227
-  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-  Değişiklik: 11 binaya ayrıldı, görünmeyen alt kısımları silindi, dokusu
-  küçültüldü ve renkleri değiştirildi.
-
-Yanmış araçlar
-  "Burned-out Cars", Renafox / kryik1023 (Sketchfab)
-  https://sketchfab.com/3d-models/701066df6b914fd08318524c7ccd96a7
-  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-  Değişiklik: araçlar ayrıldı, boyları ve renkleri değiştirildi.
-
-Kiremit molozu
-  "Roof Rubble Pile Debris Tiles Scan PBR", Per's Scan Collection / Pers
-  Scans (perz_scans, Sketchfab)
-  https://sketchfab.com/3d-models/c7544d9183c24ed3a716f8255536afa8
-  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-  Değişiklik: sadeleştirildi, moloz öbeğinin biçimine büküldü,
-  renklendirildi.
-
-Beton parçaları
-  "Set of 4 Concrete rubble chunks", matousekfoto (Sketchfab)
-  https://sketchfab.com/3d-models/0d654a6e33624665ad20c5191f5d9d95
-  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-  Değişiklik: sadeleştirildi, dokuları küçültüldü ve renklendirildi.
-
-Kum torbası
-  "Sandbag [Low Poly Realist]", Islide (Sketchfab)
-  https://sketchfab.com/3d-models/7d52600a15c747749d845d9f906045cf
-  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-  Değişiklik: sadeleştirildi, dokuları küçültüldü ve renklendirildi.
 
 Yazı tipi
   Barlow Condensed (Medium, SemiBold, Bold)
   https://github.com/jpt/barlow
   Lisans: SIL Open Font License 1.1 (metni aşağıda)
+
+Sesler (adımlar, silahlar, bıçak ve bombalar)
+  Freesound, https://freesound.org
+  Lisans: hepsi CC0 1.0 (kamu malı),
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Adımlar, zıplama, iniş ve kayma:
+    "Footsteps_Mountain_Boots_Rock_Run_Sequence_Mono.wav", Nox_Sound
+    https://freesound.org/s/558471/
+    "Footsteps_Mountain_Boots_Rock_Jump_Sequence_Mono.wav", Nox_Sound
+    https://freesound.org/s/558477/
+    "Footsteps_Mountain_Boots_Gravel_Mono.wav", Nox_Sound
+    https://freesound.org/s/556002/
+    "Footsteps_Wood_Walk_Mono.wav", Nox_Sound
+    https://freesound.org/s/543685/
+    "Walking on metal", Sanderboah
+    https://freesound.org/s/696374/
+    "ThrowGrenadeCloth.ogg", Avreliy
+    https://freesound.org/s/611613/
+  Silah değiştirme, şarjör, tabanca ve yere düşen silah:
+    "AR15 Various Sounds", wadaltmon
+    https://freesound.org/s/263513/
+    "An M16 Rifle being reloaded while empty; full sequence", serøutōnin--deprivəd
+    https://freesound.org/s/725397/
+    "Uzi submachine gun being reloaded while empty. Full sequence", serøutōnin--deprivəd
+    https://freesound.org/s/677160/
+    "Mauser 98k - bolt-action mechanism sound", Walking.With.Microphones
+    https://freesound.org/s/802673/
+    "Pistol Draw Unholster", nioczkus
+    https://freesound.org/s/377145/
+    "Airsoft Pistol Handling", audiojacked
+    https://freesound.org/s/177353/
+    "Weapon_Revolver_Shots_Stereo.wav", Nox_Sound
+    https://freesound.org/s/541818/
+    "A rifle being moved around and handled w/ magazine removals", serøutōnin--deprivəd
+    https://freesound.org/s/725403/
+    "Rifle dropped on floor 3x", serøutōnin--deprivəd
+    https://freesound.org/s/675009/
+  Bıçak:
+    "Knife/sword swing", spycrah
+    https://freesound.org/s/471097/
+    "FX - Swoosh - Knife (High Pitch)", bolkmar
+    https://freesound.org/s/475136/
+    "27_Puñaladas.wav", JoseAgudelo
+    https://freesound.org/s/472502/
+    "Sword stab 4", ihitokage
+    https://freesound.org/s/395365/
+    "Knife jab to steel.wav", nicktermer
+    https://freesound.org/s/259547/
+    "Stone hit", CamoMano
+    https://freesound.org/s/431019/
+    "Concrete Hit", dslrguide
+    https://freesound.org/s/321477/
+    "UnsheathingSmallKnife.wav", Harrisando
+    https://freesound.org/s/466216/
+    "Unsheathing Dagger.wav", zajichavez
+    https://freesound.org/s/615789/
+  Bombalar:
+    "Grenade with Pin Handling", loganzsound
+    https://freesound.org/s/876008/
+    "small metal object fall", nicktermer
+    https://freesound.org/s/259553/
+    "Explosion, Medium Blast", Kinoton
+    https://freesound.org/s/516914/
+    "Firecracker Explosion", unfa
+    https://freesound.org/s/609588/
+    "Flashbang", modusmogulus
+    https://freesound.org/s/737326/
+    "tinnitus.wav", tnturner
+    https://freesound.org/s/377205/
+    "Breaking a glass bottle", dasebr
+    https://freesound.org/s/212698/
+    "Foley_Object_Flame_Thrower_Loop_Stereo.wav", Nox_Sound
+    https://freesound.org/s/563138/
+    "Ambiance_Fire_Bushes_Loop_Stereo.wav", Nox_Sound
+    https://freesound.org/s/564621/
+    "hissing_gas - zischendes gas.wav", Taberius
+    https://freesound.org/s/327534/
+  Değişiklik: kayıtlar kesildi, bazıları üst üste bindirildi, gürültüleri ve
+  sivri tepeleri kısıldı, gürlükleri eşitlendi.
 
 Kazanma müziği
   "Twilight_Gallop", PeriTune
@@ -227,9 +321,6 @@ XAudio2
 ==========================================================================
 
 Bu metin aşağıdaki telif sahiplerinin parçaları için geçerlidir:
-
-  Microsoft Rocketbox Avatar Library
-    Copyright (c) 2020 Microsoft
 
   Epic Online Services Godot eklentisi
     Copyright (c) 2022 Delano Lourenco

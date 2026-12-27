@@ -1,11 +1,13 @@
 """Dağıtılacak oyunu hazırlar. Hiçbir şeyi internete yüklemez; onu yukle.py yapar.
 
-    python -X utf8 -I Yayin/hazirla.py [--denemesiz]
+    python -X utf8 -I Yayin/hazirla.py [--denemesiz] [--zip]
 
 Girdi: proje, epic.cfg, Yayin/notlar.md, docs/surum.json (yayında olan sürüm; ilk sürümde yoktur).
 Varsa Dagitim/Estergon-macOS.zip de sürüme eklenir.
-Çıktı: Dagitim/Estergon (oyun), Dagitim/Estergon-Windows.zip (arkadaşa gönderilecek dosya),
+Çıktı: Dagitim/Estergon (oyun), Dagitim/Estergon-Kurulum.exe (arkadaşa gönderilecek dosya),
+       Dagitim/Arkadasina-Oku.txt (kurulum dosyasının SHA-256 özetiyle),
        Dagitim/yayin (güncelleme parçaları, yeni surum.json ve sürüm notu).
+Kurulum dosyasını Inno Setup, Yayin/kurulum.iss betiğiyle yapar. --zip verilirse Estergon-Windows.zip de çıkar.
 """
 import argparse, concurrent.futures, datetime, hashlib, json, pathlib, plistlib, re, shutil, subprocess, sys, zipfile, zlib
 
@@ -14,11 +16,15 @@ import denetim, paket
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GODOT = ROOT.parent / "Araclar/Godot_4.8/Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe"
+ISCC = ROOT.parent / "Araclar/InnoSetup/ISCC.exe"
 OUT = ROOT / "Dagitim"
 GAME, NEW, RELEASE = OUT / "Estergon", OUT / "yeni", OUT / "yayin"
-ZIP, MAC_ZIP = "Estergon-Windows.zip", "Estergon-macOS.zip"
+SETUP, ZIP, MAC_ZIP = "Estergon-Kurulum.exe", "Estergon-Windows.zip", "Estergon-macOS.zip"
+README, LIST = "Arkadasina-Oku.txt", "dosyalar.txt"
+# Oyunun eski adları. 0.3.0 öncesi duyurulmadan elle verildiği için yayındaki listede yoktur; klasörde kalmışsa silinsin.
+OLD = [f"{name}{kind}" for name in ("KasabaCephesi", "KokBori") for kind in (".exe", ".pck", ".console.exe")]
 PAGE = "docs/surum.json"
-EXTRAS = ("epic.cfg", "Lisanslar.txt", "Arkadasina-Oku.txt")
+EXTRAS = ("epic.cfg", "Lisanslar.txt", README)
 STORE = "https://github.com/tariktunc/estergon/releases/download/v{version}/{name}"
 LIMIT = 2 * 1024 ** 3  # GitHub sürüm dosyası başına en çok 2 GB alır.
 
@@ -96,7 +102,7 @@ def build():
     godot("Varlıkların bağları okunamadı.", "--script", "res://Yayin/bagimlilik.gd", "--", links)
     print("[2/6] Oyun derlenip paketleniyor...")
     godot("Oyun paketlenemedi.", "--export-release", "Windows", raw / "Estergon.exe")
-    if missing := [name for name in ("Estergon.exe", "Estergon.pck", "data_KasabaCephesi_windows_x86_64/KasabaCephesi.dll") if not (raw / name).exists()]:
+    if missing := [name for name in ("Estergon.exe", "Estergon.pck", "data_Estergon_windows_x86_64/Estergon.dll") if not (raw / name).exists()]:
         raise Stop(f"Godot bitti ama şu dosya çıkmadı: {missing[0]}")
     print("[3/6] Paket bölünüyor...")
     whole = (raw / "Estergon.pck").rename(NEW / "tam.pck")
@@ -117,6 +123,39 @@ def try_out(game):
     text = run("Paketten çıkan oyun denemeyi geçemedi.", game / "Estergon.exe", "--headless", "--log-file", log, "--", "--test=kurallar", log=log)
     if "SONUÇ: TAMAM" not in text or re.search(r"Failed loading|Cannot open file|No loader found", text):
         raise Stop(f"Paketten çıkan oyun varlıklarını yükleyemedi. Tamamı: {OUT / 'gunluk.txt'}")
+
+
+# ---------------------------------------------------------------- Kurulum dosyası
+
+def write_list(game, skip=()):
+    """Oyuna ait bütün dosyaların listesi. Kaldırma programı yalnız bunları siler; liste güncellemeyle birlikte yenilenir."""
+    names = {p.relative_to(game).as_posix() for p in game.rglob("*") if p.is_file()} | {LIST}
+    (game / LIST).write_text("".join(f"{name}\n" for name in sorted(names) if not name.startswith(tuple(skip))), encoding="utf-8", newline="\n")
+
+
+def draw_art(folder):
+    """Kurulum dosyasının simgesi ve küçük resimleri, icon.svg'den."""
+    folder.mkdir(parents=True, exist_ok=True)
+    godot("Kurulum simgesi çizilemedi.", "--script", "res://Yayin/simge.gd", "--", folder)
+    if not (folder / "yan.png").exists():
+        raise Stop(f"Kurulum simgesi çizilemedi. Tamamı: {OUT / 'gunluk.txt'}")
+    return folder
+
+
+def make_setup(game, target, version, art, own=None):
+    """game klasöründen kurulum dosyasını yapar. own: yalnız denemede kurulum.iss'in kısayol, ayar ve kimlik yerleri."""
+    values = {"Version": version, "Game": game.resolve(), "Art": art.resolve()} | (own or {})
+    run("Kurulum dosyası yapılamadı.", ISCC, "/Qp", *(f"/D{name}={value}" for name, value in values.items()),
+        f"/O{target.parent}", f"/F{target.stem}", ROOT / "Yayin/kurulum.iss")
+    return target
+
+
+def write_readme(sha):
+    """Kurulum dosyasıyla birlikte gönderilecek açıklama: oyunun içindekiyle aynı, yalnız özet satırı dolu."""
+    text, count = re.subn(r"(SHA-256 özeti: )[^\r\n]*", rf"\g<1>{sha}", (ROOT / README).read_bytes().decode("utf-8"))
+    if count != 1:
+        raise Stop(f"{README} içinde 'SHA-256 özeti: ' satırı yok.")
+    (OUT / README).write_bytes(text.encode("utf-8"))
 
 
 # ---------------------------------------------------------------- Zip ve güncelleme parçaları
@@ -155,16 +194,29 @@ def part(name, data, version, known):
     return row | {"url": STORE.format(version=version, name=target.name), "indirme": target.stat().st_size, "sikistirma": "gzip" if packed else "yok"}
 
 
-def platform(name, path, files, version, live):
-    """surum.json'un bir platformu. files: (yol, bayt okuyan işlev)."""
+def package(path, version):
+    """Elle indirilen dosyanın surum.json kaydı."""
+    return {"url": STORE.format(version=version, name=path.name), "boyut": path.stat().st_size, "sha256": digest(path)}
+
+
+def platform(name, packages, files, version, live):
+    """surum.json'un bir platformu. packages: elle indirilen dosyalar (kurulum, zip); files: (yol, bayt okuyan işlev).
+
+    Oyunlar Windows'ta yalnız "dosyalar" ve "silinecek" alanlarını okur (0.3.0'dan beri); "kurulum" sayfa içindir.
+    """
     rows = [row for old in live.get("platformlar", {}).values() for row in old["dosyalar"]]
     known = {row["sha256"]: {key: row[key] for key in ("url", "indirme", "sikistirma")} for row in rows}
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         table = list(pool.map(lambda file: part(file[0], file[1](), version, known), files))
+    by_sha = {}
+    for row in table:
+        by_sha.setdefault(row["sha256"], []).append(row["yol"])
+    if twins := [names for names in by_sha.values() if len(names) > 1]:
+        raise Stop("0.4.x ve öncesi aynı içerikli iki dosyayı birlikte indiremez, güncelleme yarıda kalır. Birini çıkar:\n" + "\n".join(twins[0]))
     before = live.get("platformlar", {}).get(name, {"dosyalar": [], "silinecek": []})
-    gone = {row["yol"] for row in before["dosyalar"]} | set(before["silinecek"])
+    gone = {row["yol"] for row in before["dosyalar"]} | set(before["silinecek"]) | set(OLD if name == "windows" else ())
     return {
-        "zip": {"url": STORE.format(version=version, name=path.name), "boyut": path.stat().st_size, "sha256": digest(path)},
+        **{kind: package(path, version) for kind, path in packages.items()},
         "dosyalar": table,
         "silinecek": sorted(gone - {row["yol"] for row in table}),
     }
@@ -177,26 +229,28 @@ def mac_ready(path, version):
         return info is not None and plistlib.loads(source.read(info)).get("CFBundleShortVersionString") == version
 
 
-def release(version, notes, live, day):
+def release(version, notes, live, day, with_zip):
     """Dagitim/yayin klasörünü kurar: parçalar, surum.json, sürüm notu."""
     shutil.rmtree(RELEASE, ignore_errors=True)
     RELEASE.mkdir()
     files = [(p.relative_to(GAME).as_posix(), p.read_bytes) for p in sorted(GAME.rglob("*")) if p.is_file()]
-    platforms = {"windows": platform("windows", OUT / ZIP, files, version, live)}
+    windows = {"kurulum": OUT / SETUP} | ({"zip": OUT / ZIP} if with_zip else {})
+    platforms = {"windows": platform("windows", windows, files, version, live)}
     if (OUT / MAC_ZIP).exists():
         if mac_ready(OUT / MAC_ZIP, version):
             # macOS'ta uygulama bütün olarak değişir: oyun zip'in kendisini indirir, parça gerekmez.
-            platforms["macos"] = platform("macos", OUT / MAC_ZIP, [], version, live)
+            platforms["macos"] = platform("macos", {"zip": OUT / MAC_ZIP}, [], version, live)
         else:
             print(f"      DİKKAT: {MAC_ZIP} {version} sürümü değil, eklenmedi.")
     info = {"surum": version, "tarih": day.isoformat(), "zorunlu": True, "notlar": notes, "platformlar": platforms}
     (RELEASE / "surum.json").write_text(json.dumps(info, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    lines = [f"- {note}" for note in notes] + ["", f"**Windows:** `{ZIP}` dosyasını indir, klasöre çıkar, `Estergon.exe` dosyasını aç."]
+    lines = [f"- {note}" for note in notes] + ["", f"**Windows:** `{SETUP}` dosyasını indir ve aç. Yönetici izni gerekmez; sonraki sürümleri oyun kendisi indirir.",
+                                               f"SHA-256: `{platforms['windows']['kurulum']['sha256']}`"]
     if "macos" in platforms:
         lines.append(f"**macOS:** `{MAC_ZIP}` dosyasını indir. Deneme sürümüdür; gerçek bir Mac'te henüz denenmedi.")
     lines += ["", "`parca-` ile başlayan dosyalar oyunun kendi güncellemesi içindir; elle indirmen gerekmez."]
     (RELEASE / "surum_notu.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    if big := [p.name for p in [*RELEASE.iterdir(), OUT / ZIP] if p.stat().st_size >= LIMIT]:
+    if big := [p.name for p in [*RELEASE.iterdir(), *windows.values()] if p.stat().st_size >= LIMIT]:
         raise Stop(f"GitHub bu dosyayı almaz, 2 GB'ı geçiyor: {big[0]}")
     return info
 
@@ -205,7 +259,7 @@ def summary(info, live):
     old = {name: {row["yol"]: row["sha256"] for row in side["dosyalar"]} for name, side in live.get("platformlar", {}).items()}
     for name, side in info["platformlar"].items():
         whole = f", kurulu hâli {megabytes(sum(row['boyut'] for row in side['dosyalar']))}" if side["dosyalar"] else ""
-        print(f"      {name}: zip {megabytes(side['zip']['boyut'])}{whole}")
+        print(f"      {name}: " + ", ".join(f"{kind} {megabytes(side[kind]['boyut'])}" for kind in ("kurulum", "zip") if kind in side) + whole)
         if old.get(name):
             fresh = [row for row in side["dosyalar"] if old[name].get(row["yol"]) != row["sha256"]]
             print(f"      {name}: {live['surum']} sürümünden güncelleyen {megabytes(sum(row['indirme'] for row in fresh))} indirir ({len(fresh)} dosya)")
@@ -227,9 +281,12 @@ def read_live():
 def main():
     parser = argparse.ArgumentParser(description="Dağıtılacak oyunu hazırlar.")
     parser.add_argument("--denemesiz", action="store_true", help="paketten çıkan oyunu açıp sınama")
+    parser.add_argument("--zip", action="store_true", help=f"{ZIP} de hazırlansın")
     args = parser.parse_args()
     if not GODOT.exists():
         raise Stop(f"Godot bulunamadı: {GODOT}")
+    if not ISCC.exists():
+        raise Stop(f"Inno Setup bulunamadı: {ISCC}\njrsoftware.org adresinden indirip bu klasöre kur.")
     if missing := [name for name in EXTRAS if not (ROOT / name).exists()]:
         raise Stop(f"Bu dosya yok: {missing[0]}")
     if (GAME / "Estergon.exe").exists():
@@ -250,21 +307,26 @@ def main():
         try_out(game)
     for name in EXTRAS:
         shutil.copyfile(ROOT / name, game / name)
+    write_list(game)
     print("[5/6] Pakette kişisel bilgi ve gereksiz dosya aranıyor...")
     if problems := denetim.check(game, ROOT):
         raise Stop("Paket denetimden geçmedi:\n" + "\n".join(problems[:20]))
     shutil.rmtree(GAME, ignore_errors=True)
     game.rename(GAME)
+    print("[6/6] Kurulum dosyası ve güncelleme parçaları hazırlanıyor...")
+    make_setup(GAME, OUT / SETUP, version, draw_art(NEW / "simge"))
     shutil.rmtree(NEW)
-    print("[6/6] Zip ve güncelleme parçaları hazırlanıyor...")
-    make_zip(GAME, OUT / ZIP, day)
+    write_readme(digest(OUT / SETUP))
+    (OUT / ZIP).unlink(missing_ok=True)  # Eski sürümden kalan zip yanlışlıkla gönderilmesin.
+    if args.zip:
+        make_zip(GAME, OUT / ZIP, day)
     if live and number(version) <= number(live["surum"]):
         shutil.rmtree(RELEASE, ignore_errors=True)
         print(f"      {live['surum']} zaten yayında; güncelleme parçaları hazırlanmadı.")
         print("      Yeni sürüm yayımlayacaksan önce project.godot içindeki config/version numarasını artır.")
     else:
-        summary(release(version, notes, live, day), live)
-    print(f"\nHazır. Arkadaşına gönderebileceğin dosya:\n  {OUT / ZIP}")
+        summary(release(version, notes, live, day, args.zip), live)
+    print(f"\nHazır. Arkadaşına gönderebileceğin dosyalar:\n  {OUT / SETUP}\n  {OUT / README}")
     if not denetim.epic_ready(ROOT / "epic.cfg"):
         print("\nDİKKAT: epic.cfg içindeki Epic bilgileri eksik.\n"
               "Bu sürümle internetten oda kurulamaz, yalnızca yerel ağ çalışır. Adımlar README.md içinde.")

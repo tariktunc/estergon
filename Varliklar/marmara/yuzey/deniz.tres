@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/marmara/yuzey/deniz.gdshader" id="1_0klt4"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/su_normal.jpg" id="2_27yhk"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/su_renk.jpg" id="3_m8ecn"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_0klt4")
+shader_parameter/renk = ExtResource("3_m8ecn")
+shader_parameter/normal = ExtResource("2_27yhk")
+shader_parameter/ton = Vector3(1, 1, 1)
+shader_parameter/kabart = 0.55

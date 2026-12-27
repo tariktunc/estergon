@@ -1,13 +1,27 @@
 using System;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 public enum ButtonLook { Normal, Primary, Blue, Quiet }
 
-/// <summary>Arayüzün ortak dili: dar kalın yazı, yarı saydam koyu paneller, ince köşe parantezleri, turuncu vurgu.</summary>
+/// <summary>
+/// Arayüzün ortak dili, yıl 2045: koyu gri-mavi sakin yüzeyler, yumuşak köşe, bol boşluk, tek vurgu rengi (Palette.Accent).
+/// Köşe parantezi, parıltı ve kalın çerçeve yoktur; renk yalnız seçili olanda, asıl düğmede ve takımlarda kullanılır.
+/// </summary>
 public static class Ui
 {
+    /// <summary>Köşe yarıçapları: pano, düğme ile satır, küçük parça.</summary>
+    public const int Round = 18, Soft = 10, Tiny = 6;
+
+    /// <summary>Bütün panoların zemini; saydamlığını kullanan yer seçer.</summary>
+    public static readonly Color Surface = new("151c23");
+    /// <summary>Panonun içindeki satır ve düğmelerin zemini.</summary>
+    public static readonly Color Raised = new(1f, 1f, 1f, 0.07f);
+    /// <summary>Seçili kartın, düğmenin ve oyuncunun kendi satırının zemini.</summary>
+    public static readonly Color Chosen = Surface.Lerp(Palette.Accent, 0.24f) with { A = 0.94f };
+
+    private static readonly StyleBoxFlat Brush = new(), Pen = new() { DrawCenter = false };
     private static FontFile? _medium, _semi, _bold;
     private static Theme? _theme;
 
@@ -21,7 +35,7 @@ public static class Ui
         {
             if (_theme is not null) return _theme;
             _theme = new Theme { DefaultFont = Semi, DefaultFontSize = 22 };
-            _theme.SetStylebox("slider", "HSlider", Bar(new Color(1f, 1f, 1f, 0.16f)));
+            _theme.SetStylebox("slider", "HSlider", Bar(new Color(1f, 1f, 1f, 0.14f)));
             _theme.SetStylebox("grabber_area", "HSlider", Bar(Palette.Accent));
             _theme.SetStylebox("grabber_area_highlight", "HSlider", Bar(Palette.Accent.Lightened(0.2f)));
             foreach (string name in new[] { "grabber", "grabber_highlight" }) _theme.SetIcon(name, "HSlider", Knob());
@@ -29,12 +43,24 @@ public static class Ui
         }
     }
 
-    private static StyleBoxFlat Bar(Color color) => new() { BgColor = color, ContentMarginTop = 2.5f, ContentMarginBottom = 2.5f };
+    private static StyleBoxFlat Bar(Color color)
+    {
+        StyleBoxFlat bar = Box(color, 0);
+        bar.ContentMarginTop = bar.ContentMarginBottom = 3f;
+        return bar;
+    }
 
+    /// <summary>Kaydırıcının yuvarlak topuzu; bir kez boyanır.</summary>
     private static ImageTexture Knob()
     {
-        var image = Image.CreateEmpty(10, 26, false, Image.Format.Rgba8);
-        image.FillRect(new Rect2I(1, 1, 8, 24), Palette.Text);
+        const int size = 22;
+        var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            float far = new Vector2(x + 0.5f - size * 0.5f, y + 0.5f - size * 0.5f).Length();
+            image.SetPixel(x, y, Palette.Text with { A = Mathf.Clamp(size * 0.5f - far, 0f, 1f) });
+        }
         return ImageTexture.CreateFromImage(image);
     }
 
@@ -50,20 +76,22 @@ public static class Ui
     /// <summary>Görüntü üstünde okunaklı kalması için gölgeli yazı.</summary>
     public static Label Shadowed(Label label, int size = 2)
     {
-        label.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 0.75f));
+        label.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 0.55f));
         label.AddThemeConstantOverride("shadow_offset_x", size);
         label.AddThemeConstantOverride("shadow_offset_y", size);
         label.AddThemeConstantOverride("shadow_outline_size", size * 2);
         return label;
     }
 
-    public static StyleBoxFlat Box(Color color, int margin = 14, Color? border = null, int width = 1)
+    /// <summary>Yumuşak köşeli düz kutu. İnce çubuklarda köşe kendiliğinden yarım daireye iner.</summary>
+    public static StyleBoxFlat Box(Color color, int margin = 14, Color? border = null, int width = 1, int radius = Soft)
     {
         var box = new StyleBoxFlat
         {
             BgColor = color,
             ContentMarginLeft = margin, ContentMarginRight = margin, ContentMarginTop = margin * 0.55f, ContentMarginBottom = margin * 0.55f,
         };
+        box.SetCornerRadiusAll(radius);
         if (border is { } line)
         {
             box.BorderColor = line;
@@ -72,38 +100,67 @@ public static class Ui
         return box;
     }
 
-    /// <summary>Yalnız sol kenarı renkli satır kutusu (olay satırları, takım listesi).</summary>
-    public static PanelContainer Strip(Color edge, float alpha = 0.5f, int margin = 10)
+    /// <summary>_Draw içinde yumuşak köşeli dolu alan. Tek fırça paylaşılır, her çizimde yeni nesne açılmaz.</summary>
+    public static void Fill(CanvasItem on, Rect2 area, Color color, int radius = Soft)
     {
-        StyleBoxFlat box = Box(new Color(0.02f, 0.03f, 0.04f, alpha), margin);
-        box.BorderColor = edge;
-        box.BorderWidthLeft = 3;
+        Brush.BgColor = color;
+        Brush.SetCornerRadiusAll(radius);
+        on.DrawStyleBox(Brush, area);
+    }
+
+    /// <summary>_Draw içinde yumuşak köşeli çerçeve.</summary>
+    public static void Edge(CanvasItem on, Rect2 area, Color color, int radius = Soft, int width = 2)
+    {
+        Pen.BorderColor = color;
+        Pen.SetBorderWidthAll(width);
+        Pen.SetCornerRadiusAll(radius);
+        on.DrawStyleBox(Pen, area);
+    }
+
+    /// <summary>Takım işareti: mavi daire, kırmızı baklava. Rengi ayırt edemeyen de takımı biçiminden tanır.</summary>
+    public static void Mark(CanvasItem on, Vector2 center, float radius, Team team, Color color)
+    {
+        if (team == Team.Blue)
+        {
+            on.DrawCircle(center, radius, color, antialiased: true);
+            return;
+        }
+        on.DrawSetTransform(center, Mathf.Pi * 0.25f);
+        Fill(on, new Rect2(Vector2.One * -radius * 0.95f, Vector2.One * radius * 1.9f), color, 2);
+        on.DrawSetTransform(Vector2.Zero);
+    }
+
+    /// <summary>Kısa satır (oda listesi, sonuçlar): solunda küçük renkli nokta.</summary>
+    public static PanelContainer Strip(Color dot, float alpha = 0.5f, int margin = 10)
+    {
+        StyleBoxFlat box = Box(Raised with { A = alpha * 0.14f }, margin);
+        box.ContentMarginLeft = margin + 14f;
         box.ContentMarginTop = box.ContentMarginBottom = 2f;
         var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         panel.AddThemeStyleboxOverride("panel", box);
+        panel.Draw += () => panel.DrawCircle(new Vector2(margin + 3f, panel.Size.Y * 0.5f), 4f, dot, antialiased: true);
         return panel;
     }
 
-    /// <summary>Köşe parantezli yarı saydam panel.</summary>
-    public static PanelContainer Panel(int margin = 14, Color? fill = null, Color? corner = null)
+    /// <summary>Tuş kapağı: "B", "TAB" gibi.</summary>
+    public static PanelContainer Cap(Label key)
     {
+        StyleBoxFlat box = Box(Palette.Text, 9, radius: Tiny);
+        box.ContentMarginTop = box.ContentMarginBottom = 0f;
+        var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        cap.AddThemeStyleboxOverride("panel", box);
+        cap.AddChild(key);
+        return cap;
+    }
+
+    /// <summary>Yumuşak köşeli pano. Zemin rengi hep aynıdır, fill yalnız saydamlığı söyler; edge verilirse ince bir çerçeve onu öne çıkarır.</summary>
+    public static PanelContainer Panel(int margin = 14, Color? fill = null, Color? edge = null)
+    {
+        StyleBoxFlat box = Box(Surface with { A = fill?.A ?? 0.8f }, margin, edge is { } line ? line with { A = 0.55f } : null, radius: Round);
+        box.ContentMarginTop = box.ContentMarginBottom = margin * 0.65f;
         var panel = new PanelContainer();
-        panel.AddThemeStyleboxOverride("panel", Box(fill ?? Palette.Panel, margin, Palette.Line));
-        panel.Draw += () => Corners(panel, corner ?? Palette.Text, 16f);
+        panel.AddThemeStyleboxOverride("panel", box);
         return panel;
-    }
-
-    public static void Corners(Control on, Color color, float length, float width = 2f, float inset = 0f)
-    {
-        Vector2 s = on.Size;
-        foreach (float x in new[] { 0f, 1f })
-        foreach (float y in new[] { 0f, 1f })
-        {
-            var p = new Vector2(Mathf.Lerp(inset, s.X - inset, x), Mathf.Lerp(inset, s.Y - inset, y));
-            float dx = x < 0.5f ? length : -length, dy = y < 0.5f ? length : -length;
-            on.DrawLine(p, p + new Vector2(dx, 0f), color, width);
-            on.DrawLine(p, p + new Vector2(0f, dy), color, width);
-        }
     }
 
     public static Button Button(string text, int size, Action pressed, ButtonLook look = ButtonLook.Normal)
@@ -118,28 +175,16 @@ public static class Ui
 
     private static void Style(Button button, ButtonLook look)
     {
-        (Color fill, Color border, Color ink) = look switch
-        {
-            ButtonLook.Primary => (Palette.Accent, Palette.Accent.Lightened(0.35f), new Color("1b1106")),
-            ButtonLook.Blue => (new Color("1d5f9e"), new Color("6cc4ff"), Palette.Text),
-            ButtonLook.Quiet => (new Color(0f, 0f, 0f, 0f), new Color(1f, 1f, 1f, 0f), Palette.Muted),
-            _ => (new Color(0.06f, 0.075f, 0.09f, 0.82f), new Color(1f, 1f, 1f, 0.24f), Palette.Text),
-        };
-        bool plain = look is ButtonLook.Normal or ButtonLook.Quiet;
-        StyleBoxFlat normal = Box(fill, 14, border), hover = Box(plain ? new Color(0.20f, 0.12f, 0.05f, 0.88f) : fill.Lightened(0.14f), 14, plain ? Palette.Accent : Colors.White, plain ? 1 : 2);
-        if (!plain)
-        {
-            normal.ShadowColor = hover.ShadowColor = fill with { A = 0.35f };
-            normal.ShadowSize = 8;
-            hover.ShadowSize = 14;
-        }
-        button.AddThemeStyleboxOverride("normal", normal);
-        button.AddThemeStyleboxOverride("hover", hover);
-        button.AddThemeStyleboxOverride("pressed", Box(fill.Darkened(0.2f), 14, Palette.Accent, 2));
-        button.AddThemeStyleboxOverride("focus", Box(Colors.Transparent, 14, plain ? Palette.Accent : Colors.White, 2));
-        button.AddThemeStyleboxOverride("disabled", Box(new Color(0.06f, 0.07f, 0.08f, 0.6f), 14, new Color(1f, 1f, 1f, 0.1f)));
+        // Asıl düğme vurgu rengiyle dolu, ötekiler zeminden biraz açık. Blue eski ekranlardan kalan addır, asıl düğmeyle aynıdır.
+        bool main = look is ButtonLook.Primary or ButtonLook.Blue;
+        Color fill = main ? Palette.Accent : look == ButtonLook.Quiet ? Colors.Transparent : Raised, ink = main ? new Color("1b1408") : look == ButtonLook.Quiet ? Palette.Muted : Palette.Text;
+        button.AddThemeStyleboxOverride("normal", Box(fill));
+        button.AddThemeStyleboxOverride("hover", Box(main ? fill.Lightened(0.18f) : new Color(1f, 1f, 1f, 0.15f)));
+        button.AddThemeStyleboxOverride("pressed", Box(main ? fill.Darkened(0.15f) : new Color(1f, 1f, 1f, 0.22f)));
+        button.AddThemeStyleboxOverride("focus", Box(Colors.Transparent, 14, main ? Palette.Text : Palette.Accent, 2));
+        button.AddThemeStyleboxOverride("disabled", Box(new Color(1f, 1f, 1f, 0.03f)));
         foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color" })
-            button.AddThemeColorOverride(state, plain && state != "font_color" ? Palette.Text : ink);
+            button.AddThemeColorOverride(state, main || state == "font_color" ? ink : Palette.Text);
         button.AddThemeColorOverride("font_disabled_color", Palette.Muted.Darkened(0.35f));
     }
 
@@ -161,9 +206,7 @@ public static class Ui
             };
             button.AddThemeFontSizeOverride("font_size", 21);
             Style(button, ButtonLook.Normal);
-            StyleBoxFlat on = Box(new Color(0.42f, 0.22f, 0.05f, 0.92f), 14, Palette.Accent, 2);
-            on.ShadowColor = Palette.Accent with { A = 0.3f };
-            on.ShadowSize = 7;
+            StyleBoxFlat on = Box(Chosen, 14, Palette.Accent, 2);
             foreach (string state in new[] { "pressed", "hover_pressed" }) button.AddThemeStyleboxOverride(state, on);
             button.Pressed += () => changed(index);
             row.AddChild(button);
@@ -171,11 +214,18 @@ public static class Ui
         return row;
     }
 
+    /// <summary>Ayar satırının zemini.</summary>
+    public static PanelContainer Field()
+    {
+        var frame = new PanelContainer();
+        frame.AddThemeStyleboxOverride("panel", Box(new Color(1f, 1f, 1f, 0.045f), 16));
+        return frame;
+    }
+
     /// <summary>Kaydırıcıyla aynı görünüşte, birkaç seçenekli ayar satırı.</summary>
     public static Control Options(string title, string[] options, int selected, Action<int> changed)
     {
-        var frame = new PanelContainer();
-        frame.AddThemeStyleboxOverride("panel", Box(new Color(0.04f, 0.05f, 0.06f, 0.6f), 16, new Color(1f, 1f, 1f, 0.12f)));
+        PanelContainer frame = Field();
         HBoxContainer row = Row(16);
         Label name = Text(title, 21);
         name.CustomMinimumSize = new Vector2(190f, 0f);
@@ -187,14 +237,13 @@ public static class Ui
 
     public static Control Slider(string title, float min, float max, float step, float value, Func<float, string> format, Action<float> changed)
     {
-        var frame = new PanelContainer();
-        frame.AddThemeStyleboxOverride("panel", Box(new Color(0.04f, 0.05f, 0.06f, 0.6f), 16, new Color(1f, 1f, 1f, 0.12f)));
+        PanelContainer frame = Field();
         var row = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 40f) };
         row.AddThemeConstantOverride("separation", 16);
         frame.AddChild(row);
         Label name = Text(title, 21);
         name.CustomMinimumSize = new Vector2(190f, 0f);
-        Label number = Text(format(value), 22, Palette.Accent, HorizontalAlignment.Right);
+        Label number = Text(format(value), 22, null, HorizontalAlignment.Right);
         number.CustomMinimumSize = new Vector2(62f, 0f);
         var slider = new HSlider
         {
@@ -221,7 +270,7 @@ public static class Ui
         edit.AddThemeColorOverride("font_color", Palette.Text);
         edit.AddThemeColorOverride("font_placeholder_color", new Color(1f, 1f, 1f, 0.28f));
         edit.AddThemeColorOverride("caret_color", Palette.Accent);
-        edit.AddThemeStyleboxOverride("normal", Box(new Color(0.02f, 0.025f, 0.03f, 0.85f), 16, new Color(1f, 1f, 1f, 0.28f)));
+        edit.AddThemeStyleboxOverride("normal", Box(new Color(0f, 0f, 0f, 0.28f), 16, new Color(1f, 1f, 1f, 0.12f)));
         edit.AddThemeStyleboxOverride("focus", Box(Colors.Transparent, 16, Palette.Accent, 2));
         return edit;
     }

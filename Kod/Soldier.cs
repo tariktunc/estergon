@@ -1,6 +1,6 @@
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Oyuncu ve botların ortak gövdesi: hareket, can, silah ve isabet hesabı.
@@ -9,14 +9,24 @@ namespace KasabaCephesi;
 public partial class Soldier : CharacterBody3D
 {
     public const float MaxHealth = 100f;
-    public const float Radius = 0.36f;
-    public const float StandHeight = 1.8f, CrouchHeight = 1.25f;
-    public const float RunSpeed = 4.8f, SprintSpeed = 7.0f, AimSpeed = 2.9f, CrouchSpeed = 2.5f;
+    /// <summary>Askerin 1,8 m'lik insana göre büyüklüğü: gövde, göz, kafa bölgesi, zıplama ve adım buna bağlıdır; hızlar değildir.</summary>
+    public new const float Scale = 1.2f;
+    public const float Radius = 0.36f * Scale;
+    public const float StandHeight = 1.8f * Scale, CrouchHeight = 1.25f * Scale;
+    /// <summary>Başın tepesinden göze ve kafa vuruşu sayılan bölgenin altına inen pay (m).</summary>
+    public const float EyeDrop = 0.17f * Scale, HeadSize = 0.32f * Scale;
+    public const float RunSpeed = 5.6f, SprintSpeed = 7.8f, AimSpeed = 3.3f, CrouchSpeed = 2.8f;
 
-    private const float Gravity = 13f, JumpVelocity = 5.0f;
+    /// <summary>Kayma: süresi (sn), ilk hızı (m/sn) ve bittikten sonra yeniden kayabilmek için beklenecek süre (sn).</summary>
+    public const float SlideTime = 0.75f, SlideSpeed = 9.6f, SlideRest = 3f;
+
+    // İkisi birlikte büyür: zıplama askerin boyuyla aynı oranda yükselir, havada kalma süresi değişmez.
+    private const float Gravity = 13f * Scale, JumpVelocity = 5.0f * Scale;
     private const float GroundAccel = 48f, AirAccel = 9f;
     private const float RegenDelay = 5f, RegenRate = 18f, SpawnProtection = 1.5f, SoloProtection = 2.5f;
     private const int HistoryLength = 60;
+    /// <summary>Yere indikten sonra nişanın yeniden oturma süresi (saniye).</summary>
+    private const float SettleTime = 0.5f;
 
     private readonly CapsuleShape3D _capsule = new() { Radius = Radius, Height = StandHeight };
     private readonly RandomNumberGenerator _rng = new();
@@ -29,16 +39,21 @@ public partial class Soldier : CharacterBody3D
     private float _protection;
     private float _stepDistance;
     private byte _remoteFlags;
+    private float _slideLeft, _slideRest, _slideAsked;
+    private Vector3 _slideWay;
 
     public SoldierCommand Cmd;
 
     public int Id { get; private set; }
-    public Team Team { get; private set; }
+    public Team Team { get; set; }
+    /// <summary>Ortam ışığını haritanın yoklama noktalarından alır (MapPlan.Probes).</summary>
+    public bool Probed => _match.Map.Plan.Probes;
     public string DisplayName { get; set; } = "";
+    /// <summary>Yeri bot oynuyor. Konuklarda da doğrudur; adın göründüğü yerlerde BotTag rozetini açar.</summary>
+    public bool IsBot { get; set; }
     public bool IsLocal { get; private set; }
     /// <summary>Yeri boş olan (kimsenin oynamadığı) asker sahnede görünmez.</summary>
     public bool Active { get; set; } = true;
-    public Weapon Weapon { get; } = new();
     public SoldierModel Model { get; private set; } = null!;
 
     /// <summary>Hareketi başka bilgisayardan geliyor.</summary>
@@ -53,16 +68,25 @@ public partial class Soldier : CharacterBody3D
     public int Deaths { get; set; }
     /// <summary>Ele geçirilmesine katıldığı bölge sayısı.</summary>
     public int Captures { get; set; }
-    /// <summary>Skor tablosundaki sıra: bir bölge iki öldürmeye denktir.</summary>
-    public int Points => Kills + Captures * 2;
+    /// <summary>Başkasının öldürdüğü rakibe yeterince hasar verme sayısı.</summary>
+    public int Assists { get; set; }
+    /// <summary>Bu yaşamında aldığı hasar kimden?</summary>
+    public Wounds Wounds { get; } = new();
+    /// <summary>Skor tablosundaki sıra: bir bölge iki öldürmeye, bir öldürme iki asiste denktir.</summary>
+    public int Points => Kills * 2 + Assists + Captures * 4;
 
+    /// <summary>Zıplamanın nişanı bozması: havada 1, indikten sonra SettleTime içinde 0.</summary>
+    public float Unsteady { get; private set; }
     /// <summary>0: kalçadan, 1: tam nişan.</summary>
     public float AimAmount { get; private set; }
     public bool Crouching => _height < (StandHeight + CrouchHeight) * 0.5f;
     public bool Sprinting { get; private set; }
+    public bool Sliding { get; private set; }
+    /// <summary>Şu an atılacak merminin sapabileceği açı (derece).</summary>
+    public float Spread => Weapon.SpreadDegrees(Unsteady, AimAmount);
     public bool Grounded => Remote ? (_remoteFlags & SoldierState.GroundBit) != 0 : IsOnFloor();
     public bool Reloading => Remote ? (_remoteFlags & SoldierState.ReloadBit) != 0 : Weapon.Reloading;
-    public float EyeHeight => _height - 0.17f;
+    public float EyeHeight => _height - EyeDrop;
     public Vector3 EyePosition => GlobalPosition + Vector3.Up * EyeHeight;
     public Vector3 ChestPosition => GlobalPosition + Vector3.Up * (_height * 0.68f);
     public float HorizontalSpeed => new Vector2(Velocity.X, Velocity.Z).Length();
@@ -78,7 +102,7 @@ public partial class Soldier : CharacterBody3D
         DisplayName = name;
         IsLocal = isLocal;
         Name = $"Asker{id}";
-        Weapon.InfiniteReserve = !isLocal;
+        Main.InfiniteReserve = Sidearm.InfiniteReserve = !isLocal;
         _rng.Seed = (ulong)(7919 + id * 104729);
     }
 
@@ -87,7 +111,7 @@ public partial class Soldier : CharacterBody3D
         CollisionLayer = Layers.Soldiers;
         CollisionMask = Layers.World | Layers.Soldiers;
         FloorMaxAngle = Mathf.DegToRad(48f);
-        FloorSnapLength = 0.35f;
+        FloorSnapLength = 0.35f * Scale;
 
         _collider = new CollisionShape3D { Shape = _capsule, Position = Vector3.Up * StandHeight * 0.5f, Disabled = true };
         AddChild(_collider);
@@ -104,18 +128,22 @@ public partial class Soldier : CharacterBody3D
         Cmd = new SoldierCommand { Yaw = yaw };
         SetHeight(StandHeight);
         Health = MaxHealth;
-        AimAmount = 0f;
-        Sprinting = false;
+        Wounds.Clear();
+        AimAmount = Unsteady = _slideLeft = _slideRest = _slideAsked = 0f;
+        Sprinting = Sliding = false;
         _sinceDamage = 99f;
         _protection = _match.Settings.Solo ? SoloProtection : SpawnProtection;
         Age = 0f;
         _remoteFlags = SoldierState.GroundBit;
-        Weapon.Refill();
+        Rearm();
         Alive = true;
         Life = (byte)((Life + 1) & 7);
         Buffer.Clear();
+        ResetHop();
+        _due = 0;
         System.Array.Fill(_history, position);
         _collider.SetDeferred(CollisionShape3D.PropertyName.Disabled, false);
+        if (Model.Side != Team) Dress();
         Model.OnSpawn();
         ResetPhysicsInterpolation();
     }
@@ -127,60 +155,103 @@ public partial class Soldier : CharacterBody3D
         _protection = Mathf.Max(0f, _protection - dt);
         Age += dt;
         _sinceDamage += dt;
-        if (_match.Authority && _sinceDamage > RegenDelay) Health = Mathf.Min(MaxHealth, Health + RegenRate * dt);
+        if (_match.Authority && _sinceDamage > RegenDelay) Health = Wounds.Heal(Health, Mathf.Min(MaxHealth, Health + RegenRate * dt));
         _history[_historyIndex = (_historyIndex + 1) % HistoryLength] = GlobalPosition;
 
         if (Remote)
         {
             Follow(dt);
+            Belt.Tick(dt, false);
             return;
         }
 
-        if (_match.Frozen) Cmd = new SoldierCommand { Yaw = Cmd.Yaw, Pitch = Cmd.Pitch };
+        if (_match.Frozen) Cmd = new SoldierCommand { Yaw = Cmd.Yaw, Pitch = Cmd.Pitch, Slot = Cmd.Slot };
+        bool bomb = HoldBomb(dt);
         Move(dt);
 
-        AimAmount = Mathf.MoveToward(AimAmount, Cmd.Aim && !Weapon.Reloading && !Sprinting ? 1f : 0f, dt / Weapon.Spec.AimTime);
-        if (Weapon.Tick(dt, Cmd, !Sprinting)) Fire();
+        AimAmount = Mathf.MoveToward(AimAmount, Aiming && !Weapon.Reloading && !Sprinting ? 1f : 0f, dt / Weapon.Spec.AimTime);
+        if (bomb) Weapon.Rest(dt);
+        else if (Weapon.Tick(dt, Cmd, !Sprinting))
+        {
+            if (Weapon.Spec.Melee) Stab();
+            else Fire();
+        }
 
         if (GlobalPosition.Y < -20f) _match.ApplyDamage(this, this, 999f, false);
     }
 
     private void Move(float dt)
     {
-        UpdateCrouch(dt, Cmd.Crouch);
-
         Vector3 velocity = Velocity;
         bool grounded = IsOnFloor();
+        Slide(dt, grounded);
+        UpdateCrouch(dt, Cmd.Crouch || Sliding);
+
+        bool hop = Hop(dt, grounded);
         if (!grounded) velocity.Y -= Gravity * dt;
-        else if (Cmd.Jump && !Crouching) velocity.Y = JumpVelocity;
+        else if (hop) velocity.Y = JumpVelocity;
 
         Vector2 input = Cmd.Move.LimitLength(1f);
-        Sprinting = Cmd.Sprint && input.Y < -0.5f && !Cmd.Aim && !Cmd.Fire && !Crouching && !Weapon.Reloading;
+        Sprinting = !Sliding && Cmd.Sprint && input.Y < -0.5f && !Aiming && !Cmd.Fire && !Crouching && !Weapon.Reloading;
 
-        float speed = (Crouching ? CrouchSpeed : Cmd.Aim ? AimSpeed : Sprinting ? SprintSpeed : RunSpeed) * Weapon.Spec.Mobility;
+        float speed = (Crouching ? CrouchSpeed : Aiming ? AimSpeed : Sprinting ? SprintSpeed : RunSpeed) * Weapon.Spec.Mobility;
         Vector3 wish = new Basis(Vector3.Up, Cmd.Yaw) * new Vector3(input.X, 0f, input.Y) * speed;
         var horizontal = new Vector3(velocity.X, 0f, velocity.Z);
-        horizontal = horizontal.MoveToward(wish, (grounded ? GroundAccel : AirAccel) * dt);
+        horizontal = Sliding ? _slideWay * SlidePace() : Glide(horizontal, wish, grounded && !hop, dt);
 
         Velocity = new Vector3(horizontal.X, velocity.Y, horizontal.Z);
         MoveAndSlide();
+        Unsteady = IsOnFloor() ? Mathf.MoveToward(Unsteady, 0f, dt / SettleTime) : Mathf.MoveToward(Unsteady, 1f, dt * 12f);
+        if (Sliding && HorizontalSpeed < 1.5f) StopSlide(); // Duvara dayandı.
         Footsteps(dt);
+    }
+
+    /// <summary>Kaymayı başlatır ve bitirir. Tuşa havadayken basılırsa yere iner inmez kayar.</summary>
+    private void Slide(float dt, bool grounded)
+    {
+        _slideAsked = Cmd.Slide ? 0.25f : _slideAsked - dt;
+        if (Sliding)
+        {
+            _slideLeft -= dt;
+            if (_slideLeft <= 0f || !grounded) StopSlide();
+            return;
+        }
+        _slideRest = Mathf.Max(0f, _slideRest - dt);
+        if (_slideAsked <= 0f || _slideRest > 0f || !grounded || Crouching || Cmd.Move.LengthSquared() < 0.1f) return;
+        _slideWay = (new Basis(Vector3.Up, Cmd.Yaw) * new Vector3(Cmd.Move.X, 0f, Cmd.Move.Y)).Normalized();
+        _slideLeft = SlideTime;
+        _slideAsked = 0f;
+        Sliding = true;
+        _match.Effects.Slide(this);
+    }
+
+    private void StopSlide()
+    {
+        Sliding = false;
+        _slideRest = SlideRest;
+    }
+
+    /// <summary>Hız önce korunur, sonra çömelik yürüyüşe doğru düşer.</summary>
+    private float SlidePace()
+    {
+        float gone = 1f - Mathf.Max(0f, _slideLeft) / SlideTime;
+        return Mathf.Lerp(SlideSpeed, CrouchSpeed, gone * gone) * Weapon.Spec.Mobility;
     }
 
     private void Footsteps(float dt)
     {
         if (!Grounded || HorizontalSpeed < 1f) return;
         _stepDistance += HorizontalSpeed * dt;
-        if (_stepDistance < (Sprinting ? 2.5f : 2.0f)) return;
+        if (_stepDistance < (Sprinting ? 2.1f : HorizontalSpeed < RunSpeed * 0.75f ? 1.25f : 1.7f) * Scale) return; // Modelin adım boylarına yakın
         _stepDistance = 0f;
-        if (!Crouching) _match.Effects.Footstep(this);
+        if (!Sliding) _match.Effects.Footstep(this);
     }
 
     private void UpdateCrouch(float dt, bool crouch)
     {
         float target = crouch ? CrouchHeight : StandHeight;
         if (target > _height && !Remote && CeilingBlocked()) return;
-        if (!Mathf.IsEqualApprox(target, _height)) SetHeight(Mathf.MoveToward(_height, target, 4.5f * dt));
+        if (!Mathf.IsEqualApprox(target, _height)) SetHeight(Mathf.MoveToward(_height, target, 4.5f * Scale * dt));
     }
 
     private bool CeilingBlocked()
@@ -197,31 +268,28 @@ public partial class Soldier : CharacterBody3D
         _collider.Position = Vector3.Up * height * 0.5f;
     }
 
-    private void Fire()
+    private void Shoot(Vector3 from, float yaw, float pitch)
     {
-        float spread = Mathf.DegToRad(Weapon.SpreadDegrees(HorizontalSpeed, IsOnFloor(), Crouching, AimAmount));
+        LastAim = new Vector2(yaw, pitch);
+        float spread = Mathf.DegToRad(Spread);
         float angle = _rng.Randf() * Mathf.Tau;
         float amount = spread * Mathf.Sqrt(_rng.Randf());
-        Basis look = Basis.FromEuler(new Vector3(Cmd.Pitch, Cmd.Yaw, 0f));
+        Basis look = Basis.FromEuler(new Vector3(pitch, yaw, 0f));
         Vector3 direction = (look * new Vector3(Mathf.Cos(angle) * amount, Mathf.Sin(angle) * amount, -1f)).Normalized();
 
-        Vector3 from = EyePosition;
-        Vector3 to = from + direction * Weapon.Range;
-        var query = PhysicsRayQueryParameters3D.Create(from, to, Layers.World | Layers.Soldiers, [GetRid()]);
-        var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
-
-        Soldier? victim = null;
-        Vector3 normal = Vector3.Up;
-        if (hit.Count > 0)
+        if (Weapon.Spec.Pellets > 1)
         {
-            to = hit["position"].AsVector3();
-            normal = hit["normal"].AsVector3();
-            victim = hit["collider"].AsGodotObject() as Soldier;
+            _match.ReportBlast(this, from, direction);
+            return;
         }
-
-        bool headshot = victim is not null && to.Y - victim.GlobalPosition.Y > victim._height - 0.32f;
-        _match.ReportShot(new ShotInfo(this, from, to, normal, victim, hit.Count > 0 && victim is null), headshot);
+        Vector3 to = from + direction * Weapon.Range;
+        bool hit = Trace(from, ref to, out Vector3 normal, out Soldier? victim, out Vector3 feet);
+        bool headshot = victim is not null && to.Y - feet.Y > victim._height - HeadSize;
+        _match.ReportShot(new ShotInfo(this, from, to, normal, victim, hit && victim is null, Weapon.Kind), headshot);
     }
+
+    /// <summary>Bu yükseklikteki isabet kalçanın altına mı geldi?</summary>
+    public bool IsLeg(Vector3 hit) => hit.Y - GlobalPosition.Y < _height * 0.45f;
 
     /// <summary>Hasarı uygular. Yalnızca Match çağırır; öldüyse true döner.</summary>
     public bool TakeDamage(float amount, Vector3 from)
@@ -236,11 +304,14 @@ public partial class Soldier : CharacterBody3D
 
     public void Die(Vector3 from)
     {
+        FireDue(EyePosition, Cmd.Yaw, Cmd.Pitch); // Aynı adımda çıkan son mermi kaybolmasın.
         Health = 0f;
         Alive = false;
         AimAmount = 0f;
-        Sprinting = false;
+        Sprinting = Sliding = false;
         Velocity = Vector3.Zero;
+        if (Held == HeldSlot.Bomb) Switch(HeldSlot.Main);
+        Belt.PutAway();
         _collider.SetDeferred(CollisionShape3D.PropertyName.Disabled, true);
         Model.OnDeath(from);
     }
@@ -256,9 +327,9 @@ public partial class Soldier : CharacterBody3D
     public SoldierState Capture()
     {
         byte flags = 0;
-        if (Crouching) flags |= SoldierState.CrouchBit;
-        if (Sprinting) flags |= SoldierState.SprintBit;
-        if (AimAmount > 0.5f || Cmd.Aim) flags |= SoldierState.AimBit;
+        if (Crouching || Sliding) flags |= SoldierState.CrouchBit;
+        if (Sprinting || Sliding) flags |= SoldierState.SprintBit; // İkisi birden: kayıyor.
+        if (AimAmount > 0.5f || Aiming) flags |= SoldierState.AimBit;
         if (Reloading) flags |= SoldierState.ReloadBit;
         if (Grounded) flags |= SoldierState.GroundBit;
         return new SoldierState { Position = GlobalPosition, Velocity = new Vector2(Velocity.X, Velocity.Z), Yaw = Cmd.Yaw, Pitch = Cmd.Pitch, Flags = flags, Life = Life, Weapon = Weapon.Kind };
@@ -268,14 +339,18 @@ public partial class Soldier : CharacterBody3D
     {
         if (Buffer.Empty || Clock is null) return;
         SoldierState s = Buffer.Sample(_match.RenderTime(Clock));
+        bool jump = GlobalPosition.DistanceSquaredTo(s.Position) > 1f; // Koşan asker bir adımda en çok 15 cm ilerler.
         GlobalPosition = s.Position;
+        if (jump) ResetPhysicsInterpolation(); // Büyük düzeltmede asker aradan kayarak değil, doğrudan yeni yerinde görünür.
         Velocity = new Vector3(s.Velocity.X, 0f, s.Velocity.Y);
         Cmd.Yaw = s.Yaw;
         Cmd.Pitch = s.Pitch;
         _remoteFlags = s.Flags;
-        Sprinting = s.Has(SoldierState.SprintBit);
+        bool low = s.Has(SoldierState.CrouchBit), fast = s.Has(SoldierState.SprintBit);
+        if (low && fast && !Sliding) _match.Effects.Slide(this);
+        (Sliding, Sprinting) = (low && fast, fast && !low);
         AimAmount = Mathf.MoveToward(AimAmount, s.Has(SoldierState.AimBit) ? 1f : 0f, dt / Weapon.Spec.AimTime);
-        UpdateCrouch(dt, s.Has(SoldierState.CrouchBit));
+        UpdateCrouch(dt, low);
         Footsteps(dt);
     }
 
@@ -285,7 +360,7 @@ public partial class Soldier : CharacterBody3D
         for (int i = 0; i < Mathf.Min(ticks, HistoryLength); i++)
         {
             Vector3 offset = point - _history[Mathf.PosMod(_historyIndex - i, HistoryLength)];
-            if (offset.Y is > -0.6f and < 2.4f && new Vector2(offset.X, offset.Z).Length() < radius) return true;
+            if (offset.Y is > -0.6f * Scale and < 2.4f * Scale && new Vector2(offset.X, offset.Z).Length() < radius) return true;
         }
         return false;
     }

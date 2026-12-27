@@ -1,11 +1,13 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
 *.bin binary
+*.ehr binary
 *.exr binary
 *.fbx binary
 *.glb binary
 *.hdr binary
 *.jpg binary
+*.npy binary
 *.png binary
 *.scn binary
 *.ttf binary

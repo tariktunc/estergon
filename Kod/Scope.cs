@@ -1,12 +1,15 @@
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Keskin nişancı dürbününün ekranı kaplayan görüntüsü. Artının ortası her zaman ekranın, yani merminin tam ortasıdır.</summary>
 public partial class Scope : CanvasLayer
 {
     private readonly ShaderMaterial _look = new() { Shader = new Shader { Code = Code } };
+    private static readonly StringName Open = "open", Shift = "shift";
     private Vector2 _shift;
+    private Shown<float> _openShown;
+    private Shown<Vector2> _shiftShown;
 
     public override void _Ready()
     {
@@ -22,8 +25,8 @@ public partial class Scope : CanvasLayer
     {
         Visible = open > 0f;
         _shift = shift.LimitLength(0.16f);
-        _look.SetShaderParameter("open", open);
-        _look.SetShaderParameter("shift", new Vector2(_shift.X, -_shift.Y));
+        if (_openShown.Changed(open)) _look.SetShaderParameter(Open, open);
+        if (Visible && _shiftShown.Changed(_shift)) _look.SetShaderParameter(Shift, new Vector2(_shift.X, -_shift.Y)); // Kapalıyken görünmez.
     }
 
     public void Close() => Look(0f, Vector2.Zero);
@@ -32,7 +35,7 @@ public partial class Scope : CanvasLayer
     public override void _Notification(int what)
     {
         if (what == NotificationPaused) Visible = false;
-        else if (what == NotificationUnpaused) Visible = (float)_look.GetShaderParameter("open") > 0f;
+        else if (what == NotificationUnpaused) Visible = (float)_look.GetShaderParameter(Open) > 0f;
     }
 
     private const string Code = """

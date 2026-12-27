@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Eldeki silahın ve kolların hareketi: adlı kayıtları örnekler, karıştırır ve sahneye yazar.

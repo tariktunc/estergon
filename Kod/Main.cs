@@ -2,7 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Uygulamanın girişi: yükleme, menü, oda ve maç arasında geçişi yönetir.</summary>
 public partial class Main : Node
@@ -31,25 +31,33 @@ public partial class Main : Node
         GetTree().AutoAcceptQuit = false;
         GameSettings.RegisterInput();
         GameSettings.Load();
+        string[] args = OS.GetCmdlineUserArgs();
+        bool testing = args.Any(a => a.StartsWith("--test"));
+        Tuning.Read(args);
+        if (!testing) GameSettings.ApplyWindow();
+        RenderScale.Attach(GetWindow());
 
         _music = new AudioStreamPlayer { Name = "Muzik" };
         AddChild(_music);
         Net = new Net { Name = "Ag" };
         Net.Setup(() => Match);
         AddChild(Net);
-        Net.MatchStarting += (settings, slots) => Launch(settings, slots, Net);
+        Net.MatchStarting += OnRoomMatch;
         Net.RoomReopened += ShowRoom;
         Net.Closed += reason => { EndMatch(); OpenMenu(() => _menu.ShowMain(reason)); };
+        Journal.Start(this, testing);
+        if (testing) GameSettings.Map = Maps.Default = TestMap(args);
 
         _menuCamera = new Camera3D { Fov = 55f, Far = 400f, PhysicsInterpolationMode = Node.PhysicsInterpolationModeEnum.Off, CullMask = 0 };
         AddChild(_menuCamera);
 
         _ui = new CanvasLayer();
         AddChild(_ui);
+        AddChild(new FpsMeter { Name = "Fps", Net = Net });
         _menu = new Menu();
         _menu.Setup(Net);
         _ui.AddChild(_menu);
-        _menu.StartRequested += () => StartMatch(SoloMatch());
+        _menu.StartRequested += OnSoloMatch;
         _menu.ResumeRequested += Resume;
         _menu.LeaveRequested += async () => { ShowMenu(); await Net.LeaveAsync(); };
         _menu.QuitRequested += Quit;
@@ -71,9 +79,9 @@ public partial class Main : Node
         _menu.RoomReturnRequested += Net.ReopenRoom;
         _menu.DifficultyChanged += () => { if (Match is { Online: false } match) match.SetDifficulty(GameSettings.Difficulty); };
         _menu.LanguageChanged += TranslateHud;
+        _menu.CheckRequested += () => Updater.CheckFiles(this);
+        _menu.Playing = () => Match;
 
-        string[] args = OS.GetCmdlineUserArgs();
-        bool testing = args.Any(a => a.StartsWith("--test"));
         _menu.ShowLoading();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         // Güncelleme önce bakılır: paketler açılınca Windows onları kilitler, bozuk paket de böylece yenisiyle düzelir.
@@ -96,30 +104,22 @@ public partial class Main : Node
             return;
         }
         _menu.ShowTitle();
+        var limiter = new FrameLimiter { Name = "KareSiniri" };
+        limiter.Setup(this);
+        AddChild(limiter);
     }
 
     /// <summary>Dosyalar arka planda yüklenirken çubuk ilerler; kasaba en sonda kurulur.</summary>
     private async Task LoadAsync()
     {
-        string[] files = Surfaces.Files.Concat(Assets.Files).ToArray();
-        foreach (string file in files) ResourceLoader.LoadThreadedRequest(file);
-        var kept = new System.Collections.Generic.List<Resource>();
-        for (int done = 0; done < files.Length;)
-        {
-            if (ResourceLoader.LoadThreadedGetStatus(files[done]) == ResourceLoader.ThreadLoadStatus.InProgress)
-            {
-                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                continue;
-            }
-            kept.Add(ResourceLoader.LoadThreadedGet(files[done]));
-            done++;
-            _menu.Loading(0.85f * done / files.Length);
-        }
+        MapPlan plan = Maps.Of(GameSettings.Map);
+        System.Collections.Generic.List<Resource> kept = await FetchAsync([.. plan.Files, .. Assets.Files], share => _menu.Loading(0.85f * share));
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Assets.Load();
         Sounds.Load();
-        Map = new TownMap { Name = "Kasaba" };
+        Map = new TownMap { Name = "Kasaba", Plan = plan };
         AddChild(Map);
+        System.GC.KeepAlive(kept); // Harita kurulana kadar yüklenenler bellekte kalsın.
         _menu.Loading(1f);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
@@ -134,6 +134,7 @@ public partial class Main : Node
 
     private void OpenMenu(System.Action show)
     {
+        _mapTicket++; // Süren harita yüklemesi biterse maç açmasın.
         _menuCamera.MakeCurrent();
         Input.MouseMode = Input.MouseModeEnum.Visible;
         _menuOpen = true;
@@ -156,14 +157,17 @@ public partial class Main : Node
 
     private Match Launch(MatchSettings settings, Slot[]? slots, Net? net, bool captureMouse = true)
     {
+        Journal.Busy();
         GameSettings.Save();
         EndMatch();
+        SwapMap(Maps.Of(settings.Map)); // Menüden gelen maçta harita çoktan yüklenmiştir, bir şey yapmaz.
         _menu.HideAll();
         _menuOpen = false;
 
         Match = new Match { Name = "Mac", ProcessMode = ProcessModeEnum.Pausable };
         Match.Setup(Map, settings, slots, net);
         AddChild(Match);
+        if (Tuning.On("isinma")) Match.AddChild(new Warmup { Name = "Isinma" });
         Match.Ended += OnMatchEnded;
 
         AddHud(ProcessModeEnum.Pausable);
@@ -171,7 +175,7 @@ public partial class Main : Node
         if (Match.LocalSoldier is null)
         {
             _menuCamera.CullMask = 0xFFFFF;
-            _menuCamera.LookAtFromPosition(new Vector3(17f, 13f, 33f), new Vector3(27f, 1f, 8f), Vector3.Up);
+            _menuCamera.LookAtFromPosition(Map.Plan.View.From, Map.Plan.View.To, Vector3.Up);
             _menuCamera.MakeCurrent();
         }
         if (captureMouse && !Tests.Quiet) Input.MouseMode = Input.MouseModeEnum.Captured;
@@ -182,8 +186,15 @@ public partial class Main : Node
     {
         _hud = new Hud { ProcessMode = mode };
         _hud.Setup(Match!, Match!.Online ? Net : null);
+        _hud.PickerToggled += open => { if (!_menuOpen) HoldMouse(!open); };
         _ui.AddChild(_hud);
         _ui.MoveChild(_hud, 0);
+    }
+
+    /// <summary>Fare oyundayken yakalanır; menüde ve silah seçerken serbesttir.</summary>
+    private static void HoldMouse(bool hold)
+    {
+        if (!Tests.Quiet) Input.MouseMode = hold ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
     }
 
     private void RemoveHud()
@@ -266,7 +277,7 @@ public partial class Main : Node
         _menu.HideAll();
         _menuOpen = false;
         GetTree().Paused = false;
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        Input.MouseMode = _hud is { Picking: true } ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -274,7 +285,10 @@ public partial class Main : Node
         if (!@event.IsActionPressed("ui_cancel")) return;
         if (Match is null) _menu.GoBack();
         else if (Match.Over) return;
-        else if (_menuOpen) Resume();
+        else if (_menuOpen)
+        {
+            if (!_menu.GoBack()) Resume();
+        }
         else Pause();
         GetViewport().SetInputAsHandled();
     }
@@ -292,6 +306,6 @@ public partial class Main : Node
     {
         if (what == NotificationWMCloseRequest) Quit();
         // Alt+Tab yapınca oyun menüyü açar (tek kişilikte durur).
-        if (what == NotificationApplicationFocusOut && Match is { Over: false } && !_menuOpen && Input.MouseMode == Input.MouseModeEnum.Captured) Pause();
+        if (what == NotificationApplicationFocusOut && Match is { Over: false } && !_menuOpen && !Tests.Quiet && (Input.MouseMode == Input.MouseModeEnum.Captured || _hud is { Picking: true })) Pause();
     }
 }

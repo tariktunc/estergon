@@ -1,20 +1,22 @@
 {
-  "kapak": {"kamera": [28.6, 0.95, -12.2], "hedef": [37.8, 2.9, -4.5], "aci": 50, "bekle": 0.8, "askerler": [
-    {"takim": "gok", "yer": [30.3, 0.05, -9.2], "yon": 245, "poz": "nisan", "silah": 1},
-    {"takim": "gok", "yer": [31.9, 0.05, -7.4], "yon": 222, "poz": "nisan", "silah": 3}
+  "kapak": {"kamera": [2.2, 1.5, 21], "hedef": [4.4, 2.1, 4], "aci": 55, "bekle": 0.8, "askerler": [
+    {"takim": "gok", "yer": [4.3, 1.05, 17.3], "yon": 38, "poz": "nisan", "silah": 1},
+    {"takim": "gok", "yer": [3.4, 1.05, 12.6], "yon": 25, "poz": "yuru", "silah": 6}
   ]},
-  "harita-meydan": {"kamera": [29, 1.7, -13], "hedef": [36.7, 2.4, -6.6], "aci": 66, "bekle": 0.8},
-  "harita-kisa": {"kamera": [18, 1.7, -38], "hedef": [18, 2.3, -25], "aci": 62, "bekle": 0.8},
-  "harita-kapi": {"kamera": [3, 1.7, -26], "hedef": [3, 1.95, -10], "aci": 66, "bekle": 0.8},
-  "harita-tunel": {"kamera": [-36, 1.7, -37], "hedef": [-36, 1.75, -20], "aci": 62, "bekle": 0.8},
-  "harita-sokak": {"kamera": [37.5, 1.7, -37], "hedef": [37.5, 2.4, -20], "aci": 62, "bekle": 0.8},
-  "silah-karabina": {"oyuncu": [37.6, 0.05, -21.4], "yon": 180, "silah": 1, "poz": "hazir", "bekle": 1.6},
-  "silah-makineli": {"oyuncu": [-10.4, 0.05, 9.2], "yon": -45, "silah": 2, "poz": "hazir", "bekle": 1.6},
-  "silah-nisanci": {"oyuncu": [36.8, 0.05, -38], "yon": 180, "silah": 3, "poz": "hazir", "bekle": 1.6},
-  "tur-savas": {"oyuncu": [37.6, 0.05, -24.5], "yon": 180, "silah": 1, "poz": "kalcadan", "bekle": 1.35, "gosterge": true, "askerler": [
-    {"takim": "gok", "yer": [38.9, 0.05, -19.2], "yon": 175, "poz": "egil", "silah": 1},
-    {"takim": "gok", "yer": [35.4, 0.05, -17.5], "yon": 185, "poz": "yuru", "silah": 2},
-    {"takim": "kizil", "yer": [36.6, 0.05, -12.7], "yon": 0, "poz": "nisan", "silah": 1},
-    {"takim": "kizil", "yer": [39.9, 0.05, -10], "yon": 0, "poz": "yuru", "silah": 2}
+  "harita-bozkir": {"kamera": [1.6, 3.4, 22.6], "hedef": [6.4, 2.2, 2], "aci": 62, "bekle": 0.8},
+  "harita-bozkir-2": {"kamera": [29.6, 3.7, 7], "hedef": [22, 3, -8.6], "aci": 66, "bekle": 0.8},
+  "harita-marmara": {"kamera": [-12.6, 4, -4.4], "hedef": [8, 1.4, -0.4], "aci": 66, "bekle": 0.8},
+  "harita-marmara-2": {"kamera": [7, 2.9, 15], "hedef": [6, 2, 31], "aci": 66, "bekle": 0.8},
+  "silah-karabina": {"oyuncu": [2.6, 1.05, 20], "yon": 0, "silah": 1, "poz": "hazir", "bekle": 1.6},
+  "silah-makineli": {"oyuncu": [-21.4, 1.05, 27], "yon": 0, "silah": 2, "poz": "hazir", "bekle": 1.6},
+  "silah-nisanci": {"oyuncu": [30.4, 1.05, 20.6], "yon": 0, "silah": 3, "poz": "hazir", "bekle": 1.6},
+  "silah-tufek": {"oyuncu": [22, 2.05, 0.6], "yon": 0, "silah": 6, "poz": "hazir", "bekle": 1.6},
+  "silah-pompali": {"oyuncu": [-29.6, 0.05, 3], "yon": -20, "silah": 7, "poz": "hazir", "bekle": 1.6},
+  "silah-agir": {"oyuncu": [-6.8, 0.05, -28], "yon": 180, "silah": 8, "poz": "hazir", "bekle": 1.6},
+  "tur-savas": {"oyuncu": [2.6, 1.05, 20], "yon": 0, "silah": 1, "poz": "kalcadan", "bekle": 1.35, "gosterge": true, "askerler": [
+    {"takim": "gok", "yer": [4.4, 1.05, 15.5], "yon": 0, "poz": "egil", "silah": 1},
+    {"takim": "gok", "yer": [0.8, 1.05, 14.5], "yon": 5, "poz": "yuru", "silah": 2},
+    {"takim": "kizil", "yer": [2.6, 0.2, 1.4], "yon": 180, "poz": "nisan", "silah": 1},
+    {"takim": "kizil", "yer": [3.4, 0.05, -4], "yon": 180, "poz": "yuru", "silah": 2}
   ]}
 }

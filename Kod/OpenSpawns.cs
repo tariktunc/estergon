@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Deathmatch doğuş yerleri: haritanın yürünebilen yüzeyine aralıklı dağıtılmış, ulaşılabilen ve
@@ -9,7 +9,7 @@ namespace KasabaCephesi;
 /// </summary>
 public static class OpenSpawns
 {
-    private const float Apart = 6.5f, Room = 0.9f;
+    private const float Apart = 6.5f, Room = 0.9f * Soldier.Scale;
     private const int Samples = 700;
 
     public static Vector3[] Find(TownMap map)
@@ -54,8 +54,8 @@ public static class OpenSpawns
         var ground = space.IntersectRay(PhysicsRayQueryParameters3D.Create(spot + Vector3.Up * 0.8f, spot + Vector3.Down * 1.2f, Layers.World));
         if (ground.Count == 0) return false;
         spot = ground["position"].AsVector3() + Vector3.Up * 0.05f;
-        var body = new CapsuleShape3D { Radius = Room, Height = 2f };
-        var query = new PhysicsShapeQueryParameters3D { Shape = body, Transform = new Transform3D(Basis.Identity, spot + Vector3.Up * 1.25f), CollisionMask = Layers.World };
+        var body = new CapsuleShape3D { Radius = Room, Height = 2f * Soldier.Scale };
+        var query = new PhysicsShapeQueryParameters3D { Shape = body, Transform = new Transform3D(Basis.Identity, spot + Vector3.Up * 1.25f * Soldier.Scale), CollisionMask = Layers.World };
         return space.IntersectShape(query, 1).Count == 0;
     }
 }

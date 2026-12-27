@@ -13,7 +13,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Kendini güncellemenin denemesi (--test=guncelleme). Bu bilgisayarda küçük bir sunucu ve geçici bir "oyun klasörü" kurar.
@@ -60,14 +60,14 @@ public partial class Tests
         string[] paths = ["../Estergon.pck", "a/../../b", "..", ".", "a/./b", "/etc/x", "//sunucu/x", "C:/x", "C:x", "a\\\\b", "..\\\\x", "a//b", "a/", "", "a:gizli", "con", "a/NUL.txt", "x.", "x ", "x../y", "guncelleme/hazir.json", "Guncelleme/x"];
         string[] loose = [.. paths.Where(p => !Refused(Json(path: p)) || !Refused(Json(gone: p)))];
         Check(loose.Length == 0, $"klasör dışına çıkan {paths.Length} yol reddedilir {string.Join(" ", loose)}");
-        Check(!Refused(Json(path: "data_KasabaCephesi_windows_x86_64/System.IO.dll")), "alt klasördeki düz yol kabul edilir");
+        Check(!Refused(Json(path: "data_Estergon_windows_x86_64/System.IO.dll")), "alt klasördeki düz yol kabul edilir");
 
         string[] urls = ["http://github.com/tariktunc/estergon/releases/download/v1/p", "https://github.com/baskasi/estergon/releases/download/v1/p", "https://example.com/p", "https://github.com@example.com/tariktunc/estergon/releases/download/p",
             "https://github.com.example.com/tariktunc/estergon/releases/download/p", repo + "../../../../../baskasi/x/releases/download/v1/p", repo + "%2e%2e/%2e%2e/p", "file:///C:/x", "http://127.0.0.1/p", "https://tariktunc.github.io/baska/p", "p"];
         loose = [.. urls.Where(u => !Refused(Json(url: u)))];
         Check(loose.Length == 0, $"oyunun deposu ve sitesi dışındaki {urls.Length} adres reddedilir {string.Join(" ", loose)}");
         Check(!Refused(Json(url: ReleaseSource.Page + "p")), "oyunun sitesi kabul edilir");
-        Check(Refused(Json(hash: "123")) && Refused(Json(version: "0.4")) && Refused(Json(version: "yeni")) && Refused(Json(pack: "rar")) && Refused(Json(pack: "yok")) && Refused(Json(size: "-1")) && Refused(Json(gone: "KOKBORI.PCK")) && Refused("{}") && Refused("<html>") && Refused(""), "bozuk surum.json bütünüyle reddedilir");
+        Check(Refused(Json(hash: "123")) && Refused(Json(version: "0.4")) && Refused(Json(version: "yeni")) && Refused(Json(pack: "rar")) && Refused(Json(pack: "yok")) && Refused(Json(size: "-1")) && Refused(Json(gone: "ESTERGON.PCK")) && Refused("{}") && Refused("<html>") && Refused(""), "bozuk surum.json bütünüyle reddedilir");
 
         string[] fakes = ["http://localhost:1/s", "http://127.0.0.1.example.com/s", "http://127.0.0.1@example.com/s", "https://127.0.0.1/s", "http://192.168.1.2/s", "http://example.com/s", ""];
         Check(fakes.All(f => ReleaseSource.Local(f) is null) && ReleaseSource.Local(server.Url + "surum.json") is not null, "deneme adresi yalnız 127.0.0.1 olabilir");
@@ -94,7 +94,7 @@ public partial class Tests
     };
 
     /// <summary>Klasörü eski oyunla doldurur, sunucuya yeni sürümü koyar.</summary>
-    private static (ReleaseSource Source, UpdateStore Store) Publish(TinyServer server, string folder, bool required = true, Version? version = null)
+    private static (ReleaseSource Source, UpdateStore Store) Publish(TinyServer server, string folder, bool required = true, Version? version = null, Dictionary<string, byte[]>? extra = null)
     {
         if (Directory.Exists(folder)) Directory.Delete(folder, true);
         foreach ((string path, byte[] bytes) in OldGame)
@@ -103,7 +103,7 @@ public partial class Tests
             File.WriteAllBytes(Path.Combine(folder, path), bytes);
         }
         server.Reset();
-        var files = NewGame.Select(f =>
+        var files = NewGame.Concat(extra ?? []).Select(f =>
         {
             bool gzip = f.Key.EndsWith(".dll");
             byte[] sent = f.Value;
@@ -118,7 +118,7 @@ public partial class Tests
             return new { yol = f.Key, boyut = f.Value.Length, sha256 = Convert.ToHexString(SHA256.HashData(f.Value)), url = server.Url + name, indirme = sent.Length, sikistirma = gzip ? "gzip" : "yok" };
         }).ToArray();
         object part = new { zip = files[0], dosyalar = files, silinecek = new[] { "gitti.txt", "zaten-yok.txt" } };
-        var all = new { surum = (version ?? Second).ToString(), tarih = "2026-12-26", zorunlu = required, notlar = new[] { "Yeni harita: ÖTÜKEN", "Göktürk müzikleri, kazanınca ve kaybedince ayrı ezgi", "Botlar artık merdivende takılmıyor; köşeleri daha dikkatli dönüyor, uzaktan ateş açarken daha gerçekçi ıskalıyor." }, platformlar = new { windows = part, macos = part } };
+        var all = new { surum = (version ?? Second).ToString(), tarih = "2026-12-26", zorunlu = required, notlar = new[] { "Yeni harita: BOZKIR", "Göktürk müzikleri, kazanınca ve kaybedince ayrı ezgi", "Botlar artık merdivende takılmıyor; köşeleri daha dikkatli dönüyor, uzaktan ateş açarken daha gerçekçi ıskalıyor." }, platformlar = new { windows = part, macos = part } };
         server.Files["/surum.json"] = JsonSerializer.SerializeToUtf8Bytes(all);
         return (ReleaseSource.Local(server.Url + "surum.json")!, new UpdateStore(folder));
     }
@@ -148,6 +148,30 @@ public partial class Tests
         Check(store.AlreadyApplied(Second) && !store.AlreadyApplied(First), "kurulan sürüm not edilir");
         store.Clean(keep: false);
         Check(!Directory.Exists(Path.Combine(folder, UpdateStore.Folder)), "yeni sürüm açılınca yedek silinir");
+
+        // Aynı içerikli iki dosya birlikte iner
+        var twins = new Dictionary<string, byte[]> { ["veri/ikiz-1.dll"] = Noise(900_000, 7), ["veri/ikiz-2.dll"] = Noise(900_000, 7) };
+        (source, store) = Publish(server, folder, extra: twins);
+        string twinProblem = await Fail(async () => await store.PrepareAsync(await Get(source), source, default));
+        if (store.Pending) store.Apply();
+        Check(twinProblem == "" && Holds(folder, NewGame) && twins.All(t => File.ReadAllBytes(Path.Combine(folder, t.Key)).AsSpan().SequenceEqual(t.Value)), $"aynı içerikli iki dosya birbirini kilitlemez {twinProblem}");
+        store.Clean(keep: false);
+
+        // Oyunun eski adlarından kalanlar
+        string named = Path.Combine(folder, "adlar"), oldData = Path.Combine(named, "data_KasabaCephesi_windows_x86_64");
+        Directory.CreateDirectory(oldData);
+        foreach (string name in new[] { "Estergon.exe", "KokBori.exe", "KokBori.pck", "not.txt" }) File.WriteAllText(Path.Combine(named, name), "x");
+        foreach (string name in new[] { "KasabaCephesi.dll", "KasabaCephesi.deps.json", "createdump.exe", "benim.txt" }) File.WriteAllText(Path.Combine(oldData, name), "x");
+        OldNames.Sweep(named);
+        Check(File.Exists(Path.Combine(named, "KokBori.exe")), "yeni adlı dosyalar yokken eski adlılara dokunulmaz");
+        Directory.CreateDirectory(Path.Combine(named, "data_Estergon_windows_x86_64"));
+        OldNames.Sweep(named);
+        string[] rest = [.. Directory.GetFiles(named, "*", SearchOption.AllDirectories).Select(Path.GetFileName).Order(StringComparer.Ordinal)!];
+        Check(rest.SequenceEqual(["Estergon.exe", "benim.txt", "not.txt"]), $"eski adlı dosyalar silinir, oyuncununkiler kalır: {string.Join(", ", rest)}");
+        File.Delete(Path.Combine(oldData, "benim.txt"));
+        OldNames.Sweep(named);
+        Check(!Directory.Exists(oldData), "boş kalan eski klasör silinir");
+        Directory.Delete(named, true);
 
         // Kesilen indirme
         (source, store) = Publish(server, folder);

@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Bir silahın görünüşü: dosyası, önemli noktaları ve elde duruşu. Hareketleri dosyadaki adlı kayıtlardır (GunRig oynatır).
-/// Ölçüler metre, silahın gövdesinin uzayındadır: sağ +X, yukarı +Y, ileri -Z. Dosyaları Kaynak/silahlar.py üretir.
+/// Ölçüler metre, silahın gövdesinin uzayındadır: sağ +X, yukarı +Y, ileri -Z. Dosyaları Kaynak/silahlar.py ve agir.py üretir.
 /// </summary>
 public sealed class GunModel
 {
@@ -43,9 +43,9 @@ public sealed class GunModel
             Hold = new GunHold
             {
                 Butt = new(0f, -0.060f, 0.398f), Eye = new(0f, 0.097f, 0.284f),
-                Right = GunHold.Hand(new(0.006f, -0.064f, 0.110f), new(0f, -0.30f, -0.95f), new(-1f, 0f, 0f)),
-                Left = GunHold.Hand(new(0.004f, -0.040f, -0.200f), new(0.62f, 0.28f, -0.73f), new(0.12f, 0.95f, 0.25f)),
-                Magazine = GunHold.Hand(new(-0.012f, -0.130f, -0.040f), new(0.10f, 0.35f, -0.93f), new(1f, 0f, 0f)),
+                Right = GunHold.Hand(new(0.003f, -0.060f, 0.112f), new(0.30f, -0.26f, -0.91f), new(-0.93f, 0f, -0.35f)),
+                Left = GunHold.Hand(new(0.004f, -0.040f, -0.200f), new(0.62f, 0.28f, -0.73f), new(0.12f, 0.95f, 0.25f), left: true),
+                Magazine = GunHold.Hand(new(-0.012f, -0.130f, -0.040f), new(0.10f, 0.35f, -0.93f), new(1f, 0f, 0f), left: true),
             },
         },
         new GunModel
@@ -55,9 +55,9 @@ public sealed class GunModel
             Hold = new GunHold
             {
                 Butt = new(-0.008f, -0.105f, 0.441f), Eye = new(-0.008f, 0.050f, 0.327f),
-                Right = GunHold.Hand(new(0.000f, -0.055f, 0.098f), new(0f, -0.30f, -0.95f), new(-1f, 0f, 0f)),
-                Left = GunHold.Hand(new(-0.006f, -0.024f, -0.045f), new(0.62f, 0.28f, -0.73f), new(0.12f, 0.95f, 0.25f)),
-                Magazine = GunHold.Hand(new(-0.020f, -0.155f, 0.090f), new(0.10f, 0.35f, -0.93f), new(1f, 0f, 0f)),
+                Right = GunHold.Hand(new(0.003f, -0.052f, 0.102f), new(0.30f, -0.12f, -0.93f), new(-0.93f, 0f, -0.35f)),
+                Left = GunHold.Hand(new(-0.006f, -0.024f, -0.045f), new(0.62f, 0.28f, -0.73f), new(0.12f, 0.95f, 0.25f), left: true),
+                Magazine = GunHold.Hand(new(-0.020f, -0.155f, 0.090f), new(0.10f, 0.35f, -0.93f), new(1f, 0f, 0f), left: true),
             },
         },
         new GunModel
@@ -67,11 +67,37 @@ public sealed class GunModel
             Hold = new GunHold
             {
                 Butt = new(0f, -0.007f, 0.384f), Eye = new(0f, 0.123f, 0.250f),
-                Right = GunHold.Hand(new(0.010f, 0.000f, 0.060f), new(0f, -0.30f, -0.95f), new(-1f, 0f, 0f)),
-                Left = GunHold.Hand(new(0.002f, 0.020f, -0.255f), new(0.62f, 0.28f, -0.73f), new(0.12f, 0.95f, 0.25f)),
-                Magazine = GunHold.Hand(new(-0.004f, -0.022f, -0.094f), new(0.30f, 0.20f, -0.93f), new(0.75f, 0.66f, 0f)),
+                Right = GunHold.Hand(new(0.008f, -0.018f, 0.098f), new(0.30f, -0.26f, -0.91f), new(-0.93f, 0f, -0.35f)),
+                Left = GunHold.Hand(new(0.002f, 0.020f, -0.255f), new(0.62f, 0.28f, -0.73f), new(0.12f, 0.95f, 0.25f), left: true),
+                Magazine = GunHold.Hand(new(-0.004f, -0.022f, -0.094f), new(0.30f, 0.20f, -0.93f), new(0.75f, 0.66f, 0f), left: true),
             },
         },
+        // Tabanca ve bıçak dipçiksizdir: Butt, omuz çukurundan silaha uzanan boşluktur.
+        new GunModel
+        {
+            Kind = WeaponKind.Pistol, Name = "tabanca",
+            Muzzle = new(0f, 0.011f, -0.116f), Port = new(0.013f, 0.021f, -0.024f), Kick = 0.45f, FlashSize = 1.1f, ShellSize = 0.8f,
+            Hold = new GunHold
+            {
+                Butt = new(0.110f, -0.130f, 0.480f), Eye = new(0f, 0.030f, 0.366f), Twist = 0.30f,
+                Right = GunHold.Hand(new(0.005f, -0.051f, 0.100f), new(0.30f, -0.26f, -0.91f), new(-0.93f, 0f, -0.35f)),
+                Left = GunHold.Hand(new(-0.030f, -0.070f, 0.095f), new(0.10f, -0.12f, -0.99f), new(1f, 0f, 0f), left: true),
+                Magazine = GunHold.Hand(new(-0.014f, -0.125f, 0.116f), new(0.10f, 0.35f, -0.93f), new(1f, 0f, 0f), left: true),
+            },
+        },
+        new GunModel
+        {
+            Kind = WeaponKind.Knife, Name = "bicak",
+            Muzzle = new(0f, 0.140f, -0.075f), Port = Vector3.Zero, Kick = 0f,
+            Hold = new GunHold
+            {
+                Butt = new(-0.060f, 0.240f, 0.300f), Eye = new(-0.100f, 0.400f, 0.300f), Twist = 0.30f,
+                Right = GunHold.Hand(new(0.010f, -0.068f, 0.101f), new(0f, -0.44f, -0.90f), new(-1f, 0f, 0f)),
+                Left = GunHold.Hand(new(-0.200f, 0.100f, 0.000f), new(0.30f, 0.80f, -0.50f), new(1f, 0f, 0f), left: true),
+                Magazine = GunHold.Hand(new(-0.200f, 0.100f, 0.000f), new(0.30f, 0.80f, -0.50f), new(1f, 0f, 0f), left: true),
+            },
+        },
+        .. HeavyModels.All,
     ];
 
     public static GunModel Of(WeaponKind kind) => All[(int)Arsenal.Of(kind).Kind];
@@ -81,7 +107,7 @@ public sealed class GunModel
 
     public static IEnumerable<string> Files =>
         All.Select(gun => $"{Folder}{gun.Name}.glb").Distinct()
-            .Concat(new[] { "karabina_ust", "karabina_alt", "makineli", "makineli_sarjor", "keskin", "keskin_durbun" }.SelectMany(name => new[] { "renk", "normal", "arm" }, (name, end) => $"{Folder}{name}_{end}.jpg"))
+            .Concat(new[] { "karabina_ust", "karabina_alt", "makineli", "makineli_sarjor", "keskin", "keskin_durbun", "tabanca", "bicak", "tufek", "pompali", "agir" }.SelectMany(name => new[] { "renk", "normal", "arm" }, (name, end) => $"{Folder}{name}_{end}.jpg"))
             .Concat(new[] { "mavi_renk", "kirmizi_renk", "normal", "arm" }.SelectMany(end => new[] { Sleeve, Glove }, (end, name) => $"{Folder}{name}_{end}.jpg"));
 
     // ---------------------------------------------------------------- Birinci şahıs
@@ -99,9 +125,13 @@ public sealed class GunModel
     /// <summary>Yüzeylere malzemelerini verir; kol kumaşı ve eldiven takımın rengindedir.</summary>
     public static void Dress(Node3D scene, Team team)
     {
-        foreach (MeshInstance3D part in Parts(scene))
-            for (int i = 0; i < part.Mesh.GetSurfaceCount(); i++)
-                part.SetSurfaceOverrideMaterial(i, Near(part.Mesh.SurfaceGetMaterial(i).ResourceName, team));
+        foreach (MeshInstance3D part in Parts(scene)) Dress(part, team);
+    }
+
+    public static void Dress(MeshInstance3D part, Team team)
+    {
+        for (int i = 0; i < part.Mesh.GetSurfaceCount(); i++)
+            part.SetSurfaceOverrideMaterial(i, Near(part.Mesh.SurfaceGetMaterial(i).ResourceName, team));
     }
 
     private Node3D Open() => GD.Load<PackedScene>($"{Folder}{Name}.glb").Instantiate<Node3D>();
@@ -127,7 +157,7 @@ public sealed class GunModel
         {
             if (part.Skin is not null || part.Name == "yedek") continue;
             Transform3D place = new Transform3D(Basis.Identity, Seat) * (part == rig.Body ? Transform3D.Identity : part.Transform);
-            Dictionary<string, SurfaceTool> group = part.Name == "sarjor" || part.Name == "mermiler" ? loose : fixedParts;
+            Dictionary<string, SurfaceTool> group = part.Name == "sarjor" || part.Name.ToString().StartsWith("mermiler") ? loose : fixedParts;
             for (int i = 0; i < part.Mesh.GetSurfaceCount(); i++)
             {
                 string surface = part.Mesh.SurfaceGetMaterial(i).ResourceName;
@@ -140,6 +170,7 @@ public sealed class GunModel
 
         static ArrayMesh Finish(Dictionary<string, SurfaceTool> parts)
         {
+            if (parts.Count == 0) return new ArrayMesh(); // Bıçağın şarjörü yok.
             var mesh = new ImporterMesh();
             foreach ((string surface, SurfaceTool tool) in parts)
                 mesh.AddSurface(Mesh.PrimitiveType.Triangles, tool.CommitToArrays(), material: Build(surface == Lens ? Glass : surface));
@@ -213,6 +244,13 @@ public sealed class GunModel
             AOEnabled = true, AOTexture = pack, AOTextureChannel = BaseMaterial3D.TextureChannel.Red,
             TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
         };
+    }
+
+    /// <summary>Elde tutulan başka bir eşyanın malzemesini de silahın görüş açısıyla çizdirir.</summary>
+    public static StandardMaterial3D Near(string key, StandardMaterial3D material)
+    {
+        Held[key] = Near(material);
+        return material;
     }
 
     private static StandardMaterial3D Near(StandardMaterial3D material)

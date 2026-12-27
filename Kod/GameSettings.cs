@@ -1,32 +1,63 @@
 using System.Linq;
+using System.Reflection;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Oyuncunun kalıcı ayarları (user://ayarlar.cfg) ve tuş tanımları.</summary>
 public static class GameSettings
 {
-    private const string Path = "user://ayarlar.cfg";
+    /// <summary>Test: ayarların okunup yazıldığı dosya geçici bir yere alınabilir.</summary>
+    public static string Path { get; set; } = "user://ayarlar.cfg";
+    /// <summary>Ayar dosyasının düzeni; dosyada yazmıyorsa 0.4.1 ya da daha eskisi kaydetmiştir.</summary>
+    private const int Layout = 1;
 
     public static Language Language = Language.Gokturk;
-    public static float Sensitivity = 1.0f;
+    /// <summary>2 iken 800 DPI fare yaklaşık 26 cm'de tam tur döndürür.</summary>
+    public const float DefaultSensitivity = 2f, MinSensitivity = 0.1f, MaxSensitivity = 10f;
+    public static float Sensitivity = DefaultSensitivity;
     /// <summary>Yatay görüş açısı (16:9 ekranda, derece).</summary>
     public static float Fov = 100f;
     public const float MinFov = 80f, MaxFov = 120f;
     /// <summary>Kameranın istediği dikey açı.</summary>
     public static float CameraFov => Mathf.RadToDeg(2f * Mathf.Atan(Mathf.Tan(Mathf.DegToRad(Fov) * 0.5f) * 9f / 16f));
     public static float Volume = 0.7f;
-    /// <summary>Mac'lerin çoğunda ekran kartı tümleşiktir; orada orta ayarla başlanır.</summary>
-    public static Quality Quality = OS.HasFeature("macos") ? Quality.Medium : Quality.High;
+    public static bool Fullscreen = true, ShowFps;
+    public static Quality Quality = Quality.Medium;
+    public static FrameLimit FrameLimit = FrameLimit.Screen;
+    public static Sharpness Sharpness = Sharpness.Full;
     public static GameMode Mode = GameMode.Conquest;
     public static WeaponKind Weapon = WeaponKind.Carbine;
     public static int TeamSize = 4;
+    /// <summary>Seçili harita (Maps.All sırası); dosyaya adıyla yazılır.</summary>
+    public static int Map = Maps.Default;
     public static Difficulty Difficulty = Difficulty.Normal;
     public static bool FillWithBots = true;
     public static string PlayerName = "";
 
+    /// <summary>Oyuncunun değiştirebildiği bütün alanların oyunla gelen değerleri. Sonradan eklenen ayar da kendiliğinden buraya girer.</summary>
+    private static (FieldInfo Field, object? Value)[]? _defaults;
+
+    private static (FieldInfo Field, object? Value)[] Snapshot() =>
+        [.. typeof(GameSettings).GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => !f.IsLiteral && !f.IsInitOnly).Select(f => (f, f.GetValue(null)))];
+
+    /// <summary>Ad ve dil dışındaki bütün ayarları oyunla gelen değerlerine döndürür, kaydeder ve hemen uygular.</summary>
+    public static void Reset()
+    {
+        (string name, Language language) = (PlayerName, Language);
+        foreach ((FieldInfo field, object? value) in _defaults ?? []) field.SetValue(null, value);
+        (PlayerName, Language) = (name, language);
+        CrosshairSettings.Reset();
+        Save();
+        ApplyVolume();
+        ApplyWindow();
+        TownLight.Quality = Quality;
+        RenderScale.Apply();
+    }
+
     public static void Load()
     {
+        _defaults ??= Snapshot();
         var file = new ConfigFile();
         // Oyunun eski adlarıyla kaydedilmiş ayarlar kaybolmasın; en yenisi alınır.
         foreach (string name in new[] { "Kök Böri", "KokBori", "Kasaba Cephesi" })
@@ -37,18 +68,27 @@ public static class GameSettings
         if (file.Load(Path) == Error.Ok)
         {
             Language = (Language)Mathf.Clamp((int)file.GetValue("oyuncu", "dil", (int)Language), 0, 1);
-            Sensitivity = Mathf.Clamp((float)file.GetValue("oyuncu", "hassasiyet", Sensitivity), 0.1f, 4f);
+            // 0.4.0 ve öncesi "hassasiyet" alanını başka ölçüyle saklardı ve fazla hızlıydı; o değer alınmaz, yeni varsayılanla başlanır.
+            Sensitivity = Mathf.Clamp((float)file.GetValue("oyuncu", "fare_hizi", Sensitivity), MinSensitivity, MaxSensitivity);
             // İlk sürümler dikey açıyı saklardı; oyuncunun seçtiği görünüş yeni ölçüye çevrilir.
             if (file.HasSectionKey("oyuncu", "gorus_acisi")) Fov = Mathf.Round(Mathf.RadToDeg(2f * Mathf.Atan(Mathf.Tan(Mathf.DegToRad((float)file.GetValue("oyuncu", "gorus_acisi")) * 0.5f) * 16f / 9f)));
             Fov = Mathf.Clamp((float)file.GetValue("oyuncu", "yatay_aci", Fov), MinFov, MaxFov);
             Volume = Mathf.Clamp((float)file.GetValue("oyuncu", "ses", Volume), 0f, 1f);
+            Fullscreen = (bool)file.GetValue("oyuncu", "tam_ekran", Fullscreen);
+            ShowFps = (bool)file.GetValue("oyuncu", "fps_goster", ShowFps);
             Quality = (Quality)Mathf.Clamp((int)file.GetValue("oyuncu", "goruntu", (int)Quality), 0, 2);
-            Weapon = (WeaponKind)Mathf.Clamp((int)file.GetValue("oyuncu", "silah", (int)Weapon), 0, Arsenal.All.Count - 1);
+            // Eski sürümler YÜKSEK'i oyuncu seçmeden de yazardı; bir kez ORTA'ya alınır, sonra seçilen YÜKSEK kalır.
+            if (Quality == Quality.High && !file.HasSectionKey("oyuncu", "surum")) Quality = Quality.Medium;
+            FrameLimit = (FrameLimit)Mathf.Clamp((int)file.GetValue("oyuncu", "kare_siniri", (int)FrameLimit), 0, 4);
+            Sharpness = (Sharpness)Mathf.Clamp((int)file.GetValue("oyuncu", "netlik", (int)Sharpness), 0, 2);
+            Weapon = Arsenal.Mains[Arsenal.MainIndex((WeaponKind)(int)file.GetValue("oyuncu", "silah", (int)Weapon))].Kind;
             Mode = (GameMode)Mathf.Clamp((int)file.GetValue("mac", "tur", (int)Mode), 0, 2);
+            Map = Maps.Find((string)file.GetValue("mac", "harita", ""));
             TeamSize = (int)file.GetValue("mac", "takim", TeamSize);
             FillWithBots = (bool)file.GetValue("mac", "bot", FillWithBots);
             PlayerName = (string)file.GetValue("oyuncu", "ad", "");
             Difficulty = (Difficulty)Mathf.Clamp((int)file.GetValue("mac", "zorluk", (int)Difficulty), 0, 2);
+            CrosshairSettings.Load(file);
         }
         PlayerName = CleanName(PlayerName);
         ApplyVolume();
@@ -56,7 +96,7 @@ public static class GameSettings
     }
 
     /// <summary>Menüde son seçilenlerle maç ayarı.</summary>
-    public static MatchSettings NewMatch() => new() { Mode = Mode, TeamSize = TeamSize, Difficulty = Difficulty, FillWithBots = FillWithBots };
+    public static MatchSettings NewMatch() => new() { Mode = Mode, Map = Map, TeamSize = TeamSize, Difficulty = Difficulty, FillWithBots = FillWithBots };
 
     /// <summary>Ekranda taşmayan, boş olmayan bir ad verir.</summary>
     public static string CleanName(string name)
@@ -73,22 +113,37 @@ public static class GameSettings
     {
         if (ReadOnly) return;
         var file = new ConfigFile();
+        file.SetValue("oyuncu", "surum", Layout);
         file.SetValue("oyuncu", "dil", (int)Language);
-        file.SetValue("oyuncu", "hassasiyet", Sensitivity);
+        file.SetValue("oyuncu", "fare_hizi", Sensitivity);
         file.SetValue("oyuncu", "yatay_aci", Fov);
         file.SetValue("oyuncu", "ses", Volume);
+        file.SetValue("oyuncu", "tam_ekran", Fullscreen);
+        file.SetValue("oyuncu", "fps_goster", ShowFps);
         file.SetValue("oyuncu", "goruntu", (int)Quality);
+        file.SetValue("oyuncu", "kare_siniri", (int)FrameLimit);
+        file.SetValue("oyuncu", "netlik", (int)Sharpness);
         file.SetValue("oyuncu", "ad", PlayerName);
         file.SetValue("oyuncu", "silah", (int)Weapon);
         file.SetValue("mac", "tur", (int)Mode);
+        file.SetValue("mac", "harita", Maps.Of(Map).Id);
         file.SetValue("mac", "bot", FillWithBots);
         file.SetValue("mac", "takim", TeamSize);
         file.SetValue("mac", "zorluk", (int)Difficulty);
+        CrosshairSettings.Save(file);
         file.Save(Path);
         ApplyVolume();
     }
 
     public static void ApplyVolume() => AudioServer.SetBusVolumeDb(0, Volume <= 0.001f ? -80f : Mathf.LinearToDb(Volume));
+
+    /// <summary>Oyunu bütün ekrana yayar ya da pencereye alır.</summary>
+    public static void ApplyWindow()
+    {
+        if (DisplayServer.GetName() == "headless") return;
+        var windowed = OS.HasFeature("macos") ? DisplayServer.WindowMode.Maximized : DisplayServer.WindowMode.Windowed;
+        DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : windowed);
+    }
 
     public static void RegisterInput()
     {
@@ -99,12 +154,22 @@ public static class GameSettings
         Key("zipla", Godot.Key.Space);
         Key("kos", Godot.Key.Shift);
         // Mac'te Ctrl ile sol tık sağ tık sayılır, Ctrl+Boşluk da klavye dilini değiştirir; orada Ctrl yerine Option (Alt) eğilir.
-        Key("egil", OS.HasFeature("macos") ? Godot.Key.Alt : Godot.Key.Ctrl, Godot.Key.C);
+        Key("egil", OS.HasFeature("macos") ? Godot.Key.Alt : Godot.Key.Ctrl);
+        Key("kay", Godot.Key.C);
         Key("sarjor", Godot.Key.R);
         Key("tablo", Godot.Key.Tab);
+        Key("harita", Godot.Key.M);
+        Key("al", Godot.Key.E);
+        Key("takim", Godot.Key.L);
         Key("silah1", Godot.Key.Key1, Godot.Key.Kp1);
         Key("silah2", Godot.Key.Key2, Godot.Key.Kp2);
         Key("silah3", Godot.Key.Key3, Godot.Key.Kp3);
+        Key("silah4", Godot.Key.Key4, Godot.Key.Kp4);
+        Key("onceki", Godot.Key.Q);
+        Key("sec", Godot.Key.B);
+        Mouse("silah_ileri", MouseButton.WheelDown);
+        Mouse("silah_geri", MouseButton.WheelUp);
+        Key("bomba_at", Godot.Key.G);
         Mouse("ates", MouseButton.Left);
         Mouse("nisan", MouseButton.Right);
     }

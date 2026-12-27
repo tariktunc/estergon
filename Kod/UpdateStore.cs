@@ -9,7 +9,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Oyuncuya gösterilecek güncelleme sorunu; iletisi Words.Problem'den gelir.</summary>
 public sealed class UpdateException(string message, bool folder = false) : Exception(message)
@@ -110,13 +110,20 @@ public sealed class UpdateStore(string root, bool bundle = false)
     private static bool Same(string path, ReleaseFile file)
     {
         if (!File.Exists(path) || new FileInfo(path).Length != file.Size) return false;
-        using var from = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 20);
-        return Convert.ToHexStringLower(SHA256.HashData(from)) == file.Sha;
+        try
+        {
+            using var from = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 20);
+            return Convert.ToHexStringLower(SHA256.HashData(from)) == file.Sha;
+        }
+        catch (IOException) { return false; } // Diskte okunamayan dosya bozuk sayılır, yenisi iner.
     }
+
+    /// <summary>İnerken kullanılan ad. Yolu da içerir: aynı içerikli iki dosya birlikte inerken birbirinin dosyasını kilitlemesin.</summary>
+    private static string Draft(ReleaseFile file) => Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{file.Sha} {file.Path}")));
 
     private async Task GetAsync(ReleaseFile file, int index, ReleaseSource source, CancellationToken stop)
     {
-        string part = Path.Combine(_work, "inen", file.Sha + (file.Gzip ? ".gz" : ".parca"));
+        string part = Path.Combine(_work, "inen", Draft(file) + (file.Gzip ? ".gz" : ".parca"));
         for (int broken = 0, idle = 0; ;)
         {
             long before = File.Exists(part) ? new FileInfo(part).Length : 0;
@@ -141,7 +148,7 @@ public sealed class UpdateStore(string root, bool bundle = false)
     /// <summary>İnen dosyayı açar. Boyutu ve sha256'sı tutuyorsa guncelleme/yeni altına koyar, tutmuyorsa inen bölümü siler ve false döner.</summary>
     private async Task<bool> UnpackAsync(ReleaseFile file, string part, CancellationToken stop)
     {
-        string draft = Path.Combine(_work, "inen", file.Sha + ".acik");
+        string draft = Path.Combine(_work, "inen", Draft(file) + ".acik");
         bool good = false;
         await using (FileStream to = File.Create(draft))
         await using (Stream raw = File.OpenRead(part), from = file.Gzip ? new GZipStream(raw, CompressionMode.Decompress) : raw)
@@ -262,6 +269,7 @@ public sealed class UpdateStore(string root, bool bundle = false)
     /// </summary>
     public void Clean(bool keep)
     {
+        if (!bundle && !Pending) OldNames.Sweep(root);
         if (Pending || !Directory.Exists(_work)) return;
         string gone = keep ? Path.Combine(_work, "eski") : _work;
         try { if (Directory.Exists(gone)) Directory.Delete(gone, true); }

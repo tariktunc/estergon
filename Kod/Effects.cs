@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Mermi izi, toz, mermi deliği ve sesler. Hepsi önceden ayrılmış havuzlardan gelir.</summary>
 public partial class Effects : Node3D
 {
-    private const int TracerCount = 48, HoleCount = 96, DustCount = 20, VoiceCount = 28;
+    private const int TracerCount = 48, HoleCount = 96, DustCount = 20, VoiceCount = 40;
     private const float TracerLife = 0.07f;
     private const int ShellCount = 24;
 
@@ -19,9 +19,8 @@ public partial class Effects : Node3D
     private readonly List<(Soldier Shooter, WeaponKind Kind, float Wait)> _ejecting = []; // Kol çekilince çıkacak kovanlar
     private int _shell;
     private readonly AudioStreamPlayer3D[] _voices = new AudioStreamPlayer3D[VoiceCount];
-    private readonly AudioStreamPlayer[] _flat = new AudioStreamPlayer[8];
+    private readonly AudioStreamPlayer[] _flat = new AudioStreamPlayer[14];
     private int _tracer, _hole, _dustIndex, _voice, _flatIndex;
-    private bool _reloading;
     private Match _match = null!;
 
     public void Setup(Match match) => _match = match;
@@ -29,6 +28,7 @@ public partial class Effects : Node3D
     public override void _Ready()
     {
         Sounds.Build();
+        Hearing.Build();
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
 
         var tracerMaterial = new StandardMaterial3D
@@ -50,7 +50,7 @@ public partial class Effects : Node3D
         {
             _dust[i] = new CpuParticles3D
             {
-                Amount = 9, Lifetime = 0.5f, OneShot = true, Explosiveness = 1f, Emitting = false, Mesh = chip, LocalCoords = false,
+                Amount = 6, Lifetime = 0.35f, OneShot = true, Explosiveness = 1f, Emitting = false, Mesh = chip, LocalCoords = false,
                 Spread = 42f, InitialVelocityMin = 1.4f, InitialVelocityMax = 4f, Gravity = new Vector3(0f, -9f, 0f),
                 ScaleAmountMin = 0.4f, ScaleAmountMax = 1.2f, ScaleAmountCurve = shrink,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
@@ -67,7 +67,7 @@ public partial class Effects : Node3D
         for (int i = 0; i < ShellCount; i++) AddChild((_shells[i].Mesh = Hidden(brass)));
 
         for (int i = 0; i < VoiceCount; i++)
-            AddChild(_voices[i] = new AudioStreamPlayer3D { MaxDistance = 120f, AttenuationFilterCutoffHz = 6000f });
+            AddChild(_voices[i] = new AudioStreamPlayer3D { AttenuationFilterCutoffHz = 6000f });
         for (int i = 0; i < _flat.Length; i++) AddChild(_flat[i] = new AudioStreamPlayer());
 
         _match.ShotFired += OnShot;
@@ -91,31 +91,38 @@ public partial class Effects : Node3D
 
         MoveShells((float)delta);
         if (_match.LocalSoldier is not { } local) return;
-        bool reloading = local.Alive && local.Weapon.Reloading;
-        if (reloading != _reloading) Flat(Sounds.Click, -6f, reloading ? 0.8f : 1.1f);
-        _reloading = reloading;
         foreach (Soldier soldier in _match.Soldiers) soldier.Model.ShowTagFor(local.Team);
     }
 
-    public void Footstep(Soldier soldier)
+    /// <summary>Düşen silah yere çarptı.</summary>
+    public void GunLanded(Vector3 place) => Voice(Sounds.WeaponDrop, place, -4f, 3f);
+
+    /// <summary>Asker yerden silah aldı.</summary>
+    public void GunTaken(Soldier soldier)
     {
-        if (soldier.IsLocal) Flat(Sounds.Step, -17f, (float)GD.RandRange(0.9, 1.1));
-        else Voice(Sounds.Step, soldier.GlobalPosition, -4f, 3f);
+        if (soldier.IsLocal) Flat(Sounds.WeaponPickup, -6f, 1f);
+        else Voice(Sounds.WeaponPickup, soldier.ChestPosition, -4f, 3f);
     }
 
     private void OnShot(ShotInfo shot)
     {
+        if (shot.Kind == WeaponKind.Knife)
+        {
+            Slash(shot);
+            return;
+        }
         Vector3 muzzle = shot.Shooter.IsLocal
             ? _match.Player!.View.MuzzlePosition
             : shot.Shooter.Model.Muzzle.GlobalPosition;
 
         shot.Shooter.Model.Fire();
-        (float pitch, float volume) = shot.Shooter.Weapon.Spec.Sound;
-        if (shot.Shooter.IsLocal) Flat(Sounds.Shot, volume - 7f, pitch * (float)GD.RandRange(0.95, 1.05));
-        else Voice(Sounds.Shot, muzzle, volume + 3f, 11f, pitch);
+        (float pitch, float volume) = Arsenal.Of(shot.Kind).Sound;
+        AudioStream bang = Sounds.ShotOf(shot.Kind);
+        if (shot.Shooter.IsLocal) Flat(bang, volume - 7f, pitch * (float)GD.RandRange(0.95, 1.05));
+        else Voice(bang, muzzle, volume + 3f, 11f, pitch, source: shot.Shooter.EyePosition);
 
         if (shot.From.DistanceSquaredTo(GetViewport().GetCamera3D()?.GlobalPosition ?? shot.From) < 400f)
-            _ejecting.Add((shot.Shooter, shot.Shooter.Weapon.Kind, GunModel.Of(shot.Shooter.Weapon.Kind).ShellDelay));
+            _ejecting.Add((shot.Shooter, shot.Kind, GunModel.Of(shot.Kind).ShellDelay));
         Tracer(muzzle, shot.To);
         if (!shot.HitWorld) return;
 
@@ -128,7 +135,7 @@ public partial class Effects : Node3D
         puff.GlobalPosition = shot.To + shot.Normal * 0.08f;
         puff.Direction = shot.Normal;
         puff.Restart();
-        if (GD.Randf() < 0.5f) Voice(Sounds.Impact, shot.To, -6f, 3f);
+        if (GD.Randf() < 0.5f) Voice(Sounds.Impact, shot.To, -6f, 3f, source: shot.To + shot.Normal * 0.3f);
     }
 
     private void OnDamaged(DamageInfo info)
@@ -139,9 +146,10 @@ public partial class Effects : Node3D
             if (info.Fatal) Flat(Sounds.Kill, -4f, info.Headshot ? 1.2f : 1f);
         }
         if (info.Victim.IsLocal) Flat(Sounds.Hurt, -3f, 1f);
+        Cut(info);
     }
 
-    /// <summary>Merminin çarptığı yerden kalkan yumuşak toz bulutu.</summary>
+    /// <summary>Merminin çarptığı yerden kalkan toz: az öbek, kısa ömür; ekranı kaplamaz ve kartı yormaz.</summary>
     private static CpuParticles3D Puff()
     {
         var soft = new Gradient();
@@ -152,10 +160,10 @@ public partial class Effects : Node3D
         fade.SetColor(1, new Color(0.80f, 0.72f, 0.58f, 0f));
         var grow = new Curve { MaxValue = 3f };
         grow.AddPoint(new Vector2(0f, 0.5f));
-        grow.AddPoint(new Vector2(1f, 2.4f));
+        grow.AddPoint(new Vector2(1f, 1.7f));
         return new CpuParticles3D
         {
-            Amount = 5, Lifetime = 1.1f, OneShot = true, Explosiveness = 0.95f, Emitting = false, LocalCoords = false,
+            Amount = 3, Lifetime = 0.4f, OneShot = true, Explosiveness = 0.95f, Emitting = false, LocalCoords = false,
             Mesh = new QuadMesh
             {
                 Size = Vector2.One * 0.34f,
@@ -180,7 +188,7 @@ public partial class Effects : Node3D
         shell.Mesh.GlobalPosition = shooter.IsLocal ? _match.Player!.View.PortPosition : shooter.Model.PortPosition;
         shell.Speed = right * (float)GD.RandRange(1.7, 2.6) + Vector3.Up * (float)GD.RandRange(1.0, 1.9) - forward * 0.4f;
         shell.Spin = new Vector3((float)GD.RandRange(-18.0, 18.0), (float)GD.RandRange(-18.0, 18.0), 9f);
-        shell.Mesh.Scale = Vector3.One * (shooter.IsLocal ? 0.5f : 1f) * GunModel.Of(shooter.Weapon.Kind).ShellSize; // Göze yakın olan kovan ekranı kapatmasın.
+        shell.Mesh.Scale = Vector3.One * (shooter.IsLocal ? 0.5f : Soldier.Scale) * GunModel.Of(shooter.Weapon.Kind).ShellSize; // Göze yakın olan kovan ekranı kapatmasın.
         shell.Left = 0.9f;
         shell.Mesh.Visible = true;
     }
@@ -228,13 +236,23 @@ public partial class Effects : Node3D
         hole.Visible = true;
     }
 
-    private void Voice(AudioStream stream, Vector3 position, float volume, float unit, float pitch = 1f)
+    /// <summary>
+    /// Dünyanın bir yerinden gelen ses. unit: tam sesle duyulduğu uzaklık, reach: duyulduğu en uzak yer (metre), top: yakındaki en yüksek gürlük (dB),
+    /// source: duvar arkasında mı diye bakılan nokta (verilmezse sesin yeri).
+    /// </summary>
+    private void Voice(AudioStream stream, Vector3 position, float volume, float unit, float pitch = 1f, float reach = 120f, float top = 3f, Vector3? source = null)
     {
-        AudioStreamPlayer3D voice = _voices[_voice = (_voice + 1) % VoiceCount];
+        if (!Hearing.Reaches(this, position, reach)) return;
+        for (int i = 0; i < VoiceCount; i++)
+            if (!_voices[_voice = (_voice + 1) % VoiceCount].Playing) break; // Boş ses yoksa sıradaki kesilir.
+        AudioStreamPlayer3D voice = _voices[_voice];
         voice.GlobalPosition = position;
         voice.Stream = stream;
         voice.VolumeDb = volume;
         voice.UnitSize = unit;
+        voice.MaxDistance = reach;
+        voice.MaxDb = top;
+        voice.Bus = Hearing.BusAt(this, source ?? position);
         voice.PitchScale = pitch * (float)GD.RandRange(0.92, 1.08);
         voice.Play();
     }

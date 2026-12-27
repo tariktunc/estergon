@@ -1,6 +1,6 @@
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Silahların yandan siluetleri: oyundaki modellerden çıkarıldı, genişlik 100 birimdir, namlu sağa bakar.</summary>
 public static class WeaponShapes
@@ -44,5 +44,36 @@ public static class WeaponShapes
         new(25.1f, 14f), new(23.7f, 12.5f), new(24.2f, 9.6f), new(9.2f, 9.6f), new(9.2f, 10.4f), new(0.5f, 10.6f), new(0f, 11.8f),
     ];
 
-    public static Vector2[] Of(WeaponKind kind) => kind switch { WeaponKind.Smg => Smg, WeaponKind.Sniper => Sniper, _ => Carbine };
+    private static readonly Vector2[] Pistol =
+    [
+        new(8.8f, 80.3f), new(8.5f, 78.6f), new(9.0f, 74.7f), new(9.4f, 74.3f), new(10.6f, 74.2f), new(10.1f, 72.1f), new(11.8f, 57.0f), new(14.4f, 40.0f),
+        new(14.1f, 34.8f), new(13.4f, 31.3f), new(11.5f, 29.0f), new(0.9f, 23.6f), new(0.0f, 22.7f), new(0.8f, 21.7f), new(5.7f, 18.7f), new(5.7f, 18.2f),
+        new(3.7f, 18.2f), new(3.2f, 17.8f), new(3.2f, 7.5f), new(6.3f, 3.4f), new(6.4f, 0.1f), new(9.0f, 0.0f), new(9.7f, 3.0f), new(89.1f, 3.0f),
+        new(89.2f, 0.1f), new(91.7f, 0.0f), new(92.5f, 3.0f), new(94.4f, 3.4f), new(97.4f, 7.8f), new(100.0f, 8.0f), new(100.0f, 14.2f), new(98.2f, 14.4f),
+        new(95.2f, 18.1f), new(93.1f, 18.2f), new(93.1f, 22.9f), new(92.7f, 23.6f), new(89.9f, 25.3f), new(73.7f, 25.3f), new(72.3f, 25.7f), new(71.4f, 27.0f),
+        new(67.7f, 38.6f), new(66.2f, 40.5f), new(64.5f, 40.9f), new(48.9f, 40.9f), new(50.4f, 38.8f), new(62.1f, 38.8f), new(63.7f, 37.4f), new(65.3f, 32.1f),
+        new(65.3f, 27.6f), new(64.0f, 26.8f), new(55.3f, 26.8f), new(55.3f, 30.2f), new(57.2f, 35.1f), new(57.0f, 35.5f), new(55.8f, 36.0f), new(52.8f, 32.1f),
+        new(51.8f, 26.8f), new(47.7f, 26.9f), new(46.6f, 27.8f), new(45.3f, 30.3f), new(45.7f, 35.4f), new(46.5f, 36.5f), new(50.6f, 38.8f), new(49.1f, 40.9f),
+        new(43.2f, 38.9f), new(40.6f, 37.4f), new(40.0f, 37.5f), new(39.4f, 39.8f), new(39.1f, 48.2f), new(36.3f, 72.3f), new(35.8f, 73.8f), new(31.5f, 73.8f),
+        new(31.6f, 79.8f), new(30.8f, 81.7f), new(28.6f, 82.2f), new(10.7f, 81.0f),
+    ];
+
+    private static readonly Vector2[] Knife =
+    [
+        new(0.0f, 9.4f), new(0.0f, 6.1f), new(0.5f, 4.4f), new(2.0f, 3.1f), new(3.8f, 2.9f), new(5.3f, 3.6f), new(13.3f, 2.9f), new(20.4f, 2.7f),
+        new(34.3f, 3.3f), new(39.3f, 3.3f), new(39.4f, 2.5f), new(40.5f, 0.7f), new(41.8f, 0.0f), new(42.2f, 0.1f), new(42.7f, 0.8f), new(42.0f, 2.8f),
+        new(42.0f, 3.3f), new(53.7f, 3.2f), new(72.3f, 2.7f), new(86.9f, 1.9f), new(100.0f, 0.8f), new(100.0f, 1.2f), new(97.2f, 3.8f), new(92.7f, 7.2f),
+        new(87.2f, 10.1f), new(83.9f, 11.3f), new(81.3f, 12.1f), new(78.4f, 12.6f), new(75.6f, 12.8f), new(68.5f, 13.0f), new(53.5f, 12.8f), new(42.0f, 12.2f),
+        new(42.0f, 12.6f), new(42.9f, 15.3f), new(42.6f, 16.1f), new(42.2f, 16.4f), new(41.2f, 16.2f), new(40.7f, 15.7f), new(39.4f, 12.8f), new(39.3f, 12.1f),
+        new(34.3f, 12.1f), new(20.4f, 12.8f), new(13.3f, 12.5f), new(5.3f, 11.9f), new(3.8f, 12.5f), new(1.8f, 12.2f), new(0.5f, 11.0f),
+    ];
+
+    /// <summary>El bombası: yuvarlak gövde, boyun ve yandan inen kol.</summary>
+    public static readonly Vector2[] Bomb =
+    [
+        new(34f, 0f), new(56f, 0f), new(66f, 5f), new(84f, 38f), new(80f, 42f), new(70f, 26f), new(72f, 34f), new(84f, 48f), new(90f, 66f), new(86f, 86f),
+        new(74f, 102f), new(54f, 110f), new(36f, 110f), new(16f, 102f), new(4f, 86f), new(0f, 66f), new(6f, 48f), new(18f, 34f), new(32f, 26f), new(32f, 12f),
+    ];
+
+    public static Vector2[] Of(WeaponKind kind) => kind switch { WeaponKind.Smg => Smg, WeaponKind.Sniper => Sniper, WeaponKind.Pistol => Pistol, WeaponKind.Knife => Knife, WeaponKind.Rifle => HeavyShapes.Rifle, WeaponKind.Shotgun => HeavyShapes.Shotgun, WeaponKind.Lmg => HeavyShapes.Lmg, _ => Carbine };
 }

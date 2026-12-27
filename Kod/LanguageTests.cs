@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Sözlük ve iki dilin denemesi (--test=dil). Ekrandaki sözlüksüz yazıyı bütün görünüm testleri de arar.</summary>
 public partial class Tests
@@ -64,9 +64,9 @@ public partial class Tests
     }
 
     private static IEnumerable<string> ProperNames() =>
-        [Names.Game, Names.Motto, Names.Map, Names.Blue, Names.Red, Names.Carbine, Names.Smg, Names.Sniper, .. Names.Zones, .. Names.Bots];
+        [Names.Game, Names.Motto, .. Maps.All.Select(m => m.Name), Names.Blue, Names.Red, Names.Carbine, Names.Smg, Names.Sniper, Names.Pistol, Names.Rifle, Names.Shotgun, Names.Lmg, .. Maps.All.SelectMany(m => m.Zones).Select(z => z.Name), .. Names.Bots];
 
-    private static readonly string[] Keys = ["W A S D", "SHIFT", "CTRL / C", "OPTION / C", "R", "1 2 3", "TAB", "ESC", "A", "B", "C", "K7M2QX"];
+    private static readonly string[] Keys = ["W A S D", "SHIFT", "CTRL", "OPTION", "R", "G", "Q", "E", "TAB", "M", TeamSwitch.KeyName, "ESC", "A", "B", "C", "K7M2QX"];
 
     private static readonly Regex[] Shapes =
         [.. Words.All.Values.Distinct().OrderByDescending(v => v.Length).Select(v => new Regex("^" + Regex.Replace(Regex.Escape(v), @"\\\{\d}", "(.+)") + "$"))];
@@ -164,6 +164,7 @@ public partial class Tests
         match.ApplyDamage(me, me, 999f, false);
         await Look(Screen(), "l10-dustun", Words.Of("DÜŞTÜN"), Words.Of("düştü"));
         await Until(() => me.Alive, 6f);
+        await Drawn(); // Ekran doğuşu görsün: kare hızı düşükse aynı karede yeniden ölüyordu.
         me.Die(me.GlobalPosition);
         await Look(Screen(), "l11-hazirlan", Words.Of("HAZIRLAN"));
 

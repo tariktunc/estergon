@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Bir askerin ağdan giden anlık durumu.</summary>
 public struct SoldierState
@@ -60,11 +60,19 @@ public sealed class StreamClock
     private double _offset, _render;
     private double _jitter = 0.012;
     private bool _started;
+    private int _order;
+
+    /// <summary>Paketin sıra baytı: yollandığı fizik adımı. Kaybolan paketler buradan sayılır.</summary>
+    public static byte Order(ulong tick) => (byte)(tick & 127);
+
+    /// <summary>Kaybolan paketlerin payı (0-1).</summary>
+    public double Loss { get; private set; }
 
     public double Delay => Math.Clamp(0.055 + _jitter * 2.5, 0.075, 0.28);
 
-    public void Observe(double remote, double local)
+    public void Observe(double remote, double local, byte order)
     {
+        Count(order);
         double sample = local - remote;
         if (!_started || Math.Abs(sample - _offset) > 1.5)
         {
@@ -75,6 +83,20 @@ public sealed class StreamClock
         }
         _jitter += (Math.Abs(sample - _offset) - _jitter) * 0.05;
         _offset += (sample - _offset) * (sample < _offset ? 0.2 : 0.01);
+    }
+
+    /// <summary>Paketler iki adımda bir gelir; aradaki boşluk kayıptır. Karşı tarafın takılması kayıp sayılmaz: adımları da durmuştur.</summary>
+    private void Count(byte order)
+    {
+        int gap = _started ? (order - _order) & 127 : 2;
+        if (gap is 0 or > 64) // Kayıp sanılan paket sırasını şaşırıp sonradan geldi.
+        {
+            Loss = Math.Max(0.0, Loss - 0.01);
+            return;
+        }
+        _order = order;
+        int steps = Math.Clamp(gap / 2, 1, 10);
+        Loss += (steps - 1.0 - Loss * steps) * 0.01;
     }
 
     /// <summary>Oynatma zamanını ilerletir. Sapma sıçramayla değil, hafif hızlanıp yavaşlayarak kapanır.</summary>
@@ -97,8 +119,10 @@ public sealed class StateBuffer
 
     public void Add(double time, SoldierState state)
     {
-        if (_states.Count > 0 && time <= _states[^1].Time) return; // Geç kalan paket atılır.
-        _states.Add((time, state));
+        int at = _states.Count;
+        while (at > 0 && _states[at - 1].Time >= time) at--;
+        if (at < _states.Count && (at == 0 || _states[at].Time == time)) return; // Oynatılan andan eski ya da yinelenen paket
+        _states.Insert(at, (time, state)); // Sırasını şaşıran paket yerine konur.
         if (_states.Count > 40) _states.RemoveAt(0);
     }
 
@@ -137,11 +161,12 @@ public sealed class Snapshot
     public const int MaxShots = 32;
 
     public readonly record struct Entry(byte Id, bool Alive, byte Health, SoldierState State);
-    public readonly record struct Shot(byte Shooter, Vector3 From, Vector3 To, Vector3 Normal, bool HitWorld);
+    public readonly record struct Shot(byte Shooter, Vector3 From, Vector3 To, Vector3 Normal, bool HitWorld, WeaponKind Kind);
     /// <summary>Bir bölgenin durumu; Progress +1 mavi, -1 kırmızı.</summary>
     public readonly record struct Area(Team? Owner, bool Contested, float Progress);
 
     public double Time;
+    public byte Order; // StreamClock.Order
     public float TimeLeft, Warmup;
     public int Blue, Red;
     public readonly List<Area> Areas = [];
@@ -153,6 +178,7 @@ public sealed class Snapshot
         var stream = new MemoryStream(512);
         var w = new BinaryWriter(stream);
         w.Write(Time);
+        w.Write(Order);
         w.Write((ushort)Mathf.Clamp(TimeLeft * 10f, 0f, 65535f));
         w.Write((byte)Mathf.Clamp(Warmup * 50f, 0f, 255f));
         w.Write((byte)Blue);
@@ -184,7 +210,7 @@ public sealed class Snapshot
     public static Snapshot Read(byte[] data)
     {
         var r = new BinaryReader(new MemoryStream(data));
-        var s = new Snapshot { Time = r.ReadDouble(), TimeLeft = r.ReadUInt16() / 10f, Warmup = r.ReadByte() / 50f, Blue = r.ReadByte(), Red = r.ReadByte() };
+        var s = new Snapshot { Time = r.ReadDouble(), Order = r.ReadByte(), TimeLeft = r.ReadUInt16() / 10f, Warmup = r.ReadByte() / 50f, Blue = r.ReadByte(), Red = r.ReadByte() };
         int areas = r.ReadByte();
         for (int i = 0; i < areas; i++)
         {
@@ -205,7 +231,7 @@ public sealed class Snapshot
 
     private static void WriteShot(BinaryWriter w, Shot s)
     {
-        w.Write((byte)(s.Shooter | (s.HitWorld ? 128 : 0)));
+        w.Write((byte)((s.Shooter & 15) | (int)s.Kind << 4 | (s.HitWorld ? 128 : 0))); // En çok 16 asker, 8 silah türü
         WritePoint(w, s.From);
         WritePoint(w, s.To);
         w.Write((sbyte)(s.Normal.X * 127f));
@@ -218,7 +244,7 @@ public sealed class Snapshot
         byte head = r.ReadByte();
         Vector3 from = ReadPoint(r), to = ReadPoint(r);
         var normal = new Vector3(r.ReadSByte(), r.ReadSByte(), r.ReadSByte()) / 127f;
-        return new Shot((byte)(head & 127), from, to, normal.IsZeroApprox() ? Vector3.Up : normal.Normalized(), head >= 128);
+        return new Shot((byte)(head & 15), from, to, normal.IsZeroApprox() ? Vector3.Up : normal.Normalized(), head >= 128, Arsenal.Of((WeaponKind)(head >> 4 & 7)).Kind);
     }
 
     private static void WritePoint(BinaryWriter w, Vector3 p)

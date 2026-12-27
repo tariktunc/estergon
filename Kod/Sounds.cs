@@ -1,31 +1,115 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
-/// <summary>Kodla üretilen geçici sesler (4. aşamada ücretsiz ses kayıtlarıyla değişecek) ve maç sonu müzikleri.</summary>
+/// <summary>Oyunun sesleri: gerçek kayıtlar (Varliklar/ses), kodla üretilen isabet sesleri ve kaydı olmayan silahların atışı, maç sonu müzikleri.</summary>
 public static class Sounds
 {
     private const int Rate = 32000;
 
     public static AudioStreamWav Shot { get; private set; } = null!;
-    public static AudioStreamWav Step { get; private set; } = null!;
     public static AudioStreamWav Impact { get; private set; } = null!;
     public static AudioStreamWav HitMark { get; private set; } = null!;
     public static AudioStreamWav Kill { get; private set; } = null!;
     public static AudioStreamWav Hurt { get; private set; } = null!;
-    public static AudioStreamWav Click { get; private set; } = null!;
+
+    // Kayıtlar. Birden çok çeşidi olan ses kendi içinden rastgele seçer, aynısını art arda çalmaz.
+    /// <summary>Adımlar: Footing sırasıyla her zeminin kayıtları.</summary>
+    public static AudioStream[][] Steps { get; private set; } = null!;
+    public static AudioStream Jump { get; private set; } = null!;
+    public static AudioStream Land { get; private set; } = null!;
+    public static AudioStream LandSand { get; private set; } = null!;
+    public static AudioStream Slide { get; private set; } = null!;
+    public static AudioStream PistolShot { get; private set; } = null!;
+    /// <summary>Pompalıya giren tek fişek.</summary>
+    public static AudioStream ShellIn { get; private set; } = null!;
+    /// <summary>Makineli tüfeğin kapağı.</summary>
+    public static AudioStream Lid { get; private set; } = null!;
+    public static AudioStream PistolDraw { get; private set; } = null!;
+    public static AudioStream WeaponPickup { get; private set; } = null!;
+    public static AudioStream WeaponDrop { get; private set; } = null!;
+    public static AudioStream KnifeSwing { get; private set; } = null!;
+    public static AudioStream KnifeHit { get; private set; } = null!;
+    public static AudioStream KnifeWall { get; private set; } = null!;
+    public static AudioStream KnifeDraw { get; private set; } = null!;
+
+    /// <summary>Silahların sesleri, WeaponKind sırasıyla (karabina, makineli, nişancı, tabanca, bıçak, tüfek, pompalı, makineli tüfek).</summary>
+    private static AudioStream[] _shots = null!, _draws = null!, _magazinesOut = null!, _magazinesIn = null!;
+    public static AudioStream ShotOf(WeaponKind kind) => Of(_shots, kind);
+    public static AudioStream DrawOf(WeaponKind kind) => Of(_draws, kind);
+    public static AudioStream MagazineOutOf(WeaponKind kind) => Of(_magazinesOut, kind);
+    public static AudioStream MagazineInOf(WeaponKind kind) => Of(_magazinesIn, kind);
+    private static AudioStream Of(AudioStream[] list, WeaponKind kind) => list[(int)kind < list.Length ? (int)kind : 0]; // Kendi kaydı olmayan silah karabinanınkini kullanır.
+
+    // Bombalar
+    public static AudioStream GrenadePin { get; private set; } = null!;
+    public static AudioStream GrenadeThrow { get; private set; } = null!;
+    public static AudioStream GrenadeBounce { get; private set; } = null!;
+    public static AudioStream Explosion { get; private set; } = null!;
+    public static AudioStream FlashBang { get; private set; } = null!;
+    public static AudioStream EarRing { get; private set; } = null!;
+    public static AudioStream FireBreak { get; private set; } = null!;
+    public static AudioStream FireLoop { get; private set; } = null!;
+    public static AudioStream SmokeHiss { get; private set; } = null!;
 
     private const string WinFile = "res://Varliklar/muzik/kazanma.ogg", LossFile = "res://Varliklar/muzik/kaybetme.ogg";
 
     public static AudioStream Win { get; private set; } = null!;
     public static AudioStream Loss { get; private set; } = null!;
 
-    /// <summary>Açılışta arka planda yüklenecek dosyalar.</summary>
-    public static IEnumerable<string> Files => [WinFile, LossFile];
+    /// <summary>Varliklar/ses altındaki kayıtlar ve çeşit sayıları; çeşidi olanların adı _1, _2 diye biter.</summary>
+    private static readonly Dictionary<string, int> Records = new()
+    {
+        ["adim_tas.wav"] = 8, ["adim_kum.wav"] = 8, ["adim_ahsap.wav"] = 6, ["adim_metal.wav"] = 6,
+        ["zipla.wav"] = 3, ["inis_tas.wav"] = 3, ["inis_kum.wav"] = 3, ["kayma.wav"] = 2,
+        ["karabina_cek.wav"] = 1, ["karabina_sarjor_cikar.wav"] = 1, ["karabina_sarjor_tak.wav"] = 1,
+        ["makineli_cek.wav"] = 1, ["makineli_sarjor_cikar.wav"] = 1, ["makineli_sarjor_tak.wav"] = 1,
+        ["nisanci_cek.wav"] = 1, ["nisanci_sarjor_cikar.wav"] = 1, ["nisanci_sarjor_tak.wav"] = 1,
+        ["tabanca_atis.wav"] = 1, ["tabanca_cek.wav"] = 1, ["tabanca_sarjor_cikar.wav"] = 1, ["tabanca_sarjor_tak.wav"] = 1,
+        ["tufek_atis.wav"] = 1, ["tufek_cek.wav"] = 1, ["tufek_sarjor_cikar.wav"] = 1, ["tufek_sarjor_tak.wav"] = 1,
+        ["pompali_atis.wav"] = 1, ["pompali_cek.wav"] = 1, ["pompali_sarjor_cikar.wav"] = 1, ["pompali_fisek.wav"] = 3,
+        ["agir_atis.wav"] = 1, ["agir_cek.wav"] = 1, ["agir_kapak.wav"] = 1, ["agir_sarjor_cikar.wav"] = 1, ["agir_sarjor_tak.wav"] = 1,
+        ["silah_al.wav"] = 1, ["silah_dusme.wav"] = 2,
+        ["bicak_cek.wav"] = 1, ["bicak_salla.wav"] = 3, ["bicak_et.wav"] = 3, ["bicak_duvar.wav"] = 2,
+        ["bomba_pim.wav"] = 1, ["bomba_at.wav"] = 3, ["bomba_sek.wav"] = 3,
+        ["patlama.ogg"] = 1, ["flas.ogg"] = 1, ["cinlama.ogg"] = 1, ["sise_kir.ogg"] = 1, ["ates.ogg"] = 1, ["sis.ogg"] = 1,
+    };
 
-    public static void Load() => (Win, Loss) = (GD.Load<AudioStream>(WinFile), GD.Load<AudioStream>(LossFile));
+    /// <summary>Açılışta arka planda yüklenecek dosyalar.</summary>
+    public static IEnumerable<string> Files => Records.Keys.SelectMany(Paths).Append(WinFile).Append(LossFile);
+
+    private static IEnumerable<string> Paths(string record) => Records[record] == 1 ? [$"res://Varliklar/ses/{record}"]
+        : Enumerable.Range(1, Records[record]).Select(i => $"res://Varliklar/ses/{record.Insert(record.IndexOf('.'), $"_{i}")}");
+
+    public static void Load()
+    {
+        (Win, Loss) = (GD.Load<AudioStream>(WinFile), GD.Load<AudioStream>(LossFile));
+        static AudioStream[] Each(string record) => [.. Paths(record).Select(path => GD.Load<AudioStream>(path))];
+        static AudioStream Any(string record)
+        {
+            AudioStream[] takes = Each(record);
+            if (takes.Length == 1) return takes[0];
+            var any = new AudioStreamRandomizer { PlaybackMode = AudioStreamRandomizer.PlaybackModeEnum.RandomNoRepeats };
+            foreach (AudioStream take in takes) any.AddStream(-1, take);
+            return any;
+        }
+        Steps = [Each("adim_tas.wav"), Each("adim_kum.wav"), Each("adim_ahsap.wav"), Each("adim_metal.wav")];
+        (Jump, Land, LandSand, Slide) = (Any("zipla.wav"), Any("inis_tas.wav"), Any("inis_kum.wav"), Any("kayma.wav"));
+        (PistolShot, PistolDraw, WeaponPickup, WeaponDrop) = (Any("tabanca_atis.wav"), Any("tabanca_cek.wav"), Any("silah_al.wav"), Any("silah_dusme.wav"));
+        (KnifeDraw, KnifeSwing, KnifeHit, KnifeWall) = (Any("bicak_cek.wav"), Any("bicak_salla.wav"), Any("bicak_et.wav"), Any("bicak_duvar.wav"));
+        (GrenadePin, GrenadeThrow, GrenadeBounce) = (Any("bomba_pim.wav"), Any("bomba_at.wav"), Any("bomba_sek.wav"));
+        (Explosion, FlashBang, EarRing) = (Any("patlama.ogg"), Any("flas.ogg"), Any("cinlama.ogg"));
+        (FireBreak, FireLoop, SmokeHiss) = (Any("sise_kir.ogg"), Any("ates.ogg"), Any("sis.ogg"));
+        ((AudioStreamOggVorbis)FireLoop).Loop = true;
+        (ShellIn, Lid) = (Any("pompali_fisek.wav"), Any("agir_kapak.wav"));
+        _shots = [Shot, Shot, Shot, PistolShot, KnifeSwing, Any("tufek_atis.wav"), Any("pompali_atis.wav"), Any("agir_atis.wav")];
+        _draws = [Any("karabina_cek.wav"), Any("makineli_cek.wav"), Any("nisanci_cek.wav"), PistolDraw, KnifeDraw, Any("tufek_cek.wav"), Any("pompali_cek.wav"), Any("agir_cek.wav")];
+        _magazinesOut = [Any("karabina_sarjor_cikar.wav"), Any("makineli_sarjor_cikar.wav"), Any("nisanci_sarjor_cikar.wav"), Any("tabanca_sarjor_cikar.wav"), KnifeDraw, Any("tufek_sarjor_cikar.wav"), Any("pompali_sarjor_cikar.wav"), Any("agir_sarjor_cikar.wav")];
+        _magazinesIn = [Any("karabina_sarjor_tak.wav"), Any("makineli_sarjor_tak.wav"), Any("nisanci_sarjor_tak.wav"), Any("tabanca_sarjor_tak.wav"), KnifeDraw, Any("tufek_sarjor_tak.wav"), ShellIn, Any("agir_sarjor_tak.wav")];
+    }
 
     /// <summary>Biten maçın bu bilgisayardaki oyuncuya göre müziği. Berabere kalınca ve oyuncu yokken müzik yok.</summary>
     public static AudioStream? MusicOf(Match match) => match.LocalSoldier is null || match.Won is not { } won ? null : won ? Win : Loss;
@@ -48,12 +132,6 @@ public static class Sounds
             float thump = MathF.Sin(MathF.Tau * (62f + 90f * MathF.Exp(-t * 40f)) * t) * MathF.Exp(-t * 19f) * 0.9f;
             return MathF.Tanh((crack + body + tail + thump) * 1.5f) * 0.85f;
         });
-        low = 0f;
-        Step = Make(0.14f, t =>
-        {
-            low += (Noise() - low) * 0.16f;
-            return low * MathF.Exp(-t * 36f) * 1.5f + MathF.Sin(MathF.Tau * 75f * t) * MathF.Exp(-t * 45f) * 0.35f;
-        });
         mid = 0f;
         Impact = Make(0.16f, t =>
         {
@@ -68,7 +146,6 @@ public static class Sounds
             low += (Noise() - low) * 0.1f;
             return (low * 1.4f + MathF.Sin(MathF.Tau * 95f * t) * 0.6f) * MathF.Exp(-t * 20f);
         });
-        Click = Make(0.05f, t => (Noise() * 0.5f + MathF.Sin(MathF.Tau * 2600f * t) * 0.4f) * MathF.Exp(-t * 130f));
     }
 
     private static AudioStreamWav Make(float seconds, Func<float, float> wave)

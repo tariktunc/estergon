@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Maç sonu müziği (--test=muzik): üç türde doğru parça, beraberlikte sessizlik, ekrandan çıkınca susma.</summary>
 public partial class Tests

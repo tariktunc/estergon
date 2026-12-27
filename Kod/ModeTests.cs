@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Bölge kapmaca kurallarının ve üç silahın denemesi (--test=kapmaca).</summary>
 public partial class Tests
@@ -29,15 +29,17 @@ public partial class Tests
         var changes = new List<ZoneChange>();
         match.ZoneChanged += changes.Add;
 
-        Zone a = match.Zones[0], b = match.Zones[1], c = match.Zones[2];
-        Check(match.Zones.Count == 3 && string.Concat(match.Zones.Select(z => z.Letter)) == "ABC", "üç bölge var: A, B, C");
+        int count = match.Map.Plan.Zones.Length;
+        Zone a = match.Zones[0], b = match.Zones[1], c = match.Zones[^1]; // İki bölgeli haritada c ile b aynıdır.
+        Check(count is 2 or 3 && match.Zones.Count == count && string.Concat(match.Zones.Select(z => z.Letter)) == "ABC"[..count], $"{count} bölge var: {string.Join(", ", match.Zones.Select(z => z.Letter))}");
         float Way(Zone z, Team t) => match.Map.SpawnsOf(t).SelectMany(_ => z.Spots, (from, to) => (from, to)).Average(way =>
         {
             Vector3[] path = NavigationServer3D.MapGetPath(match.Map.NavigationMap, way.from, way.to, true);
             return path.Zip(path.Skip(1), (p, q) => p.DistanceTo(q)).Sum();
         });
         void Fair(float blue, float red, string what) => Check(Mathf.Abs(blue - red) < 0.1f * Mathf.Min(blue, red), $"{what} ({blue:0.0} ve {red:0.0} m)");
-        Fair(Way(a, Team.Blue), Way(c, Team.Red), "A maviye ne kadar yakınsa C kırmızıya o kadar yakın");
+        if (count == 3) Fair(Way(a, Team.Blue), Way(c, Team.Red), "A maviye ne kadar yakınsa C kırmızıya o kadar yakın");
+        else Fair(Way(a, Team.Blue), Way(a, Team.Red), "A iki takıma eşit uzaklıkta");
         Fair(Way(b, Team.Blue), Way(b, Team.Red), "B iki takıma eşit uzaklıkta");
         int far = 0;
         foreach (Team team in new[] { Team.Blue, Team.Red })
@@ -78,6 +80,7 @@ public partial class Tests
         Near(await Wait(() => c.Owner == Team.Blue, 8f), Conquest.CaptureTime / 1.5f, 0.2f, "iki kişi daha hızlı alır (saniye)");
         match.Teleport(mate, home, east);
 
+        (b.Owner, b.Progress) = (null, 0f);
         match.Teleport(me, b.Spots[0] + Vector3.Up * 0.05f, east);
         await Ticks(90);
         Check(b.Progress > 0.2f && b.Owner is null, $"bayrak yarıda ({b.Progress:0.00})");
@@ -87,7 +90,7 @@ public partial class Tests
 
         // Silahlar
         Check(match.CanSwapWeapon(me), "doğuş bölgesinde silah değiştirilebilir");
-        foreach (WeaponSpec gun in Arsenal.All.Reverse())
+        foreach (WeaponSpec gun in Arsenal.Mains.Reverse())
         {
             match.Teleport(me, home, east);
             match.ChooseWeapon(gun.Kind);
@@ -104,8 +107,14 @@ public partial class Tests
             Near(me.HorizontalSpeed, Soldier.RunSpeed * gun.Mobility, 0.1f, $"{gun.Name}: yürüme hızı");
         }
         float Hits(WeaponKind kind, float distance) => Mathf.Ceil(Soldier.MaxHealth / Arsenal.Of(kind).Damage(distance, false));
-        GD.Print("  gövdeden öldüren mermi (8/25/50 m): " + string.Join(", ", Arsenal.All.Select(w => $"{w.Name} {Hits(w.Kind, 8f)}/{Hits(w.Kind, 25f)}/{Hits(w.Kind, 50f)}")));
-        Check(Arsenal.Of(WeaponKind.Sniper).Damage(90f, true) >= Soldier.MaxHealth, "keskin nişancı her mesafede kafadan tek atış");
+        GD.Print("  gövdeden öldüren mermi (8/25/50 m): " + string.Join(", ", Arsenal.Mains.Select(w => $"{w.Name} {Hits(w.Kind, 8f)}/{Hits(w.Kind, 25f)}/{Hits(w.Kind, 50f)}")));
+        WeaponSpec sniper = Arsenal.Of(WeaponKind.Sniper);
+        foreach (float distance in new[] { 5f, 50f, 120f })
+        {
+            float leg = sniper.Damage(distance, false, leg: true);
+            Check(sniper.Damage(distance, true) >= Soldier.MaxHealth && sniper.Damage(distance, false) >= Soldier.MaxHealth, $"keskin nişancı {distance:0} m'de kafadan ve gövdeden tek mermi");
+            Check(leg < Soldier.MaxHealth && leg * 2f >= Soldier.MaxHealth, $"bacaktan iki mermi ({leg:0} hasar)");
+        }
 
         // Sahada seçilen silah bir sonraki doğuşta gelir.
         match.Teleport(me, b.Spots[0] + Vector3.Up * 0.05f, east);
@@ -116,14 +125,15 @@ public partial class Tests
         await Ticks(100);
         int zoneScore = match.ScoreOf(Team.Red) - score;
         match.ApplyDamage(enemy, me, 500f, false);
-        Check(!me.Alive && match.ScoreOf(Team.Red) - score == zoneScore && enemy.Kills == 1, "kapmacada öldürme takım puanı getirmez");
+        int worth = count == 2 ? 1 : 0;
+        Check(!me.Alive && match.ScoreOf(Team.Red) - score == zoneScore + worth && enemy.Kills == 1, $"kapmacada öldürme takıma {worth} puan getirir");
         await Until(() => me.Alive, 6f);
         Check(me.Alive && me.Weapon.Kind == WeaponKind.Sniper && me.Weapon.Magazine == 5, "yeniden doğunca seçilen silah elde");
 
         // Bitiş: bütün bölgeler kırmızıda kalınca puan sınırı maçı bitirir.
         foreach (Zone zone in match.Zones) (zone.Owner, zone.Progress) = (Team.Red, -1f);
         SpeedUp(30);
-        await Until(() => match.Over, 140f);
+        await Until(() => match.Over, 420f / count); // Az bölge yavaş puan getirir.
         Check(match.Over && match.Winner == Team.Red && match.ScoreOf(Team.Red) >= match.Settings.ScoreLimit, $"puan sınırında maç biter ({match.ScoreOf(Team.Blue)}-{match.ScoreOf(Team.Red)})");
     }
 
@@ -148,7 +158,7 @@ public partial class Tests
         await Until(() => !match.Frozen, 8f);
 
         // Aynı renkteki iki rakip birbirine saldırır.
-        var south = new Vector3(37.6f, 0.05f, -21.4f);
+        Vector3 south = Field;
         foreach (Soldier s in match.Soldiers) if (s != first && s != second) match.Teleport(s, match.Map.SpawnsOf(Team.Red)[s.Id % 6], 0f);
         match.Teleport(first, south, Mathf.Pi);
         match.Teleport(second, south + new Vector3(0f, 0f, 8f), 0f);
@@ -172,8 +182,10 @@ public partial class Tests
         Check(match.CanSwapWeapon(me), "doğunca silah değiştirilebilir");
         match.ChooseWeapon(WeaponKind.Smg);
         Check(me.Weapon.Kind == WeaponKind.Smg, "seçilen silah hemen elde");
-        await Ticks(60 * 6);
-        Check(!match.CanSwapWeapon(me), "biraz sonra değiştirilemez");
+        await Ticks(60 * 9);
+        Check(match.CanSwapWeapon(me), "dokuzuncu saniyede de değiştirilebilir");
+        await Ticks(90);
+        Check(!match.CanSwapWeapon(me), "on saniye sonra değiştirilemez");
 
         me.Kills = match.Settings.ScoreLimit - 1;
         await Ticks(3);
@@ -258,7 +270,7 @@ public partial class Tests
         {
             var pairs = (from a in spots from b in spots
                          where a.DistanceTo(b) > bands[band].Low && a.DistanceTo(b) < bands[band].High
-                         where space.IntersectRay(PhysicsRayQueryParameters3D.Create(a + Vector3.Up * 1.5f, b + Vector3.Up * 1.2f, Layers.World)).Count == 0
+                         where space.IntersectRay(PhysicsRayQueryParameters3D.Create(a + Vector3.Up * 1.5f * Soldier.Scale, b + Vector3.Up * 1.2f * Soldier.Scale, Layers.World)).Count == 0
                          select (From: a, To: b)).ToArray();
             for (int level = 0; level < 3; level++)
             {
@@ -295,7 +307,7 @@ public partial class Tests
         string folder = _args["klasor"];
         Match match = _main.StartMatch(new MatchSettings { Mode = GameMode.Conquest, TeamSize = 1 }, captureMouse: false);
         Silence(match);
-        Zone a = match.Zones[0], b = match.Zones[1], c = match.Zones[2];
+        Zone a = match.Zones[0], b = match.Zones[1], c = match.Zones[^1];
         var camera = new Camera3D { Fov = 65f };
         AddChild(camera);
         async Task Look(string name, Vector3 from, Vector3 at)
@@ -311,7 +323,7 @@ public partial class Tests
         (c.Owner, c.Progress) = (Team.Red, -1f);
         await Look("2-A-bizde", a.Center + new Vector3(5.5f, 1.7f, 4.5f), a.Center + Vector3.Up * 2.6f);
         await Look("3-B-rakipte", b.Center + new Vector3(1.5f, 1.7f, 9.5f), b.Center + Vector3.Up * 2.6f);
-        await Look("4-C-rakipte", c.Center + new Vector3(8f, 1.7f, 0.6f), c.Center + Vector3.Up * 2.6f);
+        await Look($"4-{c.Letter}-rakipte", c.Center + new Vector3(8f, 1.7f, 0.6f), c.Center + Vector3.Up * 2.6f);
         await Look("5-kusbakisi", new Vector3(-34f, 86f, 84f), new Vector3(0f, 0f, 4f));
         camera.QueueFree();
     }

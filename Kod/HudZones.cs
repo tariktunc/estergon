@@ -1,7 +1,8 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Bölge rozeti: harf, sahibinin rengi ve çevresinde bayrağın ne kadar çekildiğini gösteren yay.</summary>
 public partial class ZoneBadge : Control
@@ -87,8 +88,8 @@ public partial class ZoneMarks : Control
         ProcessPriority = 10; // Kamera o karede yerine oturduktan sonra.
         foreach (Zone zone in _match.Zones)
         {
-            // Bayrağın tepesi; meydandaki bayrak binanın üst katında durur.
-            var mark = new Mark { Zone = zone, Top = zone.Center + Vector3.Up * (zone.Index == 1 ? 9.7f : 6.2f), Box = new Control { MouseFilter = MouseFilterEnum.Ignore, Visible = false } };
+            // İşaret bayrağın tepesinde durur.
+            var mark = new Mark { Zone = zone, Top = zone.Center + Vector3.Up * 6.2f, Box = new Control { MouseFilter = MouseFilterEnum.Ignore, Visible = false } };
             mark.Box.AddChild(new ZoneBadge(zone, Radius) { Position = -Vector2.One * Radius });
             mark.Far = HudLook.Soft(Ui.Text("", 19, null, HorizontalAlignment.Center), 5);
             mark.Far.Position = new Vector2(-40f, Radius - 1f);
@@ -153,12 +154,31 @@ public partial class ZoneMarks : Control
     private void Unstack(int index)
     {
         Mark mark = _marks[index];
+        Span<float> taken = stackalloc float[index];
+        int count = 0;
         for (int i = 0; i < index; i++)
+            if (_marks[i].Side == mark.Side) taken[count++] = _marks[i].At.Y;
+        mark.At.Y = Below(mark.At.Y, taken[..count]);
+    }
+
+    /// <summary>
+    /// Dolu yerlere değmeyen ilk yükseklik. Yarım piksellik pay şarttır: 66'lık aralık yuvarlanınca 65,9999 olabiliyor,
+    /// pay yokken işaret sonsuza dek aynı yere kaydırılıyor ve oyun donuyordu. Tur sayısı da bu yüzden sınırlıdır.
+    /// </summary>
+    public static float Below(float y, ReadOnlySpan<float> taken)
+    {
+        bool moved = true;
+        for (int turn = 0; turn <= taken.Length && moved; turn++)
         {
-            if (_marks[i].Side != mark.Side || Mathf.Abs(_marks[i].At.Y - mark.At.Y) >= Stack) continue;
-            mark.At.Y = _marks[i].At.Y + Stack;
-            i = -1; // Yeni yerinde bir başkasına değiyor mu?
+            moved = false;
+            foreach (float other in taken)
+            {
+                if (Mathf.Abs(other - y) >= Stack - 0.5f) continue;
+                y = other + Stack;
+                moved = true;
+            }
         }
+        return y;
     }
 }
 
@@ -208,41 +228,23 @@ public partial class CaptureBar : Control
     public override void _Draw()
     {
         if (_zone is null) return;
-        DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.035f, 0.045f, 0.055f, 0.72f));
-        DrawRect(new Rect2(Vector2.Zero, Size), new Color(1f, 1f, 1f, 0.14f), false, 1f);
+        Ui.Fill(this, new Rect2(Vector2.Zero, Size), Ui.Surface with { A = 0.78f }, 14);
+        if (_zone.Contested) Ui.Edge(this, new Rect2(Vector2.Zero, Size), Palette.Accent, 14);
         var bar = new Rect2(Left, 38f, Wide - Left - 14f, 8f);
         Color color = HudLook.Fill(_zone.Progress > 0f ? Team.Blue : Team.Red).Lightened(0.12f);
-        DrawRect(bar, new Color(1f, 1f, 1f, 0.16f));
-        DrawRect(bar with { Size = new Vector2(bar.Size.X * Mathf.Abs(_zone.Progress), bar.Size.Y) }, color);
-        Ui.Corners(this, _zone.Contested ? Palette.Accent : Palette.Text, 12f);
+        Ui.Fill(this, bar, new Color(1f, 1f, 1f, 0.16f), 4);
+        if (_zone.Progress != 0f) Ui.Fill(this, bar with { Size = new Vector2(Mathf.Max(8f, bar.Size.X * Mathf.Abs(_zone.Progress)), bar.Size.Y) }, color, 4);
     }
 }
 
-/// <summary>Bölge haberleri: üst ortada kısa süre görünen bant. Arka arkaya gelenler sırayla gösterilir.</summary>
+/// <summary>Bölge haberleri: üst ortada kısa süre görünen, yazısı kadar geniş kutu. Arka arkaya gelenler sırayla gösterilir.</summary>
 public partial class ZoneNews : Control
 {
     private const float Wide = 560f, Tall = 46f, Stay = 2.6f, FadeTime = 0.25f;
-    private static GradientTexture2D? _band;
 
     private readonly List<(ZoneChange Change, Team Mine)> _queue = [];
     private Label _text = null!;
-    private Color _color;
     private float _left;
-
-    /// <summary>İki ucu eriyen beyaz bant.</summary>
-    private static Texture2D Band
-    {
-        get
-        {
-            if (_band is not null) return _band;
-            var gradient = new Gradient();
-            gradient.SetColor(0, new Color(1f, 1f, 1f, 0f));
-            gradient.SetColor(1, new Color(1f, 1f, 1f, 0f));
-            gradient.AddPoint(0.24f, Colors.White);
-            gradient.AddPoint(0.76f, Colors.White);
-            return _band = new GradientTexture2D { Gradient = gradient, Width = 256, Height = 4 };
-        }
-    }
 
     public override void _Ready()
     {
@@ -274,8 +276,7 @@ public partial class ZoneNews : Control
                 : change.Owner is not null ? "RAKİP {0} BÖLGESİNİ ALDI"
                 : change.By == mine ? "{0} BÖLGESİ TARAFSIZ KALDI"
                 : "{0} BÖLGESİ KAYBEDİLDİ", change.Zone.Letter);
-            _color = Palette.Of(change.By);
-            _text.AddThemeColorOverride("font_color", _color.Lightened(0.45f));
+            _text.AddThemeColorOverride("font_color", Palette.Of(change.By).Lightened(0.45f));
             QueueRedraw();
         }
         Visible = _left > 0f;
@@ -284,7 +285,7 @@ public partial class ZoneNews : Control
 
     public override void _Draw()
     {
-        DrawTextureRect(Band, new Rect2(Vector2.Zero, Size), false, new Color(0.03f, 0.04f, 0.05f, 0.74f));
-        foreach (float y in new[] { 0f, Size.Y - 2f }) DrawTextureRect(Band, new Rect2(0f, y, Size.X, 2f), false, _color with { A = 0.9f });
+        float wide = _text.GetMinimumSize().X + 52f;
+        Ui.Fill(this, new Rect2((Size.X - wide) * 0.5f, 0f, wide, Size.Y), Ui.Surface with { A = 0.78f }, 14);
     }
 }

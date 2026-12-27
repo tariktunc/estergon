@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/marmara/yuzey/marmara.gdshader" id="1_2vjol"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/panel_normal.jpg" id="2_mtpfw"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/panel_renk.jpg" id="3_2psh0"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_2vjol")
+shader_parameter/renk = ExtResource("3_2psh0")
+shader_parameter/normal = ExtResource("2_mtpfw")
+shader_parameter/ton = Vector3(1, 1, 1)
+shader_parameter/parilti = Vector3(0, 0, 0)
+shader_parameter/puruz = 0.191
+shader_parameter/metal = 0.0
+shader_parameter/parlak = 0.05
+shader_parameter/kabart = 1.0
+shader_parameter/ayna = 1.0

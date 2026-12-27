@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/marmara/yuzey/marmara.gdshader" id="1_mcnt4"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/hz_elektrik_dolabi_locker_normal.jpg" id="2_pic0f"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/hz_elektrik_dolabi_locker_renk.jpg" id="3_16yot"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_mcnt4")
+shader_parameter/renk = ExtResource("3_16yot")
+shader_parameter/normal = ExtResource("2_pic0f")
+shader_parameter/ton = Vector3(1, 1, 1)
+shader_parameter/parilti = Vector3(0, 0, 0)
+shader_parameter/puruz = 0.218
+shader_parameter/metal = 0.0
+shader_parameter/parlak = 0.04
+shader_parameter/kabart = 1.0
+shader_parameter/ayna = 0.0

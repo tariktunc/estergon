@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Varliklar/marmara/yuzey/yaprak.gdshader" id="1_5m80a"]
+[ext_resource type="Texture2D" path="res://Varliklar/marmara/doku/yaprak_cinar_renk.png" id="2_x0qsj"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_5m80a")
+shader_parameter/renk = ExtResource("2_x0qsj")
+shader_parameter/ton = Vector3(0.5, 0.52, 0.78)

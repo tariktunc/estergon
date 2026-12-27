@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// İskelet üzerinde çalışan küçük yardımcı: kemikleri model uzayında döndürür ve iki kemikli
@@ -109,6 +109,32 @@ public sealed class Rig
         restSide = (restSide - line * restSide.Dot(line)).Normalized();
         Place(upper, m - u, restSide, joint - root, side);
         Place(middle, e - m, restSide, root + direction * distance - joint, side);
+    }
+
+    /// <summary>
+    /// Kayıttan gelen uzvun ucunu hedefe taşır: üst ve orta kemik en kısa yoldan döner, kaydın kendi ekseni çevresindeki dönüşü korunur.
+    /// Eklem şimdiki yönünde bükülür; pole verilirse ağırlığı kadar oraya bakar.
+    /// </summary>
+    public void Pull(int upper, int middle, int end, Vector3 target, Vector3 pole, float weight)
+    {
+        Vector3 root = _global[upper].Origin, knee = _global[middle].Origin - root, shin = _global[end].Origin - _global[middle].Origin;
+        float a = knee.Length(), b = shin.Length();
+        Vector3 to = target - root, direction = to.Normalized();
+        float distance = Mathf.Clamp(to.Length(), Mathf.Abs(a - b) + 0.01f, (a + b) * 0.998f);
+        Vector3 side = knee - direction * knee.Dot(direction), wish = pole - direction * pole.Dot(direction);
+        side = (side.Normalized() * (1f - weight) * Mathf.Min(1f, side.Length() * 25f) + wish.Normalized() * Mathf.Max(weight, 0.12f)).Normalized();
+        float along = (a * a - b * b + distance * distance) / (2f * distance);
+        Vector3 joint = direction * along + side * Mathf.Sqrt(Mathf.Max(0f, a * a - along * along));
+        Rotate(upper, Shortest(knee, joint));
+        Rotate(middle, Shortest(_global[end].Origin - _global[middle].Origin, direction * distance - joint));
+    }
+
+    /// <summary>Bir yönü öbürüne en kısa yoldan çeviren dönüş.</summary>
+    public static Basis Shortest(Vector3 from, Vector3 to)
+    {
+        Vector3 axis = from.Cross(to);
+        float sine = axis.Length();
+        return sine < 1e-7f ? Basis.Identity : new Basis(axis / sine, Mathf.Atan2(sine, from.Dot(to)));
     }
 
     /// <summary>Kemiği, dinlenme pozundaki yön ve bükülme tarafı istenenlere denk gelecek şekilde döndürür.</summary>

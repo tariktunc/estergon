@@ -1,9 +1,13 @@
 """İki ya da daha çok oyun kopyasını, araya gecikme ve paket kaybı koyarak birbirine bağlar.
 
     python Test/ag_testi.py oda        --gecikme 60 --oynama 20 --kayip 3
+    python Test/ag_testi.py bombaoda   (bombaların ağ üzerinden atılması, denetimi ve sonradan giren konuk)
+    python Test/ag_testi.py takim      (maç sürerken takım değiştirme: istek, kabul, ret)
     python Test/ag_testi.py kalabalik  --kisi 8 --takim 4   (boş yerleri bot doldurur; --tur deathmatch)
     python Test/ag_testi.py bekleyen   (dolu maçta sıra bekleyenler)
+    python Test/ag_testi.py yerdeki    (yere düşen silahları iki kişi alıyor)
     python Test/ag_testi.py kopma      (oda sahibinin oyunu birden kapanırsa)
+    python Test/ag_testi.py sacma      (pompalı: konuk ile oda sahibi birbirini vurur)
     python Test/ag_testi.py kod        (gerçek Epic odası: kod ne kadar sürede bulunuyor)
     python Test/ag_testi.py oda --internet   (gerçek Epic odası; epic.cfg dolu olmalı, gecikme eklenmez)
 
@@ -83,7 +87,7 @@ def text(log):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("senaryo", choices=["oda", "kalabalik", "bekleyen", "kopma", "kod"])
+    p.add_argument("senaryo", choices=["oda", "takim", "bombaoda", "kalabalik", "bekleyen", "yerdeki", "kopma", "sacma", "kod"])
     p.add_argument("--gecikme", type=float, default=60)
     p.add_argument("--oynama", type=float, default=20)
     p.add_argument("--kayip", type=float, default=3)
@@ -119,7 +123,7 @@ def main():
             port = int(m[1].split(":")[1]) if ":" in m[1] else 7777
             relay = Relay(a.kapi, ("127.0.0.1", port), a.gecikme / 1000, a.oynama / 1000, a.kayip / 100)
             relay.start()
-        count = {"oda": 1, "kopma": 1, "kod": 0, "bekleyen": 3}.get(a.senaryo, a.kisi - 1)
+        count = {"oda": 1, "takim": 1, "bombaoda": 1, "yerdeki": 1, "kopma": 1, "sacma": 1, "kod": 0, "bekleyen": 3}.get(a.senaryo, a.kisi - 1)
         for i in range(count):
             logs.append(folder / f"ag_{a.senaryo}_{a.kapi}_konuk{i + 1}.log")
             games.append(start(logs[-1], f"--test={a.senaryo}", "--rol=konuk", f"--ad={'Konuk1' if a.senaryo == 'oda' else 'AyniUzunAdlar1'}", f"--sira={i + 1}", f"--adres={m[1] if a.internet else f'127.0.0.1:{a.kapi}'}", f"--kisi={a.kisi}", *epic))

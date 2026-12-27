@@ -2,7 +2,7 @@ using System;
 using System.Security.Cryptography;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Büyük varlık paketleri (varlik_*.pck): harita, dokular, askerler. Oyunun kendi paketinden ayrı dururlar ki yalnız kod
@@ -30,7 +30,7 @@ public static class Packs
         return null;
     }
 
-    public static string Broken(string name) => Words.Problem("Oyun dosyası eksik ya da bozuk: {0}. Oyunu yeniden indirin; zip'ten çıkan dosyaları birbirinden ayırmayın.", name);
+    public static string Broken(string name) => Words.Problem("Oyun dosyası eksik ya da bozuk: {0}. Oyunu indirme sayfasından yeniden kurun.", name);
 
     /// <summary>Dizin paketin sonundadır ve her dosyanın özetini içerir: yarım kalmış ya da eski paket hemen anlaşılır.</summary>
     private static string Stamp(string path)

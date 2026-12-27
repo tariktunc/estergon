@@ -1,56 +1,69 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
-public enum WeaponKind : byte { Carbine, Smg, Sniper }
+public enum WeaponKind : byte { Carbine, Smg, Sniper, Pistol, Knife, Rifle, Shotgun, Lmg }
 
-/// <summary>Bir silahın bütün sayıları. Oynanış dengesi yalnızca Arsenal'daki üç tanımdan ayarlanır.</summary>
+/// <summary>Bir silahın bütün sayıları. Oynanış dengesi yalnızca Arsenal'daki tanımlardan (bıçağınki Knife.cs'te, ağır silahlarınki HeavyGuns.cs'te) ayarlanır.</summary>
 public sealed record WeaponSpec
 {
     public required WeaponKind Kind { get; init; }
     public required string Name { get; init; }
-    public required string Hint { get; init; }
+    /// <summary>Seçme ekranındaki kısa açıklama; seçilemeyen silahlarda yoktur.</summary>
+    public string Hint { get; init; } = "";
+    /// <summary>Ekranda görünen ad: bıçağın özel adı olmadığı için seçili dile çevrilir.</summary>
+    public string Title => Melee ? Words.Of("BIÇAK") : Name;
 
     public required int MagazineSize { get; init; }
     public required int StartReserve { get; init; }
     /// <summary>İki mermi arasındaki süre (saniye).</summary>
     public required float FireInterval { get; init; }
+    /// <summary>Yarı otomatikte tetik basılı kalınca iki atış arası; tek tek basınca sınır FireInterval'dır.</summary>
+    public float HoldInterval { get; init; }
     public required float ReloadTime { get; init; }
+    /// <summary>Fişek fişek doldurulan silahta bir fişeğin girme süresi (saniye); şarjörlüde 0.</summary>
+    public float ShellTime { get; init; }
+    /// <summary>Bir atışta çıkan saçma sayısı; hasar tek saçmanındır.</summary>
+    public int Pellets { get; init; } = 1;
+    /// <summary>Ele alınca ateş edilemeyen süre.</summary>
+    public float DrawTime { get; init; } = Weapon.SwapTime;
+    /// <summary>Yakın dövüş silahı: mermisi, şarjörü ve nişanı yoktur.</summary>
+    public bool Melee { get; init; }
+    /// <summary>Ana silah yuvasında taşınır ve seçme ekranında çıkar.</summary>
+    public bool Main => !Melee && Kind != WeaponKind.Pistol;
 
     public required float NearDamage { get; init; }
     public required float FarDamage { get; init; }
     public required float FalloffStart { get; init; }
     public required float FalloffEnd { get; init; }
     public required float HeadMultiplier { get; init; }
+    /// <summary>Bacağa gelen merminin hasar çarpanı.</summary>
+    public float LegMultiplier { get; init; } = 1f;
 
-    /// <summary>Sapma (derece): kalçadan, koşarken eklenen, nişanda koşarken eklenen ve mermi başına artış.</summary>
-    public required float HipSpread { get; init; }
-    public required float MoveSpread { get; init; }
-    public required float AimMoveSpread { get; init; }
-    public required float Bloom { get; init; }
+    /// <summary>Nişan almadan atılınca sapma (derece). Yalnız dürbünlüde vardır: dürbünsüz uzağa vurulamasın.</summary>
+    public float HipSpread { get; init; }
 
     /// <summary>Nişan alma süresi (saniye) ve nişanda görüş açısının çarpanı (küçük: daha çok yaklaşır).</summary>
     public required float AimTime { get; init; }
     public required float AimZoom { get; init; }
     /// <summary>Taşıyanın hız çarpanı.</summary>
     public required float Mobility { get; init; }
-    /// <summary>Mermi başına yukarı geri tepme (derece).</summary>
-    public required float Recoil { get; init; }
 
     /// <summary>Atış sesinin inceliği ve gürlüğü (dB); küçük değer daha tok ses verir.</summary>
     public required (float Pitch, float Volume) Sound { get; init; }
 
-    public float Damage(float distance, bool headshot)
+    public float Damage(float distance, bool headshot, bool leg = false)
     {
         float t = Mathf.Clamp((distance - FalloffStart) / (FalloffEnd - FalloffStart), 0f, 1f);
         float damage = Mathf.Lerp(NearDamage, FarDamage, t);
-        return headshot ? damage * HeadMultiplier : damage;
+        return headshot ? damage * HeadMultiplier : leg ? damage * LegMultiplier : damage;
     }
 }
 
-/// <summary>Oyundaki üç silah. Sıraları 1-2-3 tuşlarının ve ağ paketlerinin sırasıdır.</summary>
+/// <summary>Oyundaki silahlar. All, WeaponKind sırasındadır (ağdaki sayı da budur); yeni silah sona eklenir.</summary>
 public static class Arsenal
 {
     public static readonly IReadOnlyList<WeaponSpec> All =
@@ -60,41 +73,57 @@ public static class Arsenal
             Kind = WeaponKind.Carbine, Name = Names.Carbine, Hint = "Karabina, dengeli",
             MagazineSize = 30, StartReserve = 120, FireInterval = 60f / 650f, ReloadTime = 2.1f,
             NearDamage = 26f, FarDamage = 17f, FalloffStart = 28f, FalloffEnd = 70f, HeadMultiplier = 2f,
-            HipSpread = 1.9f, MoveSpread = 1.6f, AimMoveSpread = 0.55f, Bloom = 0.45f,
-            AimTime = 0.18f, AimZoom = 0.66f, Mobility = 1f, Recoil = 0.47f, Sound = (1f, 0f),
+            AimTime = 0.18f, AimZoom = 0.66f, Mobility = 1f, Sound = (1f, 0f),
         },
         new WeaponSpec
         {
             Kind = WeaponKind.Smg, Name = Names.Smg, Hint = "Makineli, yakında güçlü",
             MagazineSize = 32, StartReserve = 160, FireInterval = 60f / 900f, ReloadTime = 1.8f,
             NearDamage = 21f, FarDamage = 11f, FalloffStart = 14f, FalloffEnd = 40f, HeadMultiplier = 1.8f,
-            HipSpread = 1.5f, MoveSpread = 0.9f, AimMoveSpread = 0.45f, Bloom = 0.30f,
-            AimTime = 0.14f, AimZoom = 0.74f, Mobility = 1.08f, Recoil = 0.34f, Sound = (1.32f, -2f),
+            AimTime = 0.14f, AimZoom = 0.74f, Mobility = 1.08f, Sound = (1.32f, -2f),
         },
         new WeaponSpec
         {
             Kind = WeaponKind.Sniper, Name = Names.Sniper, Hint = "Nişancı, uzakta tek atış",
             MagazineSize = 5, StartReserve = 25, FireInterval = 1.35f, ReloadTime = 2.9f,
-            NearDamage = 80f, FarDamage = 70f, FalloffStart = 40f, FalloffEnd = 90f, HeadMultiplier = 2.5f,
-            HipSpread = 4.5f, MoveSpread = 2.4f, AimMoveSpread = 1.6f, Bloom = 0.8f,
-            AimTime = 0.27f, AimZoom = 0.24f, Mobility = 0.93f, Recoil = 2.4f, Sound = (0.62f, 4f),
+            NearDamage = 110f, FarDamage = 104f, FalloffStart = 40f, FalloffEnd = 90f, HeadMultiplier = 2.5f, LegMultiplier = 0.55f, // Gövde ve kafa tek, bacak iki mermi
+            HipSpread = 3f,
+            AimTime = 0.27f, AimZoom = 0.24f, Mobility = 0.93f, Sound = (0.62f, 4f),
         },
+        new WeaponSpec // Herkesin yanında taşıdığı yarı otomatik tabanca
+        {
+            Kind = WeaponKind.Pistol, Name = Names.Pistol,
+            MagazineSize = 15, StartReserve = 45, FireInterval = 1f / 6.5f, HoldInterval = 0.2f, ReloadTime = 1.5f, DrawTime = 0.45f,
+            NearDamage = 30f, FarDamage = 16f, FalloffStart = 12f, FalloffEnd = 40f, HeadMultiplier = 2.5f,
+            AimTime = 0.13f, AimZoom = 0.84f, Mobility = 1.06f, Sound = (1f, -2f),
+        },
+        Knife.Spec,
+        HeavyGuns.Rifle,
+        HeavyGuns.Shotgun,
+        HeavyGuns.Lmg,
     ];
 
+    /// <summary>Oyuncunun seçebildiği ana silahlar; menü ve seçme ekranı bu listeden kurulur.</summary>
+    public static readonly IReadOnlyList<WeaponSpec> Mains = [.. All.Where(w => w.Main)];
+
     public static WeaponSpec Of(WeaponKind kind) => All[Math.Clamp((int)kind, 0, All.Count - 1)];
+
+    /// <summary>Ana silahın Mains içindeki yeri; ana silah olmayan ilkini gösterir.</summary>
+    public static int MainIndex(WeaponKind kind) => Math.Max(0, Mains.ToList().FindIndex(w => w.Kind == kind));
 }
 
-/// <summary>Bir askerin elindeki silah: şarjör, ateş hızı, dağılma.</summary>
-public sealed class Weapon
+/// <summary>Bir askerin taşıdığı silah: şarjör, ateş hızı, sapma.</summary>
+public sealed partial class Weapon
 {
     public const float Range = 250f;
-    /// <summary>Silah değiştirince ateş edilemeyen süre.</summary>
+    /// <summary>Ana silahı ele alınca ateş edilemeyen süre.</summary>
     public const float SwapTime = 0.7f;
 
     private float _cooldown;
-    private float _sinceShot; // Son atıştan beri geçen süre
-    private float _bloom; // Son atışın açtığı, sonraki mermiye işleyen dağılma (derece)
     private float _swapLeft;
+    private float _sinceShot = 99f;
+    private bool _held; // Tetik son mermiden beri hiç bırakılmadı.
+    private bool _down; // Tetik önceki adımda da basılı mıydı?
 
     public WeaponSpec Spec { get; private set; } = Arsenal.Of(WeaponKind.Carbine);
     public WeaponKind Kind => Spec.Kind;
@@ -102,30 +131,48 @@ public sealed class Weapon
     public int Reserve { get; private set; }
     public float ReloadLeft { get; private set; }
     public bool Reloading => ReloadLeft > 0f;
+    /// <summary>Mermi az önce mi çıktı; nişangâh bununla kısa süre açılır, isabeti etkilemez.</summary>
+    public bool JustFired => _cooldown > Spec.FireInterval - 0.1f && _cooldown > 0f;
     /// <summary>Şarjör değişiminin ne kadarı bitti (0-1).</summary>
-    public float ReloadShare => Mathf.Clamp(1f - ReloadLeft / Spec.ReloadTime, 0f, 1f);
+    public float ReloadShare => Mathf.Clamp(1f - ReloadLeft / ReloadTotal, 0f, 1f);
     /// <summary>Az mermi kaldı uyarısının sınırı.</summary>
     public int LowAmmo => Mathf.Max(1, Mathf.RoundToInt(Spec.MagazineSize * 0.2f));
     /// <summary>Botlarda yedek mermi bitmez.</summary>
     public bool InfiniteReserve { get; set; }
 
-    public Weapon() => Refill();
+    public Weapon(WeaponKind kind = WeaponKind.Carbine)
+    {
+        Spec = Arsenal.Of(kind);
+        Refill();
+    }
 
     /// <summary>Başka bir silahı dolu olarak ele alır.</summary>
     public void Equip(WeaponKind kind)
     {
         Spec = Arsenal.Of(kind);
         Refill();
-        _swapLeft = SwapTime;
+        _swapLeft = Spec.DrawTime;
+    }
+
+    /// <summary>Yuvadan ele alınır: mermileri olduğu gibidir, yarım kalan şarjör değişimi baştan başlar.</summary>
+    public void Draw() => Draw(Spec.DrawTime);
+
+    /// <summary>Ele alınır ve verilen süre dolunca ateşe hazır olur.</summary>
+    public void Draw(float seconds)
+    {
+        ReloadLeft = 0f;
+        _swapLeft = seconds;
     }
 
     public void Refill()
     {
         Magazine = Spec.MagazineSize;
         Reserve = Spec.StartReserve;
-        ReloadLeft = _cooldown = _bloom = _swapLeft = 0f;
-        _sinceShot = 1f;
+        ReloadLeft = _cooldown = _swapLeft = 0f;
     }
+
+    /// <summary>Şarjörü ve yedeği verilen sayılara getirir (yerden alınan silah dolu olmayabilir).</summary>
+    public void Load(int magazine, int reserve) => (Magazine, Reserve) = (Mathf.Clamp(magazine, 0, Spec.MagazineSize), Mathf.Clamp(reserve, 0, Spec.StartReserve));
 
     public void AddReserve(int amount) => Reserve = Mathf.Min(Spec.StartReserve, Reserve + amount);
 
@@ -134,31 +181,59 @@ public sealed class Weapon
     {
         // Alt sınır -dt: atış hızı 60 Hz'e yuvarlanmaz, artan süre sonraki mermiye taşınır.
         _cooldown = Mathf.Max(_cooldown - dt, -dt);
-        // Seri atış boyunca açık kalır, tetik bırakılınca çeyrek saniyede kapanır.
-        _sinceShot += dt;
-        _bloom = Mathf.Clamp(Spec.Bloom - 5f * (_sinceShot - 0.1f), 0f, Spec.Bloom);
         _swapLeft = Mathf.Max(0f, _swapLeft - dt);
+        _sinceShot += dt;
+        _held &= cmd.Fire;
+        bool pressed = cmd.Fire && !_down;
+        _down = cmd.Fire;
 
         if (Reloading)
         {
             ReloadLeft -= dt;
-            if (ReloadLeft <= 0f) FinishReload();
+            if (Spec.ShellTime > 0f) LoadShells(pressed);
+            else if (ReloadLeft <= 0f) FinishReload();
             return false;
         }
 
         // Kurmalı tüfekte son mermiden sonra önce kol çekilir, sonra şarjör değişir.
         bool hasReserve = InfiniteReserve || Reserve > 0, settled = _cooldown <= 0f || Spec.FireInterval < 0.5f;
-        if (hasReserve && settled && (Magazine == 0 || (cmd.Reload && Magazine < Spec.MagazineSize)))
+        if (!Spec.Melee && hasReserve && settled && (Magazine == 0 || (cmd.Reload && Magazine < Spec.MagazineSize)))
         {
-            ReloadLeft = Spec.ReloadTime;
+            StartReload();
             return false;
         }
 
-        if (!cmd.Fire || !canFire || Magazine == 0 || _cooldown > 0f || _swapLeft > 0f) return false;
+        if (!cmd.Fire || !canFire || (Magazine == 0 && !Spec.Melee) || _cooldown > 0f || _swapLeft > 0f) return false;
+        if (_held && _sinceShot < Spec.HoldInterval - 0.001f) return false;
 
-        Magazine--;
+        if (!Spec.Melee) Magazine--;
         _cooldown += Spec.FireInterval;
         _sinceShot = 0f;
+        _held = true;
+        return true;
+    }
+
+    /// <summary>Silah elde değilken: süreler işler, yarım kalan şarjör değişimi bozulur.</summary>
+    public void Rest(float dt)
+    {
+        _cooldown = Mathf.Max(_cooldown - dt, 0f);
+        _sinceShot += dt;
+        _swapLeft = Mathf.Max(0f, _swapLeft - dt);
+        ReloadLeft = 0f;
+    }
+
+    /// <summary>
+    /// İki fizik adımı arasında basılan tetik: silah hazırsa mermi hemen çıkar. since: son adımdan beri geçen süre;
+    /// sonraki adımda bir kez daha düşüleceği için bekleme süresine eklenir, atış hızı değişmez.
+    /// </summary>
+    public bool Pull(float since)
+    {
+        _held = _down = false; // Yeni basış
+        if (_cooldown > since || _swapLeft > since) return false;
+        _cooldown = _swapLeft = 0f;
+        if (!Tick(0f, new SoldierCommand { Fire = true }, true)) return false;
+        _cooldown = Spec.FireInterval + since;
+        _sinceShot = -since;
         return true;
     }
 
@@ -171,15 +246,9 @@ public sealed class Weapon
         if (!InfiniteReserve) Reserve -= take;
     }
 
-    /// <summary>Merminin sapabileceği en büyük açı (derece).</summary>
-    public float SpreadDegrees(float horizontalSpeed, bool onFloor, bool crouching, float aim)
-    {
-        float moving = Mathf.Clamp(horizontalSpeed / 5f, 0f, 1.4f);
-        float hip = Spec.HipSpread + Spec.MoveSpread * moving + _bloom;
-        float sights = 0.08f + Spec.AimMoveSpread * moving + _bloom * 0.18f;
-        float spread = Mathf.Lerp(hip, sights, aim);
-        if (crouching) spread *= 0.7f;
-        if (!onFloor) spread += 3.5f;
-        return spread;
-    }
+    /// <summary>
+    /// Merminin sapabileceği en büyük açı (derece). Mermi nişan alınan yere gider; yalnız zıplama ve dürbünsüz tüfek saptırır.
+    /// unsteady: havada 1, yere indikten sonra hızla 0'a iner.
+    /// </summary>
+    public float SpreadDegrees(float unsteady, float aim) => Spec.HipSpread * (1f - aim) + 4.8f * unsteady;
 }

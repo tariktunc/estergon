@@ -9,7 +9,6 @@ import cv2
 import numpy as np
 from PIL import Image
 
-import askerler
 import silahlar
 
 IN, SET, OUT = "Kaynak/indirilen/", "Kaynak/the-lowland-front/", "Varliklar/"
@@ -61,38 +60,15 @@ def fit(image, size):
     return image if w <= size else cv2.resize(image, (size, h * size // w), interpolation=cv2.INTER_AREA)
 
 
-# ------------------------------------------------------------------ Kasaba yüzeyleri
+# ------------------------------------------------------------------ Gökyüzü ve yazı tipi
 
-SURFACES = {
-    "siva_acik": "cracked_concrete_wall", "siva_kum": "rough_plaster_broken", "siva_eski": "worn_plaster_wall",
-    "tugla": "wall_bricks_plaster", "tas_zemin": "precast_stone_paving", "toprak": "dirt_aerial_03", "moloz": "rubble",
-    "oluklu_sac": "worn_corrugated_iron", "yesil_metal": "green_metal_rust", "beton": "damaged_concrete_floor", "ahsap": "wood_planks_dirt",
-}
-
-
-def surfaces():
-    for name, source in SURFACES.items():
-        for part, short, kind in (("Diffuse", "renk", "renk"), ("nor_gl", "normal", "normal"), ("arm", "arm", "veri")):
-            save(f"doku/{name}_{short}.jpg", fit(load(f"{IN}doku/{source}/{part}.jpg"), 2048 if part == "Diffuse" else 1024), kind)
-    for name in os.listdir(IN + "model"):
-        shutil.copytree(f"{IN}model/{name}", f"{OUT}model/{name}", dirs_exist_ok=True)
+def common():
     os.makedirs(OUT + "gok", exist_ok=True)
     shutil.copy(IN + "gok/gok.hdr", OUT + "gok/gok.hdr")
     shutil.copytree(IN + "yazi", OUT + "yazi", dirs_exist_ok=True)
 
 
-# ------------------------------------------------------------------ Askerler
-
-def soldiers():
-    """Asker modelleri (askerler.py) ve Rocketbox hareket kayıtları."""
-    askerler.soldiers(IN, OUT, "Kaynak/iskelet.json", save)
-    for team in ("mavi", "kirmizi"):
-        with open(f"{OUT}asker/{team}.glb.import", "w", encoding="utf-8", newline="\n") as f:
-            f.write(SCENE.format(path=f"{OUT}asker/{team}.glb"))
-    for clip in ("static/m_idle_breathe_01", "xy/m_run_neutral", "xy/m_run_fast_01", "xy/m_walk_neutral"):
-        shutil.copy(f"{IN}rocketbox/all_animations_max_motextr_{clip}.max.fbx", f"{OUT}asker/{os.path.basename(clip)}.fbx")
-    shutil.copy(IN + "rocketbox/LICENSE.md", OUT + "asker/LICENSE.md")
-
+# ------------------------------------------------------------------ Sahneler ve kol kumaşı (askerlerin kendisi Kaynak/asker/uret.py ile üretilir)
 
 SCENE = """[remap]
 
@@ -112,10 +88,10 @@ gltf/embedded_image_handling=0
 
 # Kol kumaşı takımın üniforma renklerinde: koyu leke, zemin, açık zemin, açık leke.
 SLEEVES = {
-    "mavi": [(0x15, 0x1B, 0x25), (0x24, 0x2D, 0x39), (0x33, 0x3F, 0x50), (0x47, 0x56, 0x6C)],
-    "kirmizi": [(0x2A, 0x2C, 0x1C), (0x4A, 0x4F, 0x30), (0x6F, 0x6B, 0x45), (0x9A, 0x8A, 0x5E)],
+    "mavi": [(0x18, 0x20, 0x2C), (0x2B, 0x36, 0x47), (0x3E, 0x4C, 0x61), (0x56, 0x66, 0x7B)],
+    "kirmizi": [(0x17, 0x19, 0x1C), (0x29, 0x2C, 0x31), (0x3C, 0x40, 0x46), (0x53, 0x57, 0x5D)],
 }
-GLOVES = {"mavi": (0x2B, 0x2E, 0x34), "kirmizi": (0x4A, 0x43, 0x34)}
+GLOVES = {"mavi": (0x27, 0x2A, 0x31), "kirmizi": (0x27, 0x28, 0x2C)}
 
 
 def camouflage(cloth, stops):
@@ -204,33 +180,14 @@ def erase(image, boxes, blur=(), bright=()):
 
 
 def screens():
-    s = lambda n: load(SET + n + ".webp")
-    title = erase(s("title"), [(0, 284, 100, 310), (425, 553, 777, 602)], bright=[(96, 230, 590, 444)])
-    save("ekran/baslik.webp", title, "ekran")
-    menu = erase(s("main-menu"), [(50, 328, 480, 408), (50, 618, 335, 648), (50, 64, 145, 84)], [(-20, -20, 1220, 60), (40, 412, 1160, 620), (955, 540, 1160, 650)])
+    """Ana menünün arka planı. Öteki menü resimleri oyunun kendi haritalarının görüntüsüdür, burada üretilmez. Kalan izleri menu_temizle.py siler."""
+    menu = erase(load(SET + "main-menu.webp"), [(50, 328, 480, 408), (50, 618, 335, 648), (50, 64, 145, 84)], [(-20, -20, 1220, 60), (40, 412, 1160, 620), (955, 540, 1160, 650)])
     save("ekran/menu.webp", menu, "ekran")
-    lobby = s("lobby")
-    save("ekran/lobi.webp", erase(lobby, [(38, 26, 340, 92), (398, 28, 898, 68), (355, 132, 485, 212), (520, 160, 628, 242), (682, 150, 778, 234), (820, 158, 922, 240),
-                                          (40, 624, 210, 656), (934, 624, 1160, 656)], [(385, 8, 910, 86), (42, 470, 288, 614), (926, 498, 1160, 612)]), "ekran")
-    save("ekran/yukleme.webp", erase(s("loading"), [(38, 28, 475, 178), (440, 15, 745, 32), (0, 210, 105, 420), (1105, 265, 1200, 435), (38, 505, 375, 582), (38, 584, 1160, 664), (960, 20, 1180, 115)],
-                                     [(34, 180, 450, 266), (0, 580, 1200, 676)]), "ekran")
-    save("ekran/sonuc.webp", erase(s("results"), [(38, 26, 340, 92), (1000, 624, 1160, 656)], [(28, 14, 352, 104), (376, 18, 824, 106), (40, 362, 334, 612), (914, 118, 1160, 612)]), "ekran")
-    play = erase(s("gameplay"), [(570, 312, 632, 366)])
-    save("ekran/kart_bot.webp", fit(play[160:712, 470:1450], 720), "ekran")
-    save("ekran/kart_oda.webp", fit(lobby[405:905, 560:1449], 640), "ekran")
-    brand, tabs = (30, 20, 345, 82), (385, 8, 910, 86)
-    save("ekran/ayarlar.webp", erase(s("settings"), [], [(-60, -60, 1260, 740)]), "ekran")
-    save("ekran/asker.webp", erase(s("character-select"), [brand, (40, 620, 300, 656)],
-                                   [tabs, (30, 86, 620, 170), (30, 160, 396, 490), (30, 485, 285, 625), (966, 126, 1182, 634)]), "ekran")
-    save("ekran/garaj.webp", erase(s("garage"), [brand, (40, 620, 290, 656), (1090, 620, 1165, 656)],
-                                   [tabs, (36, 294, 296, 444), (20, 462, 1182, 620), (878, 84, 1182, 490)]), "ekran")
-    chart = erase(s("map"), [(838, 404, 946, 438)], [])
-    save("ekran/harita.webp", fit(chart[158:864, 480:1735], 1080), "ekran")
 
 
 if __name__ == "__main__":
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(4) as pool:
-        for job in [pool.submit(f) for f in (surfaces, soldiers, guns, screens)]:
+        for job in [pool.submit(f) for f in (common, guns, screens)]:
             job.result()
     print("tamam", sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(OUT) for f in fs) // 10**6, "MB")

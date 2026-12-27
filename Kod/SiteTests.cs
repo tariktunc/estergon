@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>
 /// Sitenin görüntüleri: Kaynak/site/sahneler.json içindeki her sahneyi resimler. Harita değişince yalnız o dosyadaki yerler değişir.

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Maç içi ekran: parçaları yerleştirir ve maçın açık verileriyle besler. Parçalar HudParts.cs'te.</summary>
 public partial class Hud : Control
@@ -12,26 +12,37 @@ public partial class Hud : Control
     private ScoreBar _blue = null!, _red = null!;
     private Label _time = null!, _link = null!;
     private KillFeed _feed = null!;
+    private AssistNote _assist = null!;
     private Notice _notice = null!;
     private KeyHint _hint = null!;
-    private WeaponStrip _weapons = null!;
+    private WeaponStrip? _weapons;
+    private GunPicker _picker = null!;
     private ZoneMarks _marks = null!;
     private CaptureBar? _capture;
     private ZoneNews? _news;
     private Board _board = null!;
+    private BigMap? _map;
     private TextureRect _hurt = null!;
     private PanelContainer _linkBox = null!;
+    private Minimap _mini = null!;
     private readonly List<SquadRow> _squad = [];
     private readonly List<RankRow> _ranks = [];
     private float _rankTimer;
+    private bool _mapOpen;
     private Shown<int> _timeShown;
     private Shown<bool> _hurry;
     private Shown<(int, string)> _linkShown;
     private Shown<int> _hurtShown;
     private Shown<WeaponKind> _chosen, _held;
+    private Shown<bool> _born;
     private string _goal = "", _nextGun = "";
     private float _hurtAlpha, _beat, _nextLeft;
+    private float _tipLeft = 9f; // Maçın ilk doğuşunda B ipucunun kalan süresi
     private DamageInfo? _death; // Yerel oyuncuyu son vuran
+
+    /// <summary>Silah seçme ekranı açık mı? Açıkken fare serbesttir.</summary>
+    public bool Picking => _picker.Open;
+    public event System.Action<bool>? PickerToggled;
 
     public void Setup(Match match, Net? net = null)
     {
@@ -44,6 +55,9 @@ public partial class Hud : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
         Theme = Ui.Theme;
+        var veil = new Veil();
+        veil.Setup(_match);
+        AddChild(veil);
 
         var edge = new Gradient();
         edge.SetColor(0, new Color(0.6f, 0.02f, 0f, 0f));
@@ -77,28 +91,61 @@ public partial class Hud : Control
             var vitals = new Vitals();
             vitals.Setup(me);
             AddChild(vitals);
+            _weapons = new WeaponStrip();
+            _weapons.Setup(me);
+            AddChild(_weapons);
+            _map = new BigMap();
+            _map.Setup(_match, _mini);
+            AddChild(_map);
+            var bombs = new GrenadeStrip();
+            bombs.Setup(me);
+            AddChild(bombs);
         }
-        AddChild(_weapons = new WeaponStrip());
+        AddChild(_picker = new GunPicker());
+        _picker.Toggled += open => PickerToggled?.Invoke(open);
+        _picker.Picked += Pick;
         AddChild(_hint = new KeyHint());
+        AddChild(_assist = new AssistNote());
         AddChild(_notice = new Notice());
         _board = new Board();
         _board.Setup(_match);
         AddChild(_board);
         _goal = _match.Settings.Mode switch
         {
+            GameMode.Conquest when _match.Settings.KillsScore => Words.Of("Bölge tut, rakibi vur, {0} puana ulaş", _match.Settings.ScoreLimit),
             GameMode.Conquest => Words.Of("Bölgeleri ele geçir, {0} puana ulaş", _match.Settings.ScoreLimit),
             GameMode.Deathmatch => Words.Of("Herkes rakibin! Hedef {0} öldürme", _match.Settings.ScoreLimit),
             _ => Words.Of("{0} skora ilk ulaşan takım kazanır", _match.Settings.ScoreLimit),
         };
         _chosen.Changed(GameSettings.Weapon);
         _match.Damaged += OnDamaged;
+        _match.Assisted += OnAssisted;
         _match.ZoneChanged += OnZone;
+        WatchSides();
     }
 
     public override void _ExitTree()
     {
         _match.Damaged -= OnDamaged;
+        _match.Assisted -= OnAssisted;
         _match.ZoneChanged -= OnZone;
+        LeaveSides();
+    }
+
+    /// <summary>Seçilen silah doğuş bölgesinde hemen, sahada ya da ölüyken bir sonraki doğuşta gelir.</summary>
+    private void Pick(WeaponKind kind)
+    {
+        _match.ChooseWeapon(kind);
+        if (_match.LocalSoldier is { Alive: true }) _picker.Toggle(false);
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (!Visible || _match.Over || _match.LocalSoldier is null) return;
+        if (@event.IsActionPressed("sec")) _picker.Toggle(!Picking);
+        else if (@event.IsActionPressed("ui_cancel") && Picking) _picker.Toggle(false);
+        else return;
+        GetViewport().SetInputAsHandled();
     }
 
     private void BuildScore()
@@ -127,7 +174,7 @@ public partial class Hud : Control
         if (!zones)
         {
             foreach (Control c in new Control[] { _blue, clock, _red }) row.AddChild(c);
-            top.AddChild(HudLook.Soft(Ui.Text($"{mode}  –  {goal}", 24, null, HorizontalAlignment.Center)));
+            top.AddChild(HudLook.Soft(Ui.Text($"{mode}  –  {goal}", 20, null, HorizontalAlignment.Center)));
             return;
         }
 
@@ -141,7 +188,7 @@ public partial class Hud : Control
         HBoxContainer line = Ui.Row(14);
         line.Alignment = BoxContainer.AlignmentMode.Center;
         top.AddChild(line);
-        foreach (Control c in new Control[] { HudLook.Soft(Ui.Text(mode, 24, null, HorizontalAlignment.Right)), clock, HudLook.Soft(Ui.Text(goal, 24)) })
+        foreach (Control c in new Control[] { HudLook.Soft(Ui.Text(mode, 20, null, HorizontalAlignment.Right)), clock, HudLook.Soft(Ui.Text(goal, 20)) })
         {
             if (c is Label) c.CustomMinimumSize = new Vector2(180f, 0f); // İki yan eş: süre tam ortada kalır.
             line.AddChild(c);
@@ -168,7 +215,12 @@ public partial class Hud : Control
     private void BuildLeft(Soldier me)
     {
         const float side = 214f;
-        var map = new Minimap();
+        var card = new Panel { MouseFilter = MouseFilterEnum.Ignore }; // Mini haritanın yumuşak köşeli çerçevesi
+        card.AddThemeStyleboxOverride("panel", Ui.Box(Ui.Surface with { A = 0.94f }, 0, radius: 16));
+        card.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
+        (card.OffsetLeft, card.OffsetRight, card.OffsetTop, card.OffsetBottom) = (HudLook.Edge - 7f, HudLook.Edge + side + 7f, -HudLook.Edge - side - 7f, -HudLook.Edge + 7f);
+        AddChild(card);
+        var map = _mini = new Minimap();
         map.Setup(_match);
         map.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
         map.OffsetLeft = HudLook.Edge;
@@ -194,14 +246,11 @@ public partial class Hud : Control
             }
             return;
         }
-        foreach (Soldier mate in _match.Soldiers.Where(s => s.Team == me.Team))
-        {
-            var row = new SquadRow();
-            row.Setup(mate, mate == me);
-            list.AddChild(row);
-            _squad.Add(row);
-        }
+        _squadList = list;
+        FillSquad(me);
     }
+
+    private static readonly StringName TableKey = "tablo", MapKey = "harita"; // Her karede sorulur.
 
     public override void _Process(double delta)
     {
@@ -215,22 +264,33 @@ public partial class Hud : Control
         if (_timeShown.Changed(seconds)) _time.Text = $"{seconds / 60}:{seconds % 60:00}";
         if (_hurry.Changed(seconds <= 30)) _time.AddThemeColorOverride("font_color", seconds <= 30 ? HudLook.Warn : Palette.Text);
         Link();
+        StepSides(dt);
 
-        bool table = !_match.Over && Input.IsActionPressed("tablo");
+        bool table = !_match.Over && Input.IsActionPressed(TableKey);
         if (_match.LocalSoldier is { } me)
         {
             foreach (SquadRow row in _squad) row.Refresh(_match);
             bool swap = _match.CanSwapWeapon(me);
-            _weapons.Display(!table && !_match.Over && (swap || !me.Alive), dt);
+            _weapons!.Display(!table && !_match.Over && !Picking && me.Alive, _match.Warmup > 0f, dt);
+            if (_born.Changed(me.Alive))
+            {
+                _picker.Advise(me.Alive ? [] : _match.Advice.Tips());
+                _picker.Toggle(!me.Alive && !_match.Over);
+            }
+            _picker.Display(!table && !_match.Over, swap);
+            _tipLeft = Picking ? 0f : _tipLeft - dt;
             if (_chosen.Changed(GameSettings.Weapon) && me.Alive && !swap) (_nextGun, _nextLeft) = (Words.Of("SONRAKİ DOĞUŞTA: {0}", Arsenal.Of(GameSettings.Weapon).Name), 2.6f);
             _nextLeft = _held.Changed(me.Weapon.Kind) || !me.Alive ? 0f : _nextLeft - dt;
             Hint(me);
             Pain(me, dt);
         }
-        _marks.Covered = table;
+        if (Input.IsActionJustPressed(MapKey)) _mapOpen = !_mapOpen;
+        bool map = _mapOpen && !table && !_match.Over;
+        _map?.Display(map);
+        _marks.Covered = table || map;
         _capture?.Display(_match, _match.LocalSoldier, table);
         _board.Display(table, dt);
-        _feed.Visible = !table;
+        _feed.Visible = _assist.Visible = !table;
         Announce(table);
     }
 
@@ -241,6 +301,7 @@ public partial class Hud : Control
         if (!_match.Settings.Solo || _rankTimer > 0f) return;
         _rankTimer = 0.2f;
         _red.Caption = _match.Rival?.DisplayName ?? "";
+        _red.Bot = _match.Rival is { IsBot: true };
         List<Soldier> sorted = [.. _match.Ranked];
         int mine = sorted.FindIndex(s => s.IsLocal);
         for (int i = 0; i < _ranks.Count; i++)
@@ -261,8 +322,15 @@ public partial class Hud : Control
     private void Hint(Soldier me)
     {
         Weapon gun = me.Weapon;
-        if (_nextLeft > 0f) _hint.Display("", _nextGun);
-        else if (!me.Alive || _match.Over || gun.Reloading || gun.Magazine > gun.LowAmmo) _hint.Display("", "");
+        bool full = gun.Spec.Melee || me.Held == HeldSlot.Bomb || gun.Magazine > gun.LowAmmo;
+        _hint.Rise(Picking ? _picker.Size.Y + HudLook.Edge + 12f : 150f); // Silah seçme ekranı açıkken onun üstünde durur.
+        if (_sideLeft > 0f) _hint.Display(_sideKey, _sideNews);
+        else if (Picking) _hint.Display("", "");
+        else if (_nextLeft > 0f) _hint.Display("", _nextGun);
+        else if (_match.Drops.Target is { } drop) _hint.Display("E", Words.Of("{0} AL", Arsenal.Of(drop.Gun.Kind).Name));
+        else if (!me.Alive || _match.Over || gun.Reloading) _hint.Display("", "");
+        else if (full && _tipLeft > 0f) _hint.Display("B", Words.Of("SİLAH SEÇ"));
+        else if (full) _hint.Display("", "");
         else if (gun.Reserve > 0 || gun.InfiniteReserve) _hint.Display("R", Words.Of("ŞARJÖR DEĞİŞTİR"));
         else _hint.Display("", gun.Magazine > 0 ? Words.Of("SON MERMİLER") : Words.Of("MERMİ BİTTİ"));
     }
@@ -286,6 +354,11 @@ public partial class Hud : Control
             _notice.Visible = false;
             return;
         }
+        if (_match.Waiting)
+        {
+            _notice.Display(Words.Of("MAÇ BAŞLIYOR"), Words.Of("BEKLE"), _goal, Words.Of("Harita arkadaşlarında yükleniyor"), Palette.Text);
+            return;
+        }
         if (_match.Warmup > 0f)
         {
             _notice.Display(Words.Of("MAÇ BAŞLIYOR"), Mathf.CeilToInt(_match.Warmup).ToString(), _goal, "", Palette.Text);
@@ -295,8 +368,9 @@ public partial class Hud : Control
         string foot = left > 0f ? Words.Of("Yeniden doğuş: {0}", Mathf.CeilToInt(left)) : Words.Of("Birazdan doğacaksın");
         float share = left > 0f ? Mathf.Clamp(1f - left / _match.RespawnTime, 0f, 1f) : -1f;
         if (_death is not { } hit) _notice.Display("", Words.Of("HAZIRLAN"), "", foot, Palette.Text, share);
+        else if (hit.Cause != DamageCause.Weapon) _notice.Display("", Words.Of("VURULDUN"), hit.Attacker == hit.Victim ? Words.Of("Kendi bombana yakalandın") : hit.Cause == DamageCause.Fire ? Words.Of("{0} seni yaktı", hit.Attacker.DisplayName) : Words.Of("{0} seni bombayla vurdu", hit.Attacker.DisplayName), foot, HudLook.Warn, share);
         else if (hit.Attacker == hit.Victim) _notice.Display("", Words.Of("DÜŞTÜN"), "", foot, HudLook.Warn, share);
-        else _notice.Display("", Words.Of("VURULDUN"), Words.Of(hit.Headshot ? "{0} seni kafadan vurdu" : "{0} seni vurdu", hit.Attacker.DisplayName), foot, HudLook.Warn, share);
+        else _notice.Display("", Words.Of("VURULDUN"), Words.Of(hit.Headshot ? "{0} seni kafadan vurdu" : "{0} seni vurdu", hit.Attacker.DisplayName), foot, HudLook.Warn, share, hit.Attacker.IsBot);
     }
 
     private void OnDamaged(DamageInfo info)
@@ -307,6 +381,12 @@ public partial class Hud : Control
             if (info.Fatal) _death = info;
         }
         if (info.Fatal) _feed.Add(info);
+    }
+
+    private void OnAssisted(AssistInfo info)
+    {
+        _feed.Assist(info);
+        if (info.Helpers.Any(h => h.IsLocal)) _assist.Add(info.Victim);
     }
 
     private void OnZone(ZoneChange change) => _news?.Add(change, _match.ViewTeam);
@@ -327,13 +407,14 @@ public partial class Hud : Control
         }
         bool zones = match.Zones.Count > 0;
         (string Title, Color Color, List<Soldier> Soldiers)[] sides = Sides(match);
-        grid.Columns = sides.Length * (zones ? 5 : 4) - 1;
+        grid.Columns = sides.Length * (zones ? 6 : 5) - 1;
         for (int side = 0; side < sides.Length; side++)
         {
             if (side > 0) grid.AddChild(Cell("", 6f, Palette.Muted)); // İki sütunun arası
             grid.AddChild(Cell(sides[side].Title, wide, sides[side].Color));
             if (zones) grid.AddChild(Cell(Words.Of("BÖLGE"), 56f, Palette.Muted, true));
             grid.AddChild(Cell(Words.Of("ÖLDÜRME"), 78f, Palette.Muted, true));
+            grid.AddChild(Cell(Words.Of("ASİST"), 66f, Palette.Muted, true));
             grid.AddChild(Cell(Words.Of("ÖLÜM"), 52f, Palette.Muted, true));
         }
         for (int i = 0; i < sides.Max(s => s.Soldiers.Count); i++)
@@ -344,9 +425,20 @@ public partial class Hud : Control
             if (side > 0) grid.AddChild(Cell("", 6f, Palette.Muted));
             Color color = soldier is null ? Palette.Muted : soldier.IsLocal ? Palette.Accent.Lightened(0.25f) : soldier.Alive || match.Over ? Palette.Text : Palette.Muted.Darkened(0.25f);
             string rank = match.Settings.Solo ? $"{side * column.Count + i + 1}.  " : "";
-            grid.AddChild(Cell(soldier is null ? "" : rank + soldier.DisplayName, wide, color));
+            if (soldier is { IsBot: true })
+            {
+                // Sıra, rozet ve ad aynı hücrede; uzun ad kalan yere sığar.
+                HBoxContainer cell = Ui.Row((int)BotTag.Gap);
+                cell.CustomMinimumSize = new Vector2(wide, 0f);
+                if (rank.Length > 0) cell.AddChild(Cell(rank.Trim(), 0f, color));
+                BotTag.Add(cell, soldier, size);
+                cell.AddChild(Cell(soldier.DisplayName, 0f, color));
+                grid.AddChild(cell);
+            }
+            else grid.AddChild(Cell(soldier is null ? "" : rank + soldier.DisplayName, wide, color));
             if (zones) grid.AddChild(Cell(soldier?.Captures.ToString() ?? "", 56f, color, true));
             grid.AddChild(Cell(soldier?.Kills.ToString() ?? "", 78f, color, true));
+            grid.AddChild(Cell(soldier?.Assists.ToString() ?? "", 66f, color, true));
             grid.AddChild(Cell(soldier?.Deaths.ToString() ?? "", 52f, color, true));
         }
     }
@@ -360,24 +452,28 @@ public partial class Hud : Control
     }
 }
 
-/// <summary>Sol alttaki mini harita: koyu zeminde ince çizgili yapılar. Oyuncunun baktığı yön hep yukarıdadır.</summary>
+/// <summary>Sol alttaki mini harita: koyu zeminde açık renk yollar. Oyuncunun baktığı yön hep yukarıdadır.</summary>
 public partial class Minimap : Control
 {
     private const float PixelsPerMeter = 3.3f, SeenFor = 1.6f;
     private const int Cells = 4; // Yapı alanlarını bulurken metre başına hücre
 
-    private static readonly Vector2[] Arrow = [new(0f, -9f), new(6.5f, 7f), new(0f, 3.5f), new(-6.5f, 7f)];
-    private static readonly Vector2[] ArrowEdge = [.. Arrow, Arrow[0]];
-    private static readonly Color Road = new("24272a"), Block = new("34383b"), Cover = new("5d6163"), Outline = new("c3c6c6");
+    public static readonly Vector2[] Arrow = [new(0f, -9f), new(6.5f, 7f), new(0f, 3.5f), new(-6.5f, 7f)];
+    public static readonly Vector2[] ArrowEdge = [.. Arrow, Arrow[0]];
+    private static readonly Color Road = new("47525d"), Block = Ui.Surface, Cover = new("7c8893"), Outline = new("93a0ab");
 
     private readonly Vector2[] _cone = new Vector2[8];
     private readonly Color[] _coneColors = new Color[8];
     private float[] _seen = [];
     private Match _match = null!;
-    private Control _ground = null!, _marks = null!;
+    private Node2D _ground = null!; // Control olsaydı her kaydırmada yuvarlama farkını boyut değişimi sayıp zemini baştan çizerdi.
+    private Control _marks = null!;
     private ImageTexture _blocks = null!;
 
     public void Setup(Match match) => _match = match;
+
+    /// <summary>Askerin haritadaki belirginliği: takım arkadaşı hep 1, rakip yalnız ateş edince kısa süre.</summary>
+    public float Glow(Soldier soldier, Team mine) => soldier.Team == mine ? 1f : Mathf.Min(1f, _seen[soldier.Id] / 0.5f);
 
     public override void _Ready()
     {
@@ -385,8 +481,8 @@ public partial class Minimap : Control
         MouseFilter = MouseFilterEnum.Ignore;
         _seen = new float[_match.Soldiers.Count];
         _blocks = Buildings(_match.Map);
-        _ground = new Control { MouseFilter = MouseFilterEnum.Ignore };
-        _ground.Draw += DrawGround;
+        _ground = new Node2D();
+        _ground.Draw += () => PaintGround(_ground, PixelsPerMeter);
         AddChild(_ground);
         _marks = new Control { MouseFilter = MouseFilterEnum.Ignore };
         _marks.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -400,7 +496,7 @@ public partial class Minimap : Control
     /// <summary>Rakip yalnızca ateş edince kısa süre haritada görünür.</summary>
     private void OnShot(ShotInfo shot)
     {
-        if (shot.Shooter.Id < _seen.Length) _seen[shot.Shooter.Id] = SeenFor;
+        if (shot.Kind != WeaponKind.Knife && shot.Shooter.Id < _seen.Length) _seen[shot.Shooter.Id] = SeenFor;
     }
 
     /// <summary>
@@ -410,12 +506,12 @@ public partial class Minimap : Control
     private static ImageTexture Buildings(TownMap map)
     {
         const int pad = 2, small = 2; // Yarım metre ajan payı; bir metreye kadar delikler dolar
-        int w = (int)(TownMap.HalfX * 2f * Cells), h = (int)(TownMap.HalfZ * 2f * Cells);
+        int w = (int)(map.HalfX * 2f * Cells), h = (int)(map.HalfZ * 2f * Cells);
         var walk = new bool[w * h];
         Vector3[] points = map.Walkable.GetVertices();
         for (int p = 0; p < map.Walkable.GetPolygonCount(); p++)
         {
-            Vector2[] shape = [.. map.Walkable.GetPolygon(p).Select(i => (new Vector2(points[i].X, points[i].Z) + new Vector2(TownMap.HalfX, TownMap.HalfZ)) * Cells)];
+            Vector2[] shape = [.. map.Walkable.GetPolygon(p).Select(i => (new Vector2(points[i].X, points[i].Z) + new Vector2(map.HalfX, map.HalfZ)) * Cells)];
             float turn = 0f;
             for (int i = 0; i < shape.Length; i++) turn += shape[i].Cross(shape[(i + 1) % shape.Length]);
             for (int y = Mathf.Max(0, (int)shape.Min(v => v.Y)); y < Mathf.Min(h, shape.Max(v => v.Y)); y++)
@@ -436,7 +532,7 @@ public partial class Minimap : Control
             todo.Push(y * w + x);
         }
         foreach (Team team in new[] { Team.Blue, Team.Red })
-        foreach (Vector3 spot in map.SpawnsOf(team)) Visit((int)((spot.X + TownMap.HalfX) * Cells), (int)((spot.Z + TownMap.HalfZ) * Cells));
+        foreach (Vector3 spot in map.SpawnsOf(team)) Visit((int)((spot.X + map.HalfX) * Cells), (int)((spot.Z + map.HalfZ) * Cells));
         while (todo.TryPop(out int i))
         {
             int x = i % w, y = i / w;
@@ -475,24 +571,23 @@ public partial class Minimap : Control
     private Vector2 Middle => new(Size.X * 0.5f, Size.Y * 0.6f);
 
     /// <summary>Zemin bir kez çizilir; sonra yalnızca döndürülüp kaydırılır.</summary>
-    private void DrawGround()
+    public void PaintGround(CanvasItem on, float k)
     {
-        const float k = PixelsPerMeter;
-        Vector2 half = new Vector2(TownMap.HalfX, TownMap.HalfZ) * k;
+        Vector2 half = new Vector2(_match.Map.HalfX, _match.Map.HalfZ) * k;
         var all = new Rect2(-half, half * 2f);
-        _ground.DrawRect(all, Road);
-        _ground.DrawTextureRect(_blocks, all, false);
+        on.DrawRect(all, Road);
+        on.DrawTextureRect(_blocks, all, false);
         foreach ((Vector2 center, Vector2 size, float angle, float height) in _match.Map.Footprints)
         {
             float thick = Mathf.Min(size.X, size.Y), length = Mathf.Max(size.X, size.Y);
             if (height > 4f) continue; // Açık uçları kapatan duvarlar zaten yapı sınırıdır.
             Vector2 along = (size.X >= size.Y ? Vector2.Right : Vector2.Down).Rotated(angle) * (length + 0.1f), across = along.Orthogonal().Normalized() * thick;
-            if (thick < 0.22f && height > 0.7f) _ground.DrawLine((center - along) * k, (center + along) * k, Outline, 1.1f, true);
+            if (thick < 0.22f && height > 0.7f) on.DrawLine((center - along) * k, (center + along) * k, Outline, 1.1f, true);
             else
             {
                 Vector2[] corners = [(center - along - across) * k, (center + along - across) * k, (center + along + across) * k, (center - along + across) * k];
-                if (height > 1.7f) _ground.DrawPolyline([.. corners, corners[0]], Outline, 1.1f, true);
-                else _ground.DrawColoredPolygon(corners, Cover);
+                if (height > 1.7f) on.DrawPolyline([.. corners, corners[0]], Outline, 1.1f, true);
+                else on.DrawColoredPolygon(corners, Cover);
             }
         }
     }
@@ -531,14 +626,13 @@ public partial class Minimap : Control
         }
         foreach (Soldier s in _match.Soldiers)
         {
-            float glow = s.Team == me.Team ? 1f : Mathf.Min(1f, _seen[s.Id] / 0.5f);
+            float glow = Glow(s, me.Team);
             if (s == me || !s.Alive || glow <= 0f) continue;
             Vector3 d = s.GlobalPosition - me.GlobalPosition;
             Vector2 at = c + (new Vector2(d.X, d.Z) * PixelsPerMeter).Rotated(me.Cmd.Yaw);
             at = at.Clamp(Vector2.One * 8f, Size - Vector2.One * 8f);
-            _marks.DrawCircle(at, 6.2f, new Color(0f, 0f, 0f, 0.65f * glow), antialiased: true);
-            _marks.DrawCircle(at, 4.8f, Palette.Of(s.Team) with { A = glow }, antialiased: true);
-            _marks.DrawCircle(at, 1.8f, new Color(1f, 1f, 1f, 0.85f * glow), antialiased: true);
+            Ui.Mark(_marks, at, 6.6f, s.Team, new Color(0f, 0f, 0f, 0.65f * glow));
+            Ui.Mark(_marks, at, 5f, s.Team, Palette.Of(s.Team) with { A = glow });
         }
         if (me.Alive)
         {
@@ -547,23 +641,24 @@ public partial class Minimap : Control
             _marks.DrawColoredPolygon(Arrow, Palette.Text);
             _marks.DrawSetTransform(Vector2.Zero);
         }
-        _marks.DrawRect(new Rect2(Vector2.Zero, Size).Grow(-0.75f), new Color(1f, 1f, 1f, 0.42f), false, 1.5f);
-        Ui.Corners(_marks, Palette.Text, 16f, 2.5f, 1f);
+        Ui.Fill(_marks, new Rect2(Size.X - 27f, 7f, 20f, 21f), HudLook.Dark with { A = 0.85f }, Ui.Tiny);
+        _marks.DrawString(Ui.Bold, new Vector2(Size.X - 27f, 23f), "M", HorizontalAlignment.Center, 20f, 16, Palette.Text); // Büyük haritanın tuşu
     }
 }
 
 /// <summary>Nişangâh, isabet işareti ve hasarın geldiği yön.</summary>
 public partial class Reticle : Control
 {
-    private static readonly Vector2[] Sides = [Vector2.Up, Vector2.Down, Vector2.Left, Vector2.Right];
     private static readonly Vector2[] Diagonals = [new(1f, 1f), new(-1f, 1f), new(1f, -1f), new(-1f, -1f)];
 
     private readonly Vector2[] _wedge = new Vector2[3];
+    private readonly CrosshairOpening _open = new();
+    private readonly List<ImageTexture> _pictures = [];
     private Match _match = null!;
-    private float _gap = 8f, _hit, _hitDuration = 0.16f, _damage;
+    private float _hit, _hitDuration = 0.16f, _damage;
     private bool _hitFatal, _hitHead;
     private Vector3 _damageFrom;
-    private Shown<(float, float, float, float, float)> _picture;
+    private Shown<(float, float, float, float, float, float, int, float)> _picture;
 
     public void Setup(Match match) => _match = match;
 
@@ -597,29 +692,19 @@ public partial class Reticle : Control
         if (!_match.IsInsideTree() || _match.LocalSoldier is not { } me || _match.Player is not { } player) return;
         _hit = Mathf.Max(0f, _hit - (float)delta);
         _damage = me.Alive ? Mathf.Max(0f, _damage - (float)delta) : 0f;
-        // Çizgi aralığı, merminin gerçekten sapabileceği açıyı gösterir.
-        float spread = Mathf.DegToRad(me.Weapon.SpreadDegrees(me.HorizontalSpeed, me.IsOnFloor(), me.Crouching, me.AimAmount));
-        float pixels = Mathf.Tan(spread) / Mathf.Tan(Mathf.DegToRad(player.Camera.Fov * 0.5f)) * Size.Y * 0.5f;
-        _gap = Mathf.Lerp(_gap, Mathf.Max(3f, pixels), 1f - Mathf.Exp(-20f * (float)delta));
-        float cross = !me.Alive || me.AimAmount >= 0.6f ? 0f : (1f - me.AimAmount / 0.6f) * (me.Sprinting ? 0.35f : 0.95f);
-        if (_picture.Changed((Mathf.Snapped(_gap, 0.1f), cross, _hit, _damage, _damage > 0f ? me.Cmd.Yaw : 0f))) QueueRedraw();
+        _open.Update(me, player.Camera.Fov, (float)delta);
+        if (_picture.Changed((_open.Move, _open.Fire, CrossOf(me), _hit, _damage, _damage > 0f ? me.Cmd.Yaw : 0f, CrosshairSettings.Version, Crosshair.UnitOf(GetViewport())))) QueueRedraw();
     }
+
+    /// <summary>Nişangâhın görünürlüğü: nişan alınca kaybolur, koşarken solar.</summary>
+    private static float CrossOf(Soldier me) => !me.Alive || me.AimAmount >= 0.6f ? 0f : (1f - me.AimAmount / 0.6f) * (me.Sprinting ? 0.37f : 1f);
 
     public override void _Draw()
     {
         if (!_match.IsInsideTree() || _match.LocalSoldier is not { } me || _match.Over) return;
         Vector2 c = Size * 0.5f;
 
-        if (me.Alive && me.AimAmount < 0.6f)
-        {
-            float alpha = (1f - me.AimAmount / 0.6f) * (me.Sprinting ? 0.35f : 0.95f);
-            foreach (Vector2 d in Sides)
-            {
-                DrawLine(c + d * (_gap - 1f), c + d * (_gap + 12f), new Color(0f, 0f, 0f, alpha * 0.5f), 3.5f);
-                DrawLine(c + d * _gap, c + d * (_gap + 11f), new Color(1f, 1f, 1f, alpha), 1.8f);
-            }
-            DrawCircle(c, 1.4f, new Color(1f, 1f, 1f, alpha));
-        }
+        if (CrossOf(me) is > 0f and var cross) Crosshair.Draw(this, _pictures, c, CrosshairSettings.Current, cross, _open.Move, _open.Fire);
 
         if (_hit > 0f)
         {

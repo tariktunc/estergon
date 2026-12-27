@@ -1,6 +1,7 @@
 @echo off
 rem Estergon: dagitilacak oyunu hazirlar. Isin tamami Yayin\hazirla.py icindedir.
-rem Sonuc: Dagitim\Estergon-Windows.zip (arkadasa gonderilecek dosya) ve Dagitim\yayin (guncelleme parcalari)
+rem Sonuc: Dagitim\Estergon-Kurulum.exe (arkadasa gonderilecek dosya) ve Dagitim\yayin (guncelleme parcalari)
+rem Zip de gerekirse: SurumCikar.cmd --zip
 setlocal
 cd /d "%~dp0"
 where python >nul 2>nul || (

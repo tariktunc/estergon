@@ -1,6 +1,6 @@
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Oyunla gelen yan dosyaların (epic.cfg, varlik_*.pck) klasörü.</summary>
 public static class GameFolder

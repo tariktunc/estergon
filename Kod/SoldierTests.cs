@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
-namespace KasabaCephesi;
+namespace Estergon;
 
 /// <summary>Asker görünüşü sınamaları: duruş resimleri, vuruş kutusu, ayak kayması ve kalabalık sahnenin hızı.</summary>
 public partial class Tests
@@ -26,6 +26,7 @@ public partial class Tests
         ("kosu", new SoldierCommand { Move = new Vector2(0f, -1f), Sprint = true }, 0.55f, 1.0f),
         ("egil", new SoldierCommand { Aim = true, Crouch = true }, 0.8f, 0.7f),
         ("egilyuru", new SoldierCommand { Move = new Vector2(0f, -1f), Crouch = true }, 0.8f, 0.7f),
+        ("egilyan", new SoldierCommand { Move = new Vector2(1f, 0f), Crouch = true }, 0.8f, 0.7f),
         ("sarjor", new SoldierCommand { Reload = true }, 0.7f, 1.0f),
         ("olum", default, 1.2f, 0.2f),
     ];
@@ -66,7 +67,7 @@ public partial class Tests
                 {
                     if (angles.Length > 0 && !angles.Contains(view)) continue;
                     camera.Fov = fov;
-                    camera.LookAtFromPosition(at + from, at + new Vector3(view is "yakin" or "sol" ? 0.2f : 0f, height + up, 0f), Vector3.Up);
+                    camera.LookAtFromPosition(at + from * Soldier.Scale, at + new Vector3(view is "yakin" or "sol" ? 0.2f : 0f, height + up, 0f) * Soldier.Scale, Vector3.Up);
                     await Shoot(folder, $"{name}-{view}-{team}");
                 }
                 GunHold hold = GunModel.Of(kind).Hold;
@@ -95,7 +96,7 @@ public partial class Tests
         Silence(match);
         await Until(() => !match.Frozen, 5f);
         _main.GetChildren().OfType<CanvasLayer>().First().Visible = false;
-        match.LocalSoldier!.Spawn(new Vector3(13.5f, 0.05f, -58f), 0f);
+        match.LocalSoldier!.Spawn(match.Map.SpawnsOf(Team.Red)[0], 0f);
         match.Player!.View.Visible = false; // Oyuncunun kendi elleri resme girmesin.
         var camera = new Camera3D { PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off };
         AddChild(camera);
@@ -109,7 +110,7 @@ public partial class Tests
         for (int i = 0; i < row.Length; i++)
         {
             row[i].Weapon.Equip(kind);
-            row[i].Spawn(new Vector3(-16f, 0.05f, -48.7f + i * 1.1f) - Basis.FromEuler(new Vector3(0f, East, 0f)) * new Vector3(cmd.Move.X, 0f, cmd.Move.Y) * (cmd.Move == Vector2.Zero ? 0f : 2f), East);
+            row[i].Spawn((Place.Stage + new Vector3(0f, 0f, i * 1.1f)) - Basis.FromEuler(new Vector3(0f, East, 0f)) * new Vector3(cmd.Move.X, 0f, cmd.Move.Y) * (cmd.Move == Vector2.Zero ? 0f : 2f), East);
             row[i].Cmd = cmd with { Yaw = East, Fire = cmd.Reload };
         }
         if (cmd.Reload)
@@ -126,7 +127,7 @@ public partial class Tests
     /// <summary>Vuruş kapsülünü çizer (kırmızı: kafa vuruşu sayılan üst kısım) ve modelin ondan taşmasını yazar.</summary>
     private static MeshInstance3D Hull(Soldier soldier, string pose, string team)
     {
-        float height = soldier.EyeHeight + 0.17f, line = height - 0.32f;
+        float height = soldier.EyeHeight + Soldier.EyeDrop, line = height - Soldier.HeadSize;
         var shader = new Shader
         {
             Code = """
@@ -162,7 +163,7 @@ public partial class Tests
         MeshInstance3D body = skeleton.GetChildren().OfType<MeshInstance3D>().First();
         Skin skin = body.Skin;
         string[] names = [.. Enumerable.Range(0, skin.GetBindCount()).Select(i => (string)skin.GetBindName(i))];
-        Transform3D toSoldier = new Transform3D(new Basis(Vector3.Up, soldier.Model.Rotation.Y), Vector3.Zero) * new Transform3D(new Basis(Vector3.Up, Mathf.Pi), Vector3.Zero);
+        Transform3D toSoldier = new Transform3D(new Basis(Vector3.Up, soldier.Model.Rotation.Y).Scaled(Vector3.One * Soldier.Scale), Vector3.Zero) * new Transform3D(new Basis(Vector3.Up, Mathf.Pi), Vector3.Zero);
         Transform3D[] move = [.. Enumerable.Range(0, names.Length).Select(i => toSoldier * skeleton.GetBoneGlobalPose(skeleton.FindBone(names[i])) * skin.GetBindPose(i))];
         var arrays = body.Mesh.SurfaceGetArrays(0);
         Vector3[] places = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -182,7 +183,7 @@ public partial class Tests
         }
     }
 
-    /// <summary>Yere basan ayağın dünyadaki hızı: sıfıra yakınsa ayak kaymıyor demektir.</summary>
+    /// <summary>Yere basan ayağın dünyadaki hızı: sıfıra yakınsa ayak kaymıyor demektir. Ölçü kare süresinden etkilenir; godot --fixed-fps 144 ile koş.</summary>
     private async Task Slide()
     {
         (Soldier[] pair, Camera3D _) = await Parade(2);
@@ -224,7 +225,7 @@ public partial class Tests
         {
             all[i].Model.FindChildren("*", "GeometryInstance3D", true, false).Cast<GeometryInstance3D>().ToList().ForEach(m => m.CastShadow = GeometryInstance3D.ShadowCastingSetting.On);
             all[i].Weapon.Equip((WeaponKind)(i % 3));
-            all[i].Spawn(new Vector3(-16f + i % 4 * 1.5f, 0.05f, -52.5f + i / 4 * 1.5f), East);
+            all[i].Spawn(Open + new Vector3(i % 4 * 1.5f, 0f, i / 4 * 1.5f), East);
             all[i].Cmd = new SoldierCommand { Yaw = East, Aim = i % 2 == 0, Crouch = i % 5 == 0 };
         }
         Mesh body = all[0].Model.FindChildren("*", "Skeleton3D", true, false).First().GetChildren().OfType<MeshInstance3D>().First().Mesh;
@@ -238,7 +239,7 @@ public partial class Tests
         foreach (float detail in new[] { 1f, 0f })
         {
             GetViewport().MeshLodThreshold = detail;
-            camera.LookAtFromPosition(new Vector3(-13.7f + far, far * 0.36f, -50.3f), new Vector3(-13.7f, 0.9f, -50.3f), Vector3.Up);
+            camera.LookAtFromPosition(Open + new Vector3(2.3f + far, far * 0.36f, 2.2f), Open + new Vector3(2.3f, 0.9f, 2.2f), Vector3.Up);
             await Seconds(1f);
             List<double> frames = [], gpu = [], cpu = [];
             ulong previous = Time.GetTicksUsec(), until = previous + 4_000_000;
