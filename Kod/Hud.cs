@@ -344,7 +344,7 @@ public partial class Hud : Control
         else if (_nextLeft > 0f) _hint.Display("", _nextGun);
         else if (_match.Drops.Target is { } drop) _hint.Display(Skills.TakeKey, Words.Of("{0} AL", Arsenal.Of(drop.Gun.Kind).Name));
         else if (!me.Alive || _match.Over) _hint.Display("", "");
-        else if (SkillHint(me)) { }
+        else if (SkillHint(me, full && !gun.Reloading)) { } // Doldurma tuşu değişti: mermi azalınca onun ipucu önce gelir.
         else if (gun.Reloading) _hint.Display("", Words.Of("ŞARJÖR DEĞİŞİYOR"));
         else if (full && _tipLeft > 0f) _hint.Display("B", Words.Of("SİLAH SEÇ"));
         else if (full) _hint.Display("", "");

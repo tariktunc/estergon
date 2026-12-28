@@ -236,11 +236,11 @@ public partial class Hud
         (_counter, _counterLeft) = (Words.Of(e.Skill.Counter), CounterTime);
     }
 
-    /// <summary>true: ipucu yerini yetenek yazısı aldı.</summary>
-    private bool SkillHint(Soldier me)
+    /// <summary>true: ipucu yerini yetenek yazısı aldı. calm: silahın söyleyeceği bir şey yok.</summary>
+    private bool SkillHint(Soldier me, bool calm)
     {
         if (_counterLeft > 0f) _hint.Display("", _counter);
-        else if (_firstLeft > 0f && me.Skill.Usable) _hint.Display("", Words.Of(SkillTable.FirstLife));
+        else if (calm && _firstLeft > 0f && me.Skill.Usable) _hint.Display("", Words.Of(SkillTable.FirstLife));
         else return false;
         return true;
     }
