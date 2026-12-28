@@ -250,6 +250,8 @@ public sealed partial class GunModel
             vec3 square = n.x > 0.0 ? mark_right : mark_left;
             if (square.z > 0.0 && abs(n.x) > 0.6) {
                 vec2 on = vec2((spot.z - square.x) * (n.x > 0.0 ? -1.0 : 1.0), square.y - spot.y) / square.z;
+                float near = 1.0 - smoothstep(0.52, 0.56, max(abs(on.x), abs(on.y))); // Desenin kırmızı çizgisi ay yıldızın içinden geçmez.
+                paint.rgb = mix(paint.rgb, min(paint.rgb, vec3(max(paint.g, 0.007) * 1.3)), near);
                 float red = textureGrad(mark, on + 0.5, dFdx(on), dFdy(on)).a;
                 paint = mix(paint, vec4(0.46, 0.001, 0.006, 0.6), red);
             }
