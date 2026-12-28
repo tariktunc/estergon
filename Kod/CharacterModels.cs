@@ -13,19 +13,20 @@ public static class CharacterModels
 {
     private const string Folder = "res://Varliklar/asker/";
 
-    /// <summary>Dinlenme pozunda (iskelet uzayı, +Z ileri) dipçiğin oturduğu omuz çukuru, şarjörün alındığı cep ve sağ göz.</summary>
-    public readonly record struct Fit(Vector3 Pocket, Vector3 Pouch, Vector3 Eye);
+    /// <summary>Dinlenme pozunda (iskelet uzayı, +Z ileri) dipçiğin oturduğu omuz çukuru, şarjörün alındığı cep ve sağ göz. Rise: başın yukarı alınması (metre, 1,8 m'lik boyda).</summary>
+    public readonly record struct Fit(Vector3 Pocket, Vector3 Pouch, Vector3 Eye, float Rise = 0f);
 
     private static readonly Fit Usual = new(new(-0.125f, 1.395f, 0.078f), new(0.105f, 1.20f, 0.23f), new(-0.034f, 1.650f, 0.118f));
 
     private static readonly Dictionary<CharacterKind, Fit> Fits = new()
     {
         [CharacterKind.Ceri] = Usual,
-        [CharacterKind.Alpagut] = Usual with { Pocket = Usual.Pocket + new Vector3(0f, 0f, 0.025f) }, // Göğüs zırhı kalın
+        [CharacterKind.Alpagut] = Usual with { Pocket = Usual.Pocket + new Vector3(0f, 0f, 0.025f), Rise = 0.078f }, // Göğüs zırhı kalın; başlıksız başı omuzlarına gömüktü, tepesi ÇERİ'ninkiyle aynı yüksekliğe gelir
     };
 
     private static readonly Dictionary<CharacterKind, (Mesh Body, Texture2D[] Skin)> Parts = [];
     private static readonly Dictionary<(CharacterKind, Team), Material> Cloths = [];
+    private static readonly Dictionary<CharacterKind, Skin> Risen = [];
     private static Shader? _shader;
 
     /// <summary>Modeli girmiş karakter; yoksa ÇERİ.</summary>
@@ -56,7 +57,21 @@ public static class CharacterModels
         if (kind == CharacterKind.Ceri) return false;
         body.Mesh = PartsOf(kind).Body;
         body.MaterialOverride = ClothOf(kind, team);
+        if (FitOf(kind).Rise > 0f) body.Skin = RisenOf(kind, body.Skin);
         return true;
+    }
+
+    /// <summary>Başı yukarı alınmış deri bağı: baş bütünüyle, boyun yarısı kadar kalkar, arası köşelerin ağırlığıyla yumuşar. İskelet, pozlar ve ağ dosyası değişmez.</summary>
+    private static Skin RisenOf(CharacterKind kind, Skin usual)
+    {
+        if (Risen.TryGetValue(kind, out Skin? ready)) return ready;
+        var skin = (Skin)usual.Duplicate();
+        for (int i = 0; i < skin.GetBindCount(); i++)
+        {
+            float share = (string)skin.GetBindName(i) switch { "Bip01 Head" => 1f, "Bip01 Neck" => 0.5f, _ => 0f };
+            if (share > 0f) skin.SetBindPose(i, skin.GetBindPose(i).TranslatedLocal(Vector3.Up * FitOf(kind).Rise * share));
+        }
+        return Risen[kind] = skin;
     }
 
     /// <summary>Ağ ve sırayla renk, normal, yüzey dokusu.</summary>
