@@ -17,13 +17,13 @@ public partial class Tests
         Recordings();
 
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
-        Unmarked(match);
-        Soldier me = match.LocalSoldier!, foe = match.Soldiers[1];
+                Soldier me = match.LocalSoldier!, foe = match.Soldiers[1];
         PlayerController player = match.Player!;
         Silence(match);
         SpeedUp(8);
         await Until(() => !match.Frozen, 8f);
         SpeedUp(1);
+        Unmarked(match); // Karakterin hızı adım sayısını değiştirir.
 
         var said = new List<(Soldier Who, AudioStream Sound)>();
         match.Effects.Sounded += (who, sound) => said.Add((who, sound));
