@@ -48,10 +48,10 @@ public sealed class SkillYaman : SkillSet
     public override float Lowers(SkillSlot slot) => slot switch { SkillSlot.One => 0.35f, SkillSlot.Two => 0f, _ => SkillTable.Windup };
 
     /// <summary>YANKI, gideceği yolun yanına: rakip onu orada sansın.</summary>
-    public override Vector2? BotAim(in BotSense bot, SkillSlot slot)
+    public override void BotAim(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd)
     {
-        if (slot != SkillSlot.One || (bot.Objective?.Center ?? bot.Clue(30f, 8f)) is not { } at) return null;
-        return new Vector2(bot.Towards(at).X + (bot.Me.Id % 2 == 0 ? 0.7f : -0.7f), -0.05f);
+        if (slot != SkillSlot.One || (bot.Objective?.Center ?? bot.Clue(30f, 8f)) is not { } at) return;
+        (cmd.Yaw, cmd.Pitch) = (bot.Towards(at).Yaw + (bot.Me.Id % 2 == 0 ? 0.7f : -0.7f), -0.05f);
     }
 
     /// <summary>E: bölgeye ya da ipucuna yaklaşırken. R: haber dört saniyeden yeniyse, köşeden önce. T: gördüğü iki rakip 13 metrede, kendi bölgesinde bir.</summary>

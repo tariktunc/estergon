@@ -9,10 +9,10 @@ public readonly record struct BotSense(Match Match, Soldier Me, Soldier? Target,
     public Vector3? Clue(float reach, float age) => Match.Tactics.Freshest(Me, reach, age);
 
     /// <summary>Gözünden noktaya bakış açıları.</summary>
-    public Vector2 Towards(Vector3 at)
+    public (float Yaw, float Pitch) Towards(Vector3 at)
     {
         Vector3 way = at - Me.EyePosition;
-        return new Vector2(Mathf.Atan2(-way.X, -way.Z), Mathf.Clamp(Mathf.Atan2(way.Y, new Vector2(way.X, way.Z).Length()), -1.5f, 1.5f));
+        return (Mathf.Atan2(-way.X, -way.Z), Mathf.Clamp(Mathf.Atan2(way.Y, new Vector2(way.X, way.Z).Length()), -1.5f, 1.5f));
     }
 }
 
@@ -66,14 +66,14 @@ public abstract class SkillSet
     public virtual void Hurt(Soldier me) { }
     /// <summary>Oda sahibinde: birini düşürdü.</summary>
     public virtual void Killed(Soldier me, Soldier victim) { }
-    /// <summary>Silahıyla ateş etti (bıçak ve bomba sayılmaz).</summary>
+    /// <summary>Silahıyla ateş etti; bıçak ve bomba sayılmaz (KULAK).</summary>
     public virtual void Fired(Soldier me) { }
 
     /// <summary>Bot bu yeteneği şimdi kullanmak ister mi? Sıklığı ve zar ortak kapıdadır (SkillBots.cs).</summary>
     public virtual bool BotWants(in BotSense bot, SkillSlot slot) => false;
 
-    /// <summary>Bot yere ya da öne atacağı yeteneği nereye atsın? (X: yatay, Y: dikey açı); boşsa baktığı yere.</summary>
-    public virtual Vector2? BotAim(in BotSense bot, SkillSlot slot) => null;
+    /// <summary>Bot bu yeteneği şimdi kullanıyor: gideceği ya da bakacağı yönü komuta yazar.</summary>
+    public virtual void BotAim(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd) { }
 
     private sealed class Nothing : SkillSet;
 

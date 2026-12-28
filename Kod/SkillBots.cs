@@ -26,13 +26,14 @@ public partial class BotController
         for (int i = SkillState.Slots - 1; i >= 0; i--) // Önce güçlü olan
         {
             var slot = (SkillSlot)i;
-            Vector2 aim = skill.Set.BotAim(sense, slot) ?? new Vector2(_yaw, _pitch);
-            if (skill.Judge(slot, aim) is not null || !skill.Set.BotWants(sense, slot)) continue;
+            SoldierCommand look = cmd with { Yaw = _yaw, Pitch = _pitch };
+            skill.Set.BotAim(sense, slot, ref look);
+            if (skill.Judge(slot, new Vector2(look.Yaw, look.Pitch)) is not null || !skill.Set.BotWants(sense, slot)) continue;
             _skillGate = SkillGap;
             if (_rng.Randf() >= _level switch { Difficulty.Easy => 0.25f, Difficulty.Hard => 0.80f, _ => 0.55f }) return;
+            (cmd.Yaw, cmd.Pitch, cmd.Move) = (look.Yaw, look.Pitch, look.Move); // Yalnız bu adımda oraya bakar.
+            if (look.Yaw != _yaw || look.Pitch != _pitch) cmd.Fire = false;
             (cmd.Skill1, cmd.Skill2, cmd.Skill3) = (i == 0, i == 1, i == 2);
-            (cmd.Yaw, cmd.Pitch) = (aim.X, aim.Y); // Yalnız bu adımda oraya bakar.
-            if (aim != new Vector2(_yaw, _pitch)) cmd.Fire = false;
             return;
         }
     }

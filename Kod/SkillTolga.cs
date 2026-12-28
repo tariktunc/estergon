@@ -48,10 +48,10 @@ public sealed class SkillTolga : SkillSet
     public override float Lowers(SkillSlot slot) => slot switch { SkillSlot.One => SkillTable.DortGoz.Delay, SkillSlot.Two => 0.45f, _ => SkillTable.Windup };
 
     /// <summary>DÖRT GÖZ, gireceği bölgeye; bölgesiz kipte taze ipucunun olduğu yere.</summary>
-    public override Vector2? BotAim(in BotSense bot, SkillSlot slot)
+    public override void BotAim(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd)
     {
-        if (slot != SkillSlot.One || (bot.Objective?.Center ?? bot.Clue(25f, 6f)) is not { } at) return null;
-        return bot.Towards(at + Vector3.Up);
+        if (slot != SkillSlot.One || (bot.Objective?.Center ?? bot.Clue(25f, 6f)) is not { } at) return;
+        (cmd.Yaw, cmd.Pitch) = bot.Towards(at + Vector3.Up);
     }
 
     /// <summary>E: bölgeye girmeden. R: alınmış bölgede. T: saldırıda. Bölgesiz kipte ipucuna ve uzun süredir görmediğine bakar.</summary>
