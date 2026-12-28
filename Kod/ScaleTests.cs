@@ -18,6 +18,7 @@ public partial class Tests
         Match match = _main.StartMatch(new MatchSettings { Mode = GameMode.Conquest, TeamSize = 1 }, captureMouse: false);
         Silence(match);
         await Until(() => !match.Frozen, 5f);
+        Unmarked(match);
         await Body(match);
         Places(match);
         Passages(match);

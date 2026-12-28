@@ -173,7 +173,7 @@ public partial class Tests
             foe.Cmd = east with { Skill2 = hush };
             await Ticks(3);
             steps = 0;
-            for (int i = 0; i < 150; i++)
+            for (int i = 0; i < 170; i++)
             {
                 foe.Cmd = east with { Move = new Vector2(0f, -1f), Jump = i is > 60 and < 65 };
                 await Ticks(1);
@@ -663,12 +663,12 @@ public partial class Tests
         await Seconds(0.5f);
     }
 
-    /// <summary>İki saniyelik koşu, ortasında bir zıplama; istenirse SESSİZ AYAK'la.</summary>
+    /// <summary>Üç saniyelik koşu, ortasında bir zıplama; istenirse SESSİZ AYAK'la.</summary>
     private async Task March3s(Match match, Soldier me, bool hush)
     {
         var east = new SoldierCommand { Yaw = DashEast };
         if (hush) await Tap(match, 1);
-        for (int i = 0; i < 120; i++)
+        for (int i = 0; i < 168; i++)
         {
             match.Player!.Scripted = east with { Move = new Vector2(0f, -1f), Jump = i is > 50 and < 55 };
             await Ticks(1);
