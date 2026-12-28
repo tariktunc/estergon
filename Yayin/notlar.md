@@ -3,6 +3,12 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.6.4
+
+### Öne çıkanlar
+
+- ALPAGUT ve BARLAS artık asker değil robot gibi görünür: siyah-beyaz kamuflaj, takım renginde omuz ve kask
+
 ## 0.6.3
 
 ### Öne çıkanlar
