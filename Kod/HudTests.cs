@@ -313,6 +313,7 @@ public partial class Tests
             await Look($"y4-kisi-{size}");
         }
         await Until(() => !match.Frozen, 6f);
+        Unmarked(match);
         Soldier mate = match.Soldiers.First(s => s != me && s.Team == me.Team), rival = match.Soldiers.First(s => s.Team != me.Team);
         TeamStrip[] teams = [.. hud.FindChildren("*", "Control", true, false).OfType<TeamStrip>()];
         await Seconds(3f);

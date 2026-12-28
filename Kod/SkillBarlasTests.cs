@@ -28,7 +28,7 @@ public partial class Tests
         GameSettings.Look = CharacterKind.Barlas;
         KnifeLook worn = GameSettings.Knife;
         GameSettings.Knife = KnifeLook.Tokat; // Kınındaki tokat keskiye karışmasın.
-        Match match = _main.StartMatch(new MatchSettings { Mode = GameMode.TeamBattle, TeamSize = 3 }, captureMouse: false);
+        Match match = _main.StartMatch(new MatchSettings { Mode = GameMode.TeamBattle, TeamSize = 1 }, captureMouse: false);
         Silence(match);
         foreach (Soldier s in match.Soldiers) s.Cmd = default;
         await Until(() => !match.Frozen, 10f);
@@ -285,12 +285,18 @@ public partial class Tests
     private async Task BarlasDuel()
     {
         SpeedUp(4);
-        Match match = _main.StartMatch(new MatchSettings { Mode = GameMode.TeamBattle, TeamSize = 2, Difficulty = Difficulty.Hard }, captureMouse: false);
-        Silence(match);
-        foreach (Soldier s in match.Soldiers) s.Cmd = default;
-        await Until(() => !match.Frozen, 10f);
-        Soldier me = match.LocalSoldier!, foe = match.Soldiers.First(s => s.Team != me.Team);
-        BotController bot = foe.GetChildren().OfType<BotController>().Single();
+        Match match = null!;
+        Soldier me = null!, foe = null!;
+        BotController bot = null!;
+        async Task Begin(ulong seed)
+        {
+            match = _main.StartMatch(new MatchSettings { Mode = GameMode.TeamBattle, TeamSize = 1, Difficulty = Difficulty.Hard, BotSeed = seed }, captureMouse: false);
+            Silence(match);
+            foreach (Soldier s in match.Soldiers) s.Cmd = default;
+            await Until(() => !match.Frozen, 10f);
+            (me, foe) = (match.LocalSoldier!, match.Soldiers.First(s => s.Team != match.LocalSoldier!.Team));
+            bot = foe.GetChildren().OfType<BotController>().Single();
+        }
         const float yaw = -Mathf.Pi / 2f;
         var still = new SoldierCommand { Yaw = yaw };
         async Task Meet(CharacterKind mine, CharacterKind its, float gap)
@@ -306,9 +312,10 @@ public partial class Tests
         }
         float Gap() => me.GlobalPosition.DistanceTo(foe.GlobalPosition);
         int back = 0, fired = 0;
-        const int Tries = 12;
+        const int Tries = 12, Round = 4; // Her dört denemede yeni maç, başka huylu bot: puan sınırı maçı bitirmesin.
         for (int i = 0; i < Tries; i++)
         {
+            if (i % Round == 0) await Begin((ulong)(1 + i / Round));
             await Meet(CharacterKind.Barlas, CharacterKind.Ceri, 5f);
             match.Player!.Scripted = Press(2, yaw);
             await Ticks(2);
@@ -317,7 +324,7 @@ public partial class Tests
             int shots = match.Shots;
             bot.SetPhysicsProcess(true);
             await Until(() => !me.Alive, 1.6f);
-            if (Gap() > 7f) back++;
+            if (Gap() > (me.Alive ? 7f : 5.5f)) back++; // Kaçarken oyuncuyu düşürmüş olabilir.
             if (match.Shots > shots) fired++;
         }
         Check(back >= 8, $"zor bot 5 metredeki keskiden uzaklaşır ({Tries} denemede {back})");
@@ -325,12 +332,13 @@ public partial class Tests
         int close = 0, dropped = 0;
         for (int i = 0; i < Tries; i++)
         {
+            if (i % Round == 0) await Begin((ulong)(1 + i / Round));
             foreach (float gap in new[] { 7f, 20f })
             {
                 await Meet(CharacterKind.Ceri, CharacterKind.Barlas, gap);
                 foe.Cmd = Press(0, yaw + Mathf.Pi);
                 await Ticks(2);
-                foe.Cmd = new SoldierCommand { Yaw = yaw + Mathf.Pi };
+                foe.Cmd = new SoldierCommand { Yaw = yaw + Mathf.Pi, Slot = HeldSlot.Knife };
                 await Ticks(1);
                 bot.SetPhysicsProcess(true);
                 if (gap > 12f) dropped += await Drops() ? 1 : 0;

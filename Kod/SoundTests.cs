@@ -17,6 +17,7 @@ public partial class Tests
         Recordings();
 
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
+        Unmarked(match);
         Soldier me = match.LocalSoldier!, foe = match.Soldiers[1];
         PlayerController player = match.Player!;
         Silence(match);
@@ -241,6 +242,7 @@ public partial class Tests
     private async Task GunLevels()
     {
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
+        Unmarked(match);
         Soldier me = match.LocalSoldier!, foe = match.Soldiers[1];
         PlayerController player = match.Player!;
         Silence(match);
