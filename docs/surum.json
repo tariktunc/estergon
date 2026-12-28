@@ -1,17 +1,25 @@
 {
- "surum": "0.6.8",
+ "surum": "0.7.0",
  "tarih": "2026-12-28",
  "zorunlu": true,
  "notlar": [
-  "28 yeni silah: 22 ana silah ve 6 tabanca. Hepsi açık, B tuşuyla seçilir",
-  "5 yeni silah deseni: TURKUAZ, AY YILDIZ, KİLİM, NEON, KARBON. Yalnız görünüştür, silahın gücü değişmez",
-  "Botlar da yeni silahları ve desenleri kullanır",
+  "Yedi karakterin artık üçer yeteneği var: E ve R ile kullanırsın. T güçlü yetenektir, sen oynadıkça dolar",
+  "Tuşlar değişti: şarjör artık R değil V, yerden silah almak E değil F",
+  "ÇERİ iyileştirir, TOLGA gösterir, YAMAN sesle şaşırtır, TUNGA korur, BARLAS keser, TOYGAR fırlar, ALPAGUT vurdukça güçlenir",
+  "YİĞİT (karakter) ekranında her karakterin hikâyesi ve yeteneklerinin ne yaptığı yazar",
   "Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez",
-  "Yeni tüfekler: ŞAHİN, BAYKUŞ, ÇAKAL, TURNA, VAŞAK, LAÇİN",
-  "Yeni hafif makineliler: TAZI, KARAKULAK, ARI, ÇEVİK, GÖLGE. Yeni makineli tüfek: BALYEMEZ",
-  "Yeni keskin nişancılar: ŞİMŞEK, YILDIRIM, AKINCI, SİPAHİ, TUFAN",
-  "Yeni pompalılar: TOKMAK, BALTA, KOÇBAŞI, GÜRZ, TOPUZ",
-  "Yeni tabancalar: ŞAHBAZ, BALABAN, ÇAVUŞ, KUZGUN, DEMİR, ALTIPATLAR"
+  "ÇERİ, karanlıkta çay taşıyan çocuk, şimdi ekibin en çok çağrılanı: SARGI, DÜDÜK, SEMAVER",
+  "TOLGA, karanlığa bakmayı bir elektrik direğinin tepesinde öğrendi: DÖRT GÖZ, ÇINGIRAK, TAN VAKTİ",
+  "YAMAN, düğün davulcusuydu, tünelin kapısını kulağıyla buldu: YANKI, KULAK, GÜMBÜRTÜ",
+  "TUNGA, otuz yıllık itfaiyeci, ağır kapıyı omzuyla tuttu: OMUZ ZIRHI, KÖPÜK, KALE",
+  "BARLAS, metal kesmek için yapıldı, şakaları yarım saniye geç anlar: IŞIN KESKİSİ, SAVURMA, TAM GÜÇ",
+  "TOYGAR, tünelden sırtta çıktı, o gün bugündür yerinde durmaz: SEKİŞ, SESSİZ AYAK, KANAT",
+  "ALPAGUT, eskimez, yalnız parça değiştirir: ONARIM, KIZIŞMA, HARLAMA",
+  "Karakter artık yalnız görünüş değildir: hız, dayanıklılık ve vuruş biraz değişir. Can herkeste 100",
+  "SHIFT ile sessiz ilerleyeni ya da duranı TOLGA ile YAMAN göremez; ateş eden görülür",
+  "TOKAT her kalkanı geçer. Yarasını sararken vurulan iyileşemez",
+  "Doğunca gelen koruma, saldırınca ya da yetenek kullanınca biter",
+  "Botlar da yeteneklerini kullanır, yolda duran askerin yanından dolanır"
  ],
  "platformlar": {
   "windows": {
@@ -23,10 +31,10 @@
    "dosyalar": [
     {
      "yol": "Arkadasina-Oku.txt",
-     "boyut": 3584,
-     "sha256": "7c28f25226a240430735180a71a30bd56b830bc36fbac87d0899de7fb2c0593a",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.8/parca-7c28f25226a240430735.gz",
-     "indirme": 1967,
+     "boyut": 4759,
+     "sha256": "138f85413919798e08a4c49f61e66887ae94e3e3fc6d0109ca04fd49b6ba62ea",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.7.0/parca-138f85413919798e08a4.gz",
+     "indirme": 2587,
      "sikistirma": "gzip"
     },
     {
@@ -40,25 +48,25 @@
     {
      "yol": "Estergon.exe",
      "boyut": 104685056,
-     "sha256": "df82c70c85ca7375f82b1cfa71cf233fb3d4677b400c284996515663c9979519",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.1/parca-df82c70c85ca7375f82b.gz",
-     "indirme": 37589492,
+     "sha256": "f96f570a53d022afa2f0af80361f6b1c522943baf309d3710a1cb8f2b1951fa3",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.7.0/parca-f96f570a53d022afa2f0.gz",
+     "indirme": 37589494,
      "sikistirma": "gzip"
     },
     {
      "yol": "Estergon.pck",
-     "boyut": 7196548,
-     "sha256": "66719f39eb14be9aac5f5ba10a371b43eee922443ccbd810500e3a328b918d0c",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.8/parca-66719f39eb14be9aac5f.gz",
-     "indirme": 3301910,
+     "boyut": 7201736,
+     "sha256": "e02141b40265994972b7518cade7aeddcdeed7985116937fc255aa8c354eeacb",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.7.0/parca-e02141b40265994972b7.gz",
+     "indirme": 3302907,
      "sikistirma": "gzip"
     },
     {
      "yol": "Lisanslar.txt",
-     "boyut": 51083,
-     "sha256": "771a8957b4b061b9aed54377f412e8a70a8909058a9333e78418b9f37ccadf26",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.8/parca-771a8957b4b061b9aed5.gz",
-     "indirme": 16672,
+     "boyut": 51182,
+     "sha256": "e211f109a8352c67caee6bce8777f1c365291a4f0d2618f9a37bb9fe33968c83",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.7.0/parca-e211f109a8352c67caee.gz",
+     "indirme": 16711,
      "sikistirma": "gzip"
     },
     {
@@ -71,10 +79,10 @@
     },
     {
      "yol": "data_Estergon_windows_x86_64/Estergon.dll",
-     "boyut": 3941888,
-     "sha256": "d80dc640907630de56959ea6770dda2f95015783555e8e9090e93c9e36cac313",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.8/parca-d80dc640907630de5695.gz",
-     "indirme": 1237884,
+     "boyut": 4787712,
+     "sha256": "cfdc03095dc126eb58163f3675ef55625a6fd023161f54251f44921665f20f79",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.7.0/parca-cfdc03095dc126eb5816.gz",
+     "indirme": 1490262,
      "sikistirma": "gzip"
     },
     {
@@ -1881,9 +1889,9 @@
   },
   "macos": {
    "zip": {
-    "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.8/Estergon-macOS.zip",
-    "boyut": 541574770,
-    "sha256": "c5f84cdcec9c3961c407a7bd87387ec98e5bb0d754f7c8532252a5f18088de08"
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.7.0/Estergon-macOS.zip",
+    "boyut": 542080577,
+    "sha256": "63dfab17371db85dcf270387d9463b389c3fbdcbb5dc512b83397f66360b3c44"
    },
    "dosyalar": [],
    "silinecek": []
