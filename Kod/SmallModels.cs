@@ -70,7 +70,7 @@ public static class SmallModels
         {
             Kind = WeaponKind.Cevik, Name = "cevik", Light = true,
             Muzzle = new(0f, -0.006f, -0.225f), Port = new(0.021f, 0.005f, 0.012f), Kick = 0.30f, FlashSize = 1.3f, ShellSize = 0.7f, AimNear = -0.09f,
-            Hold = Hold(butt: new(0f, -0.029f, 0.413f), sight: 0.088f, grip: new(0f, -0.025f, 0.065f), fore: new(0f, -0.024f, -0.114f), magazine: new(-0.006f, -0.149f, 0.018f), Fore.Upright),
+            Hold = Hold(butt: new(0f, -0.029f, 0.413f), sight: 0.081f, grip: new(0f, -0.025f, 0.065f), fore: new(0f, -0.024f, -0.114f), magazine: new(-0.006f, -0.149f, 0.018f), Fore.Upright),
         },
         new GunModel
         {
