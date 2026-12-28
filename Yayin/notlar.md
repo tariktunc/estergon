@@ -3,6 +3,15 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.6.5
+
+### Öne çıkanlar
+
+- TOKAT geldi: silah seçme ekranında bıçağın yerine seçilir
+- Osmanlı tokadı önden, yandan, arkadan tek vuruşta öldürür; kendi sesi var
+- Aynı takımdaki botlar artık birbirinden ayrı karakterlerle oynar
+- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
+
 ## 0.6.4
 
 ### Öne çıkanlar

@@ -61,7 +61,7 @@ public partial class Tests
         Check(GunModel.All.Select((g, i) => (int)g.Kind == i).All(x => x) && GunModel.All.Length == Arsenal.All.Count, "her silahın modeli var");
         Check(Arsenal.Mains.All(w => w.Main) && Arsenal.Pistols.All(w => w.Class == GunClass.Pistol) && Arsenal.Mains.Concat(Arsenal.Pistols).All(w => w.Hint.Length > 0 && !w.Melee), $"seçme listelerinde {Arsenal.Mains.Count} ana silah ve {Arsenal.Pistols.Count} tabanca var");
         Check(Arsenal.MainIndex(WeaponKind.Knife) == 0 && Arsenal.MainIndex(WeaponKind.Sniper) == Arsenal.Mains.ToList().FindIndex(w => w.Kind == WeaponKind.Sniper), "bıçak ana silah seçilemez");
-        Check(Net.Version >= 9, $"ağ sürümü yükseldi ({Net.Version})");
+        Check(Net.Version >= 10, $"ağ sürümü yükseldi ({Net.Version})");
         foreach (WeaponKind kind in new[] { WeaponKind.Pistol, WeaponKind.Knife })
         {
             WeaponSpec gun = Arsenal.Of(kind);
