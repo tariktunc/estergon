@@ -10,7 +10,7 @@ Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyun
 - Yeni harita: TOROS. Dağ geçidinde bir hızlı tren garı
 - İki uzun yolu var; aradaki beyaz tren onları ayırır, ikisi trenin iki ucunda birleşir
 - A bölgesi GÜLEK peronda, B bölgesi GÖKSU çarşının yanındadır
-- ALPAGUT'un başının üstünden geçen mermi artık isabet sayılmaz
+- ALPAGUT'un başı vuruş alanına oturtuldu: başının üstünden geçen mermi artık çok daha az isabet sayılır
 - Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
 
 ## 0.6.6
