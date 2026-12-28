@@ -7,30 +7,19 @@ Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyun
 
 ### Öne çıkanlar
 
-- Yeni harita: TOROS. Dağ geçidinde bir hızlı tren garı
-- İki uzun yolu var; aradaki beyaz tren onları ayırır, ikisi trenin iki ucunda birleşir
-- A bölgesi GÜLEK peronda, B bölgesi GÖKSU çarşının yanındadır
-- ALPAGUT'un başı vuruş alanına oturtuldu: başının üstünden geçen mermi artık çok daha az isabet sayılır
+- Yeni harita: TOROS. Dağ geçidinde bir hızlı tren garı, iki uzun yolu var
+- TOKAT geldi: bıçağın yerine seçilir. Osmanlı tokadı önden, yandan, arkadan tek vuruşta öldürür
+- Artık tuşa basmadan hızlı gidersin. SHIFT basılıyken yavaş ve sessiz ilerlersin, adımını rakip duymaz
+- Eğilme tuşu basılıyken de zıplanır. Nişan alırken ve eğilirken hız değişmedi
 - Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
 
-## 0.6.6
+### Diğer
 
-### Öne çıkanlar
-
-- Artık tuşa basmadan koşma hızında gidersin; bu hızda ateş edip şarjör de değiştirirsin
-- SHIFT basılıyken yavaşlar, sessiz ilerlersin; adımını rakip duymaz. Kısa kısa basmak susturmaz
-- Eğilme tuşu basılıyken de zıplanır
-- Nişan alırken ve eğilirken hız değişmedi
-- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
-
-## 0.6.5
-
-### Öne çıkanlar
-
-- TOKAT geldi: silah seçme ekranında bıçağın yerine seçilir
-- Osmanlı tokadı önden, yandan, arkadan tek vuruşta öldürür; kendi sesi var
+- TOROS'ta A bölgesi GÜLEK peronda, B bölgesi GÖKSU çarşının yanındadır; iki yol beyaz trenin iki ucunda birleşir
+- Hızlı giderken ateş edebilir, şarjör değiştirebilirsin; SHIFT'e kısa kısa basmak adımını susturmaz
+- ALPAGUT'un başı omuzlarına oturdu: başının üstünden geçen mermi artık çok daha az isabet sayılır
+- Sıçrayıp inen askerin ayağı artık yere batmaz
 - Aynı takımdaki botlar artık birbirinden ayrı karakterlerle oynar
-- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
 
 ## 0.6.4
 
