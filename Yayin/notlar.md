@@ -3,31 +3,48 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.6.6
+
+### Öne çıkanlar
+
+- Artık tuşa basmadan koşma hızında gidersin; bu hızda ateş edip şarjör de değiştirirsin
+- SHIFT basılıyken yavaşlar, sessiz ilerlersin; adımını rakip duymaz. Kısa kısa basmak susturmaz
+- Eğilme tuşu basılıyken de zıplanır
+- Nişan alırken ve eğilirken hız değişmedi
+- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
+
+## 0.6.5
+
+### Öne çıkanlar
+
+- TOKAT geldi: silah seçme ekranında bıçağın yerine seçilir
+- Osmanlı tokadı önden, yandan, arkadan tek vuruşta öldürür; kendi sesi var
+- Aynı takımdaki botlar artık birbirinden ayrı karakterlerle oynar
+- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
+
+## 0.6.4
+
+### Öne çıkanlar
+
+- ALPAGUT ve BARLAS artık asker değil robot gibi görünür: siyah-beyaz kamuflaj, takım renginde omuz ve kask
+
 ## 0.6.3
 
 ### Öne çıkanlar
 
 - Yeni silah: MEHMETÇİK. Yerli tüfek, şarjöründe yirmi sert mermi var
-- İlk kez oynayan MEHMETÇİK ile başlar; kayıtlı silahın değişmez
-- Silah seçme ekranında silahlar artık türlerine göre ayrılır
+- Eller baştan yapıldı: siyah eldiven, takımının renginde kol. Parmaklar silahları, dört bıçağı ve bombaları sarar
+- BOZKURT yeniden boyandı: çizik ve aşınma yok, tek renk mat koyu
+- Maçı kaybedince çalan müzik değişti
 - Birlikte oynayacak herkes bu sürüme geçmeli; oyun açılınca kendini günceller
 
 ### Diğer
 
-- Silahın modelini yapanın adı künyeye eklendi
-
-## 0.6.2
-
-### Öne çıkanlar
-
-- Eller baştan yapıldı: siyah eldiven, takımının renginde kol. Parmaklar silahları, dört bıçağı ve bombaları sarar
+- İlk kez oynayan MEHMETÇİK ile başlar; kayıtlı silahın değişmez
+- Silah seçme ekranında silahlar artık türlerine göre ayrılır
 - Silah artık göze daha yakın durur
-- BOZKURT yeniden boyandı: çizik ve aşınma yok, tek renk mat koyu
 - Bıçağın iki vuruşu da sağ alttan gelir; bombanın pimi çekilirken kol nişangâhı kapatmaz
-
-### Diğer
-
-- El modelinin yapımcısı künyeye eklendi
+- MEHMETÇİK'in, ellerin ve kaybetme müziğinin yapımcıları künyeye eklendi
 
 ## 0.6.1
 

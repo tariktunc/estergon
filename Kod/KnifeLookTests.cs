@@ -32,13 +32,14 @@ public partial class Tests
 
     private void KnifeWeights()
     {
-        foreach (GunModel knife in KnifeModels.All)
+        foreach (GunModel knife in KnifeModels.All.Where(k => k.Name != Slap.Name))
         {
             var scene = GD.Load<PackedScene>($"res://Varliklar/silah/{knife.Name}.glb").Instantiate<Node3D>();
             int near = scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().Where(p => p.Skin is null).Sum(p => Faces(p.Mesh)), far = Faces(knife.Body);
             scene.Free();
             Check(near is > 1000 and <= 8000 && far is > 100 and <= 1000, $"{knife.Name}: elde {near}, başkasının elinde {far} üçgen");
         }
+        Check(KnifeModels.Of(KnifeLook.Tokat) is { Name: Slap.Name } palm && palm.Body.GetSurfaceCount() == 0, "tokatta elde ve başkasının elinde nesne yok");
         foreach (GrenadeKind kind in new[] { GrenadeKind.Frag, GrenadeKind.Fire })
         {
             (int near, int far) = (Faces(GrenadeModels.InHand(kind)) + Faces(GrenadeModels.PinOf(kind)), Faces(GrenadeModels.Of(kind)));
@@ -62,6 +63,11 @@ public partial class Tests
         other.Cmd = new SoldierCommand { Slot = HeldSlot.Knife };
         me.KnifeLook = other.KnifeLook = look;
         player.Scripted = idle;
+        if (look == KnifeLook.Tokat)
+        {
+            await BareHand(player, other, idle, folder);
+            return;
+        }
         string? NameOf(MeshInstance3D body) => body.Mesh?.SurfaceGetMaterial(0)?.ResourceName;
         MeshInstance3D[] Knives() => [.. player.View.FindChildren("govde", "MeshInstance3D", true, false).Cast<MeshInstance3D>().Where(n => NameOf(n) == "bicak" || KnifeModels.All.Any(k => k.Name == NameOf(n)))];
         MeshInstance3D? Shown() => Knives().FirstOrDefault(n => n.IsVisibleInTree());
@@ -106,6 +112,114 @@ public partial class Tests
         Engine.TimeScale = 1;
         float left = Shown()?.FindChild("agiz", true, false) is Node3D open ? open.Quaternion.AngleTo(Quaternion.Identity) : 0f;
         Check(look == KnifeLook.Kelebek ? folded > 2f && left < 0.01f : folded == 0f, $"{look}: çekilirken ağzı {Mathf.RadToDeg(folded):0}° kapalıdan {Mathf.RadToDeg(left):0}°'ye açılır");
+    }
+
+    /// <summary>Tokat: elde bıçak yoktur, tek sağ kol görünür; el savrulurken yer değiştirir, sonra yerine döner. Seçim ağdan da geçer.</summary>
+    private async Task BareHand(PlayerController player, Soldier other, SoldierCommand idle, string folder)
+    {
+        Match match = _main.Match!;
+        await Seconds(1.2f);
+        MeshInstance3D[] seen = [.. player.View.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().Where(p => p.IsVisibleInTree() && p.Mesh is not (null or QuadMesh))];
+        Check(seen.Length > 0 && seen.All(p => p.Skin is not null), $"Tokat: elde bir şey yok, yalnız kol görünür ({seen.Length} parça)");
+        Check(other.Model.FindChild("Govde", true, false) is MeshInstance3D held && held.Mesh.GetSurfaceCount() == 0, "Tokat: başkasının eli de boş");
+        Skeleton3D bones = seen[0].GetNode<Skeleton3D>(seen[0].Skeleton);
+        Vector2 On(string bone)
+        {
+            if (!IsInstanceValid(bones)) // Yeniden doğan askerin kolu da yeniden kurulur.
+            {
+                MeshInstance3D arm = player.View.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().First(p => p.IsVisibleInTree() && p.Skin is not null);
+                bones = arm.GetNode<Skeleton3D>(arm.Skeleton);
+            }
+            Vector3 at = player.Camera.GlobalTransform.AffineInverse() * bones.GlobalTransform * bones.GetBoneGlobalPose(bones.FindBone(bone)).Origin;
+            return new Vector2(at.X * 9f / 16f, -at.Y) / -at.Z / Mathf.Tan(Mathf.DegToRad(GunModel.Fov * 0.5f)) * 50f + Vector2.One * 50f;
+        }
+        const string finger = "DEF-f_middle_03_R";
+        Vector2 rest = On(finger);
+        Check(rest.X is > 52f and < 70f && rest.Y is > 55f and < 75f, $"Tokat: el sağ altta durur ({rest.X:0},{rest.Y:0})");
+        await Shoot(folder, $"{Slap.Name}-elde");
+        for (int i = 1; i <= 2; i++) // Avuçla sağdan sola, elin tersiyle soldan sağa
+        {
+            int shots = match.Shots;
+            player.Scripted = idle with { Fire = true };
+            await Until(() => match.Shots > shots, 1f);
+            player.Scripted = idle;
+            bool palm = match.LocalSoldier!.Model.FromRight;
+            float early = 0f, late = 0f;
+            for (int t = 0; t < 14; t++)
+            {
+                await Ticks(1);
+                await Frames(1);
+                float x = On(finger).X;
+                if (t < 5) early = palm ? Mathf.Max(early, x) : Mathf.Min(t == 0 ? x : early, x);
+                else late = t == 5 ? x : palm ? Mathf.Min(late, x) : Mathf.Max(late, x);
+            }
+            Check(palm ? early > 80f && late < 20f : early < 20f && late > 80f, $"Tokat: {(palm ? "avuç sağdan sola" : "elin tersi soldan sağa")} ekranı geçer ({early:0} -> {late:0})");
+            await Seconds(0.7f);
+        }
+        Check(On(finger).DistanceTo(rest) < 2f, "Tokat: el yerine döner");
+        await SlapOnTheMove(match, player, other, idle, () => On(finger).X, folder);
+
+        // Seçim oda sahibine beş baytla, herkese askerin durumuyla gider.
+        Loadout mine = GameSettings.Gear with { Blade = (byte)KnifeLook.Tokat };
+        var sent = new Snapshot { Time = 1d };
+        sent.Soldiers.Add(new Snapshot.Entry(3, true, 80, new SoldierState { Weapon = WeaponKind.Knife, Look = (byte)KnifeLook.Tokat }));
+        Check(Snapshot.Read(sent.Write()).Soldiers[0].State.Look == (byte)KnifeLook.Tokat && Loadout.Read(mine.Pack()) == mine, "Tokat: seçim ağdan bozulmadan geçer");
+    }
+
+    /// <summary>Tokat dururken, tam hızda, sessiz ilerlerken ve eğilip zıplarken de ekranı boydan boya geçer; resimlerde bir de başkasının tokadı.</summary>
+    private async Task SlapOnTheMove(Match match, PlayerController player, Soldier other, SoldierCommand idle, Func<float> finger, string folder)
+    {
+        Soldier me = match.LocalSoldier!;
+        SoldierCommand ahead = idle with { Move = new Vector2(0f, -1f) };
+        foreach ((string name, SoldierCommand cmd, bool jump) in new[]
+        {
+            ("dururken", idle, false), ("hizli", ahead, false), ("sessiz", ahead with { Silent = true }, false), ("egik-zipla", ahead with { Crouch = true }, true),
+        })
+        {
+            match.Teleport(me, Open, idle.Yaw);
+            match.Teleport(other, Open + new Vector3(0f, 0f, 3f), idle.Yaw);
+            me.KnifeLook = other.KnifeLook = KnifeLook.Tokat; // Doğan asker kendi seçtiği bıçağa döner.
+            player.Scripted = other.Cmd = cmd;
+            await Seconds(0.7f);
+            if (jump)
+            {
+                player.Scripted = other.Cmd = cmd with { Jump = true };
+                await Ticks(2);
+                player.Scripted = other.Cmd = cmd;
+                await Ticks(6);
+            }
+            bool right = name switch { "hizli" => me.HorizontalSpeed > 7f && !me.Silent, "sessiz" => me.Silent && me.HorizontalSpeed > 4.5f, "egik-zipla" => me.Crouching && !me.IsOnFloor(), _ => me.HorizontalSpeed < 0.1f };
+            float speed = me.HorizontalSpeed;
+            int shots = match.Shots;
+            player.Scripted = other.Cmd = cmd with { Fire = true };
+            await Until(() => match.Shots > shots, 1f);
+            player.Scripted = other.Cmd = cmd;
+            float low = 100f, high = 0f;
+            Camera3D? aside = null;
+            if (folder != "") Engine.TimeScale = 0.1; // Resim kaydedilirken el kaçmasın.
+            for (int t = 0; t < (folder == "" ? 14 : 24); t++) // Yavaşlatılmış zamanda kareler adım kazandırmaz.
+            {
+                await Ticks(1);
+                await Frames(1);
+                float x = finger();
+                (low, high) = (Mathf.Min(low, x), Mathf.Max(high, x));
+                if (folder == "" || t is not (3 or 6 or 9)) continue;
+                await Shoot(folder, $"{Slap.Name}-{name}-{t}");
+                match.AddChild(aside = new Camera3D { Fov = 45f });
+                aside.GlobalPosition = other.GlobalPosition + new Vector3(3.6f, 1.7f, 2.6f);
+                aside.LookAt(other.GlobalPosition + Vector3.Up * 1.1f);
+                aside.MakeCurrent();
+                await Frames(2);
+                await Shoot(folder, $"{Slap.Name}-{name}-{t}-yandan");
+                player.Camera.MakeCurrent();
+                aside.QueueFree();
+                await Frames(1);
+            }
+            Engine.TimeScale = 1;
+            Check(right && low < 20f && high > 80f, $"Tokat {name}: el ekranı geçer ({low:0} - {high:0}, {speed:0.0} m/sn)");
+            await Seconds(0.7f);
+        }
+        player.Scripted = other.Cmd = idle;
     }
 
     /// <summary>Pim çekilince halkayı tutan elle bombadan ayrılır; savrulunca ikisi de görünmez.</summary>
@@ -240,7 +354,7 @@ public partial class Tests
         camera.MakeCurrent();
         var wall = new MeshInstance3D { Mesh = new QuadMesh { Size = new Vector2(6f, 6f), Material = new StandardMaterial3D { AlbedoColor = new Color("8d8c88"), Roughness = 1f } } };
         AddChild(wall);
-        IEnumerable<(string Name, bool Bomb)> all = KnifeModels.All.Append(GunModel.Of(WeaponKind.Knife)).Select(k => (k.Name, false)).Concat([("elbombasi", true), ("yanici", true)]);
+        IEnumerable<(string Name, bool Bomb)> all = KnifeModels.All.Where(k => k.Name != Slap.Name).Append(GunModel.Of(WeaponKind.Knife)).Select(k => (k.Name, false)).Concat([("elbombasi", true), ("yanici", true)]);
         foreach ((string name, bool bomb) in all.Where(a => only is "" || a.Name == only))
         {
             var scene = GD.Load<PackedScene>($"res://Varliklar/silah/{name}.glb").Instantiate<Node3D>();

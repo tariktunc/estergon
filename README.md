@@ -44,7 +44,7 @@ Boş yerleri botlar doldurur: kolay, orta ya da çetin.
 | Tuş | İş |
 |---|---|
 | W A S D | Yürü |
-| Shift / Boşluk | Koş / zıpla |
+| Shift / Boşluk | Sessiz ilerle / zıpla |
 | Ctrl / C | Eğil / kay |
 | Sol tık / sağ tık / R | Ateş / nişan / şarjör |
 | 1 / 2 / 3 | Ana silah / tabanca / bıçak |
@@ -67,7 +67,7 @@ Boş yerleri botlar doldurur: kolay, orta ya da çetin.
 | ARSLAN | Pompalı | 6 | Burun buruna tek atış |
 | ŞAHİ | Makineli tüfek | 100 | Ağır, bol atışlı |
 
-Herkesin yanında ATMACA tabanca, bıçak ve birer el, flaş, yanıcı ve sis bombası olur. Bıçağın dört görünüşü vardır: KLASİK, KELEBEK, PALA ve ÇAKI.
+Herkesin yanında ATMACA tabanca, bıçak ve birer el, flaş, yanıcı ve sis bombası olur. Bıçağın dört görünüşü vardır: KLASİK, KELEBEK, PALA ve ÇAKI. İstersen bıçağın yerine TOKAT seçersin: Osmanlı tokadı önden de tek vuruşta öldürür.
 
 Yedi karakterden biri üst menüdeki **YİĞİT** (karakter) ekranında seçilir: ÇERİ, TOLGA, YAMAN, TUNGA, BARLAS, TOYGAR ve ALPAGUT. Karakter yalnız görünüştür; boy, hız, can ve vuruş herkeste aynıdır. Botlar karakterini rastgele alır.
 
@@ -129,7 +129,7 @@ Apple işlemcili Mac içindir. Hiçbir şey sisteme kurulmaz; araçlar depo klas
 python3.11 -X utf8 -I Yayin/hazirla.py
 ```
 
-Bunun için `Araclar/Godot_4.8/sablonlar/` içinde `windows_release_x86_64.exe`, `addons/epic-online-services-godot/bin/` içinde Windows dosyaları da olmalı. Kurulum dosyası (`Estergon-Kurulum.exe`) Mac'te yapılamaz; sayfada son yapılan kalır, onunla kurulan oyun kendini günceller. Windows'a hazırlanan dosyalar Mac'te açılıp denenemez. Mac'te sürüm hazırlama yolu baştan sona henüz çalıştırılmadı.
+Bunun için `Araclar/Godot_4.8/sablonlar/` içinde `windows_release_x86_64.exe`, `addons/epic-online-services-godot/bin/` içinde Windows dosyaları da olmalı. Kurulum dosyası (`Estergon-Kurulum.exe`) Mac'te yapılamaz; sayfada son yapılan kalır, onunla kurulan oyun kendini günceller. Windows'a hazırlanan dosyalar Mac'te açılıp denenemez.
 
 ### Depoda olmayan parçalar
 

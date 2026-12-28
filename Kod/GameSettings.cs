@@ -190,7 +190,7 @@ public static class GameSettings
         Key("sol", Godot.Key.A);
         Key("sag", Godot.Key.D);
         Key("zipla", Godot.Key.Space);
-        Key("kos", Godot.Key.Shift);
+        Key("sessiz", Godot.Key.Shift);
         // Mac'te Ctrl ile sol tık sağ tık sayılır, Ctrl+Boşluk da klavye dilini değiştirir; orada Ctrl yerine Option (Alt) eğilir.
         Key("egil", OS.HasFeature("macos") ? Godot.Key.Alt : Godot.Key.Ctrl);
         Key("kay", Godot.Key.C);

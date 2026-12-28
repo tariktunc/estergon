@@ -11,8 +11,11 @@ public static class KnifeSwing
     /// <summary>Bir savruluşun süresi (saniye).</summary>
     public const float Time = 0.45f;
 
-    /// <summary>At: savruluşun neresinde (0-1). Move: duruştan sağa, yukarı, ileri kayma (santimetre). Turn: sola, yukarı dönüş ve yatış (derece).</summary>
-    private readonly record struct Key(float At, Vector3 Move, Vector3 Turn);
+    /// <summary>
+    /// At: savruluşun neresinde (0-1). Move: duruştan sağa, yukarı, ileri kayma (santimetre). Turn: sola, yukarı dönüş ve yatış (derece).
+    /// Sharp: el buraya hızlanarak gelir ve birden durur (vuruş); ötekilere yumuşakça varır.
+    /// </summary>
+    public readonly record struct Key(float At, Vector3 Move, Vector3 Turn, bool Sharp = false);
 
     private static readonly Key[] FromRight =
     [
@@ -26,13 +29,15 @@ public static class KnifeSwing
     ];
 
     /// <summary>Kalça duruşunun üstüne binen hareket. share: geçen süre (0-1), hand: bileğin gözün uzayındaki yeri.</summary>
-    public static Transform3D At(float share, bool fromRight, Vector3 hand)
+    public static Transform3D At(float share, bool fromRight, Vector3 hand) => Along(fromRight ? FromRight : FromLeft, share, hand);
+
+    /// <summary>Anahtarların arasındaki yer.</summary>
+    public static Transform3D Along(Key[] keys, float share, Vector3 hand)
     {
-        Key[] keys = fromRight ? FromRight : FromLeft;
         int next = 1;
         while (next < keys.Length - 1 && keys[next].At < share) next++;
         (Key a, Key b) = (keys[next - 1], keys[next]);
-        float part = Mathf.SmoothStep(a.At, b.At, share);
+        float part = b.Sharp ? Mathf.Pow(Mathf.Clamp((share - a.At) / (b.At - a.At), 0f, 1f), 1.6f) : Mathf.SmoothStep(a.At, b.At, share);
         Vector3 move = a.Move.Lerp(b.Move, part) * new Vector3(0.01f, 0.01f, -0.01f), turn = a.Turn.Lerp(b.Turn, part) * (Mathf.Pi / 180f);
         return new Transform3D(Basis.FromEuler(new Vector3(turn.Y, turn.X, turn.Z)), hand + move) * new Transform3D(Basis.Identity, -hand);
     }

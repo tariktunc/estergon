@@ -314,6 +314,7 @@ public partial class Tests
         {
             match.ChooseWeapon(gun.Kind);
             await Frames(3);
+            if (GunModel.Of(gun.Kind).Light) await Until(() => InView() == Carried3(), 1f); // Ağır dosyalı silah arka planda yüklenir, o sırada eskisi elde kalır.
             if (InView() != Carried3() || !me.Carries(gun.Kind)) extra++;
         }
         me.TakeMain(WeaponKind.Sniper, 5, 10); // Yerden alınan

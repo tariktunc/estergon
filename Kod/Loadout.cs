@@ -4,8 +4,8 @@ using System.Linq;
 
 namespace Estergon;
 
-/// <summary>Bıçağın biçimi. Yalnız görünüştür, sayıları aynıdır; sıra ağdaki sayıdır.</summary>
-public enum KnifeLook : byte { Klasik, Kelebek, Pala, Caki, Sungu }
+/// <summary>Bıçağın biçimi; sıra ağdaki sayıdır, yenisi sona eklenir. Yalnız görünüştür, sayıları aynıdır; bir tek tokadın kuralı ayrıdır (Slap).</summary>
+public enum KnifeLook : byte { Klasik, Kelebek, Pala, Caki, Sungu, Tokat }
 
 /// <summary>Silahların görünüş baytı: bıçakta biçimi, ötekilerde deseni. Çizimi olmayan değer 0 (düz) sayılır.</summary>
 public static class Looks
@@ -14,11 +14,11 @@ public static class Looks
     private const int Skins = 1;
 
     /// <summary>Modeli gelen yeni bıçak biçimleri; buraya yazılan seçilebilir olur.</summary>
-    private static readonly KnifeLook[] Ready = [KnifeLook.Kelebek, KnifeLook.Pala, KnifeLook.Caki];
+    private static readonly KnifeLook[] Ready = [KnifeLook.Kelebek, KnifeLook.Pala, KnifeLook.Caki, KnifeLook.Tokat];
 
     /// <summary>Seçilebilen bıçaklar. Denemede `--acik`: süngü dışında hepsi.</summary>
     public static readonly IReadOnlyList<KnifeLook> Knives =
-        [KnifeLook.Klasik, .. Arsenal.Preview ? [KnifeLook.Kelebek, KnifeLook.Pala, KnifeLook.Caki] : Ready];
+        [KnifeLook.Klasik, .. Arsenal.Preview ? [KnifeLook.Kelebek, KnifeLook.Pala, KnifeLook.Caki, KnifeLook.Tokat] : Ready];
 
     public static byte Valid(WeaponKind kind, int look) =>
         (Arsenal.Of(kind).Melee ? look is >= 0 and <= byte.MaxValue && Knives.Contains((KnifeLook)look) : look is >= 0 and < Skins) ? (byte)look : (byte)0;
@@ -30,8 +30,13 @@ public static class Looks
         KnifeLook.Pala => Words.Of("PALA"),
         KnifeLook.Caki => Words.Of("ÇAKI"),
         KnifeLook.Sungu => Words.Of("SÜNGÜ"),
+        KnifeLook.Tokat => Words.Of("TOKAT"),
         _ => Words.Of("KLASİK"),
     };
+
+    /// <summary>Seçme ekranında adın yanında yazan kısa açıklama.</summary>
+    public static string Hint(WeaponKind kind, byte look) => !Arsenal.Of(kind).Melee ? Words.Of(Arsenal.Of(kind).Hint)
+        : (KnifeLook)look == KnifeLook.Tokat ? Words.Of("Osmanlı tokadı, tek vuruşta öldürür") : Words.Of("Yalnız görünüşü değişir");
 
     /// <summary>Askerin elindeki ve yerdeki model; bıçakta biçimine göre ayrılır.</summary>
     public static GunModel Model(WeaponKind kind, byte look) => Arsenal.Of(kind).Melee ? KnifeModels.Of((KnifeLook)look) : GunModel.Of(kind);

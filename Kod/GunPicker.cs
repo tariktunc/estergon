@@ -201,7 +201,7 @@ public partial class GunPicker : PanelContainer
     }
 
     private void Describe(Item item) =>
-        _about.Text = $"{Looks.Title(item.Kind, item.Look)} · {Words.Of(item.Kind == WeaponKind.Knife ? "Yalnız görünüşü değişir" : Arsenal.Of(item.Kind).Hint)}";
+        _about.Text = $"{Looks.Title(item.Kind, item.Look)} · {Looks.Hint(item.Kind, item.Look)}";
 
     private void DescribeChosen()
     {

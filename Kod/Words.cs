@@ -107,6 +107,8 @@ public static class Words
         ["PALA"] = "PALA",
         ["ÇAKI"] = "ÇAKI",
         ["SÜNGÜ"] = "SÜNGÜ",
+        ["TOKAT"] = "TOKAT",
+        ["Osmanlı tokadı, tek vuruşta öldürür"] = "Osmanlı tokadı, bir vuruşta öldürür",
         ["TÜFEK"] = "TÜFEK",
         ["KESKİN NİŞANCI"] = "KESKİN ATICI",
         ["HAFİF MAKİNELİ"] = "HIZLI ATAR",
@@ -225,7 +227,7 @@ public static class Words
 
         // Ayarlar ve duraklatma
         ["Hareket"] = "Yürü",
-        ["Koş"] = "Koş",
+        ["Sessiz ilerle"] = "Sessiz ilerle",
         ["Eğil"] = "Eğil",
         ["Kay"] = "Kay",
         ["BOŞLUK"] = "BOŞLUK",

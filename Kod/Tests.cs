@@ -215,9 +215,12 @@ public partial class Tests : Node
         }
 
         var forward = new Vector2(0f, -1f);
-        Near(await Travel(new SoldierCommand { Yaw = east, Move = forward }, 60), Soldier.RunSpeed, 0.1f, "yürüme hızı");
-        Near(await Travel(new SoldierCommand { Yaw = east, Move = forward, Sprint = true }, 60), Soldier.SprintSpeed, 0.1f, "koşma hızı");
+        Near(await Travel(new SoldierCommand { Yaw = east, Move = forward }, 60), 7.8f, 0.1f, "başka tuşa basmadan hız");
+        Near(await Travel(new SoldierCommand { Yaw = east, Move = forward, Silent = true }, 60), 5.6f, 0.1f, "Shift ile sessiz ilerleme hızı");
+        Check(me.Silent, "Shift basılıyken sessiz");
         Near(await Travel(new SoldierCommand { Yaw = east, Move = forward, Aim = true }, 60), Soldier.AimSpeed, 0.1f, "nişanda hız");
+        Near(await Travel(new SoldierCommand { Yaw = east, Move = forward, Aim = true, Silent = true }, 60), Soldier.AimSpeed, 0.1f, "sessizken nişanda hız");
+        Check(me.Silent && me.AimAmount > 0.99f, "sessiz ilerlerken nişan alınır");
         Near(await Travel(new SoldierCommand { Yaw = east, Move = forward, Crouch = true }, 60), Soldier.CrouchSpeed, 0.1f, "eğilerek hız");
         Check(me.Crouching && me.EyeHeight < 1.15f * Soldier.Scale, $"eğilince göz alçalır ({me.EyeHeight:0.00} m)");
 
@@ -318,6 +321,8 @@ public partial class Tests : Node
         await Ticks(40);
         Check(enemy.Health >= Soldier.MaxHealth, "siper arkasındaki vurulmaz");
 
+        await Moving(match);
+
         // Basamağa takılmaz
         (Vector3 foot, float uphill) = Place.Step;
         me.Spawn(foot, uphill);
@@ -363,15 +368,26 @@ public partial class Tests : Node
         await Ticks(5);
         Check(Input.MouseMode == Input.MouseModeEnum.Captured, "maçta fare yakalanır");
 
-        static void Press(Key key, bool down) => Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = down });
+        Key crouch = OS.HasFeature("macos") ? Key.Alt : Key.Ctrl; // GameSettings.RegisterInput
+        void Press(Key key, bool down) => Input.ParseInputEvent(new InputEventKey
+        {
+            PhysicalKeycode = key, Keycode = key, Pressed = down, // Gerçek klavyede basılı değiştirici tuş öteki tuşların olayında da yazar.
+            AltPressed = Input.IsPhysicalKeyPressed(Key.Alt), CtrlPressed = Input.IsPhysicalKeyPressed(Key.Ctrl), ShiftPressed = Input.IsPhysicalKeyPressed(Key.Shift),
+        });
         static void Click(MouseButton button, bool down) => Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = button, Pressed = down });
 
         Vector3 from = me.GlobalPosition;
         Press(Key.W, true);
         await Ticks(40);
+        Near(me.HorizontalSpeed, Soldier.RunSpeed, 0.1f, "başka tuşa basmadan tam hız");
+        Press(Key.Shift, true);
+        await Ticks(12);
+        Near(me.HorizontalSpeed, Soldier.SilentSpeed, 0.1f, "Shift basılıyken sessiz hız");
+        Check(me.Silent, "Shift sessiz ilerletir");
+        Press(Key.Shift, false);
         Press(Key.W, false);
         await Ticks(12);
-        Check(me.GlobalPosition.X - from.X > 2f, $"W ileri götürür ({me.GlobalPosition.X - from.X:0.0} m)");
+        Check(me.GlobalPosition.X - from.X > 2f && !me.Silent, $"W ileri götürür ({me.GlobalPosition.X - from.X:0.0} m)");
         from = me.GlobalPosition;
         Press(Key.D, true);
         await Ticks(25);
@@ -401,10 +417,14 @@ public partial class Tests : Node
         await Ticks(4);
         Press(Key.R, false);
         Check(me.Weapon.Reloading, "R şarjör değiştirir");
-        Key crouch = OS.HasFeature("macos") ? Key.Alt : Key.Ctrl; // GameSettings.RegisterInput
         Press(crouch, true);
         await Ticks(20);
         Check(me.Crouching, $"{crouch} eğilir");
+        Press(Key.Space, true);
+        await Ticks(6);
+        Press(Key.Space, false);
+        Check(!me.IsOnFloor() && me.Crouching, $"{crouch} basılıyken Boşluk zıplatır, eğik kalır");
+        await Until(() => me.IsOnFloor(), 2f);
         Press(crouch, false);
         await Ticks(20);
         Press(Key.W, true);
@@ -650,7 +670,7 @@ public partial class Tests : Node
         player.Scripted = idle with { Aim = true, Fire = true };
         await Seconds(gun.Kind == WeaponKind.Sniper ? 0.05f : 0.3f);
         await Shot("5-nisan-ates");
-        player.Scripted = idle with { Move = new Vector2(0f, -1f), Sprint = true };
+        player.Scripted = idle with { Move = new Vector2(0f, -1f) };
         await Seconds(0.8f);
         await Shot("6-kosu");
         if (gun.Kind == WeaponKind.Knife) return;
@@ -768,7 +788,7 @@ public partial class Tests : Node
         await Pose("hazir", default, 0.6f);
         await Pose("nisan", new SoldierCommand { Aim = true }, 0.8f);
         await Pose("sarjor", new SoldierCommand { Reload = true }, 0.25f);
-        await Pose("kosu", new SoldierCommand { Move = new Vector2(0f, -1f), Sprint = true }, 0.5f);
+        await Pose("kosu", new SoldierCommand { Move = new Vector2(0f, -1f) }, 0.5f);
         await Pose("egil", new SoldierCommand { Aim = true, Crouch = true }, 0.8f, 0.8f);
         await Pose("olum", default, 0.9f, 0.3f);
         ui.Visible = true;

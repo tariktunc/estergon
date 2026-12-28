@@ -33,6 +33,10 @@ public static class Sounds
     public static AudioStream KnifeHit { get; private set; } = null!;
     public static AudioStream KnifeWall { get; private set; } = null!;
     public static AudioStream KnifeDraw { get; private set; } = null!;
+    // Tokat: Kaynak/ses/tokat.py hesaplar. Vuruş ile duvar, elin varacağı ana kadar (0,085 sn) sessiz başlar.
+    public static AudioStream SlapSwing { get; private set; } = null!;
+    public static AudioStream SlapHit { get; private set; } = null!;
+    public static AudioStream SlapWall { get; private set; } = null!;
 
     /// <summary>Kaydı olan ilk sekiz silahın sesleri, WeaponKind sırasıyla (karabina, makineli, nişancı, tabanca, bıçak, tüfek, pompalı, makineli tüfek).</summary>
     private static AudioStream[] _shots = null!, _draws = null!, _magazinesOut = null!, _magazinesIn = null!;
@@ -73,6 +77,7 @@ public static class Sounds
         ["agir_atis.wav"] = 1, ["agir_cek.wav"] = 1, ["agir_kapak.wav"] = 1, ["agir_sarjor_cikar.wav"] = 1, ["agir_sarjor_tak.wav"] = 1,
         ["silah_al.wav"] = 1, ["silah_dusme.wav"] = 2,
         ["bicak_cek.wav"] = 1, ["bicak_salla.wav"] = 3, ["bicak_et.wav"] = 3, ["bicak_duvar.wav"] = 2,
+        ["tokat_salla.wav"] = 3, ["tokat_vur.wav"] = 3, ["tokat_duvar.wav"] = 2,
         ["bomba_pim.wav"] = 1, ["bomba_at.wav"] = 3, ["bomba_sek.wav"] = 3,
         ["patlama.ogg"] = 1, ["flas.ogg"] = 1, ["cinlama.ogg"] = 1, ["sise_kir.ogg"] = 1, ["ates.ogg"] = 1, ["sis.ogg"] = 1,
     };
@@ -100,6 +105,7 @@ public static class Sounds
         (Jump, Land, LandSand, Slide) = (Any("zipla.wav"), Any("inis_tas.wav"), Any("inis_kum.wav"), Any("kayma.wav"));
         (PistolDraw, WeaponPickup, WeaponDrop) = (Any("tabanca_cek.wav"), Any("silah_al.wav"), Any("silah_dusme.wav"));
         (KnifeDraw, KnifeSwing, KnifeHit, KnifeWall) = (Any("bicak_cek.wav"), Any("bicak_salla.wav"), Any("bicak_et.wav"), Any("bicak_duvar.wav"));
+        (SlapSwing, SlapHit, SlapWall) = (Any("tokat_salla.wav"), Any("tokat_vur.wav"), Any("tokat_duvar.wav"));
         (GrenadePin, GrenadeThrow, GrenadeBounce) = (Any("bomba_pim.wav"), Any("bomba_at.wav"), Any("bomba_sek.wav"));
         (Explosion, FlashBang, EarRing) = (Any("patlama.ogg"), Any("flas.ogg"), Any("cinlama.ogg"));
         (FireBreak, FireLoop, SmokeHiss) = (Any("sise_kir.ogg"), Any("ates.ogg"), Any("sis.ogg"));

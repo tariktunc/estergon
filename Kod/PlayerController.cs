@@ -126,7 +126,7 @@ public partial class PlayerController : Node3D
             Yaw = _yaw,
             Pitch = _pitch,
             Jump = active && Down("zipla"),
-            Sprint = active && Input.IsActionPressed("kos"),
+            Silent = active && Input.IsActionPressed("sessiz"),
             Crouch = active && Input.IsActionPressed("egil"),
             Slide = active && Input.IsActionJustPressed("kay"),
             Fire = active && Pulling,
@@ -155,7 +155,7 @@ public partial class PlayerController : Node3D
         Camera.GlobalTransform = new Transform3D(Basis.FromEuler(new Vector3(_pitch, _yaw, _tilt) + _match.Grenades.Effects.Shake), body + Vector3.Up * _eye);
 
         float wide = GameSettings.CameraFov, fov = Mathf.Lerp(wide, wide * _soldier.Weapon.Spec.AimZoom, _soldier.AimAmount);
-        if (_soldier.Sprinting || _soldier.Sliding) fov += 5f;
+        if (_soldier.Sliding) fov += 5f;
         Camera.Fov = Mathf.Lerp(Camera.Fov, fov, 1f - Mathf.Exp(-16f * dt));
         FireDue();
     }
@@ -178,7 +178,7 @@ public partial class PlayerController : Node3D
     {
         if (shot.Shooter != _soldier) return;
         _pulledUntil = 0;
-        _view.Kick(); // Yalnız eldeki silah sarsılır; nişan yerinden oynamaz.
+        _view.Kick(shot.Victim is not null || shot.HitWorld); // Yalnız eldeki silah sarsılır; nişan yerinden oynamaz.
     }
 
     private void OnDamaged(DamageInfo info)

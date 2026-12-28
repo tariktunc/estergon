@@ -92,7 +92,7 @@ public partial class Tests
             (string Name, SoldierCommand Cmd, float Wait, float Height, (string View, Vector3 From)[] Views)[] poses =
             [
                 ("dur", default, 0.8f, 1.0f, [("on", new(4f, 1.3f, 0.6f)), ("yan", new(0.3f, 1.3f, 4f)), ("arka", new(-3.8f, 1.5f, 1.2f))]),
-                ("kosu", new SoldierCommand { Move = new Vector2(0f, -1f), Sprint = true }, 0.55f, 0.95f, [("", new(3.2f, 1.3f, 2.4f))]),
+                ("kosu", new SoldierCommand { Move = new Vector2(0f, -1f) }, 0.55f, 0.95f, [("", new(3.2f, 1.3f, 2.4f))]),
                 ("egil", new SoldierCommand { Aim = true, Crouch = true }, 0.8f, 0.75f, [("", new(3.2f, 1.3f, 2.4f))]),
                 ("sarjor", new SoldierCommand { Reload = true }, 0.7f, 1.0f, [("", new(3.6f, 1.4f, -1.6f))]),
                 ("olum", default, 1.6f, 0.2f, [("", new(2.4f, 2.6f, 2.6f))]),

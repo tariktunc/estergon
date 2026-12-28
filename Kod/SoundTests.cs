@@ -48,8 +48,8 @@ public partial class Tests
 
             foreach ((string gait, SoldierCommand cmd, float least, float most) in new (string, SoldierCommand, float, float)[]
             {
-                ("yürürken", new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f) }, 2.4f, 3.6f),
-                ("koşarken", new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f), Sprint = true }, 2.8f, 4.2f),
+                ("nişan alıp yürürken", new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f), Aim = true }, 1.8f, 2.7f),
+                ("koşarken", new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f) }, 2.8f, 4.2f),
             })
             {
                 await Put(who, Open, east);
@@ -61,12 +61,28 @@ public partial class Tests
                 Check(steps.Length / 2f >= least && steps.Length / 2f <= most, $"{name}: {gait} saniyede {steps.Length / 2f:0.0} adım");
                 Check(!steps.Zip(steps.Skip(1)).Any(pair => pair.First == pair.Second), $"{name}: aynı adım kaydı art arda çalmaz");
             }
-            await Put(who, Open, east);
-            Order(new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f), Crouch = true });
-            await Ticks(20);
+            foreach ((string gait, SoldierCommand cmd) in new[] { ("eğilince", new SoldierCommand { Crouch = true }), ("sessiz ilerleyince", new SoldierCommand { Silent = true }) })
+            {
+                await Put(who, Open, east);
+                Order(cmd with { Yaw = east, Move = new Vector2(0f, -1f) });
+                await Ticks(20);
+                said.Clear();
+                await Ticks(100);
+                Check(said.Any(s => s.Who == who && IsStep(s.Sound)) == (who == me), who == me ? $"kendi: {gait} adım çok hafif duyulur" : $"rakip: {gait} adımı duyulmaz");
+            }
+
+            // Sessiz ilerleyen de yere inerken ve ateş ederken duyulur.
             said.Clear();
-            await Ticks(100);
-            Check(said.Any(s => s.Who == who && IsStep(s.Sound)) == (who == me), who == me ? "kendi: eğilince adım çok hafif duyulur" : "rakip: eğilince adımı duyulmaz");
+            Order(new SoldierCommand { Yaw = east, Silent = true, Jump = true });
+            await Ticks(4);
+            Order(new SoldierCommand { Yaw = east, Silent = true });
+            await Until(() => who.IsOnFloor(), 2f);
+            await Ticks(3);
+            Check(Count(who, Sounds.Land) == 1, $"{name}: sessiz ilerlerken de iniş duyulur");
+            Order(new SoldierCommand { Yaw = east, Silent = true, Fire = true });
+            await Ticks(3);
+            Order(new SoldierCommand { Yaw = east });
+            Check(Count(who, Sounds.ShotOf(who.Weapon.Kind)) >= 1, $"{name}: sessiz ilerlerken de atış duyulur");
 
             await Put(who, Open, east);
             said.Clear();
@@ -155,12 +171,11 @@ public partial class Tests
             }
             return Measure(tap.GetBuffer(tap.GetFramesAvailable()), AudioServer.GetMixRate());
         }
-        async Task<Level> From(Vector3 spot, float yaw, bool sprint = true)
+        async Task<Level> From(Vector3 spot, float yaw, bool fast = true)
         {
             player.Scripted = new SoldierCommand { Yaw = yaw };
             foe.GlobalPosition = spot;
-            foe.Velocity = new Vector3(0f, 0f, sprint ? Soldier.SprintSpeed : Soldier.RunSpeed);
-            typeof(Soldier).GetProperty(nameof(Soldier.Sprinting))!.SetValue(foe, sprint);
+            foe.Velocity = new Vector3(0f, 0f, fast ? Soldier.RunSpeed : Soldier.AimSpeed);
             await Ticks(4);
             return await Out(() => match.Effects.Footstep(foe));
         }
@@ -194,7 +209,7 @@ public partial class Tests
         Level[] walks = new Level[3], runs = new Level[3];
         float[] meters = [5f, 27f, 40f];
         for (int i = 0; i < 3; i++) (walks[i], runs[i]) = (await From(near + street * meters[i], Facing(street), false), await From(near + street * meters[i], Facing(street)));
-        Check(Way() == Hearing.Open && walks[0].Loud > walks[1].Loud + 8f && walks[1].Loud > -52f && walks[2].Loud < -80f, $"yürüyen rakip 5 m'de {walks[0].Loud:0}, 27 m'de {walks[1].Loud:0} dB duyulur, 40 m'de duyulmaz");
+        Check(Way() == Hearing.Open && walks[0].Loud > -52f && walks[1].Loud < -80f && walks[2].Loud < -80f, $"nişan alıp yürüyen rakip 5 m'de {walks[0].Loud:0} dB duyulur, 27 ve 40 m'de duyulmaz");
         Check(runs[0].Loud > runs[1].Loud + 8f && runs[1].Loud > walks[1].Loud && runs[2].Loud > -52f, $"koşan rakip 5 m'de {runs[0].Loud:0}, 27 m'de {runs[1].Loud:0}, 40 m'de {runs[2].Loud:0} dB");
 
         Level own = await Out(() => match.Effects.Footstep(me));
@@ -277,23 +292,22 @@ public partial class Tests
             return loud;
         }
         var forward = new Vector2(0f, -1f);
-        float run = await Own(new SoldierCommand { Move = forward }), sprint = await Own(new SoldierCommand { Move = forward, Sprint = true });
-        float jump = await Own(new SoldierCommand { Jump = true }), slide = await Own(new SoldierCommand { Move = forward, Sprint = true, Slide = true });
-        GD.Print($"  kendi koşun {run:0.0}, deparın {sprint:0.0}, zıplayıp inişin {jump:0.0}, kayman {slide:0.0} dB");
-        float loudest = new[] { run, sprint, jump, slide }.Max();
+        float run = await Own(new SoldierCommand { Move = forward }), quiet = await Own(new SoldierCommand { Move = forward, Silent = true });
+        float jump = await Own(new SoldierCommand { Jump = true }), slide = await Own(new SoldierCommand { Move = forward, Slide = true });
+        GD.Print($"  kendi koşun {run:0.0}, sessiz ilerlemen {quiet:0.0}, zıplayıp inişin {jump:0.0}, kayman {slide:0.0} dB");
+        float loudest = new[] { run, quiet, jump, slide }.Max();
 
         match.Teleport(me, near, ahead);
         foe.SetPhysicsProcess(false);
-        typeof(Soldier).GetProperty(nameof(Soldier.Sprinting))!.SetValue(foe, true);
         float[] meters = [5f, 10f, 20f, 40f], steps = new float[meters.Length];
         for (int i = 0; i < meters.Length; i++)
         {
-            (foe.GlobalPosition, foe.Velocity) = (near + street * meters[i], street * Soldier.SprintSpeed);
+            (foe.GlobalPosition, foe.Velocity) = (near + street * meters[i], street * Soldier.RunSpeed);
             steps[i] = (await Listen(1, async () => { for (int k = 0; k < 3; k++) { match.Effects.Footstep(foe); await Ticks(20); } })).Out.Loud;
         }
         foe.SetPhysicsProcess(true);
-        GD.Print($"  rakibin deparı {string.Join(", ", meters.Zip(steps).Select(m => $"{m.First:0} m'de {m.Second:0.0}"))} dB");
-        Check(steps[0] > sprint + 5f && steps[1] > sprint + 3f, "yakındaki rakibin adımı kendi adımının altında kalmaz");
+        GD.Print($"  rakibin koşusu {string.Join(", ", meters.Zip(steps).Select(m => $"{m.First:0} m'de {m.Second:0.0}"))} dB");
+        Check(steps[0] > run + 5f && steps[1] > run + 3f, "yakındaki rakibin adımı kendi adımının altında kalmaz");
 
         float quietest = 0f, nearest = -120f, hushed = 0f;
         foreach (WeaponSpec gun in Arsenal.All.Where(g => !g.Melee))

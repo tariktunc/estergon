@@ -91,7 +91,11 @@ public partial class Effects
 
     private static WeaponKind? InHand(Soldier soldier) => soldier.Held == HeldSlot.Bomb ? null : soldier.Weapon.Kind;
 
-    private void Drawn(Soldier soldier) => From(soldier, Sounds.DrawOf(soldier.Weapon.Kind), -9f, -3f, 4f, 20f);
+    private void Drawn(Soldier soldier)
+    {
+        if (soldier.Slaps && soldier.Weapon.Spec.Melee) From(soldier, Sounds.SlapSwing, -20f, -14f, 4f, 20f); // Kınından çıkan bir şey yok: yalnız elin kalkışı.
+        else From(soldier, Sounds.DrawOf(soldier.Weapon.Kind), -9f, -3f, 4f, 20f);
+    }
 
     /// <summary>Şarjörün çıktığı ve takıldığı anlarda çalar; anlar elin hareketine uyar.</summary>
     private void Reload(Soldier soldier, Heard was, float dt)
@@ -144,18 +148,21 @@ public partial class Effects
 
     /// <summary>
     /// Asker bir adım attı. Kendi adımın atışından en az 20 dB kısık, arka planda kalır; rakibinki yakında kulağı doldurmaz, uzaktan yönü seçilir.
-    /// Eğilenin adımını yalnız kendisi, çok hafif duyar.
+    /// Eğilenin ve sessiz ilerleyenin adımını yalnız kendisi, çok hafif duyar.
     /// </summary>
-    public void Footstep(Soldier soldier)
+    /// <param name="pace">Adımın duyulan bölümündeki hız, 0: sessiz adım. Verilmezse askerin o anki hâline bakılır.</param>
+    public void Footstep(Soldier soldier, float? pace = null)
     {
-        if (soldier.Crouching && !soldier.IsLocal) return;
+        float loud = pace ?? soldier.HorizontalSpeed;
+        bool hushed = pace is null ? soldier.Crouching || soldier.Silent : loud <= 0f;
+        if (hushed && !soldier.IsLocal) return;
         Heard was = HeardOf(soldier);
         if (was.SinceLanding < 0.15f) return; // İniş sesi adımı da içerir.
         AudioStream[] takes = Sounds.Steps[(int)Under(soldier)];
         was.Take = (was.Take + GD.RandRange(1, takes.Length - 1)) % takes.Length; // Aynı kayıt art arda çalmaz.
-        bool slow = soldier.HorizontalSpeed < Soldier.RunSpeed * 0.75f;
+        bool slow = loud < Soldier.RunSpeed * 0.75f;
         (float own, float volume, float unit, float reach) =
-            soldier.Crouching ? (-29f, 0f, 0f, 0f) : soldier.Sprinting ? (-18.5f, -5f, 14f, 55f) : slow ? (-24.5f, -12f, 10f, 24f) : (-21.5f, -8f, 12f, 38f);
+            hushed ? (-29f, 0f, 0f, 0f) : slow ? (-24.5f, -12f, 10f, 24f) : (-18.5f, -5f, 14f, 55f);
         From(soldier, takes[was.Take], own, volume, unit, reach);
     }
 

@@ -348,12 +348,12 @@ public partial class Tests
         await Ticks(2);
         Vector3 start = new(-20f, 80.05f, 0f);
         match.Soldiers[1].Spawn(Open + new Vector3(-1f, 0f, 0f), east); // Hedef bölümünden kalan rakip yolda durmasın.
-        float limit = Soldier.SprintSpeed * Soldier.HopLimit;
+        float limit = Soldier.RunSpeed * Soldier.HopLimit;
 
         async Task<(float Low, float High, int Hops)> Run(int ticks, Func<int, SoldierCommand> steer)
         {
             await Stand(match, WeaponKind.Carbine, start, east);
-            player.Scripted = new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f), Sprint = true };
+            player.Scripted = new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f) };
             await Ticks(16);
             float low = 99f, high = 0f;
             int hops = 0;
@@ -371,25 +371,25 @@ public partial class Tests
             return (low, high, hops);
         }
 
-        var run = await Run(150, _ => new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f), Sprint = true, Jump = true });
-        Check(run.Hops >= 3 && run.Low > Soldier.SprintSpeed - 0.05f, $"art arda {run.Hops} zıplamada hız düşmedi (en az {run.Low:0.00} m/sn, koşu {Soldier.SprintSpeed:0.00})");
+        var run = await Run(150, _ => new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f), Jump = true });
+        Check(run.Hops >= 3 && run.Low > Soldier.RunSpeed - 0.05f, $"art arda {run.Hops} zıplamada hız düşmedi (en az {run.Low:0.00} m/sn, koşu {Soldier.RunSpeed:0.00})");
 
         // Yana basıp o yöne dönerek hız kazanılır; sınır aşılmaz.
         SoldierCommand Weave(int i)
         {
             bool left = i / 24 % 2 == 1;
             float phase = i % 24 / 24f - 0.5f;
-            return new SoldierCommand { Yaw = east + (left ? 1f : -1f) * phase * 1.3f, Move = new Vector2(left ? -0.7f : 0.7f, -0.7f), Sprint = true, Jump = true };
+            return new SoldierCommand { Yaw = east + (left ? 1f : -1f) * phase * 1.3f, Move = new Vector2(left ? -0.7f : 0.7f, -0.7f), Jump = true };
         }
         run = await Run(150, Weave);
-        Check(run.High > Soldier.SprintSpeed + 0.3f && run.High <= limit + 0.02f, $"dönerek zıplayan en çok {run.High:0.00} m/sn'ye çıktı (sınır {limit:0.00}: koşunun %10 üstü)");
-        Check(run.Low > Soldier.SprintSpeed - 0.4f, $"dönerek zıplarken hız korunuyor (en az {run.Low:0.00} m/sn)");
+        Check(run.High > Soldier.RunSpeed + 0.3f && run.High <= limit + 0.02f, $"dönerek zıplayan en çok {run.High:0.00} m/sn'ye çıktı (sınır {limit:0.00}: koşunun %10 üstü)");
+        Check(run.Low > Soldier.RunSpeed - 0.4f, $"dönerek zıplarken hız korunuyor (en az {run.Low:0.00} m/sn)");
 
         // Zıplama tuşuna inmeden az önce ya da indikten az sonra basmak da sayılır.
         foreach (int late in new[] { -4, 3 })
         {
             await Stand(match, WeaponKind.Carbine, start, east);
-            var forward = new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f), Sprint = true };
+            var forward = new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f) };
             player.Scripted = forward;
             await Ticks(16);
             player.Scripted = forward with { Jump = true };
@@ -411,7 +411,7 @@ public partial class Tests
             await Ticks(1);
             player.Scripted = forward;
             await Ticks(10);
-            Check(!me.IsOnFloor() && me.HorizontalSpeed > Soldier.SprintSpeed - 0.05f, late < 0 ? "inmeden 4 adım önce basılan zıplama sayıldı" : "indikten 3 adım sonra zıplarken hız korundu");
+            Check(!me.IsOnFloor() && me.HorizontalSpeed > Soldier.RunSpeed - 0.05f, late < 0 ? "inmeden 4 adım önce basılan zıplama sayıldı" : "indikten 3 adım sonra zıplarken hız korundu");
             await Ticks(50);
         }
 

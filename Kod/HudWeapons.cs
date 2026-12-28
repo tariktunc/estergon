@@ -89,7 +89,7 @@ public partial class WeaponList : Control
         {
             row.Name.Visible = row.Slot == _me.Held;
             Weapon weapon = _me.In(row.Slot);
-            row.Name.Text = row.Gun is null ? NameOf(_me.Belt.Selected) : weapon.Spec.Title;
+            row.Name.Text = row.Gun is null ? NameOf(_me.Belt.Selected) : _me.Slaps && weapon.Spec.Melee ? Looks.Title(weapon.Kind, weapon.Look) : weapon.Spec.Title;
             if (row.Gun is { } gun)
             {
                 gun.Show(weapon.Kind, weapon.Look);

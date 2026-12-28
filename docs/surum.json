@@ -1,100 +1,80 @@
 {
- "surum": "0.5.2",
- "tarih": "2026-12-27",
+ "surum": "0.6.4",
+ "tarih": "2026-12-28",
  "zorunlu": true,
  "notlar": [
-  "Mac paketi onarıldı: 0.5.1 paketinin imzası bozuktu, Mac'te açılmayabilirdi. Mac'te oynayan yeni paketi indirsin",
-  "Aynı evde ya da aynı ağda oynarken askerlerin sıçraması büyük ölçüde azaldı",
-  "Ana menünün arkasında artık oyunun kendi BOZKIR görüntüsü var",
-  "Mac'te güncellemeden sonra oyunun açılış seçenekleri korunur",
-  "Künye ekranındaki lisans bilgileri tamamlandı"
+  "ALPAGUT ve BARLAS artık asker değil robot gibi görünür: siyah-beyaz kamuflaj, takım renginde omuz ve kask"
  ],
  "platformlar": {
   "windows": {
    "kurulum": {
-    "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.2/Estergon-Kurulum.exe",
-    "boyut": 191072015,
-    "sha256": "4b125d4c68e3930bd65fb8fa25c62a35891e808013ee6a062ef28d564e9d3694"
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.0/Estergon-Kurulum.exe",
+    "boyut": 237677576,
+    "sha256": "978c8c33e49ab6236dc1d71bb96da4f8b72e34be56a9e48960362e1fa8a572e1"
    },
    "dosyalar": [
     {
      "yol": "Arkadasina-Oku.txt",
-     "boyut": 3481,
-     "sha256": "e3351052488fbf0d62573e6a8e6519c1a90cc46ee650fa4dea69abcf509959bd",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/parca-e3351052488fbf0d6257.gz",
-     "indirme": 1896,
+     "boyut": 3437,
+     "sha256": "464193763dc81f4a693e491fe42b34c5faf9ea2f83d9e501836d9a6035ba87ee",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.1/parca-464193763dc81f4a693e.gz",
+     "indirme": 1877,
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/clretwrc.dll",
-     "boyut": 317736,
-     "sha256": "d55e23d2fb938a6884bb35fdab1bac08d1022c152b8fd6cc6b3221f746188386",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d55e23d2fb938a6884bb.gz",
-     "indirme": 68616,
+     "yol": "EOSSDK-Win64-Shipping.dll",
+     "boyut": 19926968,
+     "sha256": "b3424fefc43acee976e6e507c3d2ab3cdbe3e73ec55175956f05a6baf9622c2d",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b3424fefc43acee976e6.gz",
+     "indirme": 8482572,
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/clrgc.dll",
-     "boyut": 674600,
-     "sha256": "0bcfa6346379d470738bd8bbe84be02c65d39b2513238bf26cbf16b3f0fe6174",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0bcfa6346379d470738b.gz",
-     "indirme": 331337,
+     "yol": "Estergon.exe",
+     "boyut": 104685056,
+     "sha256": "df82c70c85ca7375f82b1cfa71cf233fb3d4677b400c284996515663c9979519",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.1/parca-df82c70c85ca7375f82b.gz",
+     "indirme": 37589492,
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/clrgcexp.dll",
-     "boyut": 712488,
-     "sha256": "48486f2d657dadce32d85b7c00646848b9a0e4f492f44f3af752f9fd0f7ffc53",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-48486f2d657dadce32d8.gz",
-     "indirme": 347758,
+     "yol": "Estergon.pck",
+     "boyut": 6989476,
+     "sha256": "a5ba15277af7fb02d089e154284c81df670ef17b224d09fb0da048fba6d5c3d9",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-a5ba15277af7fb02d089.gz",
+     "indirme": 3153699,
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/clrjit.dll",
-     "boyut": 2096424,
-     "sha256": "6cf6baa059419173a82f5b22b683251779e4547ec27bc22f145373f3346255a4",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6cf6baa059419173a82f.gz",
-     "indirme": 1128435,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/coreclr.dll",
-     "boyut": 4614440,
-     "sha256": "14e0754bf3a6ac6643d16b1813ac716eb20193ec741e2614c73f1b6e3b4495b2",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-14e0754bf3a6ac6643d1.gz",
-     "indirme": 2301700,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/createdump.exe",
-     "boyut": 71552,
-     "sha256": "0e953b660d7785b61bb344f45ff9a43a52d795c90295cb04a4fae6f7c13ff2aa",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0e953b660d7785b61bb3.gz",
-     "indirme": 34232,
+     "yol": "Lisanslar.txt",
+     "boyut": 41102,
+     "sha256": "96d7aff5585546ab7fc679e054e4c3de5ea9980d28794a6f00d3257b35505055",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-96d7aff5585546ab7fc6.gz",
+     "indirme": 14387,
      "sikistirma": "gzip"
     },
     {
      "yol": "data_Estergon_windows_x86_64/Estergon.deps.json",
-     "boyut": 28507,
-     "sha256": "6ed31cef7225b5903291d6e6f5baae07f467990f436c965ee22c8286e07e5695",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-6ed31cef7225b5903291.gz",
-     "indirme": 2112,
+     "boyut": 27614,
+     "sha256": "ee9d9c2f3e6272be73eedd387770804f12af40b61cd4e27f4a0847a97d1b555d",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.1/parca-ee9d9c2f3e6272be73ee.gz",
+     "indirme": 2089,
      "sikistirma": "gzip"
     },
     {
      "yol": "data_Estergon_windows_x86_64/Estergon.dll",
-     "boyut": 3246592,
-     "sha256": "3d137855ec19c26998a47c04fd99acaf0e1f8b05a19f1e854e1aecffd7754457",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.2/parca-3d137855ec19c26998a4.gz",
-     "indirme": 1014673,
+     "boyut": 3744256,
+     "sha256": "3581893e6192cbde8b199dcb85cc0fea82a959a7e809961ca694233e2957f653",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-3581893e6192cbde8b19.gz",
+     "indirme": 1178106,
      "sikistirma": "gzip"
     },
     {
      "yol": "data_Estergon_windows_x86_64/Estergon.runtimeconfig.json",
-     "boyut": 374,
-     "sha256": "1adbbce8b2f45c24366bbaf3bd1c72f692be75df7532f9680fecf2b4c4ed1037",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-1adbbce8b2f45c24366b.gz",
-     "indirme": 245,
+     "boyut": 360,
+     "sha256": "4e942b3158ef95261409c51e80cdc95eb55c4e2b00fe5b5779fcdde844c06a1d",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.1/parca-4e942b3158ef95261409.gz",
+     "indirme": 240,
      "sikistirma": "gzip"
     },
     {
@@ -103,22 +83,6 @@
      "sha256": "ba7312b7b365cf94c90637726985ea275b6fc1cb3826273bf941efc85c96baaa",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ba7312b7b365cf94c906.gz",
      "indirme": 1574365,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/hostfxr.dll",
-     "boyut": 379688,
-     "sha256": "a9079f418d751ceb5242da26c18eebc902cf7d6a5f736cccaad0da050fd9ab12",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-a9079f418d751ceb5242.gz",
-     "indirme": 173220,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/hostpolicy.dll",
-     "boyut": 378704,
-     "sha256": "b73a6a481080d43c40aa2dcb23fa77af724c1061c8174fed8ab84f87519da703",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b73a6a481080d43c40aa.gz",
-     "indirme": 174781,
      "sikistirma": "gzip"
     },
     {
@@ -170,54 +134,6 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/mscordaccore.dll",
-     "boyut": 1356120,
-     "sha256": "2148bcf82ee5cb627084cefcf6d5a7545ddcfade2da273d8344cc1d5237ef398",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2148bcf82ee5cb627084.gz",
-     "indirme": 591771,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/mscordbi.dll",
-     "boyut": 1237336,
-     "sha256": "276484373714cea887e57bd314811858d93defda68aa9a1ca8321894b331142e",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-276484373714cea887e5.gz",
-     "indirme": 516533,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/mscorlib.dll",
-     "boyut": 59728,
-     "sha256": "9ec7e7e093be24e33a61d9c2632200c6cb8790c5401e357c7d090bffe83223e4",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-9ec7e7e093be24e33a61.gz",
-     "indirme": 22308,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/mscorrc.dll",
-     "boyut": 133968,
-     "sha256": "f2a55cf25144049cdf78d55e02803ffc2d4fc6071b3cc316dabb27dcbd10422b",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f2a55cf25144049cdf78.gz",
-     "indirme": 30616,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/msquic.dll",
-     "boyut": 540456,
-     "sha256": "5048afe18f0269735b89913785eee8bc4b33f43dc6341e5a639f30fdae18fcee",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5048afe18f0269735b89.gz",
-     "indirme": 264437,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/netstandard.dll",
-     "boyut": 100648,
-     "sha256": "8ca03b8bb720759bf85c4ff454409b5d78677dbdfff54b21896c0b12f074ee01",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-8ca03b8bb720759bf85c.gz",
-     "indirme": 33058,
-     "sikistirma": "gzip"
-    },
-    {
      "yol": "data_Estergon_windows_x86_64/System.AppContext.dll",
      "boyut": 15184,
      "sha256": "fa23d5bf0d32953e2a2e9a55198b3868fbfa3aa30b459e56705d6e99e511abed",
@@ -239,14 +155,6 @@
      "sha256": "5528882dc3090618d071156bef03439fc44a9c48c2843466295be5b392d5c6e0",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5528882dc3090618d071.gz",
      "indirme": 112890,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.Collections.dll",
-     "boyut": 296744,
-     "sha256": "03ca65abea677dd8140433d2a442975ea211718cec4bb55aaf11259866a31f4b",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-03ca65abea677dd81404.gz",
-     "indirme": 138086,
      "sikistirma": "gzip"
     },
     {
@@ -274,6 +182,14 @@
      "sikistirma": "gzip"
     },
     {
+     "yol": "data_Estergon_windows_x86_64/System.Collections.dll",
+     "boyut": 296744,
+     "sha256": "03ca65abea677dd8140433d2a442975ea211718cec4bb55aaf11259866a31f4b",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-03ca65abea677dd81404.gz",
+     "indirme": 138086,
+     "sikistirma": "gzip"
+    },
+    {
      "yol": "data_Estergon_windows_x86_64/System.ComponentModel.Annotations.dll",
      "boyut": 198480,
      "sha256": "497e259a2ca694f2f53699dabc7239ba4ffb1eab0f45b8813e398d91bbf321e7",
@@ -287,14 +203,6 @@
      "sha256": "dd51606572ed81f73fcffc7534e31c72410e8e4447b10f66151ce456134f4425",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-dd51606572ed81f73fcf.gz",
      "indirme": 9688,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.ComponentModel.dll",
-     "boyut": 30504,
-     "sha256": "f8ff570fcccc9265e29edd8037f6d13c3f9c249a3e96e8229ff36afa8db83079",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f8ff570fcccc9265e29e.gz",
-     "indirme": 10218,
      "sikistirma": "gzip"
     },
     {
@@ -319,6 +227,14 @@
      "sha256": "25d9cc8cbfa61ab89ad3422cd074539cef2277ee7ef11a69bf2d279436b7afca",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-25d9cc8cbfa61ab89ad3.gz",
      "indirme": 344111,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.ComponentModel.dll",
+     "boyut": 30504,
+     "sha256": "f8ff570fcccc9265e29edd8037f6d13c3f9c249a3e96e8229ff36afa8db83079",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f8ff570fcccc9265e29e.gz",
+     "indirme": 10218,
      "sikistirma": "gzip"
     },
     {
@@ -450,11 +366,11 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.dll",
-     "boyut": 50472,
-     "sha256": "afb880bb17cfa3d6bbdf0221f1f5dfafd829f20074bb1d2381297a5dfc688aaa",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-afb880bb17cfa3d6bbdf.gz",
-     "indirme": 19319,
+     "yol": "data_Estergon_windows_x86_64/System.Drawing.Primitives.dll",
+     "boyut": 132904,
+     "sha256": "2a16e96a70c91d82cb83a0c626eb9adcef776c3d2f32fddd0751e4f5afaab0b7",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2a16e96a70c91d82cb83.gz",
+     "indirme": 58475,
      "sikistirma": "gzip"
     },
     {
@@ -463,14 +379,6 @@
      "sha256": "4a1c2d08af3ade04a2f5003621ead05d223fcb0608e699e8764c2dfd8597b527",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-4a1c2d08af3ade04a2f5.gz",
      "indirme": 11049,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.Drawing.Primitives.dll",
-     "boyut": 132904,
-     "sha256": "2a16e96a70c91d82cb83a0c626eb9adcef776c3d2f32fddd0751e4f5afaab0b7",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2a16e96a70c91d82cb83.gz",
-     "indirme": 58475,
      "sikistirma": "gzip"
     },
     {
@@ -506,14 +414,6 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Globalization.dll",
-     "boyut": 15696,
-     "sha256": "c932079634fa0b639f68a175867340d5e4bfacb4ebc1120d45fe975692a95ddb",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-c932079634fa0b639f68.gz",
-     "indirme": 9363,
-     "sikistirma": "gzip"
-    },
-    {
      "yol": "data_Estergon_windows_x86_64/System.Globalization.Extensions.dll",
      "boyut": 15144,
      "sha256": "fe0d21644443eb4ca3afa2cd63bfec2ff52c1c9f7cc320c9d11a54e06fd68fe9",
@@ -522,19 +422,19 @@
      "sikistirma": "gzip"
     },
     {
+     "yol": "data_Estergon_windows_x86_64/System.Globalization.dll",
+     "boyut": 15696,
+     "sha256": "c932079634fa0b639f68a175867340d5e4bfacb4ebc1120d45fe975692a95ddb",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-c932079634fa0b639f68.gz",
+     "indirme": 9363,
+     "sikistirma": "gzip"
+    },
+    {
      "yol": "data_Estergon_windows_x86_64/System.IO.Compression.Brotli.dll",
      "boyut": 83752,
      "sha256": "1fbc4ec143927a1c1ba6bf3239b6e5bb020a58d5e7f680b2a2ec56fd40e174c5",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-1fbc4ec143927a1c1ba6.gz",
      "indirme": 38647,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.IO.Compression.dll",
-     "boyut": 419624,
-     "sha256": "e13b6be96376a948a3fd05318353c242169b51763c8cc5069361097a9614c721",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-e13b6be96376a948a3fd.gz",
-     "indirme": 198383,
      "sikistirma": "gzip"
     },
     {
@@ -562,11 +462,11 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.IO.dll",
-     "boyut": 15656,
-     "sha256": "13c850a16961ceb9441c44b7737aacc5913c7c3c2b36e634dbad701455d12e21",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-13c850a16961ceb9441c.gz",
-     "indirme": 9346,
+     "yol": "data_Estergon_windows_x86_64/System.IO.Compression.dll",
+     "boyut": 419624,
+     "sha256": "e13b6be96376a948a3fd05318353c242169b51763c8cc5069361097a9614c721",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-e13b6be96376a948a3fd.gz",
+     "indirme": 198383,
      "sikistirma": "gzip"
     },
     {
@@ -575,14 +475,6 @@
      "sha256": "1a31770c73108746e92d1c65e714db52b669c7b3addeb1632df0deefa302d7e7",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-1a31770c73108746e92d.gz",
      "indirme": 47000,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.IO.FileSystem.dll",
-     "boyut": 15656,
-     "sha256": "d084eae5b64ff348338380f8ffa5d65a896cc403ad66f77119b6f85c68db5cd7",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d084eae5b64ff3483383.gz",
-     "indirme": 9384,
      "sikistirma": "gzip"
     },
     {
@@ -607,6 +499,14 @@
      "sha256": "0ef594489e78fb209d8369c28d3ce809128b69fcf856ee60f7c465169cb45d9f",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0ef594489e78fb209d83.gz",
      "indirme": 40728,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.IO.FileSystem.dll",
+     "boyut": 15656,
+     "sha256": "d084eae5b64ff348338380f8ffa5d65a896cc403ad66f77119b6f85c68db5cd7",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d084eae5b64ff3483383.gz",
+     "indirme": 9384,
      "sikistirma": "gzip"
     },
     {
@@ -658,19 +558,19 @@
      "sikistirma": "gzip"
     },
     {
+     "yol": "data_Estergon_windows_x86_64/System.IO.dll",
+     "boyut": 15656,
+     "sha256": "13c850a16961ceb9441c44b7737aacc5913c7c3c2b36e634dbad701455d12e21",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-13c850a16961ceb9441c.gz",
+     "indirme": 9346,
+     "sikistirma": "gzip"
+    },
+    {
      "yol": "data_Estergon_windows_x86_64/System.Linq.AsyncEnumerable.dll",
      "boyut": 1292072,
      "sha256": "fe30f7b284e4134485345056b49e01844221fdf41b106082bb2f478077ec7058",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-fe30f7b284e413448534.gz",
      "indirme": 466265,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.Linq.dll",
-     "boyut": 698152,
-     "sha256": "ca7fb3dbcde733396ae6883b07bbd832710945e27e04e3f4245152686e5c3266",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ca7fb3dbcde733396ae6.gz",
-     "indirme": 304661,
      "sikistirma": "gzip"
     },
     {
@@ -698,6 +598,14 @@
      "sikistirma": "gzip"
     },
     {
+     "yol": "data_Estergon_windows_x86_64/System.Linq.dll",
+     "boyut": 698152,
+     "sha256": "ca7fb3dbcde733396ae6883b07bbd832710945e27e04e3f4245152686e5c3266",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ca7fb3dbcde733396ae6.gz",
+     "indirme": 304661,
+     "sikistirma": "gzip"
+    },
+    {
      "yol": "data_Estergon_windows_x86_64/System.Memory.dll",
      "boyut": 161576,
      "sha256": "a1b4d2d9f208c01d99c725f6f4b0ce6b81e60824d45915290e80e69bbd57e0c8",
@@ -706,11 +614,11 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Net.dll",
-     "boyut": 17192,
-     "sha256": "b537561599489bc5616dea5ad35e2f54be1219a1804be8893d411c80dc689b2f",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b537561599489bc5616d.gz",
-     "indirme": 9860,
+     "yol": "data_Estergon_windows_x86_64/System.Net.Http.Json.dll",
+     "boyut": 128808,
+     "sha256": "94d44207d00ea6e867c5aedcdb599530145a01f09a4a191e2dd5b6698f83cb70",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-94d44207d00ea6e867c5.gz",
+     "indirme": 56760,
      "sikistirma": "gzip"
     },
     {
@@ -719,14 +627,6 @@
      "sha256": "4f69c7ade1f2cb25f4058d303f45113fd43a5c3ccecae272ac82b7c05b390f6a",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-4f69c7ade1f2cb25f405.gz",
      "indirme": 814565,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.Net.Http.Json.dll",
-     "boyut": 128808,
-     "sha256": "94d44207d00ea6e867c5aedcdb599530145a01f09a4a191e2dd5b6698f83cb70",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-94d44207d00ea6e867c5.gz",
-     "indirme": 56760,
      "sikistirma": "gzip"
     },
     {
@@ -866,11 +766,11 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Numerics.dll",
-     "boyut": 15144,
-     "sha256": "737e6d0a72684cd584547baa20720c65144754897036dcacca42218e96ce2259",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-737e6d0a72684cd58454.gz",
-     "indirme": 9110,
+     "yol": "data_Estergon_windows_x86_64/System.Net.dll",
+     "boyut": 17192,
+     "sha256": "b537561599489bc5616dea5ad35e2f54be1219a1804be8893d411c80dc689b2f",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b537561599489bc5616d.gz",
+     "indirme": 9860,
      "sikistirma": "gzip"
     },
     {
@@ -879,6 +779,14 @@
      "sha256": "0fc235b05f37954dde9bc9e9e402c75e315c53f884e65dfb68da1f29c51be255",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0fc235b05f37954dde9b.gz",
      "indirme": 9343,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.Numerics.dll",
+     "boyut": 15144,
+     "sha256": "737e6d0a72684cd584547baa20720c65144754897036dcacca42218e96ce2259",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-737e6d0a72684cd58454.gz",
+     "indirme": 9110,
      "sikistirma": "gzip"
     },
     {
@@ -914,14 +822,6 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Private.Xml.dll",
-     "boyut": 7788328,
-     "sha256": "45aea19a4123fae54be714592abe98bf3189b7c0697ae37908cd7ae44e6c3e62",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-45aea19a4123fae54be7.gz",
-     "indirme": 3436738,
-     "sikistirma": "gzip"
-    },
-    {
      "yol": "data_Estergon_windows_x86_64/System.Private.Xml.Linq.dll",
      "boyut": 390992,
      "sha256": "b130b4a477b018a465e0384d3c2c75bc3b6d17a8b0fd364aabd7719b6a9bc38d",
@@ -930,27 +830,19 @@
      "sikistirma": "gzip"
     },
     {
+     "yol": "data_Estergon_windows_x86_64/System.Private.Xml.dll",
+     "boyut": 7788328,
+     "sha256": "45aea19a4123fae54be714592abe98bf3189b7c0697ae37908cd7ae44e6c3e62",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-45aea19a4123fae54be7.gz",
+     "indirme": 3436738,
+     "sikistirma": "gzip"
+    },
+    {
      "yol": "data_Estergon_windows_x86_64/System.Reflection.DispatchProxy.dll",
      "boyut": 75560,
      "sha256": "892bcca05a870406e3a4f42a979dffb0a72a53e36dcdb8717266d687dd1a292f",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-892bcca05a870406e3a4.gz",
      "indirme": 35487,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.Reflection.dll",
-     "boyut": 16168,
-     "sha256": "6fd3ec40a7b895f358b188bed4988f54471006bbd7a99bc2b51ca1d1687e27dd",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6fd3ec40a7b895f358b1.gz",
-     "indirme": 9559,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.Reflection.Emit.dll",
-     "boyut": 309072,
-     "sha256": "3bf8bd522ea50b91e299d606917d26b351fb293c417fe8a5328e7449539e3227",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-3bf8bd522ea50b91e299.gz",
-     "indirme": 144817,
      "sikistirma": "gzip"
     },
     {
@@ -967,6 +859,14 @@
      "sha256": "c730d78f21f2d2ea97dcc910bf3c4d7afa6ca1db99de90d764cd8b99a5240b3e",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-c730d78f21f2d2ea97dc.gz",
      "indirme": 9307,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.Reflection.Emit.dll",
+     "boyut": 309072,
+     "sha256": "3bf8bd522ea50b91e299d606917d26b351fb293c417fe8a5328e7449539e3227",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-3bf8bd522ea50b91e299.gz",
+     "indirme": 144817,
      "sikistirma": "gzip"
     },
     {
@@ -999,6 +899,14 @@
      "sha256": "87c87a9e9f992caef39b6f4d54ef1515191048c8e085d90b5e824ee6146969e2",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-87c87a9e9f992caef39b.gz",
      "indirme": 16475,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.Reflection.dll",
+     "boyut": 16168,
+     "sha256": "6fd3ec40a7b895f358b188bed4988f54471006bbd7a99bc2b51ca1d1687e27dd",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6fd3ec40a7b895f358b1.gz",
+     "indirme": 9559,
      "sikistirma": "gzip"
     },
     {
@@ -1042,14 +950,6 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Runtime.dll",
-     "boyut": 44840,
-     "sha256": "6a8ea7e045b0483fa390b62142151b6c7801071dd9c4dfe245c52d648de48dae",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6a8ea7e045b0483fa390.gz",
-     "indirme": 18208,
-     "sikistirma": "gzip"
-    },
-    {
      "yol": "data_Estergon_windows_x86_64/System.Runtime.Extensions.dll",
      "boyut": 17704,
      "sha256": "65c09f5fde0c7bd89c4a9fcbb3ad779700739f48f904a291fe1f451df6980ddc",
@@ -1066,14 +966,6 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Runtime.InteropServices.dll",
-     "boyut": 112424,
-     "sha256": "11a685279b8f4874d48ec19d343122d68e125a6eefec02f15677d3a9d63ea9e6",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-11a685279b8f4874d48e.gz",
-     "indirme": 51269,
-     "sikistirma": "gzip"
-    },
-    {
      "yol": "data_Estergon_windows_x86_64/System.Runtime.InteropServices.JavaScript.dll",
      "boyut": 51024,
      "sha256": "be45d4d7dfaee1cef31069d7a5873b6f669ad35915c896f5cf0452bb71721bce",
@@ -1087,6 +979,14 @@
      "sha256": "70eeeb3daa02752d515037540e2c9f88dfdafcbff340a97282cc56f77a98e92e",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-70eeeb3daa02752d5150.gz",
      "indirme": 9230,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.Runtime.InteropServices.dll",
+     "boyut": 112424,
+     "sha256": "11a685279b8f4874d48ec19d343122d68e125a6eefec02f15677d3a9d63ea9e6",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-11a685279b8f4874d48e.gz",
+     "indirme": 51269,
      "sikistirma": "gzip"
     },
     {
@@ -1111,14 +1011,6 @@
      "sha256": "7aab128409370a428a809695dd52e69b9f4268d1d5f97c489970b9bdab6dff10",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-7aab128409370a428a80.gz",
      "indirme": 172276,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.Runtime.Serialization.dll",
-     "boyut": 17192,
-     "sha256": "2d0a67738d526a979a7343044d93fa3e1ab89261d318e2d9482acc1e0653f4c6",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2d0a67738d526a979a73.gz",
-     "indirme": 9630,
      "sikistirma": "gzip"
     },
     {
@@ -1151,6 +1043,22 @@
      "sha256": "5c74b859eef71850f12450fcbe88a987bf35efd14b879cdbe25ad0e5fbea7f7d",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5c74b859eef71850f124.gz",
      "indirme": 9656,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.Runtime.Serialization.dll",
+     "boyut": 17192,
+     "sha256": "2d0a67738d526a979a7343044d93fa3e1ab89261d318e2d9482acc1e0653f4c6",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2d0a67738d526a979a73.gz",
+     "indirme": 9630,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.Runtime.dll",
+     "boyut": 44840,
+     "sha256": "6a8ea7e045b0483fa390b62142151b6c7801071dd9c4dfe245c52d648de48dae",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6a8ea7e045b0483fa390.gz",
+     "indirme": 18208,
      "sikistirma": "gzip"
     },
     {
@@ -1194,14 +1102,6 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Security.Cryptography.dll",
-     "boyut": 2549544,
-     "sha256": "bcde2eeddffb4b7fccc219c0291bf1d1c24bde9825bec2c30d46a2d03a46f6df",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-bcde2eeddffb4b7fccc2.gz",
-     "indirme": 1085586,
-     "sikistirma": "gzip"
-    },
-    {
      "yol": "data_Estergon_windows_x86_64/System.Security.Cryptography.Encoding.dll",
      "boyut": 15656,
      "sha256": "5788c2d633a07379bcf6e48cca41af2b027a98b644ce5fa2587d1f81e4155654",
@@ -1234,19 +1134,11 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Security.dll",
-     "boyut": 18216,
-     "sha256": "1b7d57ace9b2b1bae68af0c2fe48a754fbd5884e4f2d69181bc8d1b6c8aba569",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-1b7d57ace9b2b1bae68a.gz",
-     "indirme": 10071,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.Security.Principal.dll",
-     "boyut": 15144,
-     "sha256": "29f971eaf1e220782c26d9462ba04a03610af162cbbca909652dd6df61aaf6eb",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-29f971eaf1e220782c26.gz",
-     "indirme": 9238,
+     "yol": "data_Estergon_windows_x86_64/System.Security.Cryptography.dll",
+     "boyut": 2549544,
+     "sha256": "bcde2eeddffb4b7fccc219c0291bf1d1c24bde9825bec2c30d46a2d03a46f6df",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-bcde2eeddffb4b7fccc2.gz",
+     "indirme": 1085586,
      "sikistirma": "gzip"
     },
     {
@@ -1258,11 +1150,27 @@
      "sikistirma": "gzip"
     },
     {
+     "yol": "data_Estergon_windows_x86_64/System.Security.Principal.dll",
+     "boyut": 15144,
+     "sha256": "29f971eaf1e220782c26d9462ba04a03610af162cbbca909652dd6df61aaf6eb",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-29f971eaf1e220782c26.gz",
+     "indirme": 9238,
+     "sikistirma": "gzip"
+    },
+    {
      "yol": "data_Estergon_windows_x86_64/System.Security.SecureString.dll",
      "boyut": 15696,
      "sha256": "dc767626a3ab7387feb8c9b35cf5c52d45e598ac5abe446e258f7430cf6f9093",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-dc767626a3ab7387feb8.gz",
      "indirme": 9287,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.Security.dll",
+     "boyut": 18216,
+     "sha256": "1b7d57ace9b2b1bae68af0c2fe48a754fbd5884e4f2d69181bc8d1b6c8aba569",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-1b7d57ace9b2b1bae68a.gz",
+     "indirme": 10071,
      "sikistirma": "gzip"
     },
     {
@@ -1290,19 +1198,19 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Text.Encoding.dll",
-     "boyut": 15656,
-     "sha256": "6e2e78ab945480208ac75eae3119e39cc287b4e073ce43c95fbdab02a7e3e13f",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6e2e78ab945480208ac7.gz",
-     "indirme": 9304,
-     "sikistirma": "gzip"
-    },
-    {
      "yol": "data_Estergon_windows_x86_64/System.Text.Encoding.Extensions.dll",
      "boyut": 15656,
      "sha256": "d6c96a1205ff82729d99f0239714f5569950bb8e674b8de447977664f544a483",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d6c96a1205ff82729d99.gz",
      "indirme": 9328,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.Text.Encoding.dll",
+     "boyut": 15656,
+     "sha256": "6e2e78ab945480208ac75eae3119e39cc287b4e073ce43c95fbdab02a7e3e13f",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6e2e78ab945480208ac7.gz",
+     "indirme": 9304,
      "sikistirma": "gzip"
     },
     {
@@ -1346,14 +1254,6 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Threading.dll",
-     "boyut": 83752,
-     "sha256": "34e3b89181fce042b7378381ccfe18f1856033c510e31f919420d5b043f49e65",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-34e3b89181fce042b737.gz",
-     "indirme": 39878,
-     "sikistirma": "gzip"
-    },
-    {
      "yol": "data_Estergon_windows_x86_64/System.Threading.Overlapped.dll",
      "boyut": 15656,
      "sha256": "3454482822ef85809b6ac82d893f91c59d00c5f9bac80b974d48c9557bc710ae",
@@ -1370,14 +1270,6 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Threading.Tasks.dll",
-     "boyut": 16680,
-     "sha256": "2cc8da80b1317cc395117e757ed96d1ebbe0c1e1a01b983720d857b1be8c4005",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2cc8da80b1317cc39511.gz",
-     "indirme": 9665,
-     "sikistirma": "gzip"
-    },
-    {
      "yol": "data_Estergon_windows_x86_64/System.Threading.Tasks.Extensions.dll",
      "boyut": 15656,
      "sha256": "32aa45817dcbdb225877caa70d8b6df59c1d5f27e19b789ac70ec18956af6252",
@@ -1391,6 +1283,14 @@
      "sha256": "b2d1b8c21d61327bf66c55e8e599edd94077c5ba555a3ab770ce5b61dfe84c4c",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b2d1b8c21d61327bf66c.gz",
      "indirme": 59940,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.Threading.Tasks.dll",
+     "boyut": 16680,
+     "sha256": "2cc8da80b1317cc395117e757ed96d1ebbe0c1e1a01b983720d857b1be8c4005",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2cc8da80b1317cc39511.gz",
+     "indirme": 9665,
      "sikistirma": "gzip"
     },
     {
@@ -1418,11 +1318,11 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Transactions.dll",
-     "boyut": 16680,
-     "sha256": "952fc7710c3b4a372116d847541a4a336090906687589c8b7e26cbde77f461b9",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-952fc7710c3b4a372116.gz",
-     "indirme": 9496,
+     "yol": "data_Estergon_windows_x86_64/System.Threading.dll",
+     "boyut": 83752,
+     "sha256": "34e3b89181fce042b7378381ccfe18f1856033c510e31f919420d5b043f49e65",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-34e3b89181fce042b737.gz",
+     "indirme": 39878,
      "sikistirma": "gzip"
     },
     {
@@ -1434,19 +1334,19 @@
      "sikistirma": "gzip"
     },
     {
+     "yol": "data_Estergon_windows_x86_64/System.Transactions.dll",
+     "boyut": 16680,
+     "sha256": "952fc7710c3b4a372116d847541a4a336090906687589c8b7e26cbde77f461b9",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-952fc7710c3b4a372116.gz",
+     "indirme": 9496,
+     "sikistirma": "gzip"
+    },
+    {
      "yol": "data_Estergon_windows_x86_64/System.ValueTuple.dll",
      "boyut": 15656,
      "sha256": "465b003561e5f59269bdef84f4b6e928044c3023ca63aeb6107c33f0c4865e44",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-465b003561e5f59269bd.gz",
      "indirme": 9256,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.Web.dll",
-     "boyut": 15144,
-     "sha256": "31a309e4ca13d66b78b852fb00787476de8124957d0a88f2017c84914cbaf460",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-31a309e4ca13d66b78b8.gz",
-     "indirme": 9176,
      "sikistirma": "gzip"
     },
     {
@@ -1458,19 +1358,19 @@
      "sikistirma": "gzip"
     },
     {
+     "yol": "data_Estergon_windows_x86_64/System.Web.dll",
+     "boyut": 15144,
+     "sha256": "31a309e4ca13d66b78b852fb00787476de8124957d0a88f2017c84914cbaf460",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-31a309e4ca13d66b78b8.gz",
+     "indirme": 9176,
+     "sikistirma": "gzip"
+    },
+    {
      "yol": "data_Estergon_windows_x86_64/System.Windows.dll",
      "boyut": 15696,
      "sha256": "f3c95cfdddeed35fd01da9978048f2acf0329bc20ce680a8108196c77d24a6dc",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f3c95cfdddeed35fd01d.gz",
      "indirme": 9371,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "data_Estergon_windows_x86_64/System.Xml.dll",
-     "boyut": 23336,
-     "sha256": "ded6dab801b162b06af433dc41761debeb26946d748440d8a90b1b22e64a5a37",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ded6dab801b162b06af4.gz",
-     "indirme": 11432,
      "sikistirma": "gzip"
     },
     {
@@ -1506,6 +1406,22 @@
      "sikistirma": "gzip"
     },
     {
+     "yol": "data_Estergon_windows_x86_64/System.Xml.XPath.XDocument.dll",
+     "boyut": 30544,
+     "sha256": "fab3eb434db75d166c60e73453d826b8a801d928b2354d212254adcad6a90f67",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-fab3eb434db75d166c60.gz",
+     "indirme": 10082,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/System.Xml.XPath.dll",
+     "boyut": 15696,
+     "sha256": "c6476845e3bb404c65fc8cd5cee76f93c9813b7909ec88d19e2740ed70869d5c",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-c6476845e3bb404c65fc.gz",
+     "indirme": 9414,
+     "sikistirma": "gzip"
+    },
+    {
      "yol": "data_Estergon_windows_x86_64/System.Xml.XmlDocument.dll",
      "boyut": 15696,
      "sha256": "d5b910cdba6069edb10f764456840a4beb4f1440d185675ab684293da857df98",
@@ -1522,19 +1438,19 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Xml.XPath.dll",
-     "boyut": 15696,
-     "sha256": "c6476845e3bb404c65fc8cd5cee76f93c9813b7909ec88d19e2740ed70869d5c",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-c6476845e3bb404c65fc.gz",
-     "indirme": 9414,
+     "yol": "data_Estergon_windows_x86_64/System.Xml.dll",
+     "boyut": 23336,
+     "sha256": "ded6dab801b162b06af433dc41761debeb26946d748440d8a90b1b22e64a5a37",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-ded6dab801b162b06af4.gz",
+     "indirme": 11432,
      "sikistirma": "gzip"
     },
     {
-     "yol": "data_Estergon_windows_x86_64/System.Xml.XPath.XDocument.dll",
-     "boyut": 30544,
-     "sha256": "fab3eb434db75d166c60e73453d826b8a801d928b2354d212254adcad6a90f67",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-fab3eb434db75d166c60.gz",
-     "indirme": 10082,
+     "yol": "data_Estergon_windows_x86_64/System.dll",
+     "boyut": 50472,
+     "sha256": "afb880bb17cfa3d6bbdf0221f1f5dfafd829f20074bb1d2381297a5dfc688aaa",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-afb880bb17cfa3d6bbdf.gz",
+     "indirme": 19319,
      "sikistirma": "gzip"
     },
     {
@@ -1546,19 +1462,123 @@
      "sikistirma": "gzip"
     },
     {
+     "yol": "data_Estergon_windows_x86_64/clretwrc.dll",
+     "boyut": 317736,
+     "sha256": "d55e23d2fb938a6884bb35fdab1bac08d1022c152b8fd6cc6b3221f746188386",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-d55e23d2fb938a6884bb.gz",
+     "indirme": 68616,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/clrgc.dll",
+     "boyut": 674600,
+     "sha256": "0bcfa6346379d470738bd8bbe84be02c65d39b2513238bf26cbf16b3f0fe6174",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0bcfa6346379d470738b.gz",
+     "indirme": 331337,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/clrgcexp.dll",
+     "boyut": 712488,
+     "sha256": "48486f2d657dadce32d85b7c00646848b9a0e4f492f44f3af752f9fd0f7ffc53",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-48486f2d657dadce32d8.gz",
+     "indirme": 347758,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/clrjit.dll",
+     "boyut": 2096424,
+     "sha256": "6cf6baa059419173a82f5b22b683251779e4547ec27bc22f145373f3346255a4",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-6cf6baa059419173a82f.gz",
+     "indirme": 1128435,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/coreclr.dll",
+     "boyut": 4614440,
+     "sha256": "14e0754bf3a6ac6643d16b1813ac716eb20193ec741e2614c73f1b6e3b4495b2",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-14e0754bf3a6ac6643d1.gz",
+     "indirme": 2301700,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/createdump.exe",
+     "boyut": 71552,
+     "sha256": "0e953b660d7785b61bb344f45ff9a43a52d795c90295cb04a4fae6f7c13ff2aa",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-0e953b660d7785b61bb3.gz",
+     "indirme": 34232,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/hostfxr.dll",
+     "boyut": 379688,
+     "sha256": "a9079f418d751ceb5242da26c18eebc902cf7d6a5f736cccaad0da050fd9ab12",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-a9079f418d751ceb5242.gz",
+     "indirme": 173220,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/hostpolicy.dll",
+     "boyut": 378704,
+     "sha256": "b73a6a481080d43c40aa2dcb23fa77af724c1061c8174fed8ab84f87519da703",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b73a6a481080d43c40aa.gz",
+     "indirme": 174781,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/mscordaccore.dll",
+     "boyut": 1356120,
+     "sha256": "2148bcf82ee5cb627084cefcf6d5a7545ddcfade2da273d8344cc1d5237ef398",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-2148bcf82ee5cb627084.gz",
+     "indirme": 591771,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/mscordbi.dll",
+     "boyut": 1237336,
+     "sha256": "276484373714cea887e57bd314811858d93defda68aa9a1ca8321894b331142e",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-276484373714cea887e5.gz",
+     "indirme": 516533,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/mscorlib.dll",
+     "boyut": 59728,
+     "sha256": "9ec7e7e093be24e33a61d9c2632200c6cb8790c5401e357c7d090bffe83223e4",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-9ec7e7e093be24e33a61.gz",
+     "indirme": 22308,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/mscorrc.dll",
+     "boyut": 133968,
+     "sha256": "f2a55cf25144049cdf78d55e02803ffc2d4fc6071b3cc316dabb27dcbd10422b",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-f2a55cf25144049cdf78.gz",
+     "indirme": 30616,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/msquic.dll",
+     "boyut": 540456,
+     "sha256": "5048afe18f0269735b89913785eee8bc4b33f43dc6341e5a639f30fdae18fcee",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-5048afe18f0269735b89.gz",
+     "indirme": 264437,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "data_Estergon_windows_x86_64/netstandard.dll",
+     "boyut": 100648,
+     "sha256": "8ca03b8bb720759bf85c4ff454409b5d78677dbdfff54b21896c0b12f074ee01",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-8ca03b8bb720759bf85c.gz",
+     "indirme": 33058,
+     "sikistirma": "gzip"
+    },
+    {
      "yol": "dosyalar.txt",
      "boyut": 11186,
      "sha256": "2ae42533e03c8f17efd179b54f9d324ac17f37f896860cd03a6676d075261a73",
      "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-2ae42533e03c8f17efd1.gz",
      "indirme": 1602,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "EOSSDK-Win64-Shipping.dll",
-     "boyut": 19926968,
-     "sha256": "b3424fefc43acee976e6e507c3d2ab3cdbe3e73ec55175956f05a6baf9622c2d",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.3.0/parca-b3424fefc43acee976e6.gz",
-     "indirme": 8482572,
      "sikistirma": "gzip"
     },
     {
@@ -1570,22 +1590,6 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "Estergon.exe",
-     "boyut": 104689152,
-     "sha256": "474e8193633449bd50c7913cefda7e46cfee107a89d6cf6e2d96d4bdb041e18d",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-474e8193633449bd50c7.gz",
-     "indirme": 37593947,
-     "sikistirma": "gzip"
-    },
-    {
-     "yol": "Estergon.pck",
-     "boyut": 2162840,
-     "sha256": "2d06147c203219681db177191f35f0026f6695f0ed46731fe632988e490150a5",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.2/parca-2d06147c203219681db1.gz",
-     "indirme": 1806269,
-     "sikistirma": "gzip"
-    },
-    {
      "yol": "libeosg.windows.template_release.x86_64.dll",
      "boyut": 1609216,
      "sha256": "a08bf8e35830c4d10d47c353cd19c3961e55751215120a9810c9e32b1787b5d0",
@@ -1594,59 +1598,51 @@
      "sikistirma": "gzip"
     },
     {
-     "yol": "Lisanslar.txt",
-     "boyut": 36826,
-     "sha256": "a24789b31aefd1760823f5e824c241736d1300b299b621006171079c0ac6b82d",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.2/parca-a24789b31aefd1760823.gz",
-     "indirme": 12763,
-     "sikistirma": "gzip"
-    },
-    {
      "yol": "varlik_bozkir.pck",
-     "boyut": 41473756,
-     "sha256": "4b8517af420cd6fc7b748a3e35c6d345ae28760ad54322571c25d28470bc951a",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-4b8517af420cd6fc7b74.gz",
-     "indirme": 19804933,
+     "boyut": 41473692,
+     "sha256": "7624b0329e9a74e895cc3155c44b349dc3961c0ea0af036cdc7b27d7dd32679c",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.1/parca-7624b0329e9a74e895cc.gz",
+     "indirme": 17369615,
      "sikistirma": "gzip"
     },
     {
      "yol": "varlik_marmara.pck",
-     "boyut": 28102228,
-     "sha256": "ca9aadced7554d91bf784898e1afa0a48119184a15753a02d9f4772782ef0fcb",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-ca9aadced7554d91bf78.gz",
-     "indirme": 14537993,
+     "boyut": 28102068,
+     "sha256": "d85714a5e0bd99f8b91588cdf76e60b67eb4a53787fc06d1bf6123316375cd0f",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.1/parca-d85714a5e0bd99f8b915.gz",
+     "indirme": 12989386,
      "sikistirma": "gzip"
     },
     {
      "yol": "varlik_sahne.pck",
-     "boyut": 18374184,
-     "sha256": "7524dff4ca9b0dae23379c70ca575eea88e7ccc33fb9a123652a2c2920de26b2",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-7524dff4ca9b0dae2337.gz",
-     "indirme": 12849177,
+     "boyut": 76927192,
+     "sha256": "f950d9027bac35757759f6d4bab132ff37b2ce8162e153774d70bfdce7c3c122",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-f950d9027bac35757759.gz",
+     "indirme": 54217702,
      "sikistirma": "gzip"
     },
     {
      "yol": "varlik_ses.pck",
-     "boyut": 2192336,
-     "sha256": "bdd0856e5b1b7c145f8553111b88b3974b3d6d1a8e135c56cb2523d0f59eea3e",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.1/parca-bdd0856e5b1b7c145f85.gz",
-     "indirme": 2013587,
+     "boyut": 2482896,
+     "sha256": "c86cb7d78fe031ad229b4fc3ac4ae03ff1968424f9fadc5a0e40f7deeed9fee1",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.3/parca-c86cb7d78fe031ad229b.gz",
+     "indirme": 2304272,
      "sikistirma": "gzip"
     },
     {
      "yol": "varlik_silah.pck",
-     "boyut": 137417292,
-     "sha256": "7c94e90cded9d97d050e44096028cc7aa9e4d0d15107aa19039b4bce7935b45f",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-7c94e90cded9d97d050e.gz",
-     "indirme": 93728341,
+     "boyut": 196054192,
+     "sha256": "681c9e9fd8b03cc9fa04335794f16126e22d1244a87a35e99d82204bd53a14be",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-681c9e9fd8b03cc9fa04.gz",
+     "indirme": 88519321,
      "sikistirma": "gzip"
     },
     {
      "yol": "varlik_yuzey.pck",
-     "boyut": 11185492,
-     "sha256": "7b4f038a14a3562a302296b7bee02893b0825e30aaf4f54ca3d206bd0cc8e9cc",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-7b4f038a14a3562a3022.gz",
-     "indirme": 5131698,
+     "boyut": 12090724,
+     "sha256": "31cb49ed245cb8e43db600cbc31db9dfb8e169d545178e6ad08640e1aa54461b",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.1/parca-31cb49ed245cb8e43db6.gz",
+     "indirme": 5717903,
      "sikistirma": "gzip"
     },
     {
@@ -1861,9 +1857,9 @@
   },
   "macos": {
    "zip": {
-    "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.2/Estergon-macOS.zip",
-    "boyut": 301941749,
-    "sha256": "0316a2162cb3db050f65376b1d6861a5c5b19b17ac271a096fc23fae4dd87b0e"
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/Estergon-macOS.zip",
+    "boyut": 336627887,
+    "sha256": "07f75265e1b4c4f376dfe3330967de2b62a9f687bb31a71415b2dd73264d876e"
    },
    "dosyalar": [],
    "silinecek": []

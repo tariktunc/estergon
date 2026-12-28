@@ -205,11 +205,12 @@ public partial class Tests
         Silence(match);
         await Until(() => !match.Frozen, 5f);
         int[] part = [.. _args.GetValueOrDefault("parca", "1/1").Split('/').Select(int.Parse)];
-        GunModel?[] all = [null, GunModel.Of(WeaponKind.Knife), .. KnifeModels.All, .. GunModel.All.Where(gun => gun.Kind != WeaponKind.Knife)];
+        GunModel?[] all = [null, GunModel.Of(WeaponKind.Knife), .. KnifeModels.All.Where(k => k.Name != Slap.Name), .. GunModel.All.Where(gun => gun.Kind != WeaponKind.Knife)];
         for (int i = 0; i < all.Length; i++)
         {
             string name = all[i]?.Name ?? "bomba", number = $"{Array.IndexOf(GunModel.All, all[i]) + 1}"; // Üç bıçağın numarası yok: 0
-            if (only == "" ? i % part[1] == part[0] - 1 : only == name || (only == number && only != "0")) await Held(match, all[i], folder);
+            if (only == "" ? i % part[1] == part[0] - 1 && (all[i] is not { } gun || Arsenal.Shown(gun.Kind)) : // Modeli gelmeyen gizli silahlar yalnız adıyla ya da numarasıyla ölçülür.
+                only == name || (only == number && only != "0")) await Held(match, all[i], folder);
         }
     }
 
@@ -264,7 +265,7 @@ public partial class Tests
         Vector3 Bone(string bone) => view * skeleton.GlobalTransform * skeleton.GetBoneGlobalPose(skeleton.FindBone(bone)).Origin;
         Vector2 On(Vector3 at) => new Vector2(at.X * 9f / 16f, -at.Y) / -at.Z / Mathf.Tan(Mathf.DegToRad(GunModel.Fov * 0.5f)) * 50f + Vector2.One * 50f;
         string Hand(string side) => On((Bone($"DEF-hand_{side}") + Bone($"DEF-f_middle_01_{side}")) * 0.5f) is var at ? $"{at.X:0},{at.Y:0}" : "";
-        Node3D body = (Node3D)scene.FindChild("govde", true, false);
+        Node3D body = gun is null ? scene : Shown(player); // Kollar gövdenin altında olabilir: sahnenin içinde gövde aranmaz.
         MeshInstance3D? bomb = gun is null ? scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().First(m => m.IsVisibleInTree() && m.Skin is null && m.Mesh is not null) : null;
         Vector3 tipAt = gun is null ? view * bomb!.GlobalTransform * (bomb.Mesh.GetAabb() is var box ? box.GetCenter() with { Y = box.End.Y } : default) : view * body.GlobalTransform * gun.Muzzle;
         Vector3 rootAt = gun is null ? view * bomb!.GlobalTransform * bomb.Mesh.GetAabb().GetCenter() : view * body.GlobalTransform * (gun.Kind == WeaponKind.Knife ? gun.Wrist : gun.Wrist with { Y = gun.Muzzle.Y });
@@ -300,7 +301,7 @@ public partial class Tests
             GD.Print($"      {move,-10} en çok kaplanan %{most,4:0.0}, orta %{middle,5:0.0}, iç yüz %{hollow.Share,4:0.00} ({hollow.At:0.0}. sn)");
         }
         await Watch("yuru", idle with { Move = new Vector2(1f, 0f) }, 1.2f);
-        await Watch("kos", idle with { Move = new Vector2(0f, -1f), Sprint = true }, 1.4f);
+        await Watch("kos", idle with { Move = new Vector2(0f, -1f) }, 1.4f);
         Restart(idle);
         await Watch("cek", idle, 1.2f);
         if (gun is null)
