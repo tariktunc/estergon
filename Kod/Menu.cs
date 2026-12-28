@@ -98,17 +98,42 @@ public partial class Menu : Control
             foot.AddChild(Ui.Gap(34f));
         }
         HBoxContainer line = Ui.Row(10);
-        Label tip = Ui.Shadowed(Ui.Text(Words.Of("İpucu: Eğilerek ya da durarak ateş edersen mermi daha az sapar."), 23, Palette.Text));
+        Label tip = Ui.Shadowed(Ui.Text(Tips()[0], 23, Palette.Text));
         tip.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _percent = Ui.Shadowed(Ui.Text("%0", 34, null, HorizontalAlignment.Right));
         line.AddChild(tip);
         line.AddChild(_percent);
         foot.AddChild(line);
+        TurnTips(tip);
         _progress = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0f, 6f), Step = 0.1f };
         _progress.AddThemeStyleboxOverride("background", Ui.Box(new Color(1f, 1f, 1f, 0.15f), 0));
         _progress.AddThemeStyleboxOverride("fill", Ui.Box(Palette.Accent, 0));
         foot.AddChild(_progress);
         Opening.Cover(root);
+    }
+
+    private const float TipTime = 6f;
+    private static int _tip = -1;
+
+    /// <summary>Yükleme ekranının ipuçları. Yetenekler kapalıyken yalnız ilki vardır.</summary>
+    private static string[] Tips()
+    {
+        string aim = Words.Of("İpucu: Eğilerek ya da durarak ateş edersen mermi daha az sapar.");
+        if (!Skills.On) return [aim];
+        return SkillSet.Of(SkillTable.Of(GameSettings.Look)).Ready ? [aim, Words.Of(SkillTable.Legend), Words.Of(SkillTable.FirstLife)] : [aim, Words.Of(SkillTable.Legend)];
+    }
+
+    /// <summary>Her yükleme başka bir ipucuyla başlar (ilki rastgele), uzun sürerse sıradakine geçer.</summary>
+    private static void TurnTips(Label tip)
+    {
+        string[] tips = Tips();
+        if (tips.Length < 2) return;
+        void Next() => tip.Text = tips[_tip = (_tip + 1) % tips.Length];
+        if (_tip < 0) _tip = (int)(GD.Randi() % tips.Length);
+        Next();
+        Tween turn = tip.CreateTween().SetLoops();
+        turn.TweenInterval(TipTime);
+        turn.TweenCallback(Callable.From(Next));
     }
 
     public void Loading(float share)
