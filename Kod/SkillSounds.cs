@@ -18,6 +18,7 @@ public static partial class SkillAudio
     {
         if (Denied is not null) return;
         BuildThings();
+        BuildMarks();
         var random = new Random(11);
         float Noise() => (float)(random.NextDouble() * 2.0 - 1.0);
         static float Tone(float hertz, float t) => MathF.Sin(MathF.Tau * hertz * t);
@@ -119,6 +120,12 @@ public partial class Effects
             case SkillKind.Sargi: Long(e, SkillAudio.Bandage, -14f, -6f, 5f, tied: true); break;
             case SkillKind.Duduk: From(e.Soldier, SkillAudio.Whistle, -13f, 0f, 12f, e.Skill.Heard); break;
             case SkillKind.Semaver: Long(e, SkillAudio.Brew, -9f, 1f, 16f, tied: false); break;
+            case SkillKind.DortGoz: From(e.Soldier, SkillAudio.Lenses, -13f, -1f, 11f, e.Skill.Heard); break;
+            case SkillKind.Cingirak: From(e.Soldier, SkillAudio.BellSet, -12f, -6f, 5f, e.Skill.Heard); break;
+            case SkillKind.TanVakti: Long(e, SkillAudio.Dawn, -10f, 0f, 16f, tied: false); break;
+            case SkillKind.Yanki: From(e.Soldier, SkillAudio.Toss, -13f, -6f, 5f, e.Skill.Heard); break;
+            case SkillKind.Kulak: From(e.Soldier, SkillAudio.Hark, -12f, -5f, 6f, e.Skill.Heard); break;
+            case SkillKind.Gumburtu: Long(e, SkillAudio.Drum, -7f, 3f, 17f, tied: false); break;
             case SkillKind.OmuzZirhi: From(e.Soldier, SkillAudio.Plate, -12f, -3f, 7f, e.Skill.Heard); break;
             case SkillKind.Kale: Long(e, SkillAudio.Fort, -8f, 2f, 16f, tied: false); break;
             case SkillKind.Onarim: Long(e, SkillAudio.Repair, -15f, -7f, 6f, tied: true); break;

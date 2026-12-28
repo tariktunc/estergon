@@ -193,9 +193,10 @@ public partial class Effects
     private readonly PhysicsRayQueryParameters3D _ray = new() { CollisionMask = Layers.World };
 
     /// <summary>Askerin ayağının altındaki zemin.</summary>
-    private Footing Under(Soldier soldier)
+    private Footing Under(Soldier soldier) => Under(soldier.GlobalPosition);
+
+    private Footing Under(Vector3 at)
     {
-        Vector3 at = soldier.GlobalPosition;
         (_ray.From, _ray.To) = (at + Vector3.Up * 0.3f, at + Vector3.Down * 0.5f);
         using Godot.Collections.Dictionary hit = GetWorld3D().DirectSpaceState.IntersectRay(_ray);
         if (hit.Count == 0 || hit["collider"].AsGodotObject() is not CollisionObject3D body) return Footing.Stone;

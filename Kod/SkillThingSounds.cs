@@ -138,6 +138,7 @@ public partial class Effects
 
     private void OnOver(SkillObject thing, bool broken)
     {
+        OnMarkOver(thing);
         for (int i = 0; i < _hums.Length; i++)
         {
             if (_hums[i].Of != thing) continue;
@@ -165,6 +166,7 @@ public partial class Effects
 
     private void StepThings(float dt)
     {
+        StepMarks(dt);
         if ((_humAsk -= dt) > 0f) return;
         _humAsk = 0.25f;
         foreach ((AudioStreamPlayer3D player, SkillObject? of) in _hums) if (of is not null) player.Bus = Hearing.BusAt(this, player.GlobalPosition);
