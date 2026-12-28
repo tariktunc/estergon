@@ -73,10 +73,10 @@ public partial class Tests
         SpeedUp(4);
         const float yaw = -Mathf.Pi / 2f;
         const int Tries = 16;
-        async Task<(int Away, int Fired)> Count(Difficulty level, bool fort)
+        async Task<(int Away, int Fired)> Count(Difficulty level, bool fort, int tries = Tries)
         {
             int away = 0, fired = 0;
-            for (int i = 0; i < Tries; i++)
+            for (int i = 0; i < tries; i++)
             {
                 (Match match, Soldier me, Soldier bot, BotController mind) = await Duel(level, (ulong)i + 1);
                 await Wear(match, me, CharacterKind.Tunga, Open, yaw);
@@ -106,9 +106,9 @@ public partial class Tests
         (int hard, int fire) = await Count(Difficulty.Hard, true);
         (int normal, _) = await Count(Difficulty.Normal, true);
         (int easy, _) = await Count(Difficulty.Easy, true);
-        (int bare, _) = await Count(Difficulty.Hard, false);
+        (int bare, _) = await Count(Difficulty.Hard, false, 3 * Tries); // Kendi hareketi yazı tura gibi oynar: üç kat denenir, sınır aynı orandadır.
         Check(hard >= 7 && normal >= 2 && hard > normal, $"rakip KALE'deyken 8 metreden açılır: zor {hard}, orta {normal} ({Tries} denemede)");
-        Check(easy <= hard / 2 && hard >= bare + 5 && fire >= 12, $"kolay bot KALE'den çekilmez, yalnız kendi hareketiyle uzaklaşır ({easy}); KALE yokken zor bot da öyle ({bare}); açılırken ateş eder ({fire})");
+        Check(easy <= hard / 2 && 3 * hard >= bare + 15 && fire >= 12, $"kolay bot KALE'den çekilmez, yalnız kendi hareketiyle uzaklaşır ({easy}); KALE yokken zor bot da öyle ({3 * Tries} denemede {bare}); açılırken ateş eder ({fire})");
         SpeedUp(1);
     }
 
