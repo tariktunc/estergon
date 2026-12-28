@@ -30,6 +30,7 @@ public partial class Match
             if (!soldier.Remote && soldier.Alive) ReadKeys(soldier);
             if (Authority || soldier.IsLocal) soldier.Skill.Step(dt);
         }
+        StepObjects(dt);
     }
 
     /// <summary>Basılı tutulan tuş bir kez sayılır; aynı adımda basılanlardan ilk sıradaki geçer.</summary>
@@ -52,7 +53,7 @@ public partial class Match
     {
         SkillState skill = soldier.Skill;
         if (!Authority && skill.Waiting) return; // Önceki isteğin yanıtı yolda.
-        if (skill.Judge(slot) is { } reason)
+        if (skill.Judge(slot, aim) is { } reason)
         {
             if (soldier.IsLocal) SkillDenied?.Invoke(slot, reason);
             return;
@@ -70,15 +71,14 @@ public partial class Match
         SkillSpec spec = soldier.Skill.Kit[slot]!;
         _skillUses[(int)spec.Kind]++;
         Begin(soldier, slot, aim);
-        _net?.SendSkill(++_skillId, soldier, slot, 0f);
+        _net?.SendSkill(soldier, slot, 0f);
     }
-
-    private int _skillId;
 
     private void Begin(Soldier soldier, SkillSlot slot, Vector2 aim)
     {
         soldier.Skill.Aim = aim;
         soldier.Skill.Begin(slot);
+        soldier.Skill.Lower(slot, 0f);
         SkillStarted?.Invoke(new SkillEvent(soldier, slot, soldier.Skill.Kit[slot]!, 0f));
     }
 
@@ -87,9 +87,10 @@ public partial class Match
     {
         if (!Authority || !Skills.On || SoldierOf(peer) is not { } soldier || request <= soldier.Skill.Asked) return;
         soldier.Skill.Asked = request;
+        var aim = new Vector2(Mathf.Wrap(yaw, -Mathf.Pi, Mathf.Pi), Mathf.Clamp(pitch, -1.5f, 1.5f));
         Refusal? reason = slot is < 0 or >= SkillState.Slots || !float.IsFinite(yaw) || !float.IsFinite(pitch) ? Refusal.Malformed
             : !soldier.Alive || life != soldier.Life ? Refusal.Stale
-            : soldier.Skill.Judge((SkillSlot)slot, SkillTable.Slack);
+            : soldier.Skill.Judge((SkillSlot)slot, aim, SkillTable.Slack);
         if (reason is { } no)
         {
             Refuse(no);
@@ -97,7 +98,7 @@ public partial class Match
             return;
         }
         soldier.Skill.Accepted = request;
-        Accept(soldier, (SkillSlot)slot, new Vector2(Mathf.Wrap(yaw, -Mathf.Pi, Mathf.Pi), Mathf.Clamp(pitch, -1.5f, 1.5f)));
+        Accept(soldier, (SkillSlot)slot, aim);
     }
 
     /// <summary>Konukta: istek geri çevrildi, kullanım geri gelir.</summary>
@@ -115,7 +116,11 @@ public partial class Match
         Soldier soldier = _soldiers[soldierId];
         if (soldier.IsLocal) return;
         for (var slot = SkillSlot.One; slot <= SkillSlot.Power; slot++)
-            if (soldier.Skill.Kit[slot] == spec) SkillStarted?.Invoke(new SkillEvent(soldier, slot, spec, Mathf.Max(0f, age)));
+        {
+            if (soldier.Skill.Kit[slot] != spec) continue;
+            soldier.Skill.Lower(slot, Mathf.Max(0f, age));
+            SkillStarted?.Invoke(new SkillEvent(soldier, slot, spec, Mathf.Max(0f, age)));
+        }
     }
 
     /// <summary>Sonradan giren konuğa süren etkiler; bekleme, yük ve kalkan zaten her pakettedir.</summary>
@@ -124,7 +129,8 @@ public partial class Match
         if (!Skills.On) return;
         foreach (Soldier s in _soldiers)
             for (var slot = SkillSlot.One; s.Alive && slot <= SkillSlot.Power; slot++)
-                if (s.Skill.Active(slot)) _net!.SendSkill(++_skillId, s, slot, s.Skill.Age(slot), peer);
+                if (s.Skill.Active(slot)) _net!.SendSkill(s, slot, s.Skill.Age(slot), peer);
+        DescribeObjects(peer);
     }
 
     // ---------------------------------------------------------------- Hasar
@@ -181,6 +187,7 @@ public partial class Match
     private void ClearSkills()
     {
         foreach (Soldier soldier in _soldiers) soldier.Skill.Reset();
+        ClearObjects();
     }
 
     // ---------------------------------------------------------------- Hız sayacı

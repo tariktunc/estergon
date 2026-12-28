@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace Estergon;
@@ -81,6 +82,10 @@ public sealed class SkillState(Soldier soldier)
     /// <summary>Kalan süreler: yavaş, yetenekleri susmuş, görülmüş, arkadaşının hızlandırması.</summary>
     public float Slow, Mute, Seen, Sped;
     private float _spedBy = 1f;
+    private float _mending, _mendRate;
+    private ulong _mendStep;
+    private double _lowered;
+    private readonly Dictionary<SkillKind, double> _turns = []; // Sırayla kullanma sınırı: yeniden alabileceği an
     /// <summary>Saldırı kilitlerinden kalan süre: silah, bomba, bıçak ve tokat.</summary>
     public float ShotLock, BombLock, BladeLock;
     /// <summary>Karakter dosyasının kendi sayacı (iyileşen can, fırlama süresi...). Her başlangıçta sıfırlanır.</summary>
@@ -114,6 +119,11 @@ public sealed class SkillState(Soldier soldier)
     public float Age(SkillSlot slot) => _span[(int)slot] - _left[(int)slot];
     public bool Slowed => Own ? Slow > 0f : (Shown & SkillBits.Slow) != 0;
     public bool Shielded => Own ? Shield > 0f : (Shown & SkillBits.Shield) != 0;
+    /// <summary>Hızlandırılmış ya da iyileşiyor (arkadaşının sargısı ve semaver de sayılır).</summary>
+    public bool Fast => Own ? Sped > 0f : (Shown & SkillBits.Fast) != 0;
+    public bool Mending => Match is { Authority: true } ? _mending > 0f || Set.Healing(soldier) : (Shown & SkillBits.Heal) != 0;
+    /// <summary>Yeteneği yaparken silahı inik; her bilgisayarda kendi saatiyle.</summary>
+    public bool Lowered => Skills.On && soldier.Alive && Now < _lowered;
     public bool PowerReady => Charge >= SkillTable.Full;
 
     /// <summary>E ya da R'nin kullanılmasına kalan süre; koru olmayan karakterde yeni korun gelişi de sayılır.</summary>
@@ -128,6 +138,16 @@ public sealed class SkillState(Soldier soldier)
     public bool MayFire => ShotLock <= 0f && Set.MayFire(soldier);
     public bool MayStab => BladeLock <= 0f && Set.MayStab(soldier);
     public bool MayThrow => BombLock <= 0f && Set.MayThrow(soldier);
+
+    /// <summary>Aynı soru, bakılan yönle: yere atılan yetenek yerini Aim'den bulur (CanStart). Reddedilen istek süren etkinin yönünü bozmaz.</summary>
+    public Refusal? Judge(SkillSlot slot, Vector2 aim, float slack = 0f)
+    {
+        Vector2 was = Aim;
+        Aim = aim;
+        Refusal? reason = Judge(slot, slack);
+        if (reason is not null) Aim = was;
+        return reason;
+    }
 
     /// <summary>Şu an bu yetenek neden kullanılamaz? Kullanılabiliyorsa boştur. slack: konuğun saati biraz ileride olabilir.</summary>
     public Refusal? Judge(SkillSlot slot, float slack = 0f)
@@ -180,6 +200,7 @@ public sealed class SkillState(Soldier soldier)
     {
         ClearBody();
         Array.Clear(_ready);
+        _turns.Clear();
         Charge = _emberIn = 0f;
         Embers = SkillTable.Kor.Start;
         _waiting = 0;
@@ -202,7 +223,8 @@ public sealed class SkillState(Soldier soldier)
         Array.Clear(_left);
         Array.Clear(_span);
         Array.Clear(_confirmed);
-        Windup = Shield = _shieldLeft = Slow = Mute = Seen = Sped = ShotLock = BombLock = BladeLock = Progress = 0f;
+        Windup = Shield = _shieldLeft = Slow = Mute = Seen = Sped = ShotLock = BombLock = BladeLock = Progress = _mending = 0f;
+        _lowered = 0.0;
         Dashes = 0;
         Shown = SkillBits.None;
     }
@@ -256,6 +278,7 @@ public sealed class SkillState(Soldier soldier)
         Mute = Mathf.Max(0f, Mute - dt);
         Seen = Mathf.Max(0f, Seen - dt);
         Sped = Mathf.Max(0f, Sped - dt);
+        _mending = Mathf.Max(0f, _mending - dt);
         ShotLock = Mathf.Max(0f, ShotLock - dt);
         BombLock = Mathf.Max(0f, BombLock - dt);
         BladeLock = Mathf.Max(0f, BladeLock - dt);
@@ -288,12 +311,30 @@ public sealed class SkillState(Soldier soldier)
         if (Set.Burns) Embers = Mathf.Min(Embers + 1, soldier.Alive ? SkillTable.Kor.Most : SkillTable.Kor.AfterDeath);
     }
 
-    /// <summary>Kalkan toplanmaz: büyük olan geçerlidir.</summary>
-    public void GiveShield(float amount, float seconds)
+    /// <summary>Kalkan toplanmaz: büyük olan geçerlidir. Elindeki daha büyükse false.</summary>
+    public bool GiveShield(float amount, float seconds)
     {
-        if (amount < Shield) return;
+        if (amount < Shield) return false;
         (Shield, _shieldLeft) = (amount, seconds);
+        return true;
     }
+
+    /// <summary>Oda sahibinde: bu adımda saniyede rate can. Aynı adımdaki iyileştirmeler toplanmaz, güçlüsü geçerlidir.</summary>
+    public void Mend(float rate, float dt)
+    {
+        ulong step = Engine.GetPhysicsFrames();
+        if (step != _mendStep) (_mendStep, _mendRate) = (step, 0f);
+        if (rate <= _mendRate || soldier.Health >= Soldier.MaxHealth) return;
+        soldier.Heal((rate - _mendRate) * dt);
+        (_mendRate, _mending) = (rate, 0.2f);
+    }
+
+    /// <summary>Sırayla kullanma sınırı: bu etkiyi arkadaşından şimdi alabilir mi? Took, aldığını ve ne zaman yeniden alabileceğini yazar.</summary>
+    public bool MayTake(SkillKind kind) => _turns.GetValueOrDefault(kind) <= Now;
+    public void Took(SkillKind kind, float rest) => _turns[kind] = Now + rest;
+
+    /// <summary>Yeteneği yaparken silah iner. age: gösterinin başlayalı geçen süresi.</summary>
+    public void Lower(SkillSlot slot, float age) => _lowered = Now + Set.Lowers(slot) - age;
 
     /// <summary>Kalkanın emdiği hasar.</summary>
     public float Soak(float amount)
@@ -322,7 +363,7 @@ public sealed class SkillState(Soldier soldier)
             if (Slow > 0f) bits |= SkillBits.Slow;
             if (Shield > 0f) bits |= SkillBits.Shield;
             if (Sped > 0f) bits |= SkillBits.Fast;
-            if (Set.Healing(soldier)) bits |= SkillBits.Heal;
+            if (Mending) bits |= SkillBits.Heal;
             if (Set.Dashing(soldier)) bits |= SkillBits.Dash;
             return bits;
         }
@@ -359,6 +400,7 @@ public sealed class SkillState(Soldier soldier)
     {
         if (_waiting == request) _waiting = 0;
         if (slot == SkillSlot.Power) Windup = 0f;
+        _lowered = 0.0;
         if (_left[(int)slot] > 0f) Finish(slot, cut: true);
     }
 
@@ -373,7 +415,7 @@ public sealed class SkillState(Soldier soldier)
         Slow = (locks & 1) != 0 ? Mathf.Max(Slow, 0.25f) : 0f;
         Mute = (locks & 2) != 0 ? Mathf.Max(Mute, 0.25f) : 0f;
         Seen = (locks & 4) != 0 ? Mathf.Max(Seen, 0.25f) : 0f;
-        if ((locks & 8) == 0) Sped = 0f;
+        if ((locks & 8) == 0) Sped = _waiting != 0 ? Sped : 0f; // Kendi düdüğünün yanıtı yoldayken kesilmez.
         else if (Sped < 0.25f) SpeedUp(SkillTable.Duduk.Speed, 0.25f);
         if (_waiting != 0 && own[5] >> 4 == (_waiting & 15)) _waiting = 0;
         if (_waiting != 0) return;

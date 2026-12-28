@@ -27,12 +27,20 @@ public partial class Net
     private void SkillRefused(int request, int slot, int reason) =>
         _match()?.ShowSkillRefused(request, slot, (Refusal)Mathf.Clamp(reason, 0, Enum.GetValues<Refusal>().Length - 1));
 
-    /// <summary>Bir yetenek başladı. id: yerde kalan nesnenin numarası (SkillOver onunla bitirir).</summary>
-    public void SendSkill(int id, Soldier soldier, SkillSlot slot, float age, int only = 0) =>
-        ToReady(only, MethodName.SkillShown, id, soldier.Id, (int)soldier.Skill.Kit[slot]!.Kind, soldier.GlobalPosition, soldier.Skill.Aim, (int)soldier.Team, age);
+    /// <summary>Bir yetenek başladı. Nesne koyan yetenekte nesnenin kendisi ayrı gider (SendObject): T'ninki hazırlıktan sonra konur.</summary>
+    public void SendSkill(Soldier soldier, SkillSlot slot, float age, int only = 0) =>
+        ToReady(only, MethodName.SkillShown, 0, soldier.Id, (int)soldier.Skill.Kit[slot]!.Kind, soldier.GlobalPosition, soldier.Skill.Aim, (int)soldier.Team, age);
+
+    /// <summary>Yere bir nesne kondu. Numarası sıfırdan büyüktür; SkillOver onunla bitirir.</summary>
+    public void SendObject(SkillObject thing, int only = 0) =>
+        ToReady(only, MethodName.SkillShown, thing.Id, thing.Owner.Id, (int)thing.Kind, thing.Place, new Vector2(thing.Yaw, 0f), (int)thing.Side, thing.Age);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void SkillShown(int id, int soldier, int kind, Vector3 place, Vector2 aim, int team, float age) => _match()?.ShowSkill(soldier, kind, age);
+    private void SkillShown(int id, int soldier, int kind, Vector3 place, Vector2 aim, int team, float age)
+    {
+        if (id > 0) _match()?.ShowObject(id, soldier, kind, place, aim.X, team, age);
+        else _match()?.ShowSkill(soldier, kind, age);
+    }
 
     /// <summary>Yerdeki nesne kırıldı ya da süresi doldu.</summary>
     public void SendSkillOver(int id, bool broken) => ToReady(0, MethodName.SkillOver, id, broken);

@@ -261,7 +261,7 @@ public partial class Match : Node3D
         Shots++;
         shot.Shooter.EndProtection();
         if (_bots.TryGetValue(shot.Shooter, out BotController? bot)) bot.OnFired();
-        ShotFired?.Invoke(shot);
+        ShowShot(shot);
         bool enemy = shot.Victim is { } v && Hostile(v, shot.Shooter);
 
         if (!Authority)
@@ -280,6 +280,13 @@ public partial class Match : Node3D
     /// gerçek saatle ateş eder. Yalnız adımlar sayılsaydı donan oda sahibi geçerli atışı geri çevirirdi. Hızlandırılmış denemede adımlar öndedir.
     /// </summary>
     public double RateTime => Math.Max(_tick / 60.0, Net.Now - _began);
+
+    /// <summary>Atış her bilgisayarda buradan geçer: yolundaki yetenek nesnelerine de değer.</summary>
+    private void ShowShot(ShotInfo shot)
+    {
+        ShotFired?.Invoke(shot);
+        HitObjects(shot.Shooter, shot.From, shot.To, shot.Kind);
+    }
 
     private void Refuse(Refusal reason) => _refused[(int)reason]++;
 
@@ -303,7 +310,7 @@ public partial class Match : Node3D
         Shots++;
         shooter.EndProtection();
         var shot = new ShotInfo(shooter, from, to, normal, victim, hitWorld, gun.Kind);
-        ShotFired?.Invoke(shot);
+        ShowShot(shot);
         _net?.QueueShot(shot);
         if (victim is null || !Hostile(victim, shooter) || !victim.Alive) return;
 
@@ -619,6 +626,7 @@ public partial class Match : Node3D
         soldier.Skill.ForgetRequests();
         Drive(soldier, slot);
         Drops.Forget(soldier);
+        ForgetObjects(soldier);
         _net?.SendSlot(slot);
         if (!Over) Respawn(soldier);
     }
@@ -676,7 +684,7 @@ public partial class Match : Node3D
             if (s.Shooter >= _soldiers.Count || _soldiers[s.Shooter].IsLocal) continue;
             Soldier shooter = _soldiers[s.Shooter];
             if (Arsenal.Of(s.Kind) is { Pellets: > 1 } gun) ShowBlast(shooter, gun.Kind, s.From, Blast.Trace(shooter, gun, s.From, (s.To - s.From).Normalized()));
-            else ShotFired?.Invoke(new ShotInfo(shooter, s.From, s.To, s.Normal, null, s.HitWorld, s.Kind));
+            else ShowShot(new ShotInfo(shooter, s.From, s.To, s.Normal, null, s.HitWorld, s.Kind));
         }
     }
 
