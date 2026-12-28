@@ -123,7 +123,9 @@ public partial class Match
     /// <summary>Ses, alev ve kovan bir kez çıkar (ortadaki saçma atışın kendisidir), öbür saçmaların yalnız izi görünür.</summary>
     private void ShowBlast(Soldier shooter, WeaponKind kind, Vector3 from, Pellet[] pellets)
     {
-        ShotFired?.Invoke(new ShotInfo(shooter, from, pellets[0].To, pellets[0].Normal, pellets[0].Victim, pellets[0].HitWorld, kind));
+        var shot = new ShotInfo(shooter, from, pellets[0].To, pellets[0].Normal, pellets[0].Victim, pellets[0].HitWorld, kind);
+        NoteShot(shot);
+        ShotFired?.Invoke(shot);
         Effects.Pellets(shooter, pellets);
         foreach (Pellet pellet in pellets) HitObjects(shooter, from, pellet.To, kind);
     }

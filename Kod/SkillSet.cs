@@ -3,7 +3,18 @@ using Godot;
 namespace Estergon;
 
 /// <summary>Botun yetenek kararında bildikleri. Sees: hedef şu an görüş hattında. Unseen: hiçbir rakibi görmediği süre.</summary>
-public readonly record struct BotSense(Match Match, Soldier Me, Soldier? Target, bool Sees, float Distance, float Unseen, Difficulty Level, Zone? Objective);
+public readonly record struct BotSense(Match Match, Soldier Me, Soldier? Target, bool Sees, float Distance, float Unseen, Difficulty Level, Zone? Objective)
+{
+    /// <summary>Takımının bildiği, en çok age saniyelik ve reach metre içindeki en taze ipucu. Yeri kesin değildir.</summary>
+    public Vector3? Clue(float reach, float age) => Match.Tactics.Freshest(Me, reach, age);
+
+    /// <summary>Gözünden noktaya bakış açıları.</summary>
+    public Vector2 Towards(Vector3 at)
+    {
+        Vector3 way = at - Me.EyePosition;
+        return new Vector2(Mathf.Atan2(-way.X, -way.Z), Mathf.Clamp(Mathf.Atan2(way.Y, new Vector2(way.X, way.Z).Length()), -1.5f, 1.5f));
+    }
+}
 
 /// <summary>
 /// Bir karakterin üç yeteneğinin davranışı. Her karakter kendi dosyasında bundan türer; burada olmayan ortak iş SkillState ve
@@ -30,6 +41,8 @@ public abstract class SkillSet
 
     /// <summary>Süren etkinin hız çarpanı; kalıcı etken Kit'tedir.</summary>
     public virtual float Speed(Soldier me) => 1f;
+    /// <summary>Süren etkinin yerdeki hız tavanı (m/sn).</summary>
+    public virtual float Cap(Soldier me) => SkillTable.TopSpeed;
     /// <summary>Yatay hızı kendisi belirliyorsa (fırlama) değiştirir ve true döner; hız tavanı uygulanmaz.</summary>
     public virtual bool MoveOverride(Soldier me, ref Vector3 horizontal, float dt) => false;
     /// <summary>Süren etkinin alınan ve silahla verilen hasara çarpanı.</summary>
@@ -53,6 +66,8 @@ public abstract class SkillSet
     public virtual void Hurt(Soldier me) { }
     /// <summary>Oda sahibinde: birini düşürdü.</summary>
     public virtual void Killed(Soldier me, Soldier victim) { }
+    /// <summary>Silahıyla ateş etti (bıçak ve bomba sayılmaz).</summary>
+    public virtual void Fired(Soldier me) { }
 
     /// <summary>Bot bu yeteneği şimdi kullanmak ister mi? Sıklığı ve zar ortak kapıdadır (SkillBots.cs).</summary>
     public virtual bool BotWants(in BotSense bot, SkillSlot slot) => false;

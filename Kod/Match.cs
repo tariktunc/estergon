@@ -284,6 +284,7 @@ public partial class Match : Node3D
     /// <summary>Atış her bilgisayarda buradan geçer: yolundaki yetenek nesnelerine de değer.</summary>
     private void ShowShot(ShotInfo shot)
     {
+        NoteShot(shot);
         ShotFired?.Invoke(shot);
         HitObjects(shot.Shooter, shot.From, shot.To, shot.Kind);
     }

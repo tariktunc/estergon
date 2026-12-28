@@ -37,6 +37,58 @@ public partial class BotController
         }
     }
 
+    // ---------------------------------------------------------------- Gözcülük ve kulak
+
+    private float _sneakFor, _wasSeen;
+    private int _echo; // Kanıp kanmayacağına karar verdiği son YANKI
+
+    /// <summary>Rakibi şu an kendi gözüyle görüyor mu? Yetenek kararında yalnız bunlar sayılır.</summary>
+    public bool Notices(Soldier other, float reach)
+    {
+        float distance = other.GlobalPosition.DistanceTo(_soldier.GlobalPosition);
+        return other.Alive && distance <= reach && _match.Hostile(_soldier, other) && !_match.Grenades.Blinded(_soldier) && InView(other, distance) && CanSee(other);
+    }
+
+    /// <summary>
+    /// Yetenekle öğrenilen yerler bot için yalnız ipucudur: o yana bakar ya da gider, görmeden ateş etmez. share: takımın öbür botları da bilir.
+    /// </summary>
+    public void Learn(Vector3[] places, bool share)
+    {
+        Vector3 nearest = places[0], here = _soldier.GlobalPosition;
+        foreach (Vector3 place in places)
+        {
+            if (share) _tactics.Report(_soldier, place, 2f);
+            if (place.DistanceTo(here) < nearest.DistanceTo(here)) nearest = place;
+        }
+        if (_target is null && nearest.DistanceTo(here) < 30f) Curious(nearest, nearest.DistanceTo(here));
+    }
+
+    /// <summary>Rakibin hoparlörünü adım sanabilir: kolay bot çoğu kez, zor bot az. Her hoparlör için bir kez karar verir.</summary>
+    private void HearEcho()
+    {
+        foreach (SkillObject thing in _match.Objects)
+        {
+            if (thing.Kind != SkillKind.Yanki || thing.Id <= _echo || _match.Ours(thing, _soldier)) continue;
+            float distance = thing.Place.DistanceTo(_soldier.GlobalPosition);
+            if (distance > Sense(Senses.Steps)) continue;
+            _echo = thing.Id;
+            if (_target is not null || _rng.Randf() >= _level switch { Difficulty.Easy => 0.70f, Difficulty.Hard => 0.20f, _ => 0.45f }) return;
+            _tactics.Report(_soldier, thing.Place, 2f + distance * 0.3f);
+            Curious(thing.Place, distance);
+            return;
+        }
+    }
+
+    /// <summary>GÖRÜLDÜN: orta ve zor bot bazen bir süre sessiz yürür, sonraki dalgaya yakalanmaz.</summary>
+    private void Sneak(float dt, ref SoldierCommand cmd)
+    {
+        float seen = _soldier.Skill.Seen;
+        if (seen > _wasSeen + 0.1f && _rng.Randf() < _level switch { Difficulty.Easy => 0f, Difficulty.Hard => 0.60f, _ => 0.30f }) _sneakFor = 3.5f;
+        _wasSeen = seen;
+        _sneakFor -= dt;
+        if (_sneakFor > 0f && _target is null) (cmd.Silent, cmd.Slide) = (true, false);
+    }
+
     // ---------------------------------------------------------------- Yerdeki nesneler
 
     /// <summary>Köpüğün kıyısından bu kadar açık geçer; dolanmak yolu en çok bu kadar uzatabilir (m). İçinden yürümek de bir o kadar zaman alır.</summary>

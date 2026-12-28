@@ -196,6 +196,7 @@ public partial class BotController : Node
             ThinkBombs(0.12f);
             if (Skills.On) BreakTea();
             Listen();
+            if (Skills.On) HearEcho();
         }
 
         var cmd = new SoldierCommand();
@@ -211,6 +212,7 @@ public partial class BotController : Node
         cmd.Jump = _jumpFor > 0f;
         cmd.Yaw = _yaw;
         cmd.Pitch = _pitch;
+        if (Skills.On) Sneak(dt, ref cmd);
         if (Skills.On) ThinkSkills(dt, ref cmd);
         _soldier.Cmd = cmd;
     }
@@ -292,7 +294,7 @@ public partial class BotController : Node
         if (_wait <= 0f && _apart <= 0f && !Capturing && _tactics.Trailing(this) is > 0 and int near) StepAside(near);
         foreach (Soldier other in _match.Soldiers)
         {
-            if (!other.Alive || !_match.Hostile(_soldier, other) || other.Crouching || other.Silent || other.HorizontalSpeed < (other.Skill.Slowed ? 2.5f : 5.6f)) continue; // Yavaşlatılan koşamaz ama gürültülü yürür.
+            if (!other.Alive || !_match.Hostile(_soldier, other) || other.Crouching || other.Silent || other.Hushed || other.HorizontalSpeed < (other.Skill.Slowed ? 2.5f : 5.6f)) continue; // Yavaşlatılan koşamaz ama gürültülü yürür.
             float distance = other.GlobalPosition.DistanceTo(_soldier.GlobalPosition);
             if (distance > Sense(Senses.Steps) || _rng.Randf() > 0.5f) continue;
             _tactics.Report(_soldier, other.GlobalPosition, 2f + distance * 0.3f);

@@ -17,12 +17,19 @@ public sealed record SkillShape(float Life, float Reach, float Health = 0f, floa
     {
         SkillKind.Semaver => Tea,
         SkillKind.Kopuk => Foam,
+        SkillKind.Cingirak => Bell,
+        SkillKind.Yanki => Echo,
         _ => null,
     };
 
     private static readonly SkillShape
         Tea = new(SkillTable.Of(SkillKind.Semaver)!.Time, SkillTable.Semaver.Reach, SkillTable.Semaver.Health, 0.32f, 1.05f, SkillTable.Semaver.BlastBreaks),
-        Foam = new(SkillTable.Of(SkillKind.Kopuk)!.Time, SkillTable.Kopuk.Radius);
+        Foam = new(SkillTable.Of(SkillKind.Kopuk)!.Time, SkillTable.Kopuk.Radius),
+        // İkisi de tek mermide kırılır.
+        Bell = new(SkillTable.Of(SkillKind.Cingirak)!.Time, SkillTable.Cingirak.Reach, 1f, 0.22f, 0.5f, SmallBreaks, 8),
+        Echo = new(SkillTable.Of(SkillKind.Yanki)!.Time, 1f, 1f, 0.22f, 0.45f, SmallBreaks, 8);
+
+    private const float SmallBreaks = 4f;
 }
 
 /// <summary>
@@ -43,6 +50,8 @@ public sealed class SkillObject
     public required float Yaw { get; init; }
     public float Age { get; set; }
     public float Health { get; set; }
+    /// <summary>İşini bitirdiği için kalktı: çıngırak çaldı.</summary>
+    public bool Spent { get; set; }
     /// <summary>Etkinin duvara kadar uzandığı yol: çevrede eşit aralı 24 yönde (m). Oda sahibi ile konuk aynı haritadan aynı sayıları bulur.</summary>
     public float[] Edge { get; init; } = [];
 
@@ -132,6 +141,7 @@ public partial class Match
     public void Put(Soldier owner, SkillKind kind, Vector3 place, float yaw)
     {
         if (!Authority || Over || SkillShape.Of(kind) is not { } shape) return;
+        if (kind == SkillKind.Cingirak && _objects.Find(o => o.Kind == kind && o.Owner == owner) is { } old) EndObject(old, broken: false); // Kişi başına bir tane
         int same = 0;
         foreach (SkillObject thing in _objects) if (thing.Kind == kind) same++;
         if (same >= shape.Most) EndObject(_objects.Find(o => o.Kind == kind)!, broken: false);
@@ -155,14 +165,14 @@ public partial class Match
         return thing;
     }
 
-    /// <summary>Oda sahibinde: nesne kırıldı ya da kaldırıldı. Süren T'si ona bağlıysa o da biter.</summary>
+    /// <summary>Oda sahibinde: nesne kırıldı, işini bitirdi ya da kaldırıldı. Kullanımı daha sürüyorsa o da biter, beklemesi başlar.</summary>
     private void EndObject(SkillObject thing, bool broken)
     {
         if (!_objects.Remove(thing)) return;
-        _net?.SendSkillOver(thing.Id, broken);
+        _net?.SendSkillOver(thing.Id, broken, thing.Spent);
         ObjectOver?.Invoke(thing, broken);
         SkillState skill = thing.Owner.Skill;
-        for (var slot = SkillSlot.One; broken && slot <= SkillSlot.Power; slot++)
+        for (var slot = SkillSlot.One; (broken || thing.Spent) && slot <= SkillSlot.Power; slot++)
             if (skill.Kit[slot]?.Kind == thing.Kind && skill.Active(slot) && !_objects.Exists(o => o.Owner == thing.Owner && o.Kind == thing.Kind)) skill.Finish(slot, cut: true);
     }
 
@@ -175,7 +185,7 @@ public partial class Match
             if (thing.Age >= thing.Shape.Life + (Authority ? 0f : 2f)) // Konuk haberi bekler; hiç gelmezse kendisi kaldırır.
             {
                 if (Authority) EndObject(thing, broken: false);
-                else ShowSkillOver(thing.Id, false);
+                else ShowSkillOver(thing.Id, false, false);
             }
             else if (thing.Age < thing.Shape.Life) StepObject(thing, dt);
         }
@@ -184,6 +194,11 @@ public partial class Match
     /// <summary>Nesnenin sürekli etkisi. Can ve kalkan yalnız Authority'de; konuk kendi askerinin yavaşlamasını beklemeden uygular.</summary>
     private void StepObject(SkillObject thing, float dt)
     {
+        if (thing.Kind == SkillKind.Cingirak) 
+        {
+            Guard(thing);
+            return;
+        }
         foreach (Soldier s in _soldiers)
         {
             if (!s.Alive || !Authority && !s.IsLocal) continue;
@@ -272,11 +287,12 @@ public partial class Match
         Add(id, _soldiers[owner], (SkillKind)kind, shape, place, yaw, (Team)side, age);
     }
 
-    /// <summary>Konukta: numarası verilen nesne kırıldı ya da süresi doldu.</summary>
-    public void ShowSkillOver(int id, bool broken)
+    /// <summary>Konukta: numarası verilen nesne kırıldı, çaldı ya da süresi doldu.</summary>
+    public void ShowSkillOver(int id, bool broken, bool spent)
     {
         if (_objects.Find(o => o.Id == id) is not { } thing) return;
         _objects.Remove(thing);
+        thing.Spent = spent;
         ObjectOver?.Invoke(thing, broken);
     }
 
@@ -297,7 +313,4 @@ public partial class Match
         foreach (SkillObject thing in _objects) ObjectOver?.Invoke(thing, false);
         _objects.Clear();
     }
-
-    /// <summary>Konukta: görülen düşmanların o anki yerleri.</summary>
-    public void ShowSeen(Vector3[] places, float[] yaws, float time) { }
 }

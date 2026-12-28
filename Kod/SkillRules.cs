@@ -79,7 +79,9 @@ public partial class Match
         soldier.Skill.Aim = aim;
         soldier.Skill.Begin(slot);
         soldier.Skill.Lower(slot, 0f);
-        SkillStarted?.Invoke(new SkillEvent(soldier, slot, soldier.Skill.Kit[slot]!, 0f));
+        var e = new SkillEvent(soldier, slot, soldier.Skill.Kit[slot]!, 0f);
+        NoteLook(e);
+        SkillStarted?.Invoke(e);
     }
 
     /// <summary>Oda sahibinde: konuğun isteği. Yinelenen istek sessizce geçilir, ötekilerin hepsi yanıt alır.</summary>
@@ -119,7 +121,9 @@ public partial class Match
         {
             if (soldier.Skill.Kit[slot] != spec) continue;
             soldier.Skill.Lower(slot, Mathf.Max(0f, age));
-            SkillStarted?.Invoke(new SkillEvent(soldier, slot, spec, Mathf.Max(0f, age)));
+            var e = new SkillEvent(soldier, slot, spec, Mathf.Max(0f, age));
+            NoteLook(e);
+            SkillStarted?.Invoke(e);
         }
     }
 
