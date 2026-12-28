@@ -54,7 +54,7 @@ public static class HipPose
         [WeaponKind.Demir] = new(58f, 63f, 6.5f, 6f, 20f),
         [WeaponKind.Altipatlar] = new(58f, 63f, 6.5f, 6f, 20f),
         [WeaponKind.Ari] = new(64f, 64f, 10f, 6.5f, 18f),
-        [WeaponKind.Cevik] = new(64f, 64f, 10f, 6.5f, 18f),
+        [WeaponKind.Cevik] = new(64f, 64f, 11f, 9.5f, 22f),
         [WeaponKind.Golge] = new(63f, 66f, 9f, 8f, 13f),
     };
     private static readonly Goal Bomb = new(67f, 61f, 9.5f, 10f, 28f, -40f);
