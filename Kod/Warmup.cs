@@ -11,6 +11,9 @@ namespace Estergon;
 /// </summary>
 public partial class Warmup : Node3D
 {
+    /// <summary>Maçta görünecek her şey (isinma seçeneği); değilse yalnız desenli ve boru dürbünlü silahların programları.</summary>
+    public bool Whole { get; init; }
+
     private const int Frames = 12;
     private int _left = Frames;
 
@@ -18,6 +21,7 @@ public partial class Warmup : Node3D
     {
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
         foreach (MeshInstance3D sample in GunModel.Samples()) AddChild(sample);
+        if (!Whole) return;
         var seen = new HashSet<(Mesh, Material?, bool, uint)>();
         foreach (GeometryInstance3D part in GetParent().FindChildren("*", "GeometryInstance3D", true, false).Cast<GeometryInstance3D>())
         {

@@ -171,7 +171,7 @@ public partial class Main : Node
         Match = new Match { Name = "Mac", ProcessMode = ProcessModeEnum.Pausable };
         Match.Setup(Map, settings, slots, net);
         AddChild(Match);
-        if (Tuning.On("isinma")) Match.AddChild(new Warmup { Name = "Isinma" });
+        if (DisplayServer.GetName() != "headless") Match.AddChild(new Warmup { Name = "Isinma", Whole = Tuning.On("isinma") });
         Match.Ended += OnMatchEnded;
 
         AddHud(ProcessModeEnum.Pausable);

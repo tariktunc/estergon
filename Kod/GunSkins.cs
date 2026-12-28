@@ -140,14 +140,19 @@ public sealed partial class GunModel
             if (Held.Remove($"{Name}#{look}", out Material? made)) made.Dispose();
     }
 
-    /// <summary>Desenli silahların göze görünmeyecek kadar küçük örnekleri: eldeki ve dünyadaki boyanın programı maçın başında hazırlanır, ilk desenli silahta takılma olmaz.</summary>
+    /// <summary>Desenli ve boru dürbünlü silahların göze görünmeyecek kadar küçük örnekleri: programları maçın başında hazırlanır, böyle bir silah ilk kez ele alınınca takılma olmaz.</summary>
     public static IEnumerable<MeshInstance3D> Samples()
     {
         GunModel gun = Of(WeaponKind.Carbine);
         Material plain = gun.Body.SurfaceGetMaterial(0);
         const byte look = (byte)GunSkin.Karbon;
-        foreach (Material paint in new[] { gun.Coat(plain, GunSkins.Of(look)!, held: true), gun.Worn(plain, look, GunSkins.Of(look)!) })
-            yield return new MeshInstance3D { Mesh = gun.Body, MaterialOverride = paint, Scale = Vector3.One * 0.0004f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        ShaderMaterial hollow = Hollow((StandardMaterial3D)plain, new Vector4(0f, 1f, 0f, 0.01f));
+        Node3D scene = gun.Open(gun.Name); // Eldeki silahın ağı uzaktakinden başka düzendedir; program ağın düzenine göre hazırlanır.
+        Mesh near = Parts(scene).First(part => part.Name == "govde").Mesh;
+        scene.Free();
+        foreach ((Mesh mesh, Material paint) in new (Mesh, Material)[] { (near, gun.Coat(plain, GunSkins.Of(look)!, held: true)), (gun.Body, gun.Worn(plain, look, GunSkins.Of(look)!)),
+            (near, hollow), (near, gun.Coat(hollow, GunSkins.Of(look)!, held: true)), (near, LensOf(true)) })
+            yield return new MeshInstance3D { Mesh = mesh, MaterialOverride = paint, Scale = Vector3.One * 0.0004f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     }
 
     // ---------------------------------------------------------------- Boya

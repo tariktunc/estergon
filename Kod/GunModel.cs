@@ -309,10 +309,12 @@ public sealed partial class GunModel
         return Held[key] = System.Array.Find(All, gun => gun.Name == surface)?.Tube is { } tube ? Hollow(plain, tube) : Near(plain);
     }
 
+    private static readonly Shader TubeShader = new() { Code = TubeCode }, LensShader = new() { Code = LensCode }; // Bir kez hazırlanır, silahlar ortak kullanır.
+
     /// <summary>Aynı görünüş, ama dürbün borusunun camından bakınca arkada kalan yerleri çizilmez.</summary>
     private static ShaderMaterial Hollow(StandardMaterial3D plain, Vector4 tube)
     {
-        var open = new ShaderMaterial { Shader = new Shader { Code = TubeCode } };
+        var open = new ShaderMaterial { Shader = TubeShader };
         foreach ((string name, Variant value) in new (string, Variant)[] { ("color_map", plain.AlbedoTexture), ("normal_map", plain.NormalTexture), ("pack_map", plain.RoughnessTexture), ("tube", tube), ("fov", _fov) })
             open.SetShaderParameter(name, value);
         return open;
@@ -320,7 +322,7 @@ public sealed partial class GunModel
 
     private static ShaderMaterial LensOf(bool tube)
     {
-        var lens = new ShaderMaterial { Shader = new Shader { Code = LensCode } };
+        var lens = new ShaderMaterial { Shader = LensShader };
         lens.SetShaderParameter("tube", tube ? 1f : 0f);
         lens.SetShaderParameter("fov", _fov);
         return lens;
