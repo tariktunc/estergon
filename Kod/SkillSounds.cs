@@ -4,7 +4,7 @@ using Godot;
 namespace Estergon;
 
 /// <summary>Yeteneklerin hesapla üretilen sesleri. Yalnız yetenekler açıkken, ilk maç kurulurken bir kez hesaplanır.</summary>
-public static class SkillAudio
+public static partial class SkillAudio
 {
     /// <summary>Kısa: tuş olmuyor, T doldu, mermi kalkana geldi. Uzun: onarım, kızışma, harlama.</summary>
     public static AudioStreamWav Denied { get; private set; } = null!;
@@ -17,6 +17,7 @@ public static class SkillAudio
     public static void Build()
     {
         if (Denied is not null) return;
+        BuildThings();
         var random = new Random(11);
         float Noise() => (float)(random.NextDouble() * 2.0 - 1.0);
         static float Tone(float hertz, float t) => MathF.Sin(MathF.Tau * hertz * t);
@@ -96,11 +97,14 @@ public partial class Effects
         Skill.Setup(_match);
         AddChild(Skill);
         _match.SkillStarted += OnSkill;
+        BuildThings();
     }
 
     private void DropSkills()
     {
-        if (Skill is not null) _match.SkillStarted -= OnSkill;
+        if (Skill is null) return;
+        _match.SkillStarted -= OnSkill;
+        DropThings();
     }
 
     public SkillEffects? Skill { get; private set; }
@@ -112,6 +116,11 @@ public partial class Effects
         if (e.Age > 0.5f) return; // Geç giren konuk, çoktan başlamış sesi duymaz.
         switch (e.Skill.Kind)
         {
+            case SkillKind.Sargi: Long(e, SkillAudio.Bandage, -14f, -6f, 5f, tied: true); break;
+            case SkillKind.Duduk: From(e.Soldier, SkillAudio.Whistle, -13f, 0f, 12f, e.Skill.Heard); break;
+            case SkillKind.Semaver: Long(e, SkillAudio.Brew, -9f, 1f, 16f, tied: false); break;
+            case SkillKind.OmuzZirhi: From(e.Soldier, SkillAudio.Plate, -12f, -3f, 7f, e.Skill.Heard); break;
+            case SkillKind.Kale: Long(e, SkillAudio.Fort, -8f, 2f, 16f, tied: false); break;
             case SkillKind.Onarim: Long(e, SkillAudio.Repair, -15f, -7f, 6f, tied: true); break;
             case SkillKind.Kizisma: From(e.Soldier, SkillAudio.HeatUp, -13f, -4f, 8f, e.Skill.Heard); break;
             case SkillKind.Harlama: Long(e, SkillAudio.Blaze, -9f, 1f, 16f, tied: false); break;
@@ -157,6 +166,7 @@ public partial class Effects
     private void StepSkills(float dt)
     {
         if (Skill is null) return;
+        StepThings(dt);
         foreach (LongVoice voice in _long)
         {
             if (voice.From is null) continue;
