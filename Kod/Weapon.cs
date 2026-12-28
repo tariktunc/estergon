@@ -134,9 +134,18 @@ public static class Arsenal
     /// Modeli ve el duruşu hazır olan yeni silahlar. Buraya yazılan her yerde birden açılır: seçme ekranı, öneriler, botlar, varsayılan silah
     /// ve kayıtlı seçim. Yazılmayan ya da modeli pakette olmayan oyuncuya görünmez; listesi daha uzun bir oyundan gelen konuğun elinde yine de çalışır (Loadout.Read).
     /// </summary>
-    private static readonly WeaponKind[] Ready = [WeaponKind.Mehmetcik];
+    private static readonly WeaponKind[] Ready =
+    [
+        WeaponKind.Mehmetcik,
+        WeaponKind.Kuzgun, WeaponKind.Balaban, WeaponKind.Demir, WeaponKind.Cevik, WeaponKind.Sahbaz,
+        WeaponKind.Altipatlar, WeaponKind.Tazi, WeaponKind.Ari, WeaponKind.Tokmak, WeaponKind.Balta,
+        WeaponKind.Karakulak, WeaponKind.Golge, WeaponKind.Cavus, WeaponKind.Tufan,
+        WeaponKind.Baykus, WeaponKind.Vasak, WeaponKind.Kocbasi, WeaponKind.Cakal,
+        WeaponKind.Sahin, WeaponKind.Turna, WeaponKind.Lacin, WeaponKind.Simsek, WeaponKind.Yildirim,
+        WeaponKind.Akinci, WeaponKind.Sipahi, WeaponKind.Gurz, WeaponKind.Topuz, WeaponKind.Balyemez,
+    ];
 
-    /// <summary>Denemelerde `--acik`: ısmarlanan bütün modeller gelmiş gibi, yalnız sonraya kalanlar (KAPLAN, TOPUZ, KERKENEZ ve sonrası) gizlidir.</summary>
+    /// <summary>Denemelerde `--acik`: ısmarlanan bütün modeller gelmiş gibi, yalnız sonraya kalanlar (KAPLAN, KERKENEZ ve sonrası) gizlidir.</summary>
     public static readonly bool Preview = OS.GetCmdlineUserArgs() is var args && args.Contains("--acik") && args.Any(a => a.StartsWith("--test"));
 
     /// <summary>Seçilebilen ana silahlar ve tabancalar, yerliler başta; seçme ekranı, öneriler ve botlar bu listelerden okur.</summary>
@@ -146,7 +155,7 @@ public static class Arsenal
 
     /// <summary>Bu silah seçilebilir mi?</summary>
     public static bool Shown(WeaponKind kind) =>
-        kind < WeaponKind.Kaplan || (Ready.Contains(kind) && StandIns.Of(kind) == kind) || (Preview && kind < WeaponKind.Kerkenez && kind is not (WeaponKind.Kaplan or WeaponKind.Topuz));
+        kind < WeaponKind.Kaplan || (Ready.Contains(kind) && StandIns.Of(kind) == kind) || (Preview && kind < WeaponKind.Kerkenez && kind != WeaponKind.Kaplan);
 
     /// <summary>Oyunla gelen silah: yerlisi açıldıysa o, yoksa eskisi.</summary>
     public static WeaponKind Start(WeaponKind native, WeaponKind old) => Shown(native) ? native : old;

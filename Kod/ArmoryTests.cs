@@ -248,7 +248,7 @@ public partial class Tests
             sound &= gun.Main ? now == was : now.Kind == WeaponKind.Carbine;
         }
         Check(sound && Carried.Valid((int)WeaponKind.Balyemez, 7, 9999, -4) is { Magazine: 100, Reserve: 0, Look: 0 } && Carried.Valid(999, 0, 5, 5).Kind < WeaponKind.Lodos + 1 && Carried.Valid((int)WeaponKind.Knife, 1, 5, 5).Kind == WeaponKind.Carbine, "taşınan ve yere düşen silah mermisiyle aynı çıkar, bozuğu düzeltilir");
-        Check(Net.Version == 13, $"ağ sürümü {Net.Version}");
+        Check(Net.Version == 14, $"ağ sürümü {Net.Version}");
 
         // Seçilenler: beş bayt. Yanlış yuvadaki silah geri çevrilir, tanınmayan görünüş düz sayılır.
         var gear = new Loadout(WeaponKind.Tufan, 0, WeaponKind.Altipatlar, 0, (byte)KnifeLook.Pala);
