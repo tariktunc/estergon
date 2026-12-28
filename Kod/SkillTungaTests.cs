@@ -184,12 +184,13 @@ public partial class Tests
         Check(match.StuckCount - stuck <= 1, "dolanırken takılmadı");
 
         // Uzun yol: köpükler yolun üstünde, geçitlerde de; bot hepsinde varır
+        var tactics = (BotTactics)typeof(BotController).GetField("_tactics", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(mind)!;
         foreach (bool foams in new[] { false, true })
         {
         int arrived = 0, runs = 0;
         float slowest = 0f;
         stuck = match.StuckCount;
-        foreach (Vector3 spot in match.Map.HotSpots.Take(6))
+        foreach (Vector3 spot in match.Map.HotSpots.Where(p => !tactics.OffLimits(bot.Team, p)).Take(6)) // Bot rakibin üssüne gitmez.
         {
             Vector3 from = match.Map.SpawnsOf(bot.Team)[0];
             Vector3[] path = NavigationServer3D.MapGetPath(match.Map.NavigationMap, from, spot, true);
@@ -236,13 +237,24 @@ public partial class Tests
         match.Grenades.Burst += (kind, owner, _) => { if (kind == GrenadeKind.Frag && owner == bot) thrown++; };
         bool broken = false;
         match.ObjectOver += (o, b) => broken |= o.Kind == SkillKind.Semaver && b;
+        // Maçtaki gibi: semaver uğrak yerlerde durur, bot ona 20 metreden yürür. Tek yerde denenmez; açık zeminde bomba hedefi aşıp yuvarlanabilir, bot o atıştan vazgeçer.
+        Vector3[] spots = [.. match.Map.HotSpots.Where(p => !tactics.OffLimits(bot.Team, p))];
         for (int i = 0; i < 12 && !broken; i++)
         {
-            match.Teleport(bot, home, yaw);
+            Vector3[] path = NavigationServer3D.MapGetPath(match.Map.NavigationMap, match.Map.SpawnsOf(bot.Team)[0], spots[i % spots.Length], true);
+            int at = path.Length - 1;
+            while (at > 0 && path[at].DistanceTo(path[^1]) < 20f) at--;
+            float gap = path[at].DistanceTo(path[^1]);
+            Vector3 start = gap <= 20f ? path[at] : path[at].Lerp(path[at + 1], Mathf.Clamp((gap - 20f) / path[at].DistanceTo(path[at + 1]), 0f, 1f));
+            match.Teleport(bot, start, yaw);
             bot.Belt.Refill();
             typeof(BotController).GetField("_lobRest", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(mind, 0f);
-            match.Put(me, SkillKind.Semaver, home + way * 13f, 0f);
-            await Until(() => broken || match.Objects.Count == 0, 11f);
+            match.Put(me, SkillKind.Semaver, path[^1], 0f);
+            for (int ticks = 0; ticks < 660 && !broken && match.Objects.Count > 0; ticks++)
+            {
+                if (ticks % 30 == 0) go.Invoke(mind, [path[^1]]);
+                await Ticks(1);
+            }
         }
         Check(broken && thrown > 0, $"bot rakibin semaverini bombayla kırdı ({thrown} bomba)");
 
