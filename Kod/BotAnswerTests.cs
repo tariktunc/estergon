@@ -32,6 +32,32 @@ public partial class Tests
         return (match, me, bot, MindOf(bot));
     }
 
+    private readonly Dictionary<float, Vector3> _ground = []; // Bu denemeler hep ilk haritada
+
+    /// <summary>
+    /// Doğuya uzanan açık, düz bir şerit; iki üssün de dışında. Açık (Open) mavinin üssündedir: kırmızı bot orada hiçbir işine bakmadan
+    /// kendi hedefine yürür (OffLimits), davranışı ölçülmez.
+    /// </summary>
+    private Vector3 Ground(Match match, float length)
+    {
+        if (_ground.TryGetValue(length, out Vector3 best)) return best;
+        best = Vector3.Inf;
+        float least = float.MaxValue;
+        for (float x = -60f; x < 60f; x += 1f)
+            for (float z = -60f; z < 60f; z += 1f)
+            {
+                Vector3 from = NavigationServer3D.MapGetClosestPoint(match.Map.NavigationMap, new Vector3(x, 0.3f, z));
+                if (Mathf.Abs(from.X - x) > 0.1f || Mathf.Abs(from.Z - z) > 0.1f) continue;
+                bool Fits(float along) => Enumerable.Range(-2, 5).All(side => match.Tactics.Routes.Open(from + new Vector3(along, 0f, side)))
+                    && Mathf.Abs(NavigationServer3D.MapGetClosestPoint(match.Map.NavigationMap, from + Vector3.Right * along).Y - from.Y) < 0.1f
+                    && !match.Tactics.OffLimits(Team.Red, from + Vector3.Right * along) && !match.Tactics.OffLimits(Team.Blue, from + Vector3.Right * along);
+                if (from.Length() >= least || !Enumerable.Range(-2, (int)length + 3).All(i => Fits(i))) continue;
+                (best, least) = (from, from.Length());
+            }
+        Check(best.IsFinite(), $"{length:0} metrelik açık yer bulundu: {best}");
+        return _ground[length] = best;
+    }
+
     /// <summary>KANAT açık, rakip görüşte, yer açık: her bot fırlar. Rakip görünmezse yoluna fırlar; dar yerde duvara fırlamaz.</summary>
     private async Task BotFlies()
     {
@@ -42,8 +68,9 @@ public partial class Tests
         for (int i = 0; i < Tries; i++)
         {
             (Match match, Soldier me, Soldier bot, BotController mind) = await Duel(Difficulty.Hard, (ulong)i + 1);
-            await Wear(match, me, CharacterKind.Ceri, Open, yaw);
-            await Wear(match, bot, CharacterKind.Toygar, Open + Vector3.Right * 12f, yaw + Mathf.Pi);
+            Vector3 ground = Ground(match, 18f);
+            await Wear(match, me, CharacterKind.Ceri, ground, yaw);
+            await Wear(match, bot, CharacterKind.Toygar, ground + Vector3.Right * 12f, yaw + Mathf.Pi);
             match.Player!.Scripted = new SoldierCommand { Yaw = yaw };
             bot.Skill.Fill(charge: 100f, rested: true);
             bot.Cmd = Press(2, yaw + Mathf.Pi);
@@ -79,8 +106,9 @@ public partial class Tests
             for (int i = 0; i < tries; i++)
             {
                 (Match match, Soldier me, Soldier bot, BotController mind) = await Duel(level, (ulong)i + 1);
-                await Wear(match, me, CharacterKind.Tunga, Open, yaw);
-                await Wear(match, bot, CharacterKind.Ceri, Open + Vector3.Right * 8f, yaw + Mathf.Pi);
+                Vector3 ground = Ground(match, 18f);
+                await Wear(match, me, CharacterKind.Tunga, ground, yaw);
+                await Wear(match, bot, CharacterKind.Ceri, ground + Vector3.Right * 8f, yaw + Mathf.Pi);
                 bot.Main.Equip(WeaponKind.Carbine); // Dürbünlü ya da saçmalı silah kendi uzaklığını arardı.
                 me.Skill.Fill(charge: fort ? 100f : 0f, rested: true);
                 match.Player!.Scripted = Press(2, yaw);
@@ -103,12 +131,12 @@ public partial class Tests
             }
             return (away, fired);
         }
-        (int hard, int fire) = await Count(Difficulty.Hard, true);
-        (int normal, _) = await Count(Difficulty.Normal, true);
+        (int hard, int fire) = await Count(Difficulty.Hard, true, 3 * Tries); // Zar atılan oranlar: üç kat denenir.
+        (int normal, _) = await Count(Difficulty.Normal, true, 3 * Tries);
         (int easy, _) = await Count(Difficulty.Easy, true);
-        (int bare, _) = await Count(Difficulty.Hard, false, 3 * Tries); // Kendi hareketi yazı tura gibi oynar: üç kat denenir, sınır aynı orandadır.
-        Check(hard >= 7 && normal >= 2 && hard > normal, $"rakip KALE'deyken 8 metreden açılır: zor {hard}, orta {normal} ({Tries} denemede)");
-        Check(easy <= hard / 2 && 3 * hard >= bare + 15 && fire >= 12, $"kolay bot KALE'den çekilmez, yalnız kendi hareketiyle uzaklaşır ({easy}); KALE yokken zor bot da öyle ({3 * Tries} denemede {bare}); açılırken ateş eder ({fire})");
+        (int bare, _) = await Count(Difficulty.Hard, false);
+        Check(hard >= 21 && normal >= 6 && hard > normal, $"rakip KALE'deyken 8 metreden açılır: zor {hard}, orta {normal} ({3 * Tries} denemede)");
+        Check(easy <= hard / 6 && hard >= 3 * bare + 15 && fire >= 36, $"kolay bot KALE'den çekilmez ({Tries} denemede {easy}); KALE yokken zor bot da çekilmez ({bare}); açılırken ateş eder ({fire})");
         SpeedUp(1);
     }
 

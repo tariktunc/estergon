@@ -288,6 +288,7 @@ public partial class Tests
         Match match = null!;
         Soldier me = null!, foe = null!;
         BotController bot = null!;
+        Vector3 ground = default;
         async Task Begin(ulong seed)
         {
             match = _main.StartMatch(new MatchSettings { Mode = GameMode.TeamBattle, TeamSize = 1, Difficulty = Difficulty.Hard, BotSeed = seed }, captureMouse: false);
@@ -296,6 +297,7 @@ public partial class Tests
             await Until(() => !match.Frozen, 10f);
             (me, foe) = (match.LocalSoldier!, match.Soldiers.First(s => s.Team != match.LocalSoldier!.Team));
             bot = foe.GetChildren().OfType<BotController>().Single();
+            ground = Ground(match, 20f);
         }
         const float yaw = -Mathf.Pi / 2f;
         var still = new SoldierCommand { Yaw = yaw };
@@ -305,8 +307,8 @@ public partial class Tests
             foe.Cmd = default;
             await Until(() => me.Alive && foe.Alive, 12f);
             match.Player!.Scripted = still;
-            await Wear(match, me, mine, Open, yaw);
-            await Wear(match, foe, its, Open + Vector3.Right * gap, yaw + Mathf.Pi);
+            await Wear(match, me, mine, ground, yaw);
+            await Wear(match, foe, its, ground + Vector3.Right * gap, yaw + Mathf.Pi);
             me.Skill.Fill(charge: mine == CharacterKind.Barlas ? 100f : 0f, rested: true);
             foe.Skill.Fill(charge: 0f, rested: its == CharacterKind.Barlas);
         }
@@ -345,7 +347,7 @@ public partial class Tests
                 else
                 {
                     await Until(() => !me.Alive, 4f);
-                    if (!me.Alive) close++;
+                    if (!me.Alive && foe.Cutting) close++; // Silahıyla vurduysa sayılmaz.
                     else GD.Print($"    düşüremedi: deneme {i}, ara {Gap():0.0} m, bot {foe.GlobalPosition} {(foe.Alive ? "sağ" : "düştü")}, keski {foe.Cutting}");
                 }
             }
