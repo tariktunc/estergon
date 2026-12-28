@@ -22,7 +22,7 @@ namespace Estergon;
 ///   -- --test=yetenekbot                       botların yeteneklere karşılığı ve doğuş süzgeci (BotAnswerTests.cs)
 ///   -- --test=yolkesen                         yolda kıpırdamadan duran oyuncu: takılma sayısı ve yerleri (BotBlockTests.cs)
 ///   -- --test=yetenekdenge --csv=C:/...csv     yeteneklerin dengesi: bot maçları (SkillBalanceTests.cs; hesabı Test/denge.py)
-///   -- --test=… --yetenek                      öbür denemeler de yetenekler açıkken koşar
+///   -- --test=… --yeteneksiz                   öbür denemeler yetenekler kapalıyken koşar
 ///   -- --test=takim                            maç sürerken takım değiştirme ve bot rozetleri (TeamTests.cs)
 ///   -- --test=muzik                            maç sonu müziği: üç türde kazanma, kaybetme, beraberlik ve susması
 ///   -- --test=ses                              kayıtlar, adım, zıplama ve silah sesleri, sesin yönü, uzaklığı ve duvar arkası
@@ -82,7 +82,7 @@ public partial class Tests : Node
         Quiet = _args["test"] != "girdi";
         if (_args.TryGetValue("kalite", out string? quality)) TownLight.Quality = (Quality)int.Parse(quality); // 0 düşük, 1 orta, 2 yüksek
         GameSettings.ReadOnly = true;
-        if (_args["test"].StartsWith("yetenek") || _args.ContainsKey("yetenek")) Skills.Turn(true); // Teslimde kapalıdır; yalnız bu denemeler açar.
+        if (_args.ContainsKey("yeteneksiz")) Skills.Turn(false);
         if (_args["test"] != "macuyari") EpicAccess.MacMayAsk = false; // Mac'teki bağlantı denemeleri düğme bekleyip takılmasın.
         (GameSettings.Weapon, GameSettings.Pistol) = (WeaponKind.Carbine, WeaponKind.Pistol); // Denemeler BOZKURT ve ATMACA'nın sayılarıyla ölçer.
         GameSettings.Language = _args.GetValueOrDefault("dil") == "gokturk" ? Language.Gokturk : Language.Turkish;

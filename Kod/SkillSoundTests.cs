@@ -8,7 +8,7 @@ using Godot;
 namespace Estergon;
 
 /// <summary>
-/// Yetenek seslerinin gürlüğü ("--test=ses --yetenek"). Çıkış ölçülür. İki kural: rakibin yeteneği adımından belirgin gür, atışından kısıktır
+/// Yetenek seslerinin gürlüğü ("--test=ses"). Çıkış ölçülür. İki kural: rakibin yeteneği adımından belirgin gür, atışından kısıktır
 /// (T en çok atış kadar, ötekiler en az 3 dB altında); kendi atışın, senden çıkan en gür sestir.
 /// </summary>
 public partial class Tests

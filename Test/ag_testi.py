@@ -108,12 +108,12 @@ def main():
     p.add_argument("--sure", type=float, default=240, help="takılan oyunu kapatma süresi; denemelerin kendi süreleri oyun karesiyle sayılır, yüklü bilgisayarda uzar")
     p.add_argument("--oyun", help="proje yerine dışa aktarılmış oyunla dene")
     p.add_argument("--internet", action="store_true", help="yerel ağ yerine gerçek Epic odası ve oda kodu")
-    p.add_argument("--yetenek", action="store_true", help="öbür senaryolarda da yetenekleri açar")
+    p.add_argument("--yeteneksiz", action="store_true", help="öbür senaryolarda yetenekleri kapatır")
     p.add_argument("--yanlis", action="store_true", help="kod senaryosunda yanlış kodu da dene")
     a = p.parse_args()
     if a.internet and a.senaryo not in ("oda", "kod"): p.error("--internet yalnız oda ve kod senaryolarında var")
     if a.senaryo == "kod": a.internet = True
-    epic = [*(["--internet"] if a.internet else []), *(["--yetenek"] if a.yetenek else [])]
+    epic = [*(["--internet"] if a.internet else []), *(["--yeteneksiz"] if a.yeteneksiz else [])]
     global GAME
     GAME = a.oyun and str(pathlib.Path(a.oyun).resolve())
     folder = ROOT / "Cikti"

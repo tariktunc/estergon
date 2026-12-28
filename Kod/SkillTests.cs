@@ -7,7 +7,7 @@ using Godot;
 namespace Estergon;
 
 /// <summary>
-/// Yeteneklerin denemeleri; anahtarı (Skills.On) yalnız bu denemeler ve --yetenek açar.
+/// Yeteneklerin denemeleri; anahtar (Skills.On) açıktır, --yeteneksiz öbür denemeleri kapalıyken koşturur.
 ///   -- --test=yetenek                            tek bilgisayarda bütün kurallar
 ///   -- --test=yetenekresim --klasor=C:/...       üç hücre, ALPAGUT'un yetenekleri ve kurbana yazılanlar (pencereli)
 ///   -- --test=yetenekoda --rol=…                 konukta (Test/ag_testi.py yetenekoda)
@@ -240,11 +240,19 @@ public partial class Tests
         {
             ("BOZKURT", "4/6 4/7 5 6 4/6 4/6"), ("MEHMETÇİK", "3/4 3/4 4 5 3/4 3/4"), ("KARTAL", "3/3 3/4 4 4 3/3 3/3"), ("PARS", "5/10 5/10 6 7 5/9 5/8"),
             ("ŞAHİ", "5/7 5/7 6 7 4/6 4/6"), ("ATMACA", "4/7 4/7 5 5 4/6 3/6"), ("DOĞAN", "1/1 1/1 2 2 1/1 1/1"), ("ARSLAN", "1/4 1/4 2 2 1/3 1/3"),
+            // 0.6.8'in silahları: plan değil, silah ve karakter tablosunun bugünkü sonucu. Biri değişirse burada görünür.
+            ("ŞAHİN", "4/7 5/7 5 6 4/6 4/6"), ("BAYKUŞ", "4/6 4/6 5 6 4/5 4/5"), ("ÇAKAL", "5/8 5/8 6 7 5/7 4/7"), ("TURNA", "5/9 5/9 6 7 5/8 4/8"),
+            ("VAŞAK", "3/4 3/4 4 5 3/4 3/4"), ("LAÇİN", "4/5 4/5 5 6 4/5 4/5"), ("ŞİMŞEK", "2/2 2/2 2 2 2/2 2/2"), ("YILDIRIM", "1/1 1/1 1 1 1/1 1/1"),
+            ("AKINCI", "1/1 1/2 2 2 1/1 1/1"), ("SİPAHİ", "1/1 1/2 2 2 1/1 1/1"), ("TUFAN", "1/1 1/1 1 1 1/1 1/1"), ("KOÇBAŞI", "1/3 1/3 2 2 1/3 1/3"),
+            ("GÜRZ", "2/5 2/5 2 3 2/4 2/4"), ("TOPUZ", "1/7 1/7 1 1 1/6 1/6"), ("TOKMAK", "1/5 1/5 2 2 1/4 1/4"), ("BALTA", "1/5 1/5 1 2 1/4 1/4"),
+            ("BALYEMEZ", "4/5 4/6 5 5 4/5 3/5"), ("TAZI", "4/9 4/9 5 6 4/8 4/8"), ("KARAKULAK", "4/7 4/7 5 6 4/7 4/6"), ("ARI", "6/12 6/12 7 9 6/11 5/10"),
+            ("ÇEVİK", "5/7 6/7 7 8 5/7 5/6"), ("GÖLGE", "5/8 5/8 6 7 5/8 4/7"), ("ŞAHBAZ", "4/7 4/7 5 6 4/7 4/6"), ("BALABAN", "2/3 2/4 3 3 2/3 2/3"),
+            ("ÇAVUŞ", "3/6 3/7 4 5 3/6 3/6"), ("KUZGUN", "4/4 4/5 4 5 3/4 3/4"), ("DEMİR", "5/12 6/12 7 8 5/11 5/10"), ("ALTIPATLAR", "2/2 2/2 2 3 2/2 2/2"),
         })
         {
             string Both(float factor) => $"{Hits(gun, false, factor)}/{Hits(gun, true, factor)}";
             string found = $"{Both(1f)} {Both(heavy.Taken)} {Hits(gun, false, heavy.Taken, SkillTable.OmuzZirhi.Shield)} {Hits(gun, false, heavy.Taken, SkillTable.Kale.Self)} {Both(light.Dealt * light.Taken)} {Both(hot)}";
-            Check(found == expected, $"{gun}: gövdeye vuruş sayıları {found}" + (found == expected ? "" : $" (plan: {expected})"));
+            Check(found == expected, $"{gun}: gövdeye vuruş sayıları {found}" + (found == expected ? "" : $" (beklenen: {expected})"));
         }
         Check(Hits("BOZKURT", false, heavy.Dealt * heavy.Taken) == 5 && Hits("DOĞAN", true, heavy.Dealt * heavy.Taken) == 2, "TUNGA TUNGA'ya: BOZKURT 5, DOĞAN uzakta 2");
     }

@@ -15,8 +15,8 @@ public enum SkillKind : byte
 /// <summary>Karakter yeteneklerinin tek anahtarı ve ona bağlı tuşlar.</summary>
 public static class Skills
 {
-    /// <summary>Kapalıyken oyun yeteneksiz hâliyle birebir aynıdır: E alır, R doldurur, bütün etkenler 1,00'dir. Yayına açılırken yalnız bu satır değişir (ve Net.Version bir artar).</summary>
-    public static bool On { get; private set; } = false;
+    /// <summary>0.7.0'dan beri açıktır. Kapalıyken oyun yeteneksiz hâliyle birebir aynıdır: E alır, R doldurur, bütün etkenler 1,00'dir. Değişirse Net.Version da artar.</summary>
+    public static bool On { get; private set; } = true;
 
     /// <summary>Denemeler: anahtarı çevirir, tuşları yeniden dağıtır. Maç kurulmadan önce çağrılır.</summary>
     public static void Turn(bool on)
