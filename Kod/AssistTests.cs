@@ -19,6 +19,8 @@ public partial class Tests
         Silence(match);
         await Until(() => !match.Frozen, 5f);
 
+        Unmarked(match);
+
         // Rakibi taze canla sahaya koyar, sayıları sıfırlar.
         async Task Fresh()
         {

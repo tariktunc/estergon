@@ -48,7 +48,7 @@ public partial class Tests
         string[] Asked(string how) => [.. Regex.Matches(code, $"Words\\.{how}\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").Select(m => m.Groups[1].Value).Distinct()];
         string[] problems = [.. Asked("Problem"), .. Regex.Matches(code, "Refuse\\w*, .*?\"([^\"]+\\.)\"(?: : \"([^\"]+)\")?").SelectMany(m => m.Groups.Values.Skip(1)).Select(g => g.Value).Where(v => v.Length > 0)];
         foreach (string key in Asked("Of").Concat(problems)) if (!Words.All.ContainsKey(key)) Check(false, $"sözlükte yok: \"{key}\"");
-        foreach (string key in Words.All.Keys) if (!code.Contains($"\"{key}\"")) Check(false, $"sözlükte var, oyunda yok: \"{key}\"");
+        foreach (string key in Words.All.Keys) if (!code.Contains($"\"{key.Replace("\"", "\\\"")}\"")) Check(false, $"sözlükte var, oyunda yok: \"{key}\"");
 
         static HashSet<string> Holes(string text) => [.. Regex.Matches(text, @"\{\d\}").Select(m => m.Value)];
         foreach ((string key, string old) in Words.All) if (old.Length == 0 || !Holes(old).IsSubsetOf(Holes(key))) Check(false, $"karşılığın kalıbı yanlış: \"{key}\"");
@@ -130,7 +130,7 @@ public partial class Tests
         await Look(menu, "l2-oda-kurulamadi");
         menu.ShowMain();
         await Choose(menu, "KARAKTER");
-        await Look(menu, "l17-karakter", Words.Of("KARAKTER"), Words.Of("Yalnız görünüştür, gücün değişmez"));
+        await Look(menu, "l17-karakter", Words.Of("KARAKTER"), Words.Of(Skills.On ? SkillTable.Look : "Yalnız görünüştür, gücün değişmez"));
 
         // Duraklatma: tek başına ve odada
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
@@ -143,7 +143,7 @@ public partial class Tests
         menu.ShowPause(true);
         await Look(menu, "l5-odada-menu", Words.Of("Maç sürüyor, askerin savunmasız"));
         await Choose(menu, "KARAKTER");
-        await Look(menu, "l18-macta-karakter", Words.Of("Yeni görünüşün sonraki doğuşta gelir"));
+        await Look(menu, "l18-macta-karakter", Words.Of(Skills.On ? SkillTable.LookLater : "Yeni görünüşün sonraki doğuşta gelir"));
         menu.HideAll();
         await Until(() => !match.Frozen, 5f);
 

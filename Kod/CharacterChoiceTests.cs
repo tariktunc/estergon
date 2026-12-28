@@ -309,7 +309,7 @@ public partial class Tests
         await Tidy(menu, "karakter-durakla");
         await Shoot(folder, $"{size}-durakla");
         await Choose(menu, "KARAKTER");
-        Check(menu.Texts.Contains(Words.Of("Yeni görünüşün sonraki doğuşta gelir")) && Stands(chosen), "maçta da aynı ekran açılır, ne zaman değişeceği yazar");
+        Check(menu.Texts.Contains(Words.Of(Skills.On ? SkillTable.LookLater : "Yeni görünüşün sonraki doğuşta gelir")) && Stands(chosen), "maçta da aynı ekran açılır, ne zaman değişeceği yazar");
         await Seconds(0.3f);
         await Tidy(menu, "karakter-macta");
         await Shoot(folder, $"{size}-macta");

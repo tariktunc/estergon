@@ -223,8 +223,9 @@ public partial class Tests
         Button(MouseButton.Left, true);
         Button(MouseButton.Left, false);
         await Ticks(12);
-        Tap(Key.R, true);
-        Tap(Key.R, false);
+        Key reload = Skills.On ? Key.V : Key.R;
+        Tap(reload, true);
+        Tap(reload, false);
         await Ticks(4);
         Check(me.Weapon.Reloading, "kısa şarjör basışı kaybolmadı");
     }

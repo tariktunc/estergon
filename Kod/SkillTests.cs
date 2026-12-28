@@ -23,6 +23,17 @@ public partial class Tests
         await Ticks(2);
     }
 
+    /// <summary>Yetenekler açıkken herkes ÇERİ olur: karakterin etkeni öbür denemelerin hasar sayılarına karışmasın.</summary>
+    private static void Unmarked(Match match)
+    {
+        if (!Skills.On) return;
+        foreach (Soldier soldier in match.Soldiers)
+        {
+            soldier.Look = CharacterKind.Ceri;
+            match.Teleport(soldier, soldier.GlobalPosition, soldier.Cmd.Yaw);
+        }
+    }
+
     private static SoldierCommand Press(int slot, float yaw = 0f) => new() { Yaw = yaw, Skill1 = slot == 0, Skill2 = slot == 1, Skill3 = slot == 2 };
 
     /// <summary>Oyuncu yetenek tuşuna basıp bırakır.</summary>

@@ -419,9 +419,9 @@ public partial class Tests : Node
         ulong held = Engine.GetPhysicsFrames() - pressed;
         await Ticks(3);
         Check(me.Weapon.Magazine is > 24 and < 30, $"sol tık ateş eder ({30 - me.Weapon.Magazine} mermi, {held} adım)");
-        Press(Key.R, true);
+        Press(Skills.On ? Key.V : Key.R, true);
         await Ticks(4);
-        Press(Key.R, false);
+        Press(Skills.On ? Key.V : Key.R, false);
         Check(me.Weapon.Reloading, "R şarjör değiştirir");
         Press(crouch, true);
         await Ticks(20);
