@@ -36,18 +36,19 @@ public static partial class SkillAudio
             return (n - low) * rip * 0.7f + (high - low) * turn * turn * 0.6f;
         });
 
-        // Düdük: içinde bilyesi dönen, iki soluk.
-        float phase = 0f;
-        Whistle = Sounds.Make(0.85f, t =>
+        // Düdük: içinde bilyesi dönen, iki kısa soluk. Perdesi titrer, soluk azalırken düşer: kulağı tırmalayan düz bir tiz olmaz.
+        float phase = 0f, soft = 0f;
+        Whistle = Sounds.Make(0.70f, t =>
         {
-            float breath = Math.Clamp(MathF.Min(t / 0.02f, (0.20f - t) / 0.03f), 0f, 1f) + Math.Clamp(MathF.Min((t - 0.27f) / 0.02f, (0.82f - t) / 0.08f), 0f, 1f), ball = MathF.Sin(MathF.Tau * 31f * t);
-            phase += (2750f + 130f * ball) / 32000f;
-            return (MathF.Sin(MathF.Tau * phase) + 0.25f * MathF.Sin(MathF.Tau * phase * 2.01f) + 0.12f * Noise()) * breath * (0.72f + 0.28f * ball) * 0.42f;
+            float breath = Math.Clamp(MathF.Min(t / 0.03f, (0.17f - t) / 0.05f), 0f, 1f) + Math.Clamp(MathF.Min((t - 0.25f) / 0.04f, (0.66f - t) / 0.24f), 0f, 1f), ball = MathF.Sin(MathF.Tau * 27f * t);
+            phase += (2080f + 190f * breath + 170f * ball) / 32000f;
+            soft += (Noise() - soft) * 0.35f;
+            return (MathF.Sin(MathF.Tau * phase) + 0.10f * MathF.Sin(MathF.Tau * phase * 2f) + 0.35f * soft) * breath * (0.62f + 0.38f * ball) * 0.42f;
         });
 
         // Semaver: hazırlık boyunca yükselen buhar, sonra pirincin yere konuşu ve bir fokurtu.
         float hiss = 0f, bubble = 0f;
-        Brew = Sounds.Make(2.4f, t =>
+        Brew = Fit(2.4f, t =>
         {
             float n = Noise(), rise = Math.Clamp(t / SkillTable.Windup, 0f, 1f), set = t - SkillTable.Windup;
             hiss += (n - hiss) * 0.5f;
@@ -58,14 +59,14 @@ public static partial class SkillAudio
         });
 
         // Fokurtu: aralıksız döner.
-        float drop = 1f, pitch = 400f, soft = 0f;
+        float drop = 1f, pitch = 400f, murmur = 0f;
         Simmer = Sounds.Make(2f, t =>
         {
             if (random.NextDouble() < 0.0006) (drop, pitch) = (0f, 260f + 300f * (float)random.NextDouble());
             drop += 1f / 32000f;
             float n = Noise();
-            soft += (n - soft) * 0.12f;
-            return Tone(pitch * (1f + drop * 5f), drop) * MathF.Exp(-drop * 45f) * 0.4f + soft * 0.22f;
+            murmur += (n - murmur) * 0.12f;
+            return Tone(pitch * (1f + drop * 5f), drop) * MathF.Exp(-drop * 45f) * 0.4f + murmur * 0.22f;
         });
         (Simmer.LoopMode, Simmer.LoopEnd) = (AudioStreamWav.LoopModeEnum.Forward, 2 * 32000 - 220);
 
@@ -83,7 +84,7 @@ public static partial class SkillAudio
 
         // Köpük: basınçlı fışkırma, sonra sönen çıtırtı.
         float jet = 0f, pop = 0f;
-        Foam = Sounds.Make(1.9f, t =>
+        Foam = Fit(1.9f, t =>
         {
             float n = Noise(), push = Math.Clamp(t * 18f, 0f, 1f) * MathF.Exp(-Math.Max(0f, t - 0.35f) * 7f);
             jet += (n - jet) * 0.3f;
@@ -94,12 +95,12 @@ public static partial class SkillAudio
 
         // Kale: hazırlıkta ağır levhalar yaklaşır, sonunda kapanır.
         float ground = 0f;
-        Fort = Sounds.Make(2.2f, t =>
+        Fort = Fit(2.2f, t =>
         {
             float rise = Math.Clamp(t / SkillTable.Windup, 0f, 1f), shut = t - SkillTable.Windup;
             ground += (Noise() - ground) * 0.03f;
             float steps = Metal(t, 210f) * After(t, 0.02f, 11f) * 0.2f + Metal(Math.Max(0f, t - 0.4f), 250f) * After(t, 0.4f, 11f) * 0.28f;
-            return steps + ground * 2.4f * rise * (shut < 0f ? 1f : MathF.Exp(-shut * 5f)) + (shut < 0f ? 0f : (Tone(62f, shut) * 0.8f + Metal(shut, 165f) * 0.3f) * MathF.Exp(-shut * 5f));
+            return steps + ground * 2.4f * rise * (shut < 0f ? 1f : MathF.Exp(-shut * 5f)) + (shut < 0f ? 0f : (Tone(62f, shut) * 0.6f + Tone(196f, shut) * 0.35f + Metal(shut, 165f) * 0.45f) * MathF.Exp(-shut * 5f));
         });
     }
 }
@@ -130,7 +131,7 @@ public partial class Effects
         switch (thing.Kind)
         {
             case SkillKind.Semaver: Hum(thing, SkillAudio.Simmer, -10f, 3f, 18f); break;
-            case SkillKind.Kopuk when thing.Age < 0.5f: Voice(SkillAudio.Foam, thing.Place + Vector3.Up * 0.4f, -1f, 7f, reach: SkillTable.Of(thing.Kind)!.Heard, top: 0f); break;
+            case SkillKind.Kopuk when thing.Age < 0.5f: Voice(SkillAudio.Foam, thing.Place + Vector3.Up * 0.4f, -4.5f, 7f, reach: SkillTable.Of(thing.Kind)!.Heard, top: -4f); break;
         }
     }
 
@@ -145,7 +146,7 @@ public partial class Effects
             _hums[i].Of = null;
             _hums[i].Player.Stop();
         }
-        if (broken) Voice(SkillAudio.Shatter, thing.Place + Vector3.Up * 0.5f, 1f, 9f, reach: 45f, top: 1f);
+        if (broken) Voice(SkillAudio.Shatter, thing.Place + Vector3.Up * 0.5f, -2.5f, 9f, reach: 45f, top: -2.5f);
     }
 
     /// <summary>Nesneye bağlı, aralıksız ses. stream döngülü olmalıdır.</summary>

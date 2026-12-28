@@ -216,6 +216,8 @@ public partial class Tests
         Level own = await Out(() => match.Effects.Footstep(me));
         Check(Mathf.Abs(own.Left - own.Right) < 0.5f && own.Loud is > -52f and < -38f, $"kendi adımın ortada ve kısık ({own.Loud:0} dB)");
 
+        if (Skills.On) await SkillLevels(match, me, foe, near, street);
+
         // Ölünce dinleyici ölüm kamerasıdır.
         foe.GlobalPosition = near + street * 8f;
         await Until(() => !me.Protected, 5f);

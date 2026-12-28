@@ -88,15 +88,16 @@ public static partial class SkillAudio
             return breath * MathF.Sin(Math.Clamp(t / 0.45f, 0f, 1f) * MathF.PI) * 0.55f + (Tone(523f, t) * Since(t, 0.25f, 7f) + Tone(784f, t) * Since(t, 0.5f, 7f)) * 0.17f;
         });
 
-        // Gümbürtü: hazırlıkta sıklaşan üç vuruş, sonunda yeri titreten.
+        // Gümbürtü: hazırlıkta sıklaşan üç vuruş, sonunda yeri titreten. Derinin üst sesleri (190-330 Hz) küçük hoparlörden de duyulur.
         float dust = 0f, deep = 0f;
-        Drum = Sounds.Make(3.0f, t =>
+        Drum = Fit(3.0f, t =>
         {
-            float n = Noise(), s = t - SkillTable.Windup, sum = 0.35f * Hit(t, 0f, 84f, 10f) + 0.45f * Hit(t, 0.32f, 84f, 10f) + 0.55f * Hit(t, 0.56f, 84f, 10f);
+            float n = Noise(), s = t - SkillTable.Windup, sum = 0.35f * Hit(t, 0f, 84f, 10f) + 0.45f * Hit(t, 0.32f, 84f, 10f) + 0.55f * Hit(t, 0.56f, 84f, 10f)
+                + 0.22f * Hit(t, 0f, 210f, 14f) + 0.28f * Hit(t, 0.32f, 210f, 14f) + 0.34f * Hit(t, 0.56f, 210f, 14f);
             deep += (n - deep) * 0.012f;
             dust += (n - dust) * 0.10f;
             if (s < 0f) return sum;
-            return sum + Hit(t, SkillTable.Windup, 58f, 2.6f) * 1.0f + 0.5f * Hit(t, SkillTable.Windup, 116f, 6f) + n * MathF.Exp(-s * 45f) * 0.35f + (deep * 2.4f + dust * 0.5f) * MathF.Exp(-s * 2.2f) * 0.6f;
+            return sum + Hit(t, SkillTable.Windup, 58f, 2.6f) * 0.85f + 0.5f * Hit(t, SkillTable.Windup, 196f, 7f) + 0.3f * Hit(t, SkillTable.Windup, 318f, 10f) + 0.5f * Hit(t, SkillTable.Windup, 116f, 6f) + n * MathF.Exp(-s * 45f) * 0.35f + (deep * 2.4f + dust * 0.5f) * MathF.Exp(-s * 2.2f) * 0.6f;
         });
     }
 }
@@ -126,7 +127,7 @@ public partial class Effects
         _echoed.Remove(thing.Id);
         if (!thing.Spent) return;
         BellsRung++;
-        Voice(SkillAudio.BellRing, thing.Place + Vector3.Up * 0.3f, 2f, 11f, reach: SkillTable.Cingirak.Ring, top: 1f);
+        Voice(SkillAudio.BellRing, thing.Place + Vector3.Up * 0.3f, -2f, 11f, reach: SkillTable.Cingirak.Ring, top: -2f);
     }
 
     private void StepMarks(float dt)
@@ -152,9 +153,8 @@ public partial class Effects
         switch (what)
         {
             case Fake.Step:
-                AudioStream[] takes = Sounds.Steps[(int)Under(thing.Place)];
-                Voice(takes[next % takes.Length], place, -5f, 14f, reach: EchoReach, top: -5f);
-                break;
+                EchoStep(thing.Place, next);
+                return;
             case Fake.Shot:
                 WeaponSpec gun = Arsenal.Of(thing.Owner.Main.Kind);
                 if (gun.Carry < 1f) gun = Arsenal.Of(WeaponKind.Carbine);
@@ -164,6 +164,15 @@ public partial class Effects
                 Voice(SkillAudio.Wedding, place, -4f, 11f, reach: EchoReach, top: -4f);
                 return;
         }
-        Voice(SkillAudio.Tin, place, what == Fake.Shot ? -8f : -12f, 9f, reach: 35f, top: -8f);
+        Voice(SkillAudio.Tin, place, -8f, 9f, reach: 35f, top: -8f);
+    }
+
+    /// <summary>Hoparlörün sahte adımı: gerçek adım kadar gür, içinde ince bir teneke tınısı.</summary>
+    public void EchoStep(Vector3 ground, int next)
+    {
+        Vector3 place = ground + Vector3.Up * 0.4f;
+        AudioStream[] takes = Sounds.Steps[(int)Under(ground)];
+        Voice(takes[next % takes.Length], place, -5f, 14f, reach: EchoReach, top: -5f);
+        Voice(SkillAudio.Tin, place, -16f, 9f, reach: 35f, top: -16f);
     }
 }
