@@ -6,7 +6,7 @@
 
 ## Kurulum
 
-64 bit Windows 10 ya da 11 ve Vulkan destekleyen bir ekran kartı gerekir. Oyun Windows 11'de denendi.
+64 bit Windows 10 ya da 11 ve Vulkan destekleyen bir ekran kartı gerekir. Windows sürümünü Mac'te hazırlıyoruz; son sürümleri Windows'ta kendimiz açmadık, sorun görürsen bize yaz.
 
 1. [Oyunun sayfasından](https://tariktunc.github.io/estergon/) `Estergon-Kurulum.exe` dosyasını indir.
 2. Aç, **Kur**'a bas. Yönetici izni istemez.
