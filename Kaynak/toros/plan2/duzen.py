@@ -31,17 +31,18 @@ for s, t in ((1, "doğu"), (-1, "batı")):
 PENCERE = []
 C = [ # doğu yarı: yer, x, z, en, boy, açı, yükseklik, tür, ad
  ("us", 45.2, -6.6, 5.4, 1.2, 0, 3.2, "takim", "Üs perdesi kuzey"), ("us", 45.2, 6.6, 5.4, 1.2, 0, 3.2, "takim", "Üs perdesi güney"),
- ("A", 39.4, -18.5, 2.2, 2.0, 0, 2.2, "dolap", "Dış yol dolabı"), ("A", 39.2, -24.8, 3.4, 1.4, 0, 1.2, "saksi", "Dış yol saksısı"),
+ ("A", 39.4, -18.5, 2.2, 2.0, 0, 3.2, "dolap", "Dış yol dolabı"), ("A", 39.2, -24.8, 3.4, 1.4, 0, 1.2, "saksi", "Dış yol saksısı"),
  ("A", 33.7, -9.6, 1.5, 1.8, 0, 1.2, "batarya", "Dönüş bataryası"), ("A", 30.2, -2.8, 4.2, 1.2, 0, 1.2, "bank", "Peron oturağı"),
- ("A", 21.6, -7.6, 2.4, 1.6, 0, 2.2, "birim", "Peron dolabı"), ("A", 16.8, -4.2, 1.6, 1.6, 0, 1.2, "kutu", "Peron kutusu"),
+ ("A", 21.6, -7.6, 2.4, 1.6, 0, 2.9, "birim", "Peron dolabı"), ("A", 16.8, -4.2, 1.6, 1.6, 0, 1.2, "kutu", "Peron kutusu"),
  ("A", 8.4, -20.3, 1.4, 4.4, 0, 2.2, "dolap", "A köşe dolabı"), ("A", 7.6, -7.2, 2.6, 1.4, 0, 1.2, "batarya", "A güney bataryası"),
+ ("A", 5.0, -2.9, 1.4, 1.4, 0, 1.2, "kutu", "Tren kutusu"),
  ("B", 44.2, 24.3, 1.8, 1.4, 0, 1.2, "batarya", "Çıkış bataryası"), ("B", 37.6, 20.0, 1.6, 1.6, 0, 2.2, "dolap", "Bahçe dolabı"),
  ("B", 39.25, 10.6, 1.5, 2.4, 0, 1.2, "saksi", "İniş saksısı"), ("B", 35.6, 2.8, 3.0, 1.2, 0, 1.2, "bank", "Peron oturağı"),
  ("B", 25.6, 9.6, 1.4, 1.4, 0, 1.2, "baba", "Şarj babası"),  ("B", 9.2, 9.3, 2.2, 1.6, 0, 2.2, "birim", "B kuzey birimi"), ("B", 7.6, 22.6, 2.8, 1.3, 0, 1.2, "saksi", "B güney saksısı"),
 ]
 SIPER = []
 for q in C: SIPER += [(*q[:7], "kirmizi" if q[7] == "takim" else q[7], q[8]), (q[0], -q[1], *q[2:7], "mavi" if q[7] == "takim" else q[7], q[8])]
-SIPER += [("A", 0, -11.1, 2.6, 7.8, 0, 2.5, "kiosk", "A ana siper"), ("A", 3.4, -20.6, 1.4, 1.4, 0, 1.2, "kutu", "Kutu"), ("A", -3.4, -2.9, 1.4, 1.4, 0, 1.2, "kutu", "Kutu"),
+SIPER += [("A", 0, -11.1, 2.6, 7.8, 0, 2.5, "kiosk", "A ana siper"), ("A", 0, -20.6, 1.4, 1.4, 0, 1.2, "kutu", "Kutu"),
           ("B", 0, 19.1, 2.4, 7.2, 0, 2.5, "birim", "B ana siper"), ("B", 0, 10.2, 3.2, 1.2, 0, 1.2, "batarya", "Batarya")]
 BOLGE = {"A": (0, -16.2, 6.5), "B": (0, 13.4, 6.0)}
 VARIS = {"A": (0, -16.2), "B": (0, 13.4)}

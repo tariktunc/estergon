@@ -51,9 +51,9 @@ static class B
     public static Foot Inset(Foot f, float r) { var g = new Foot { P = [.. f.P.Select((p, i) => p - f.N[i] * r)], N = f.N }; g.S = [0f]; for (int i = 1; i < g.P.Count; i++) g.S.Add(g.S[^1] + V2.Distance(g.P[i], g.P[i - 1])); g.Len = g.S[^1]; g.Corners = f.Corners; return g; }
 
     /// <summary>Açıklıklı cephe: duvar sütun sütun örülür, açıklıkların köşesi yuvarlak, kenarı pahlıdır; kavisli köşeyi de döner.</summary>
-    public static void Facade(string skin, Foot f, float y0, float y1, List<Op> ops, V3? tint = null)
+    public static void Facade(string skin, Foot f, float y0, float y1, List<Op> ops, V3? tint = null, IEnumerable<float>? more = null)
     {
-        K.NewGroup(); const int Q = 5; var cut = new SortedSet<float>(f.S);
+        K.NewGroup(); const int Q = 5; var cut = new SortedSet<float>(f.S.Concat(more ?? []));
         foreach (Op o in ops) { float r = o.R + o.Soft; for (int i = 0; i <= Q; i++) { float a = MathF.PI / 2 * i / Q; cut.Add(o.X + o.R - r * MathF.Cos(a)); cut.Add(o.X + o.W - o.R + r * MathF.Cos(a)); } }
         var x = new List<float>(); foreach (float c in cut) { if (c < 0 || c > f.Len) continue; if (x.Count > 0 && c - x[^1] < .0008f) continue; x.Add(c); }
         for (int i = 0; i + 1 < x.Count; i++)

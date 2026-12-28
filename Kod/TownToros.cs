@@ -26,13 +26,13 @@ public partial class TownMap
     private void BuildToros()
     {
         Ground(Footing.Metal, // birimler, dolaplar, büfe; bataryalar, metal kapaklı kutular; şarj babaları, bilgi ekranları
-            "Siper1209", "Siper1210", "Siper1227", "Siper1228", "Siper1234", "Siper1201", "Siper1202", "Siper1213", "Siper1214", "Siper1219", "Siper1220", "Siper1231",
-            "Siper1205", "Siper1206", "Siper1215", "Siper1216", "Siper1217", "Siper1218", "Siper1235", "Siper1211", "Siper1212", "Siper1232", "Siper1233",
-            "Siper1225", "Siper1226", "Esya1302", "Esya1303", "Esya1304", "Esya1305");
+            "Siper1206", "Siper1207", "Siper1226", "Siper1227", "Siper1232", "Siper1198", "Siper1199", "Siper1210", "Siper1211", "Siper1218", "Siper1219", "Siper1230",
+            "Siper1202", "Siper1203", "Siper1212", "Siper1213", "Siper1216", "Siper1217", "Siper1233", "Siper1208", "Siper1209", "Siper1214", "Siper1215", "Siper1231",
+            "Siper1224", "Siper1225", "Esya1300", "Esya1301", "Esya1302", "Esya1303");
         Ground(Footing.Sand, // saksılar ve çiçeklikler: toprak ile çakıl
-            "Siper1203", "Siper1204", "Siper1221", "Siper1222", "Siper1229", "Siper1230",
-            "Yatak1279", "Yatak1281", "Yatak1282", "Yatak1284", "Yatak1286", "Yatak1287", "Yatak1288", "Yatak1289", "Yatak1291", "Yatak1293", "Yatak1294", "Yatak1296", "Yatak1298", "Yatak1299", "Yatak1300", "Yatak1301");
-        Ground(Footing.Wood, "Siper1207", "Siper1208", "Siper1223", "Siper1224"); // peron oturakları
+            "Siper1200", "Siper1201", "Siper1220", "Siper1221", "Siper1228", "Siper1229",
+            "Yatak1277", "Yatak1279", "Yatak1280", "Yatak1282", "Yatak1284", "Yatak1285", "Yatak1286", "Yatak1287", "Yatak1289", "Yatak1291", "Yatak1292", "Yatak1294", "Yatak1296", "Yatak1297", "Yatak1298", "Yatak1299");
+        Ground(Footing.Wood, "Siper1204", "Siper1205", "Siper1222", "Siper1223"); // peron oturakları
         // Üsler iki sıra; ilk sekizi iki sıraya dönüşümlü dağılır, küçük takımlar da yan yana doğmaz.
         for (int i = 0; i < 16; i++)
         {
@@ -52,6 +52,6 @@ public partial class TownMap
             HotSpots.Add(new Vector3(x, y + .05f, z));
             HotSpots.Add(new Vector3(-x, y + .05f, z));
         }
-        foreach (Vector3 middle in new Vector3[] { new(0f, 1.05f, -16.2f), new(0f, 1.05f, -20.4f), new(0f, 1.05f, -5.3f), new(0f, .05f, 13.4f) }) HotSpots.Add(middle);
+        foreach (Vector3 middle in new Vector3[] { new(0f, 1.05f, -16.2f), new(2.4f, 1.05f, -20f), new(-2.4f, 1.05f, -20f), new(0f, 1.05f, -5.3f), new(0f, .05f, 13.4f) }) HotSpots.Add(middle);
     }
 }

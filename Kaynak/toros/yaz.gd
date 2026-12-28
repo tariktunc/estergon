@@ -132,8 +132,14 @@ func _skin(v: PackedStringArray) -> Material:
 	elif v[2] == "yazi":
 		m = StandardMaterial3D.new()
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		m.albedo_texture = load(SHARED + "doku/yazi_renk.png")
+		m.albedo_texture = load(SHARED + "doku/yazi_renk.png" if v[3] == "" else OWN + "doku/%s_renk.png" % v[3])
 		m.albedo_color = Color(tone.x, tone.y, tone.z).linear_to_srgb()
+		if float(v[11]) > 0.0: # Işıklı pano
+			m.emission_enabled = true
+			m.emission_texture = m.albedo_texture
+			m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			m.emission = Color.WHITE
+			m.emission_energy_multiplier = float(v[11])
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	else:
 		m = ShaderMaterial.new()

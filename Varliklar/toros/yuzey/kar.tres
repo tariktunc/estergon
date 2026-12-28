@@ -5,7 +5,7 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_ktje3")
-shader_parameter/ton = Vector3(0.84809, 0.89001, 0.93311)
+shader_parameter/ton = Vector3(0.50708, 0.60383, 0.72935)
 shader_parameter/isik = Vector3(0, 0, 0)
 shader_parameter/olcek = null
 shader_parameter/puruz = 0.8
