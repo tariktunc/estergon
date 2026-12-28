@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
@@ -88,6 +90,8 @@ public partial class Tests
         await Ticks(8);
         Check(me.Silent, "yavaşlayınca sessizleşir");
 
+        await Taps(match);
+
         // Eğilerek zıplama
         await Put(-20f);
         (float stood, bool _) = await Fly(idle);
@@ -163,5 +167,50 @@ public partial class Tests
         player.Scripted = idle;
         world.QueueFree();
         await Ticks(3);
+    }
+
+    /// <summary>Shift'e kısa kısa basmak ses kazandırmaz: rakibin adımı, tuşsuz koşarkenki kadar duyulur. Moving'in düz zemininde, uzun kenar boyunca gidip gelir.</summary>
+    private async Task Taps(Match match)
+    {
+        Soldier foe = match.Soldiers.First(s => !s.IsLocal);
+        int heard = 0;
+        void Step(Soldier who, AudioStream sound) { if (who == foe && Sounds.Steps.Any(takes => takes.Contains(sound))) heard++; }
+        const float east = -Mathf.Pi / 2f;
+        // Rakibin duyulan adımı, 10 metrede. Zeminin bir ucundan öbürüne, tavanların yanından geçer.
+        async Task<(float Steps, float Speed)> Walk(Func<int, SoldierCommand> order)
+        {
+            foe.Spawn(new Vector3(-28f, 80.05f, 10f), east);
+            foe.Cmd = new SoldierCommand { Yaw = east };
+            await Ticks(20);
+            float way = 0f;
+            heard = 0;
+            int tick = 0;
+            for (; tick < 260 && foe.GlobalPosition.X < 9f; tick++)
+            {
+                foe.Cmd = order(tick) with { Yaw = east, Move = new Vector2(0f, -1f) };
+                await Ticks(1);
+                way += foe.HorizontalSpeed / 60f;
+            }
+            return (heard / way * 10f, way / tick * 60f);
+        }
+
+        match.Effects.Sounded += Step;
+        (float plain, float full) = await Walk(_ => default);
+        Check(plain > 3f, $"tuşsuz koşan rakip 10 m'de {plain:0.0} adım duyulur ({full:0.0} m/sn)");
+        foreach ((int on, int period) in new[] { (5, 18), (5, 19), (5, 20), (7, 20), (3, 14), (9, 24) })
+        {
+            (float steps, float speed) = await Walk(i => new SoldierCommand { Silent = i % period < on });
+            Check(steps > plain * 0.75f, $"her {period} adımda {on} adım Shift'e basan da duyulur (10 m'de {steps:0.0}, {speed:0.0} m/sn)");
+        }
+        (float held, float slow) = await Walk(_ => new SoldierCommand { Silent = true });
+        Check(held == 0f, $"Shift'i basılı tutan duyulmaz (10 m'de {held:0.0}, {slow:0.0} m/sn)");
+        // Koşarken Shift'e basıp tutan: başladığı adım duyulur, sonrası susar.
+        int before = 0;
+        await Walk(i => new SoldierCommand { Silent = i >= 60 && (i > 60 || Mark()) });
+        bool Mark() { before = heard; return true; }
+        Check(heard - before <= 1, $"koşarken Shift'e basıp tutanın en çok bir adımı daha duyulur ({heard - before})");
+        match.Effects.Sounded -= Step;
+        foe.Spawn(match.Map.SpawnsOf(Team.Red)[0], 0f);
+        foe.Cmd = default;
     }
 }

@@ -20,6 +20,17 @@ public static class Casting
     /// <summary>Oyuncular seçtiğini giyer, botlara rastgele dağıtılır. İki takım sırayla çeker, biri ötekinin artığına kalmaz.</summary>
     public static Slot[] Deal(Slot[] slots, Func<int, CharacterKind> chosen)
     {
+        Slot[] dealt = Once(slots, chosen);
+        for (int i = 0; i < 20 && Doubled(dealt); i++) dealt = Once(slots, chosen); // Son çekenlere kendi takımındakinden başkası kalmamış olabilir.
+        return dealt;
+    }
+
+    /// <summary>Bir takımda bütün karakterler görülmeden iki bot aynısını mı giydi?</summary>
+    private static bool Doubled(Slot[] slots) => slots.GroupBy(s => s.Team).Any(team =>
+        team.Select(s => s.Look).Distinct().Count() < Ready.Count() && team.Where(s => s.Kind != SlotKind.Player).GroupBy(s => s.Look).Any(same => same.Count() > 1));
+
+    private static Slot[] Once(Slot[] slots, Func<int, CharacterKind> chosen)
+    {
         var done = new List<Slot>();
         foreach (Slot slot in slots.Where(s => s.Kind == SlotKind.Player)) done.Add(slot with { Look = chosen(slot.Peer) });
         foreach (Slot slot in slots.Where(s => s.Kind != SlotKind.Player).OrderBy(s => s.Id % (slots.Length / 2))) done.Add(slot with { Look = Draw(done, slot.Team) });

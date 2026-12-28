@@ -37,7 +37,7 @@ public static class Slap
         Vector3 ahead = (victim.GlobalPosition - attacker.GlobalPosition) with { Y = 0f };
         if (!Did(attacker, kind) || ahead.LengthSquared() < 0.01f) return attacker.GlobalPosition;
         ahead = ahead.Normalized();
-        Vector3 hand = ahead.Cross(Vector3.Up) * (attacker.Model.FromRight ? -1f : 1f); // Sağdan gelen el sola gider.
+        Vector3 hand = ahead.Cross(Vector3.Up) * (attacker.Model.HandFromRight ? -1f : 1f); // Sağdan gelen el sola gider.
         return victim.GlobalPosition - (hand + ahead * 0.45f).Normalized() * 2f;
     }
 
@@ -97,6 +97,12 @@ public partial class SoldierModel
 {
     /// <summary>Son savuruş sağdan mı geldi? Tokat bir avuçla sağdan, bir elin tersiyle soldan iner.</summary>
     public bool FromRight { get; private set; }
+
+    /// <summary>
+    /// Öldüren elin geldiği yan. Konuğa ölüm mesajı savuruştan önce varabilir; son savuruş eskiyse (iki savuruş arası en az 0,5 saniyedir)
+    /// yenisi yoldadır ve öbür yandan gelecektir. Kendi savuruşumuz hep önce görünür.
+    /// </summary>
+    public bool HandFromRight => FromRight != (!_soldier.IsLocal && _slash > 0.35f);
 }
 
 public partial class Effects
@@ -107,7 +113,7 @@ public partial class Effects
         if (shot.Shooter.IsLocal) Flat(Sounds.SlapSwing, -5f, (float)GD.RandRange(0.95, 1.05));
         else Voice(Sounds.SlapSwing, shot.From, -2f, 3f);
         if (!shot.HitWorld) return;
-        Voice(Sounds.SlapWall, shot.To, -2f, 4f);
+        Voice(Sounds.SlapWall, shot.To, -2f, 4f, top: -4f); // Boşa giden el, öldüren tokattan belirgin kısık kalır.
         Dust(shot);
     }
 }

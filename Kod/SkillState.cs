@@ -18,6 +18,9 @@ public partial class Soldier
     /// <summary>Son can kaybından beri geçen saniye.</summary>
     public float SinceDamage => _sinceDamage;
 
+    /// <summary>Yeteneği adımını susturuyor. Adım, baştan sona böyle atıldıysa susar (Footsteps).</summary>
+    public bool Hushed => Skills.On && Skill.Set.Quiet(this);
+
     /// <summary>Saldıranın doğuş koruması biter.</summary>
     public void EndProtection()
     {

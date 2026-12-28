@@ -1,18 +1,9 @@
 {
- "surum": "0.6.3",
+ "surum": "0.6.4",
  "tarih": "2026-12-28",
  "zorunlu": true,
  "notlar": [
-  "Yeni silah: MEHMETÇİK. Yerli tüfek, şarjöründe yirmi sert mermi var",
-  "Eller baştan yapıldı: siyah eldiven, takımının renginde kol. Parmaklar silahları, dört bıçağı ve bombaları sarar",
-  "BOZKURT yeniden boyandı: çizik ve aşınma yok, tek renk mat koyu",
-  "Maçı kaybedince çalan müzik değişti",
-  "Birlikte oynayacak herkes bu sürüme geçmeli; oyun açılınca kendini günceller",
-  "İlk kez oynayan MEHMETÇİK ile başlar; kayıtlı silahın değişmez",
-  "Silah seçme ekranında silahlar artık türlerine göre ayrılır",
-  "Silah artık göze daha yakın durur",
-  "Bıçağın iki vuruşu da sağ alttan gelir; bombanın pimi çekilirken kol nişangâhı kapatmaz",
-  "MEHMETÇİK'in, ellerin ve kaybetme müziğinin yapımcıları künyeye eklendi"
+  "ALPAGUT ve BARLAS artık asker değil robot gibi görünür: siyah-beyaz kamuflaj, takım renginde omuz ve kask"
  ],
  "platformlar": {
   "windows": {
@@ -49,17 +40,17 @@
     {
      "yol": "Estergon.pck",
      "boyut": 6989476,
-     "sha256": "3b2009bb608fa6669e85e424ee24d71216aa3ec760eec73543fa04b873c28e3d",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.3/parca-3b2009bb608fa6669e85.gz",
-     "indirme": 3188977,
+     "sha256": "a5ba15277af7fb02d089e154284c81df670ef17b224d09fb0da048fba6d5c3d9",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-a5ba15277af7fb02d089.gz",
+     "indirme": 3153699,
      "sikistirma": "gzip"
     },
     {
      "yol": "Lisanslar.txt",
-     "boyut": 40984,
-     "sha256": "31b727e65db215d6ff6f50a6f8d975c930ed7d2c4a5cc48742ec78146270a499",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.3/parca-31b727e65db215d6ff6f.gz",
-     "indirme": 14334,
+     "boyut": 41102,
+     "sha256": "96d7aff5585546ab7fc679e054e4c3de5ea9980d28794a6f00d3257b35505055",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-96d7aff5585546ab7fc6.gz",
+     "indirme": 14387,
      "sikistirma": "gzip"
     },
     {
@@ -73,9 +64,9 @@
     {
      "yol": "data_Estergon_windows_x86_64/Estergon.dll",
      "boyut": 3744256,
-     "sha256": "1fe9b731a454abaece02b75c13b6aa81c04b6e259af32fdf8fb64c04d689fb77",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.3/parca-1fe9b731a454abaece02.gz",
-     "indirme": 1178108,
+     "sha256": "3581893e6192cbde8b199dcb85cc0fea82a959a7e809961ca694233e2957f653",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-3581893e6192cbde8b19.gz",
+     "indirme": 1178106,
      "sikistirma": "gzip"
     },
     {
@@ -1624,10 +1615,10 @@
     },
     {
      "yol": "varlik_sahne.pck",
-     "boyut": 77367288,
-     "sha256": "bd73a379fe635d974cddb2c84629c59e13decdd43ff8b829c356919fe79d84eb",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.1/parca-bd73a379fe635d974cdd.gz",
-     "indirme": 57108779,
+     "boyut": 76927192,
+     "sha256": "f950d9027bac35757759f6d4bab132ff37b2ce8162e153774d70bfdce7c3c122",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-f950d9027bac35757759.gz",
+     "indirme": 54217702,
      "sikistirma": "gzip"
     },
     {
@@ -1640,10 +1631,10 @@
     },
     {
      "yol": "varlik_silah.pck",
-     "boyut": 196054224,
-     "sha256": "9e5a80164c13525f2288a5fcb2a2211f318934c3615176d0877aaaf0032b02b2",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.3/parca-9e5a80164c13525f2288.gz",
-     "indirme": 88520060,
+     "boyut": 196054192,
+     "sha256": "681c9e9fd8b03cc9fa04335794f16126e22d1244a87a35e99d82204bd53a14be",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-681c9e9fd8b03cc9fa04.gz",
+     "indirme": 88519321,
      "sikistirma": "gzip"
     },
     {
@@ -1866,9 +1857,9 @@
   },
   "macos": {
    "zip": {
-    "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.3/Estergon-macOS.zip",
-    "boyut": 339555247,
-    "sha256": "b9228478e104f6a46f46435bccc21e77681aad73a8f27dbb289db32368f93505"
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/Estergon-macOS.zip",
+    "boyut": 336627887,
+    "sha256": "07f75265e1b4c4f376dfe3330967de2b62a9f687bb31a71415b2dd73264d876e"
    },
    "dosyalar": [],
    "silinecek": []

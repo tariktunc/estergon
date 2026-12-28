@@ -476,6 +476,16 @@ public partial class Tests
         await Until(() => enemy.Alive, 8f);
         Near(await Report(4f, -still.Yaw, true, look: KnifeLook.Tokat), 100f, 0.1f, "uzaktan bildirilen tokat geri çevrilir");
         Check(match.RejectedShots == rejected + 1, "geri çevrilen yalnız uzaktaki tokattır");
+        // Konukta ölüm mesajı savuruştan önce gelirse gövde yine elin gittiği yana devrilir.
+        await Until(() => enemy.Alive, 8f);
+        enemy.Cmd = new SoldierCommand { Yaw = still.Yaw, Slot = HeldSlot.Knife };
+        await Ticks(60);
+        enemy.Model.Fire();
+        bool side = enemy.Model.FromRight, shown = enemy.Model.HandFromRight == side;
+        await Ticks(40);
+        bool ahead = enemy.Model.HandFromRight;
+        enemy.Model.Fire();
+        Check(shown && ahead != side && ahead == enemy.Model.FromRight, "tokadın yanı, savuruş ölümden önce de sonra da görünse aynı");
         rejected = match.RejectedShots;
         int shots = match.Shots;
         await Report(1.4f, match.Soldiers[0] == me ? -still.Yaw : 0f, false, 12);
