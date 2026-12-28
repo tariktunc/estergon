@@ -134,9 +134,10 @@ public partial class Tests
         SoldierCommand blade = still with { Slot = HeldSlot.Knife };
 
         // Rakibi verilen uzaklığa koyar, bir kez savurur ve kalan canı döner.
-        async Task<float> Swing(float distance, float facing)
+        async Task<float> Swing(float distance, float facing, KnifeLook look = KnifeLook.Klasik)
         {
             me.Spawn(Open, still.Yaw);
+            me.KnifeLook = look; // Doğan asker ayarlardaki bıçağı taşır.
             enemy.Spawn(Open + new Vector3(distance, 0f, 0f), facing);
             enemy.Cmd = new SoldierCommand { Yaw = facing };
             player.Scripted = blade;
@@ -155,6 +156,16 @@ public partial class Tests
         Near(await Swing(1.4f, still.Yaw), 0f, 0.1f, "arkadan bıçak tek vuruşta öldürür");
         Check(match.Shots - shots == 4 && match.ScoreOf(Team.Blue) == score + 1, "her basış bir savuruş; öldürme skora yazılır");
         await Until(() => enemy.Alive, 8f);
+
+        // Tokat: menzili ve hızı bıçağınki, her yandan tek vuruş
+        (shots, score) = (match.Shots, match.ScoreOf(Team.Blue));
+        foreach ((string side, float facing) in new[] { ("önden", -still.Yaw), ("yandan", 0f), ("arkadan", still.Yaw) })
+        {
+            Near(await Swing(1.4f, facing, KnifeLook.Tokat), 0f, 0.1f, $"{side} tokat tek vuruşta öldürür");
+            await Until(() => enemy.Alive, 8f);
+        }
+        Near(await Swing(Knife.Reach + Soldier.Radius + 0.2f, -still.Yaw, KnifeLook.Tokat), 100f, 0.1f, "menzilin 20 cm dışına tokat yetişmez");
+        Check(match.Shots - shots == 4 && match.ScoreOf(Team.Blue) == score + 3, "her basış bir tokat; öldürmeler skora yazılır");
 
         // Yayın sınırı: arkadan ±50 derece
         Vector3 from = Open;
@@ -206,14 +217,19 @@ public partial class Tests
                 enemy.Spawn(far - Vector3.Up * Eye, yaw);
                 player.Scripted = blade with { Yaw = yaw };
                 await Ticks(110);
-                me.GlobalPosition = near - Vector3.Up * Eye;
-                enemy.GlobalPosition = far - Vector3.Up * Eye;
-                int count = match.Shots;
-                player.Scripted = blade with { Yaw = yaw, Fire = true };
-                await Ticks(1);
-                player.Scripted = blade with { Yaw = yaw };
-                await Ticks(3);
-                Check(enemy.Health >= 100f && match.Shots == count + 1, $"bıçak duvarın arkasına geçmez (aralık {me.GlobalPosition.DistanceTo(enemy.GlobalPosition):0.0} m, can {enemy.Health:0}, savuruş {match.Shots - count})");
+                foreach (KnifeLook look in new[] { KnifeLook.Klasik, KnifeLook.Tokat })
+                {
+                    me.KnifeLook = look;
+                    await Ticks(40);
+                    me.GlobalPosition = near - Vector3.Up * Eye;
+                    enemy.GlobalPosition = far - Vector3.Up * Eye;
+                    int count = match.Shots;
+                    player.Scripted = blade with { Yaw = yaw, Fire = true };
+                    await Ticks(1);
+                    player.Scripted = blade with { Yaw = yaw };
+                    await Ticks(3);
+                    Check(enemy.Health >= 100f && match.Shots == count + 1, $"{(look == KnifeLook.Tokat ? "tokat" : "bıçak")} duvarın arkasına geçmez (aralık {me.GlobalPosition.DistanceTo(enemy.GlobalPosition):0.0} m, can {enemy.Health:0}, savuruş {match.Shots - count})");
+                }
             }
             if (found) break;
         }
@@ -436,9 +452,10 @@ public partial class Tests
     private async Task HostKnife(Match match, Soldier me, Soldier enemy, PlayerController player, SoldierCommand still)
     {
         // Konuğun bildirdiği vuruşu oda sahibi kendi bildikleriyle denetler.
-        async Task<float> Report(float distance, float facing, bool back, int times = 1, WeaponKind kind = WeaponKind.Knife)
+        async Task<float> Report(float distance, float facing, bool back, int times = 1, WeaponKind kind = WeaponKind.Knife, KnifeLook look = KnifeLook.Klasik)
         {
             me.Spawn(Open, still.Yaw);
+            me.KnifeLook = look; // Doğan asker seçtiği bıçağı taşır.
             enemy.Spawn(Open + new Vector3(distance, 0f, 0f), facing);
             player.Scripted = still with { Slot = HeldSlot.Knife };
             await Ticks(150);
@@ -453,6 +470,22 @@ public partial class Tests
         Check(match.RejectedShots == rejected, "geçerli bıçak geri çevrilmez");
         Near(await Report(4f, -still.Yaw, false), 100f, 0.1f, "uzaktan bildirilen bıçak geri çevrilir");
         Check(match.RejectedShots == rejected + 1, "geri çevrilen vuruş sayılır");
+        // Tokatta kararı oda sahibi verir: konuk "arkadan" demese de önden öldürür, uzaktan bildirilen yine sayılmaz.
+        rejected = match.RejectedShots;
+        Near(await Report(1.4f, -still.Yaw, false, look: KnifeLook.Tokat), 0f, 0.1f, "konuğun tokadı önden öldürür");
+        await Until(() => enemy.Alive, 8f);
+        Near(await Report(4f, -still.Yaw, true, look: KnifeLook.Tokat), 100f, 0.1f, "uzaktan bildirilen tokat geri çevrilir");
+        Check(match.RejectedShots == rejected + 1, "geri çevrilen yalnız uzaktaki tokattır");
+        // Konukta ölüm mesajı savuruştan önce gelirse gövde yine elin gittiği yana devrilir.
+        await Until(() => enemy.Alive, 8f);
+        enemy.Cmd = new SoldierCommand { Yaw = still.Yaw, Slot = HeldSlot.Knife };
+        await Ticks(60);
+        enemy.Model.Fire();
+        bool side = enemy.Model.FromRight, shown = enemy.Model.HandFromRight == side;
+        await Ticks(40);
+        bool ahead = enemy.Model.HandFromRight;
+        enemy.Model.Fire();
+        Check(shown && ahead != side && ahead == enemy.Model.FromRight, "tokadın yanı, savuruş ölümden önce de sonra da görünse aynı");
         rejected = match.RejectedShots;
         int shots = match.Shots;
         await Report(1.4f, match.Soldiers[0] == me ? -still.Yaw : 0f, false, 12);

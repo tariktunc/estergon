@@ -67,7 +67,7 @@ Boş yerleri botlar doldurur: kolay, orta ya da çetin.
 | ARSLAN | Pompalı | 6 | Burun buruna tek atış |
 | ŞAHİ | Makineli tüfek | 100 | Ağır, bol atışlı |
 
-Herkesin yanında ATMACA tabanca, bıçak ve birer el, flaş, yanıcı ve sis bombası olur. Bıçağın dört görünüşü vardır: KLASİK, KELEBEK, PALA ve ÇAKI.
+Herkesin yanında ATMACA tabanca, bıçak ve birer el, flaş, yanıcı ve sis bombası olur. Bıçağın dört görünüşü vardır: KLASİK, KELEBEK, PALA ve ÇAKI. İstersen bıçağın yerine TOKAT seçersin: Osmanlı tokadı önden de tek vuruşta öldürür.
 
 Yedi karakterden biri üst menüdeki **YİĞİT** (karakter) ekranında seçilir: ÇERİ, TOLGA, YAMAN, TUNGA, BARLAS, TOYGAR ve ALPAGUT. Karakter yalnız görünüştür; boy, hız, can ve vuruş herkeste aynıdır. Botlar karakterini rastgele alır.
 
