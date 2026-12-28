@@ -107,6 +107,7 @@ public partial class Tests : Node
                 case "atissesi": await GunLevels(); break;
                 case "takim": await Sides(); break;
                 case "karakter": await Casts(); break;
+                case "karakterekran": Skills.Turn(true); await InBoth(CastSheets); break;
                 case "yetenek": await SkillsAll(); break;
                 case "yetenekresim": await SkillPictures(); break;
                 case "yetenekoda": await SkillRoom(); break;
