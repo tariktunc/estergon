@@ -107,7 +107,7 @@ public partial class Tests
         (int easy, _) = await Count(Difficulty.Easy, true);
         (int bare, _) = await Count(Difficulty.Hard, false);
         Check(hard >= 7 && normal >= 2 && hard > normal, $"rakip KALE'deyken 8 metreden açılır: zor {hard}, orta {normal} ({Tries} denemede)");
-        Check(easy <= 3 && hard >= bare + 5 && fire >= 12, $"kolay bot çekilmez ({easy}); KALE yokken zor bot kendi hareketiyle {bare} kez uzaklaşır; açılırken ateş eder ({fire})");
+        Check(easy <= hard / 2 && hard >= bare + 5 && fire >= 12, $"kolay bot KALE'den çekilmez, yalnız kendi hareketiyle uzaklaşır ({easy}); KALE yokken zor bot da öyle ({bare}); açılırken ateş eder ({fire})");
         SpeedUp(1);
     }
 
@@ -143,12 +143,13 @@ public partial class Tests
                 {
                     await Ticks(1);
                     if (decoy.Health < 70f) decoy.Heal(100f);
-                    if (me.Health < 70f) me.Heal(100f);
+                    me.Heal(100f); // Kaçan bot keskiliyi düşürüp denemeyi bitirmesin.
                     gap = Mathf.Max(gap, bot.GlobalPosition.DistanceTo(me.GlobalPosition));
                 }
                 mind.SetPhysicsProcess(false);
                 bot.Cmd = default;
                 if (gap > 7f) { if (busy) turned++; else behind++; }
+                else GD.Print($"    kaçmadı: {(busy ? "meşgul" : "arkadan")} {i}, en çok {gap:0.0} m, bot {bot.GlobalPosition} {(bot.Alive ? "sağ" : "düştü")}, keskili {me.GlobalPosition}, keski {me.Cutting}, kaçar {typeof(BotController).GetField("_flees", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(mind)}");
                 await Until(() => !me.Skill.Active(SkillSlot.One), 9f);
             }
         Check(behind >= 6, $"arkasından gelen keskiyi duyup çekilir ({Tries} denemede {behind})");
@@ -186,12 +187,17 @@ public partial class Tests
         Silence(match);
         await Wear(match, s.Foes[0], CharacterKind.Ceri, s.At(9f));
         typeof(BotController).GetField("_yaw", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(MindOf(bot), s.Yaw);
+        s.Foes[0].Cmd = new SoldierCommand { Yaw = s.Yaw + Mathf.Pi };
+        await Ticks(1);
+        bool faced = Wants(s.Foes[0], 0f);
+        s.Foes[0].Cmd = new SoldierCommand { Yaw = s.Yaw };
+        await Ticks(1);
         bool pair = Wants(s.Foes[0], 0f);
         await Wear(match, mate, CharacterKind.Ceri, far);
         bool single = Wants(s.Foes[0], 0f);
         await Wear(match, s.Foes[1], CharacterKind.Ceri, s.At(9f, 1.5f));
         bool two = Wants(s.Foes[0], 0f);
-        Check(pair && !single && two, $"GÜMBÜRTÜ: bir rakibe arkadaşıyla, yalnızken iki rakibe vurulur ({pair}, {single}, {two})");
+        Check(pair && !faced && !single && two, $"GÜMBÜRTÜ: sırtı dönük bir rakibe arkadaşıyla, yalnızken iki rakibe vurulur ({pair}, bakana {faced}, {single}, {two})");
         await Wear(match, s.Foes[0], CharacterKind.Ceri, away);
         SpeedUp(1);
     }

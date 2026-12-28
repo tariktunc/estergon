@@ -54,7 +54,7 @@ public sealed class SkillYaman : SkillSet
         (cmd.Yaw, cmd.Pitch) = (bot.Towards(at).Yaw + (bot.Me.Id % 2 == 0 ? 0.7f : -0.7f), -0.05f);
     }
 
-    /// <summary>E: bölgeye ya da ipucuna yaklaşırken. R: haber dört saniyeden yeniyse, köşeden önce. T: gördüğü iki rakip 13 metrede; bölgesinde ya da yanında arkadaşı varken bir.</summary>
+    /// <summary>E: bölgeye ya da ipucuna yaklaşırken. R: haber dört saniyeden yeniyse, köşeden önce. T: gördüğü iki rakip 13 metrede; bölgesinde ya da yanında arkadaşı varken, Er Meydanı'nda dibindeyken bir; vurulurken ve tek rakip kendisine bakarken çalmaz.</summary>
     public override bool BotWants(in BotSense bot, SkillSlot slot)
     {
         Soldier me = bot.Me;
@@ -66,11 +66,15 @@ public sealed class SkillYaman : SkillSet
             case SkillSlot.Two:
                 return !bot.Sees && bot.Clue(SkillTable.Kulak.Reach, 4f) is not null;
             default:
+                if (me.SinceDamage < 1f) return false; // Hazırlıkta silahı iner: vurulurken davul çalan düşer.
                 int close = 0;
                 bool home = false;
                 foreach (Zone zone in bot.Match.Zones) home |= zone.Contains(me.GlobalPosition);
                 foreach (Soldier s in bot.Match.Soldiers) if (bot.Match.Notices(me, s, SkillTable.Gumburtu.Reach - 1f)) close++;
                 if (close == 1 && !home) foreach (Soldier _ in bot.Match.Mates(me, SkillTable.Gumburtu.Reach)) home = true; // Yavaşlayanı ikisi birden vurur.
+                if (bot.Match.Settings.Mode == GameMode.Deathmatch && bot.Distance < 9f) home = true; // Arkadaşı yok; yakındaki tek rakibe de vurur.
+                // Tek rakip kendisine bakıyorsa silahını indirmez.
+                if (close == 1 && bot.Target is { } rival && Mathf.Abs(Mathf.AngleDifference(rival.Cmd.Yaw, bot.Towards(rival.GlobalPosition).Yaw + Mathf.Pi)) < 0.6f) return false;
                 return close >= (home ? 1 : 2);
         }
     }

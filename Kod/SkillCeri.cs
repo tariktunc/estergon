@@ -68,11 +68,12 @@ public sealed class SkillCeri : SkillSet
     {
         Soldier me = bot.Me;
         if (slot == SkillSlot.One) return me.Health < 60f && bot.Unseen > 1f;
-        int near = 0, hurt = me.Health < 60f ? 1 : 0;
+        float low = slot == SkillSlot.Power ? 75f : 60f; // Semaver on saniye iyileştirir: hafif yaralıya da değer.
+        int near = 0, hurt = me.Health < low ? 1 : 0;
         foreach (Soldier mate in bot.Match.Mates(me, slot == SkillSlot.Two ? SkillTable.Duduk.Reach : SkillTable.Semaver.Reach))
         {
             near++;
-            if (mate.Health < 60f) hurt++;
+            if (mate.Health < low) hurt++;
         }
         bool inside = bot.Objective?.Contains(me.GlobalPosition) == true;
         if (slot == SkillSlot.Two) return near > 0 && !inside && !bot.Sees && me.HorizontalSpeed > 3f && (bot.Objective is not null || bot.Match.Zones.Count == 0);
