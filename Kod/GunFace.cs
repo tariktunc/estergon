@@ -64,8 +64,10 @@ public sealed record GunFace(float Top, float Axis, float Nose, float Half, floa
         while (nose < wide && !(Covered(nose, bore + reach) || Covered(nose, bore - reach))) nose++;
         float axis = low.Y + (tip[0] + tip[^1]) * 0.5f * Cell, front = low.Z + nose * Cell, largest = Mathf.Min(Largest, (high.Z - low.Z) * Share);
         bool Plain(Vector3 p) => p.Z < front || p.Y < axis - (pistol ? HiddenPistol : Hidden);
+        // Tabancada kabzaya yakın yer sürgünün tutma tırtıklarıdır; orada sürgünün ortasına yakın olan seçilir.
+        Vector3 near = pistol ? grip with { Z = (low.Z + high.Z) * 0.5f } : grip;
         // İşaret önce gövdede, kabzanın önünde aranır; sığmazsa her yerde.
-        (Vector3 Spot, float Depth)[] marks = [.. depth.Select(side => Place(side, wide, tall, low, limit, largest, grip, p => p.Z > grip.Z || Plain(p)) is { Spot.Z: > 0f } found ? found : Place(side, wide, tall, low, limit, largest, grip, Plain))];
+        (Vector3 Spot, float Depth)[] marks = [.. depth.Select(side => Place(side, wide, tall, low, limit, largest, near, p => p.Z > grip.Z || Plain(p)) is { Spot.Z: > 0f } found ? found : Place(side, wide, tall, low, limit, largest, near, Plain))];
         Vector3 seen = marks[0].Spot.Z > 0f ? marks[0].Spot : marks[1].Spot;
         return seen.Z > 0f ? new GunFace(limit, axis, front, marks[0].Spot.Z > 0f ? marks[0].Depth : marks[1].Depth, seen.Y, marks[0].Spot, marks[1].Spot) : new GunFace(limit, axis, front, 0.015f, limit - 0.03f, default, default);
 
