@@ -242,7 +242,7 @@ public partial class Tests
         foreach (Soldier s in match.Soldiers)
         {
             match.Teleport(s, s.GlobalPosition, s.Cmd.Yaw);
-            s.Skill.Fill(charge: 70f); // Maç, sekiz askerin yükü iki kez dolmadan biter.
+            s.Skill.Fill(charge: 100f); // Maç, sekiz askerin yükü iki kez dolmadan biter; KANAT açan her bot da fırlamaz.
         }
         int Uses(SkillKind kind) => match.SkillUses[(int)kind];
         int flown = 0;

@@ -37,14 +37,14 @@ public partial class Tests
 
     private static void Halt(Soldier one) => one.Cmd = new SoldierCommand { Yaw = one.Cmd.Yaw };
 
-    /// <summary>Şeridin ortasını duvar ardından gören bir yer: 9–22 metre uzakta, göğse giden yol hep kapalı.</summary>
-    private static Vector3 BehindWall(Scene s)
+    /// <summary>Şeridin ortasını duvar ardından gören bir yer: 9 metreden uzakta, göğse giden yol hep kapalı.</summary>
+    private static Vector3 BehindWall(Scene s, float most = 20f)
     {
         for (float x = -s.Match.Map.HalfX + 2f; x < s.Match.Map.HalfX; x += 1.5f)
             for (float z = -s.Match.Map.HalfZ + 2f; z < s.Match.Map.HalfZ; z += 1.5f)
             {
                 Vector3 p = NavigationServer3D.MapGetClosestPoint(s.Match.Map.NavigationMap, new Vector3(x, s.Home.Y, z));
-                if (new Vector2(p.X - x, p.Z - z).Length() > 0.3f || Mathf.Abs(p.Y - s.Home.Y) > 0.6f || p.DistanceTo(s.At(7f)) is < 9f or > 20f) continue;
+                if (new Vector2(p.X - x, p.Z - z).Length() > 0.3f || Mathf.Abs(p.Y - s.Home.Y) > 0.6f || p.DistanceTo(s.At(7f)) is < 9f || p.DistanceTo(s.At(7f)) > most) continue;
                 bool shut = true;
                 for (float d = 1f; d <= 13f; d += 1f)
                     foreach (float up in new[] { 0.9f, 1.4f, 1.9f }) shut &= s.Match.Grenades.Trace(p + Vector3.Up * 1.8f, s.At(d) + Vector3.Up * up, out _, out _);
@@ -344,7 +344,7 @@ public partial class Tests
         await Park(s);
         await Wear(match, me, CharacterKind.Yaman, s.Home, s.Yaw);
         await Wear(match, foes[0], CharacterKind.Yaman, s.At(6f), back);
-        await Wear(match, foes[1], CharacterKind.Ceri, BehindWall(s), 0f);
+        await Wear(match, foes[1], CharacterKind.Ceri, BehindWall(s, SkillTable.Gumburtu.Reach - 0.5f), 0f); // Davulun menzilinde
         await Wear(match, mate, CharacterKind.Ceri, s.At(3f), back);
         match.Teleport(me, s.At(7f), s.Yaw);
         match.Teleport(foes[0], s.At(12f), back);
