@@ -40,8 +40,16 @@ public partial class Tests
         Near(me.EyeHeight, 1.63f * k, 0.001f, "ayakta göz yüksekliği");
         Near(player.Camera.GlobalPosition.Y - me.GlobalPosition.Y, me.EyeHeight, 0.03f, "kamera gözün yerinde");
 
-        float top = Skinned(enemy).Max(p => p.Place.Y);
-        Check(Mathf.Abs(top - Soldier.StandHeight) < 0.1f * k, $"modelin tepesi vuruş kapsülünün tepesinde ({top:0.00} m, kapsül {Soldier.StandHeight:0.00} m)");
+        // Botun karakteri rastgeledir: hepsi sırayla giyilir ki hiçbiri şansa kalmasın.
+        foreach (Characters.Look look in Estergon.Characters.All.Where(c => c.Ready))
+        {
+            enemy.Look = look.Kind;
+            enemy.Spawn(Open + new Vector3(6f, 0f, 0f), -east);
+            await Ticks(50);
+            float top = Skinned(enemy).Max(p => p.Place.Y);
+            Check(enemy.Model.Look == look.Kind && Mathf.Abs(top - Soldier.StandHeight) < 0.1f * k, $"{look.Name}: modelin tepesi vuruş kapsülünün tepesinde ({top:0.00} m, kapsül {Soldier.StandHeight:0.00} m)");
+        }
+        await Ticks(110); // Yeniden doğdu: koruması yine bitsin.
         Near(enemy.Model.GlobalBasis.Scale.Y, k, 0.001f, "model ölçeği");
         Near(player.View.GlobalBasis.Scale.Y, 1f, 0.001f, "eldeki silahın ekrandaki boyu değişmez");
 
