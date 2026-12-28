@@ -216,8 +216,8 @@ BALABAN, DEMİR ve ÇEVİK (oyunda daha açılmadı)
   yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
   (CC BY 4.0).
 
-ALTIPATLAR, ARI, BALTA (oyunda daha açılmadı)
-  ALTIPATLAR: "Revolver .357 Magnum Game Ready 2", -Arthur- (Sketchfab)
+ALTIPATLAR, ARI, BALTA, TAZI ve TOKMAK (oyunda daha açılmadı)
+  ALTIPATLAR: "Revolver .357 magnum Game Ready 2", -Arthur- (Sketchfab)
   https://sketchfab.com/3d-models/revolver-357-magnum-game-ready-2-d0d97c39a3204d16a2fc1ebe0ae21204
   ARI: "TPM SMG", TORI106 (Sketchfab)
   https://sketchfab.com/3d-models/tpm-smg-b9e68645f0e048419f3fe84ebd58dd92
@@ -225,6 +225,12 @@ ALTIPATLAR, ARI, BALTA (oyunda daha açılmadı)
   https://sketchfab.com/3d-models/low-poly-shotgun-escort-gladius-mpa20-22b430eba25b46dab5ceccce291c6f58
   BALTA'nın fişeği: "Benelli M3 Tactical", Amapsis (Sketchfab)
   https://sketchfab.com/3d-models/benelli-m3-tactical-1eaea0239fdf43ad92eb276fbf9c60dd
+  TAZI: "SAR 109T", Arthur Vanneste (Sketchfab)
+  https://sketchfab.com/3d-models/sar-109t-4a272273f1f64ec0a33da78bde85812d
+  TOKMAK: "Rock Island Armory VR80 Shotgun", White-Horse (Sketchfab)
+  https://sketchfab.com/3d-models/rock-island-armory-vr80-shotgun-5336051a76404f2e901cbdcea61d5a3f
+  TOKMAK'ın nişangâhı: "Galil Model ARM", kino (linx_567, Sketchfab)
+  https://sketchfab.com/3d-models/galil-model-arm-196bbe819bcd41668503404736c5c2e3
   Lisans (hepsi): CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
   Değişiklik: modeller parçalara ayrıldı, ağlar sadeleştirildi, uzaktan
   görülen hafif sürümleri üretildi, yazılar silindi, yeniden boyandı. Duruş,
