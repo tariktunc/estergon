@@ -281,6 +281,7 @@ public partial class Net : Node
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ByeHeard() => _farewell = true;
 
+    private const string OldGame = "Oyun sürümleri farklı. İki taraf da oyunu kapatıp açsın, yeni sürüm kendiliğinden iner.";
     private const string HostClosed = "Oda sahibi odayı kapattı.", LinkLost = "Odayla bağlantı koptu.";
 
     private void Reset()
@@ -370,7 +371,7 @@ public partial class Net : Node
         int peer = Multiplayer.GetRemoteSenderId();
         if (version != Version || _members.Count >= MaxPlayers)
         {
-            RpcId(peer, MethodName.Refuse, version != Version ? "Oyun sürümleri farklı. İki taraf da oyunu kapatıp açsın, yeni sürüm kendiliğinden iner." : "Oda dolu.");
+            RpcId(peer, MethodName.Refuse, version != Version ? OldGame : "Oda dolu.");
             return;
         }
         if (_members.Any(m => m.Peer == peer)) return;
@@ -420,6 +421,7 @@ public partial class Net : Node
     private void Room(int[] settings, Godot.Collections.Array members, string code)
     {
         if (!Active) return;
+        if (Strange(settings)) return;
         if (OverInternet && CleanCode(code).Length == 6) RoomCode = CleanCode(code);
         Settings = ReadSettings(settings);
         _members.Clear();
@@ -480,6 +482,7 @@ public partial class Net : Node
     private void Start(int[] settings, Godot.Collections.Array slots)
     {
         if (!Active) return; // Ayrılırken yolda kalan mesaj maç açmasın.
+        if (Strange(settings)) return;
         StreamEnds();
         MatchStarting?.Invoke(ReadSettings(settings), ReadSlots(slots));
     }
@@ -532,6 +535,14 @@ public partial class Net : Node
     {
         StreamEnds();
         if (Active) RoomReopened?.Invoke();
+    }
+
+    /// <summary>Bu oyunda olmayan bir harita seçiliyse odadan çıkılır; yoksa konuk sessizce başka bir haritada doğardı.</summary>
+    private bool Strange(int[] settings)
+    {
+        if (settings.Length > 5 && settings[5] >= 0 && settings[5] < Maps.All.Length) return false;
+        Refuse(OldGame);
+        return true;
     }
 
     private static int[] PackSettings(MatchSettings s) => [s.TeamSize, (int)s.Difficulty, s.FillWithBots ? 1 : 0, (int)s.TimeLimit, (int)s.Mode, s.Map];
