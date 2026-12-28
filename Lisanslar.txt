@@ -210,7 +210,7 @@ MEHMETÇİK
   yürüme, koşma ve şarjör hareketleri yukarıdaki karabina ve hafif makineli
   kaynaklarından uyarlandı (CC BY 4.0).
 
-BALABAN, KUZGUN, DEMİR, ÇEVİK ve ŞAHBAZ (oyunda daha açılmadı)
+BALABAN, KUZGUN, DEMİR, ÇEVİK ve ŞAHBAZ
   BALABAN: "Desert Eagle", ELIZION (Sketchfab)
   https://sketchfab.com/3d-models/desert-eagle-cabde59f5cf24effaf80536e35d04e95
   DEMİR: "Cz 75 classic and modern editions", e.belous (egorbelous, Sketchfab)
@@ -229,7 +229,7 @@ BALABAN, KUZGUN, DEMİR, ÇEVİK ve ŞAHBAZ (oyunda daha açılmadı)
   yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
   (CC BY 4.0).
 
-ALTIPATLAR, ARI, BALTA, TAZI ve TOKMAK (oyunda daha açılmadı)
+ALTIPATLAR, ARI, BALTA, TAZI ve TOKMAK
   ALTIPATLAR: "Revolver .357 magnum Game Ready 2", -Arthur- (Sketchfab)
   https://sketchfab.com/3d-models/revolver-357-magnum-game-ready-2-d0d97c39a3204d16a2fc1ebe0ae21204
   ARI: "TPM SMG", TORI106 (Sketchfab)
@@ -244,8 +244,13 @@ ALTIPATLAR, ARI, BALTA, TAZI ve TOKMAK (oyunda daha açılmadı)
   https://sketchfab.com/3d-models/rock-island-armory-vr80-shotgun-5336051a76404f2e901cbdcea61d5a3f
   TOKMAK'ın nişangâhı: "Galil Model ARM", kino (linx_567, Sketchfab)
   https://sketchfab.com/3d-models/galil-model-arm-196bbe819bcd41668503404736c5c2e3
+  Lisans (hepsi): CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: modeller parçalara ayrıldı, ağlar sadeleştirildi, uzaktan
+  görülen hafif sürümleri üretildi, yazılar silindi, yeniden boyandı. Duruş,
+  yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
+  (CC BY 4.0).
 
-Uzun silahlar, ikinci bölüm (oyunda daha açılmadı)
+Uzun silahlar, ikinci bölüm
   ŞAHİN: "AR-15 style rifle", SpatialNeglect / Mateusz Woliński (jeandiz, Sketchfab)
   https://sketchfab.com/3d-models/ar-15-style-rifle-50d33435445e439c95e3b36e9d4bd798
   TURNA: "FAMAS-F1", Yevhenii Levchenko (Parkerdos, Sketchfab)
@@ -264,7 +269,7 @@ Uzun silahlar, ikinci bölüm (oyunda daha açılmadı)
   yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
   (CC BY 4.0).
 
-KARAKULAK, GÖLGE, ÇAVUŞ ve TUFAN (oyunda daha açılmadı)
+KARAKULAK, GÖLGE, ÇAVUŞ ve TUFAN
   KARAKULAK: "low-poly AKDAS SA-9", D_U (Sketchfab)
   https://sketchfab.com/3d-models/low-poly-akdas-sa-9-a97b43c56e2740e9bceebce33297edec
   GÖLGE: "MP5SD", TORI106 (Sketchfab)
@@ -279,7 +284,7 @@ KARAKULAK, GÖLGE, ÇAVUŞ ve TUFAN (oyunda daha açılmadı)
   boyandı. Duruş, yürüme, koşma ve şarjör hareketleri yukarıdaki
   kaynaklardan uyarlandı (CC BY 4.0).
 
-BAYKUŞ (oyunda daha açılmadı)
+BAYKUŞ
   "AR-15 (game ready)", IVA (dxmhl, Sketchfab)
   https://sketchfab.com/3d-models/ar-15-game-ready-4620d29f61ab4723844d6162d29c9f4c
   Nişangâhı: "Galil Model ARM", kino (linx_567, Sketchfab)
@@ -289,7 +294,7 @@ BAYKUŞ (oyunda daha açılmadı)
   hafif sürümü üretildi, yazılar silindi, yeniden boyandı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
-VAŞAK (oyunda daha açılmadı)
+VAŞAK
   "low-poly SIG SG-553", D_U (DU1701, Sketchfab)
   https://sketchfab.com/3d-models/low-poly-sig-sg-553-2e9ebf6ecc004e8a82f5fb5117f0eb10
   Nişangâhı: "Galil Model ARM", kino (linx_567, Sketchfab)
@@ -299,7 +304,7 @@ VAŞAK (oyunda daha açılmadı)
   hafif sürümü üretildi, yeniden boyandı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
-KOÇBAŞI (oyunda daha açılmadı)
+KOÇBAŞI
   "Benelli M3 Tactical", Amapsis (Sketchfab)
   https://sketchfab.com/3d-models/benelli-m3-tactical-1eaea0239fdf43ad92eb276fbf9c60dd
   Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
@@ -308,7 +313,7 @@ KOÇBAŞI (oyunda daha açılmadı)
   parçalar koyulaştırıldı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
-ÇAKAL (oyunda daha açılmadı)
+ÇAKAL
   "Galil Model ARM", kino (linx_567, Sketchfab)
   https://sketchfab.com/3d-models/galil-model-arm-196bbe819bcd41668503404736c5c2e3
   Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
@@ -316,7 +321,7 @@ KOÇBAŞI (oyunda daha açılmadı)
   hafif sürümü üretildi, yazılar silindi, yeniden boyandı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
-AKINCI (oyunda daha açılmadı)
+AKINCI
   "Low-Poly FN SCAR-H PR", notcplkerry (Sketchfab)
   https://sketchfab.com/3d-models/low-poly-fn-scar-h-pr-336291d429fd40958d1e460d9f04cbc1
   Dürbünü: "AWM", kennysergoff (Sketchfab)
@@ -326,7 +331,7 @@ AKINCI (oyunda daha açılmadı)
   hafif sürümü üretildi, yazılar ve amblemler silindi, yeniden boyandı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
-SİPAHİ (oyunda daha açılmadı)
+SİPAHİ
   "Hk G3 Rifle / Game ready", Ulrik Langvandsbråten (Sketchfab)
   https://sketchfab.com/3d-models/hk-g3-rifle-game-ready-2cd63366353b4e8fbc9eff81b1fe922f
   Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
@@ -335,7 +340,7 @@ SİPAHİ (oyunda daha açılmadı)
   şarjörün açık yüzleri kapatıldı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
-GÜRZ (oyunda daha açılmadı)
+GÜRZ
   "Benelli M4", BenSloane (Sketchfab)
   https://sketchfab.com/3d-models/benelli-m4-4bf675e04af949238666d8d2688f49c9
   Fişekleri: "Benelli M3 Tactical", Amapsis (Sketchfab)
@@ -345,7 +350,7 @@ GÜRZ (oyunda daha açılmadı)
   hafif sürümü üretildi, yazılar ve amblemler silindi, yeniden boyandı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
-TOPUZ (oyunda daha açılmadı)
+TOPUZ
   "Sawed-Off Double-Barrel Hammer Shotgun - Game Ready 3D Model",
   ablaradi (Fab)
   https://www.fab.com/listings/5e2ace4d-660c-4c36-bd2e-b973b6694e55
@@ -359,7 +364,7 @@ TOPUZ (oyunda daha açılmadı)
   nişangâh rayı yükseltildi.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
-BALYEMEZ (oyunda daha açılmadı)
+BALYEMEZ
   "M249", Dmitriy Korotkov (Sketchfab)
   https://sketchfab.com/3d-models/m249-b1e60faa37de4461822103fe38e5c9ce
   Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
