@@ -210,6 +210,7 @@ public partial class BotController : Node
         cmd.Jump = _jumpFor > 0f;
         cmd.Yaw = _yaw;
         cmd.Pitch = _pitch;
+        if (Skills.On) ThinkSkills(dt, ref cmd);
         _soldier.Cmd = cmd;
     }
 

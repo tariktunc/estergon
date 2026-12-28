@@ -53,7 +53,9 @@ public partial class Match
         Slot slot = _slots[soldier.Id] with { Look = LookOf(peer) };
         if (!ShowLook(slot)) return;
         _net?.SendSlot(slot);
-        if (fresh && soldier.Alive && !Over) Respawn(soldier);
+        if (!fresh || !soldier.Alive || Over) return;
+        soldier.Skill.Reset(); // Karakter değiştirmiş sayılmaz.
+        Respawn(soldier);
     }
 
     private CharacterKind LookOf(int peer) => _net?.LookOf(peer) ?? Characters.Of(GameSettings.Look).Kind;

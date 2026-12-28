@@ -64,6 +64,7 @@ public partial class Match
     public void ReportBlast(Soldier shooter, WeaponSpec gun, Vector3 from, Vector3 direction)
     {
         Shots++;
+        shooter.EndProtection();
         if (_bots.TryGetValue(shooter, out BotController? bot)) bot.OnFired();
         Pellet[] pellets = Blast.Trace(shooter, gun, from, direction);
         ShowBlast(shooter, gun.Kind, from, pellets);
@@ -75,7 +76,7 @@ public partial class Match
         if (!Authority)
         {
             foreach (Group g in groups)
-                if (g.Victim.Alive) Damaged?.Invoke(new DamageInfo(shooter, g.Victim, 0f, g.Headshot, false, gun.Kind));
+                if (g.Victim.Alive) Damaged?.Invoke(new DamageInfo(shooter, g.Victim, 0f, g.Headshot, false, gun.Kind, Soaked: g.Victim.Skill.Shielded ? 1f : 0f));
             _net!.SendBlast(gun.Kind, from, direction, [.. groups.Select(g => g.Spot)], [.. groups.SelectMany(g => new[] { (byte)g.Victim.Id, (byte)g.Count, (byte)g.Heads })]);
             return;
         }
@@ -99,6 +100,7 @@ public partial class Match
         _shotBudget[shooter] = next + gun.FireInterval * 0.9f;
 
         Shots++;
+        shooter.EndProtection();
         direction = direction.Normalized();
         ShowBlast(shooter, gun.Kind, from, Blast.Trace(shooter, gun, from, direction));
         QueueBlast(shooter, gun.Kind, from, direction);

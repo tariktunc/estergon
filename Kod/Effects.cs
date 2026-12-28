@@ -77,6 +77,7 @@ public partial class Effects : Node3D
     {
         _match.ShotFired -= OnShot;
         _match.Damaged -= OnDamaged;
+        DropSkills();
     }
 
     public override void _Process(double delta)
@@ -89,6 +90,7 @@ public partial class Effects : Node3D
         }
 
         MoveShells((float)delta);
+        StepSkills((float)delta);
         if (_match.LocalSoldier is not { } local) return;
         foreach (Soldier soldier in _match.Soldiers) soldier.Model.ShowTagFor(local.Team);
     }
@@ -144,7 +146,7 @@ public partial class Effects : Node3D
     {
         if (info.Attacker.IsLocal && info.Attacker != info.Victim)
         {
-            if (!info.Echo) Flat(Sounds.HitMark, -5f, info.Headshot ? 1.35f : 1f);
+            if (!info.Echo) Flat(info.Soaked > 0f ? Sounds.ShieldHit : Sounds.HitMark, -5f, info.Headshot ? 1.35f : 1f);
             if (info.Fatal) Flat(Sounds.Kill, -4f, info.Headshot ? 1.2f : 1f);
         }
         if (info.Victim.IsLocal) Flat(Sounds.Hurt, -3f, 1f);

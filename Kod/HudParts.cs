@@ -315,7 +315,7 @@ public partial class Vitals : Control
     private Shown<int> _healthShown, _ammoShown, _reserveShown;
     private Shown<bool> _low, _alive;
     private Shown<Color> _ammoColor;
-    private Shown<(WeaponKind, bool, int, int, int)> _picture;
+    private Shown<(WeaponKind, bool, int, int, int, int)> _picture;
     private float _reload = -1f;
 
     public void Setup(Soldier me) => _me = me;
@@ -354,7 +354,7 @@ public partial class Vitals : Control
         Color color = !plain && ammo <= _me.Weapon.LowAmmo ? HudLook.Warn : Colors.White;
         if (_ammoColor.Changed(color)) _ammo.AddThemeColorOverride("font_color", color);
         _reload = busy ? _me.Weapon.ReloadShare : -1f;
-        if (_picture.Changed((_me.Weapon.Kind, plain, _me.Alive ? health : -1, ammo, busy ? Mathf.FloorToInt(_reload * _me.Weapon.Spec.MagazineSize) : -1))) QueueRedraw();
+        if (_picture.Changed((_me.Weapon.Kind, plain, _me.Alive ? health : -1, ammo, busy ? Mathf.FloorToInt(_reload * _me.Weapon.Spec.MagazineSize) : -1, Mathf.CeilToInt(_me.Skill.Shield)))) QueueRedraw();
     }
 
     public override void _Draw()
@@ -363,6 +363,7 @@ public partial class Vitals : Control
 
         Color life = _me.Alive && _me.Health <= HudLook.LowHealth ? HudLook.Warn : Palette.Text;
         Gauge(Pad, _me.Health / Soldier.MaxHealth, life);
+        if (_me.Skill.Shield > 0f) Ui.Fill(this, new Rect2(Pad, 54f, Mathf.Max(3f, Half * Mathf.Min(1f, _me.Skill.Shield / Soldier.MaxHealth)), 3f), new Color("9fd8ff"), 1); // Kalkan: can çizgisinin altında
         Ui.Fill(this, new Rect2(Pad + 6f, 18f, 5f, 17f), life, 2); // Artı işareti
         Ui.Fill(this, new Rect2(Pad, 24f, 17f, 5f), life, 2);
         if (Plain) return;

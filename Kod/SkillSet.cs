@@ -1,0 +1,75 @@
+using Godot;
+
+namespace Estergon;
+
+/// <summary>Botun yetenek kararında bildikleri. Sees: hedef şu an görüş hattında. Unseen: hiçbir rakibi görmediği süre.</summary>
+public readonly record struct BotSense(Match Match, Soldier Me, Soldier? Target, bool Sees, float Distance, float Unseen, Difficulty Level, Zone? Objective);
+
+/// <summary>
+/// Bir karakterin üç yeteneğinin davranışı. Her karakter kendi dosyasında bundan türer; burada olmayan ortak iş SkillState ve
+/// SkillRules'tadır. Nesne tektir, durum tutmaz: her şey askerin Skill'indedir. İşlevler hem oda sahibinde hem kendi askerini önceden
+/// gösteren konukta çağrılır; can, kalkan ve başka askere etki yalnız Match.Authority iken verilir.
+/// </summary>
+public abstract class SkillSet
+{
+    /// <summary>Yapımı bitti mi? Bitmemişse hücreleri görünmez, yük dolmaz, tuşları bir şey yapmaz; kalıcı etkenleri yine geçerlidir.</summary>
+    public virtual bool Ready => false;
+    /// <summary>E ve R kor yakar (ALPAGUT).</summary>
+    public virtual bool Burns => false;
+    /// <summary>T sürerken E ve R kilitlidir.</summary>
+    public virtual bool PowerLocks => false;
+
+    /// <summary>Ortak kurallar geçti; karakterin kendi şartı uymuyorsa neden.</summary>
+    public virtual Refusal? CanStart(Soldier me, SkillSlot slot) => null;
+    /// <summary>Etkinin süresi (sn); 0 ise bir anda olur.</summary>
+    public virtual float Length(Soldier me, SkillSlot slot) => me.Skill.Kit[slot]?.Time ?? 0f;
+    public virtual void Start(Soldier me, SkillSlot slot) { }
+    public virtual void Tick(Soldier me, SkillSlot slot, float dt) { }
+    /// <summary>cut: süresi dolmadan kesildi (ölüm, hasar, ret).</summary>
+    public virtual void End(Soldier me, SkillSlot slot, bool cut) { }
+
+    /// <summary>Süren etkinin hız çarpanı; kalıcı etken Kit'tedir.</summary>
+    public virtual float Speed(Soldier me) => 1f;
+    /// <summary>Yatay hızı kendisi belirliyorsa (fırlama) değiştirir ve true döner; hız tavanı uygulanmaz.</summary>
+    public virtual bool MoveOverride(Soldier me, ref Vector3 horizontal, float dt) => false;
+    /// <summary>Süren etkinin alınan ve silahla verilen hasara çarpanı.</summary>
+    public virtual float Taken(Soldier me) => 1f;
+    public virtual float Dealt(Soldier me) => 1f;
+    /// <summary>Önden gelen mermiden kalan pay; 1: savurma yok.</summary>
+    public virtual float Parry(Soldier me) => 1f;
+
+    public virtual bool MayFire(Soldier me) => true;
+    public virtual bool MayStab(Soldier me) => true;
+    public virtual bool MayThrow(Soldier me) => true;
+    /// <summary>Adımı, sıçrayışı ve inişi duyulmaz. Her bilgisayarda sorulur: yalnız Skill.Active'e bakmalı.</summary>
+    public virtual bool Quiet(Soldier me) => false;
+    /// <summary>Durum baytındaki işaretler.</summary>
+    public virtual bool Healing(Soldier me) => false;
+    public virtual bool Dashing(Soldier me) => false;
+
+    /// <summary>Gerçek can kaybından sonra.</summary>
+    public virtual void Hurt(Soldier me) { }
+    /// <summary>Oda sahibinde: birini düşürdü.</summary>
+    public virtual void Killed(Soldier me, Soldier victim) { }
+
+    /// <summary>Bot bu yeteneği şimdi kullanmak ister mi? Sıklığı ve zar ortak kapıdadır (SkillBots.cs).</summary>
+    public virtual bool BotWants(in BotSense bot, SkillSlot slot) => false;
+
+    private sealed class Nothing : SkillSet;
+
+    public static readonly SkillSet None = new Nothing();
+    private static readonly SkillSet Ceri = new SkillCeri(), Tolga = new SkillTolga(), Yaman = new SkillYaman(), Tunga = new SkillTunga(),
+        Barlas = new SkillBarlas(), Toygar = new SkillToygar(), Alpagut = new SkillAlpagut();
+
+    public static SkillSet Of(Kit kit) => kit.Empty ? None : kit.Who switch
+    {
+        CharacterKind.Ceri => Ceri,
+        CharacterKind.Tolga => Tolga,
+        CharacterKind.Yaman => Yaman,
+        CharacterKind.Tunga => Tunga,
+        CharacterKind.Barlas => Barlas,
+        CharacterKind.Toygar => Toygar,
+        CharacterKind.Alpagut => Alpagut,
+        _ => None,
+    };
+}

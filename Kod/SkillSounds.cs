@@ -1,0 +1,174 @@
+using System;
+using Godot;
+
+namespace Estergon;
+
+/// <summary>Yeteneklerin hesapla üretilen sesleri. Yalnız yetenekler açıkken, ilk maç kurulurken bir kez hesaplanır.</summary>
+public static partial class Sounds
+{
+    /// <summary>Kısa: tuş olmuyor, T doldu, mermi kalkana geldi. Uzun: onarım, kızışma, harlama.</summary>
+    public static AudioStreamWav SkillDenied { get; private set; } = null!;
+    public static AudioStreamWav SkillCharged { get; private set; } = null!;
+    public static AudioStreamWav ShieldHit { get; private set; } = null!;
+    public static AudioStreamWav Repair { get; private set; } = null!;
+    public static AudioStreamWav HeatUp { get; private set; } = null!;
+    public static AudioStreamWav Blaze { get; private set; } = null!;
+
+    public static void BuildSkills()
+    {
+        if (SkillDenied is not null) return;
+        var random = new Random(11);
+        float Noise() => (float)(random.NextDouble() * 2.0 - 1.0);
+        static float Tone(float hertz, float t) => MathF.Sin(MathF.Tau * hertz * t);
+        static float Near(float t, float at, float fall) => t < at ? 0f : MathF.Exp(-(t - at) * fall);
+
+        SkillDenied = Make(0.10f, t => (Tone(210f, t) + 0.5f * Tone(158f, t)) * MathF.Exp(-t * 38f) * 0.35f);
+        SkillCharged = Make(0.75f, t => (Tone(587f, t) * Near(t, 0f, 9f) + Tone(880f, t) * Near(t, 0.11f, 7f) + 0.6f * Tone(1175f, t) * Near(t, 0.22f, 6f)) * 0.22f);
+        float dull = 0f;
+        ShieldHit = Make(0.13f, t =>
+        {
+            dull += (Noise() - dull) * 0.22f;
+            return (dull * 1.2f + 0.5f * Tone(330f, t) + 0.3f * Tone(497f, t)) * MathF.Exp(-t * 34f) * 0.7f;
+        });
+
+        // Onarım: anahtarın tıkırtısı, küçük bir motor ve kısa buhar.
+        float hiss = 0f, body = 0f;
+        Repair = Make(2.5f, t =>
+        {
+            float beat = t * 7f, since = (beat - MathF.Floor(beat)) / 7f, click = MathF.Exp(-since * 170f);
+            float n = Noise();
+            hiss += (n - hiss) * 0.45f;
+            body += (n - body) * 0.03f;
+            float motor = (Tone(118f + 34f * MathF.Sin(t * 5f), t) * 0.10f + body * 0.35f) * Math.Min(1f, t * 9f);
+            float steam = (n - hiss) * 0.35f * Near(t, 2.05f, 7f);
+            return ((Tone(1450f, since) * 0.5f + Tone(2270f, since) * 0.3f + n * 0.25f) * click * 0.55f + motor + steam) * Math.Min(1f, (2.5f - t) * 8f);
+        });
+
+        // Kızışma: ocağın birden harlanması.
+        float wind = 0f, deep = 0f;
+        HeatUp = Make(0.95f, t =>
+        {
+            float n = Noise(), swell = Math.Min(1f, t * 7f) * MathF.Exp(-Math.Max(0f, t - 0.16f) * 4.6f);
+            wind += (n - wind) * (0.06f + 0.22f * swell);
+            deep += (n - deep) * 0.02f;
+            return (wind * 1.5f + deep * 2.2f + 0.25f * Tone(74f + 40f * swell, t)) * swell * 0.9f;
+        });
+
+        // Harlama: hazırlık boyunca (0,8 sn) yükselir, patlar, sonra çıtırdayarak söner.
+        float roar = 0f, low = 0f, spark = 0f;
+        Blaze = Make(2.8f, t =>
+        {
+            float rise = Math.Clamp(t / SkillTable.Windup, 0f, 1f), after = Math.Max(0f, t - SkillTable.Windup);
+            float level = (0.12f + 0.55f * rise * rise + (t > SkillTable.Windup ? 0.33f : 0f)) * MathF.Exp(-after * 1.7f);
+            float n = Noise();
+            roar += (n - roar) * (0.04f + 0.16f * rise);
+            low += (n - low) * 0.015f;
+            if (random.NextDouble() < 0.0011) spark = 1f;
+            spark *= 0.988f;
+            float thump = Tone(58f, after) * (t > SkillTable.Windup ? MathF.Exp(-after * 9f) : 0f);
+            return (roar * 1.5f + low * 2.6f + spark * n * 0.5f) * level + thump * 0.6f;
+        });
+    }
+}
+
+/// <summary>Yetenek sesleri. Kısa olanlar öbür seslerle aynı havuzdan çalar; askeri izleyen uzun sesler ayrı sekizlidedir, adımları kesmez.</summary>
+public partial class Effects
+{
+    private const int LongCount = 8;
+    private readonly LongVoice[] _long = new LongVoice[LongCount];
+
+    private sealed class LongVoice
+    {
+        public AudioStreamPlayer3D Player = null!;
+        public Soldier? From;
+        public SkillSlot Slot;
+        public bool Tied; // Etki bitince susar
+        public float Ask, Volume;
+    }
+
+    /// <summary>Askerler kurulduktan sonra çağrılır.</summary>
+    public void BuildSkills()
+    {
+        if (!Skills.On) return;
+        Sounds.BuildSkills();
+        for (int i = 0; i < LongCount; i++) AddChild((_long[i] = new LongVoice { Player = new AudioStreamPlayer3D { AttenuationFilterCutoffHz = 6000f } }).Player);
+        AddChild(Skill = new SkillEffects { Name = "Yetenekler" });
+        Skill.Setup(_match);
+        _match.SkillStarted += OnSkill;
+    }
+
+    private void DropSkills()
+    {
+        if (Skill is not null) _match.SkillStarted -= OnSkill;
+    }
+
+    public SkillEffects? Skill { get; private set; }
+
+    /// <summary>Yeteneğin başlangıç sesi. T'ninki hazırlıkla başlar. Karakterlerin sesleri buraya birer satır olarak eklenir.</summary>
+    private void OnSkill(SkillEvent e)
+    {
+        Skill!.Show(e);
+        if (e.Age > 0.5f) return; // Geç giren konuk, çoktan başlamış sesi duymaz.
+        switch (e.Skill.Kind)
+        {
+            case SkillKind.Onarim: Long(e, Sounds.Repair, -15f, -7f, 6f, tied: true); break;
+            case SkillKind.Kizisma: From(e.Soldier, Sounds.HeatUp, -13f, -4f, 8f, e.Skill.Heard); break;
+            case SkillKind.Harlama: Long(e, Sounds.Blaze, -9f, 1f, 16f, tied: false); break;
+        }
+    }
+
+    public void SkillDenied() => Flat(Sounds.SkillDenied, -13f, 1f);
+    public void SkillCharged() => Flat(Sounds.SkillCharged, -12f, 1f);
+
+    /// <summary>Askerle birlikte yürüyen uzun ses. Hepsi doluysa kulağa en uzak olan susar.</summary>
+    private void Long(SkillEvent e, AudioStream stream, float own, float volume, float unit, bool tied)
+    {
+        Sounded?.Invoke(e.Soldier, stream);
+        Vector3 ear = GetViewport().GetCamera3D()?.GlobalPosition ?? e.Soldier.GlobalPosition;
+        float far = ear.DistanceTo(e.Soldier.ChestPosition);
+        if (far > e.Skill.Heard) return;
+        LongVoice best = _long[0];
+        float worst = -1f;
+        foreach (LongVoice voice in _long)
+        {
+            float away = !voice.Player.Playing ? float.PositiveInfinity : ear.DistanceTo(voice.Player.GlobalPosition);
+            if (away > worst) (best, worst) = (voice, away);
+        }
+        if (worst < far) return;
+        (best.From, best.Slot, best.Tied, best.Ask) = (e.Soldier, e.Slot, tied, 0f);
+        best.Player.Stream = stream;
+        best.Player.VolumeDb = best.Volume = e.Soldier.IsLocal ? own : volume;
+        best.Player.MaxDb = best.Volume;
+        best.Player.UnitSize = unit;
+        best.Player.MaxDistance = e.Skill.Heard;
+        Place(best, 0f);
+        best.Player.Play();
+    }
+
+    private void Place(LongVoice voice, float dt)
+    {
+        voice.Player.GlobalPosition = voice.From!.IsLocal ? GetViewport().GetCamera3D()?.GlobalPosition ?? voice.From.EyePosition : voice.From.ChestPosition;
+        if ((voice.Ask -= dt) > 0f) return;
+        voice.Ask = 0.25f; // Köşeyi dönünce sesin boğukluğu da değişir.
+        voice.Player.Bus = Hearing.BusAt(this, voice.Player.GlobalPosition);
+    }
+
+    private void StepSkills(float dt)
+    {
+        if (Skill is null) return;
+        foreach (LongVoice voice in _long)
+        {
+            if (voice.From is null) continue;
+            if (!voice.Player.Playing)
+            {
+                voice.From = null;
+                continue;
+            }
+            Place(voice, dt);
+            bool over = !voice.From.Alive || voice.Tied && voice.Player.GetPlaybackPosition() > 0.4f && !voice.From.Skill.Active(voice.Slot);
+            if (!over) continue;
+            voice.Player.VolumeDb -= 90f * dt; // Çıtlamadan söner.
+            if (voice.Player.VolumeDb < voice.Volume - 40f) voice.Player.Stop();
+        }
+    }
+}

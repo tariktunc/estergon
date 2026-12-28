@@ -3,7 +3,7 @@ namespace Estergon;
 /// <summary>Oyuncunun seçtiği asker görünüşü. Sırası ağdaki ve ayarlardaki sayıdır: yenisi sona eklenir.</summary>
 public enum CharacterKind : byte { Ceri, Tolga, Yaman, Tunga, Barlas, Toygar, Cakir, Alpagut, Demirkan }
 
-/// <summary>Karakterlerin ekrandaki adları ve dosyaları. Seçim yalnız görünüştür: boy, hız, can ve vuruş kutuları hepsinde aynıdır.</summary>
+/// <summary>Karakterlerin ekrandaki adları ve dosyaları. Boy, can ve vuruş kutuları hepsinde aynıdır; yetenekler açıksa (Skills.On) hız, hasar ve yetenekler SkillTable.cs'tedir.</summary>
 public static class Characters
 {
     /// <param name="File">Varliklar/asker içindeki adı.</param>

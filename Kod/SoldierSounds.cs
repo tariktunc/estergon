@@ -77,7 +77,7 @@ public partial class Effects
             if (!was.Jumped && was.Air < 0.25f && height - was.Ground > Mathf.Max(0.05f, was.Air * 2.5f)) // Kenardan düşen yükselmez.
             {
                 was.Jumped = true;
-                From(soldier, Sounds.Jump, -21f, -8f, 10f, 30f);
+                Body(soldier, Sounds.Jump, -21f, -8f, 10f, 30f);
             }
         }
 
@@ -152,7 +152,7 @@ public partial class Effects
     /// </summary>
     public void Footstep(Soldier soldier)
     {
-        bool hushed = soldier.Crouching || soldier.Silent;
+        bool hushed = soldier.Crouching || soldier.Silent || Skills.On && soldier.Skill.Set.Quiet(soldier);
         if (hushed && !soldier.IsLocal) return;
         Heard was = HeardOf(soldier);
         if (was.SinceLanding < 0.15f) return; // İniş sesi adımı da içerir.
@@ -165,13 +165,19 @@ public partial class Effects
     }
 
     /// <summary>Asker yerde kaymaya başladı.</summary>
-    public void Slide(Soldier soldier) => From(soldier, Sounds.Slide, -20f, -7f, 12f, 38f);
+    public void Slide(Soldier soldier) => Body(soldier, Sounds.Slide, -20f, -7f, 12f, 38f);
 
     /// <summary>Yere iniş; hızlı düşen daha gür ve uzaktan duyulur.</summary>
     private void Landed(Soldier soldier, float speed)
     {
         float hard = Mathf.Clamp((speed - 2.5f) / 6f, 0f, 1f);
-        From(soldier, Under(soldier) == Footing.Sand ? Sounds.LandSand : Sounds.Land, Mathf.Lerp(-25f, -18.5f, hard), Mathf.Lerp(-13f, -4f, hard), 12f, Mathf.Lerp(28f, 50f, hard));
+        Body(soldier, Under(soldier) == Footing.Sand ? Sounds.LandSand : Sounds.Land, Mathf.Lerp(-25f, -18.5f, hard), Mathf.Lerp(-13f, -4f, hard), 12f, Mathf.Lerp(28f, 50f, hard));
+    }
+
+    /// <summary>Bedenin yere değişi: sessiz ayağın sesini yalnız kendisi duyar.</summary>
+    private void Body(Soldier soldier, AudioStream stream, float own, float volume, float unit, float reach)
+    {
+        if (soldier.IsLocal || !Skills.On || !soldier.Skill.Set.Quiet(soldier)) From(soldier, stream, own, volume, unit, reach);
     }
 
     /// <summary>Askerden çıkan ses: kendininki düz, başkasınınki yerinden ve yönlü.</summary>

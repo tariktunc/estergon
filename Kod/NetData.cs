@@ -179,7 +179,7 @@ public sealed class Snapshot
 {
     public const int MaxShots = 32;
 
-    public readonly record struct Entry(byte Id, bool Alive, byte Health, SoldierState State);
+    public readonly record struct Entry(byte Id, bool Alive, byte Health, SoldierState State, byte Skill = 0);
     public readonly record struct Shot(byte Shooter, Vector3 From, Vector3 To, Vector3 Normal, bool HitWorld, WeaponKind Kind);
     /// <summary>Bir bölgenin durumu; Progress +1 mavi, -1 kırmızı.</summary>
     public readonly record struct Area(Team? Owner, bool Contested, float Progress);
@@ -191,6 +191,8 @@ public sealed class Snapshot
     public readonly List<Area> Areas = [];
     public readonly List<Entry> Soldiers = [];
     public readonly List<Shot> Shots = [];
+    /// <summary>Yalnız bu konuğa giden son altı bayt (SkillState.Pack); ortak pakette yoktur.</summary>
+    public byte[]? Own;
 
     public byte[] Write()
     {
@@ -218,6 +220,7 @@ public sealed class Snapshot
                 continue;
             }
             w.Write(e.Health);
+            w.Write(e.Skill);
             e.State.Write(w);
         }
         int count = Math.Min(Shots.Count, MaxShots);
@@ -241,10 +244,16 @@ public sealed class Snapshot
         {
             byte head = r.ReadByte();
             bool alive = head >= 128;
-            s.Soldiers.Add(alive ? new Entry((byte)(head & 127), true, r.ReadByte(), SoldierState.Read(r)) : new Entry(head, false, 0, new SoldierState { Life = r.ReadByte() }));
+            if (alive)
+            {
+                (byte health, byte skill) = (r.ReadByte(), r.ReadByte());
+                s.Soldiers.Add(new Entry((byte)(head & 127), true, health, SoldierState.Read(r), skill));
+            }
+            else s.Soldiers.Add( new Entry(head, false, 0, new SoldierState { Life = r.ReadByte() }));
         }
         int shots = r.ReadByte();
         for (int i = 0; i < shots; i++) s.Shots.Add(ReadShot(r));
+        if (r.ReadBytes(SkillState.PrivateSize) is { Length: SkillState.PrivateSize } own) s.Own = own;
         return s;
     }
 

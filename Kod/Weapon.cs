@@ -214,6 +214,9 @@ public sealed partial class Weapon
         _swapLeft = seconds;
     }
 
+    /// <summary>Yetenek yarım kalan doldurmayı bozar.</summary>
+    public void StopReload() => ReloadLeft = 0f;
+
     public void Refill()
     {
         Magazine = Spec.MagazineSize;

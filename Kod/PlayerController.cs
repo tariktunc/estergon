@@ -17,6 +17,7 @@ public partial class PlayerController : Node3D
     private float _tilt;
     private float _eye = Soldier.StandHeight - Soldier.EyeDrop;
     private HeldSlot _slot, _asked, _seen; // İstenen yuva, askere en son iletilen istek ve en son görülen eldeki yuva
+    private bool _skill1, _skill2, _skill3; // Bu adımda basılan yetenek tuşları
     private bool _next; // Bomba eldeyken yeniden 4: sıradaki tür
 
     public Camera3D Camera { get; private set; } = null!;
@@ -64,7 +65,7 @@ public partial class PlayerController : Node3D
         _pulledUntil = 0;
         _killer = null;
         _slot = _asked = _seen = HeldSlot.Main;
-        _next = false;
+        _next = _skill1 = _skill2 = _skill3 = false;
         _view.Visible = true;
         _view.Wear(_soldier.Team);
         _view.Draw();
@@ -84,6 +85,12 @@ public partial class PlayerController : Node3D
         if (@event.IsActionPressed("silah_ileri")) _slot = Next(1);
         if (@event.IsActionPressed("silah_geri")) _slot = Next(-1);
         if (@event.IsActionPressed("al")) _match.Drops.Take();
+        if (Skills.On)
+        {
+            _skill1 |= @event.IsActionPressed("yetenek1");
+            _skill2 |= @event.IsActionPressed("yetenek2");
+            _skill3 |= @event.IsActionPressed("yetenek3");
+        }
         if (!_soldier.Alive || @event is not InputEventMouseMotion motion) return;
 
         float zoom = Camera.Fov / GameSettings.CameraFov; // Nişan alırken hassasiyet görüş açısıyla azalır.
@@ -104,6 +111,7 @@ public partial class PlayerController : Node3D
         if (!_soldier.Alive)
         {
             _slot = HeldSlot.Main;
+            _skill1 = _skill2 = _skill3 = false;
             return;
         }
 
@@ -135,8 +143,11 @@ public partial class PlayerController : Node3D
             Throw = active && Down("bomba_at"),
             Slot = _slot,
             NextBomb = _next,
+            Skill1 = _skill1,
+            Skill2 = _skill2,
+            Skill3 = _skill3,
         };
-        _next = false;
+        _next = _skill1 = _skill2 = _skill3 = false;
     }
 
     public override void _Process(double delta)

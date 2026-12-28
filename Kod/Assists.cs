@@ -66,6 +66,7 @@ public partial class Match
         const float need = Soldier.MaxHealth * AssistShare - 0.01f; // Ondalık yuvarlama payı
         int[] helpers = [.. _soldiers.Where(s => s != attacker && s != victim && s.Active && (Settings.Solo || s.Team == side) && victim.Wounds.From(s) >= need).OrderByDescending(victim.Wounds.From).Select(s => s.Id)];
         if (helpers.Length == 0) return;
+        foreach (int id in helpers) RewardAssist(_soldiers[id]);
         _net?.SendAssists(attacker.Id, victim.Id, helpers);
         ShowAssists(attacker.Id, victim.Id, helpers);
     }

@@ -98,6 +98,7 @@ public partial class Hud : Control
             var vitals = new Vitals();
             vitals.Setup(me);
             AddChild(vitals);
+            BuildSkills(me);
             _weapons = new WeaponList();
             _weapons.Setup(me);
             _corners.AddChild(_weapons);
@@ -134,6 +135,7 @@ public partial class Hud : Control
         _match.Assisted -= OnAssisted;
         _match.ZoneChanged -= OnZone;
         _match.SwitchAnswered -= OnSwitchAnswer;
+        DropSkills();
     }
 
     /// <summary>Seçilen silah doğuş bölgesinde hemen, sahada ya da ölüyken bir sonraki doğuşta gelir.</summary>
@@ -287,7 +289,8 @@ public partial class Hud : Control
                 _picker.Toggle(!me.Alive && !_match.Over);
             }
             _picker.Display(!table && !_match.Over, swap);
-            _tipLeft = Picking ? 0f : _tipLeft - dt;
+            StepSkills(me, dt);
+            _tipLeft = Picking ? 0f : _firstLeft > 0f && me.Skill.Usable ? _tipLeft : _tipLeft - dt;
             for (var slot = HeldSlot.Main; slot <= HeldSlot.Knife; slot++)
                 if (GameSettings.Gear.In(slot) is var next && next != _chosen.In(slot) && me.Alive && !swap) (_nextGun, _nextLeft) = (Words.Of("SONRAKİ DOĞUŞTA: {0}", Looks.Title(next.Kind, next.Look)), 2.6f);
             _chosen = GameSettings.Gear;
@@ -339,12 +342,13 @@ public partial class Hud : Control
         else if (_sideLeft > 0f) _hint.Display(_sideKey, _sideNews);
         else if (Picking) _hint.Display("", "");
         else if (_nextLeft > 0f) _hint.Display("", _nextGun);
-        else if (_match.Drops.Target is { } drop) _hint.Display("E", Words.Of("{0} AL", Arsenal.Of(drop.Gun.Kind).Name));
+        else if (_match.Drops.Target is { } drop) _hint.Display(Skills.TakeKey, Words.Of("{0} AL", Arsenal.Of(drop.Gun.Kind).Name));
         else if (!me.Alive || _match.Over) _hint.Display("", "");
+        else if (SkillHint(me)) { }
         else if (gun.Reloading) _hint.Display("", Words.Of("ŞARJÖR DEĞİŞİYOR"));
         else if (full && _tipLeft > 0f) _hint.Display("B", Words.Of("SİLAH SEÇ"));
         else if (full) _hint.Display("", "");
-        else if (gun.Reserve > 0 || gun.InfiniteReserve) _hint.Display("R", Words.Of("ŞARJÖR DEĞİŞTİR"));
+        else if (gun.Reserve > 0 || gun.InfiniteReserve) _hint.Display(Skills.ReloadKey, Words.Of("ŞARJÖR DEĞİŞTİR"));
         else _hint.Display("", gun.Magazine > 0 ? Words.Of("SON MERMİLER") : Words.Of("MERMİ BİTTİ"));
     }
 
@@ -670,7 +674,7 @@ public partial class Reticle : Control
     private readonly CrosshairOpening _open = new();
     private Match _match = null!;
     private float _hit, _hitDuration = 0.16f, _damage;
-    private bool _hitFatal, _hitHead;
+    private bool _hitFatal, _hitHead, _hitSoaked;
     private Vector3 _damageFrom;
     private Shown<(float, float, float, float, float, int, float)> _picture;
 
@@ -692,6 +696,7 @@ public partial class Reticle : Control
         {
             _hitFatal = info.Fatal;
             _hitHead = info.Headshot;
+            _hitSoaked = info.Soaked > 0f;
             _hit = _hitDuration = info.Fatal ? 0.34f : 0.16f;
         }
         if (info.Victim.IsLocal && info.Attacker.IsInsideTree())
@@ -725,7 +730,7 @@ public partial class Reticle : Control
         if (_hit > 0f)
         {
             float t = _hit / _hitDuration, far = _hitFatal ? 19f : 14f;
-            Color color = _hitFatal ? new Color("ff4a3a") : _hitHead ? Palette.Accent : Colors.White;
+            Color color = _hitFatal ? new Color("ff4a3a") : _hitSoaked ? new Color("9fb4c4") : _hitHead ? Palette.Accent : Colors.White;
             foreach (Vector2 d in Diagonals)
             {
                 DrawLine(c + d * 6f, c + d * (far + 1f), new Color(0f, 0f, 0f, t * 0.45f), 5f, true);

@@ -6,7 +6,7 @@ using Godot;
 namespace Estergon;
 
 /// <summary>Oyunun sesleri: gerçek kayıtlar (Varliklar/ses), kodla üretilen isabet sesleri ve maç sonu müzikleri.</summary>
-public static class Sounds
+public static partial class Sounds
 {
     private const int Rate = 32000;
 

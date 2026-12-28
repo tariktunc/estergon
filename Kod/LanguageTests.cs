@@ -64,9 +64,9 @@ public partial class Tests
     }
 
     private static IEnumerable<string> ProperNames() =>
-        [Names.Game, Names.Motto, .. Maps.All.Select(m => m.Name), Names.Blue, Names.Red, .. Arsenal.All.Where(w => !w.Melee).Select(w => w.Name), .. Maps.All.SelectMany(m => m.Zones).Select(z => z.Name), .. Names.Bots, .. Estergon.Characters.All.Select(c => c.Name)];
+        [Names.Game, Names.Motto, .. Maps.All.Select(m => m.Name), Names.Blue, Names.Red, .. Arsenal.All.Where(w => !w.Melee).Select(w => w.Name), .. Maps.All.SelectMany(m => m.Zones).Select(z => z.Name), .. Names.Bots, .. Estergon.Characters.All.Select(c => c.Name), .. SkillTable.Kits.SelectMany(k => k.Skills).Select(s => s.Name)];
 
-    private static readonly string[] Keys = ["W A S D", "SHIFT", "CTRL", "OPTION", "R", "G", "Q", "E", "TAB", "M", TeamSwitch.KeyName, "ESC", "A", "B", "C", "K7M2QX"];
+    private static readonly string[] Keys = ["W A S D", "SHIFT", "CTRL", "OPTION", "R", "G", "Q", "E", "F", "V", "T", "TAB", "M", TeamSwitch.KeyName, "ESC", "A", "B", "C", "K7M2QX"];
 
     private static readonly Regex[] Shapes =
         [.. Words.All.Values.Distinct().OrderByDescending(v => v.Length).Select(v => new Regex("^" + Regex.Replace(Regex.Escape(v), @"\\\{\d}", "(.+)") + "$"))];

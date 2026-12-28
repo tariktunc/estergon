@@ -48,7 +48,7 @@ public partial class Soldier : CharacterBody3D
 
     public int Id { get; private set; }
     public Team Team { get; set; }
-    /// <summary>Seçilen karakter: yalnız görünüştür, gövdesi kurulurken okunur.</summary>
+    /// <summary>Seçilen karakter: gövdesi kurulurken okunur. Yetenekleri doğduğu karakterindir (Born).</summary>
     public CharacterKind Look { get; set; } = CharacterKind.Ceri;
     /// <summary>Ortam ışığını haritanın yoklama noktalarından alır (MapPlan.Probes).</summary>
     public bool Probed => _match is { Map.Plan.Probes: true };
@@ -106,6 +106,7 @@ public partial class Soldier : CharacterBody3D
         Team = team;
         DisplayName = name;
         IsLocal = isLocal;
+        Skill.Match = match;
         Name = $"Asker{id}";
         Main.InfiniteReserve = Sidearm.InfiniteReserve = !isLocal;
         _rng.Seed = (ulong)(7919 + id * 104729);
@@ -133,6 +134,7 @@ public partial class Soldier : CharacterBody3D
         Cmd = new SoldierCommand { Yaw = yaw };
         SetHeight(StandHeight);
         Health = MaxHealth;
+        Skill.Enlist(keep: _match.Warmup <= 0f);
         Wounds.Clear();
         AimAmount = Unsteady = _slideLeft = _slideRest = _slideAsked = 0f;
         Silent = Sliding = false;
@@ -176,7 +178,7 @@ public partial class Soldier : CharacterBody3D
 
         AimAmount = Mathf.MoveToward(AimAmount, Aiming && !Weapon.Reloading ? 1f : 0f, dt / Weapon.Spec.AimTime);
         if (bomb) Weapon.Rest(dt);
-        else if (Weapon.Tick(dt, Cmd, true))
+        else if (Weapon.Tick(dt, Cmd, MayUse))
         {
             if (Weapon.Spec.Melee) Stab();
             else Fire();
@@ -197,16 +199,17 @@ public partial class Soldier : CharacterBody3D
         else if (hop) velocity.Y = JumpVelocity;
 
         Vector2 input = Cmd.Move.LimitLength(1f);
-        float speed = (Crouching ? CrouchSpeed : Aiming ? AimSpeed : Cmd.Silent ? SilentSpeed : RunSpeed) * Weapon.Spec.Mobility;
+        float speed = Pace((Crouching ? CrouchSpeed : Aiming ? AimSpeed : Cmd.Silent ? SilentSpeed : RunSpeed) * Weapon.Spec.Mobility);
         Vector3 wish = new Basis(Vector3.Up, Cmd.Yaw) * new Vector3(input.X, 0f, input.Y) * speed;
         var horizontal = new Vector3(velocity.X, 0f, velocity.Z);
         horizontal = Sliding ? _slideWay * SlidePace() : Glide(horizontal, wish, grounded && !hop, dt);
+        if (Skills.On) Skill.Set.MoveOverride(this, ref horizontal, dt);
 
         Velocity = new Vector3(horizontal.X, velocity.Y, horizontal.Z);
         MoveAndSlide();
         Unsteady = IsOnFloor() ? Mathf.MoveToward(Unsteady, 0f, dt / SettleTime) : Mathf.MoveToward(Unsteady, 1f, dt * 12f);
         if (Sliding && HorizontalSpeed < 1.5f) StopSlide(); // Duvara dayandı.
-        Silent = Cmd.Silent && !Sliding && HorizontalSpeed < SilentSpeed * Weapon.Spec.Mobility + 0.3f; // Koşarken basan, yavaşlayana dek duyulur.
+        Silent = Cmd.Silent && !Sliding && HorizontalSpeed < Pace(SilentSpeed * Weapon.Spec.Mobility) + 0.3f; // Koşarken basan, yavaşlayana dek duyulur.
         Footsteps(dt);
     }
 
@@ -217,11 +220,11 @@ public partial class Soldier : CharacterBody3D
         if (Sliding)
         {
             _slideLeft -= dt;
-            if (_slideLeft <= 0f || !grounded) StopSlide();
+            if (_slideLeft <= 0f || !grounded || Skill.Slowed) StopSlide();
             return;
         }
         _slideRest = Mathf.Max(0f, _slideRest - dt);
-        if (_slideAsked <= 0f || _slideRest > 0f || !grounded || Crouching || Cmd.Silent || Cmd.Move.LengthSquared() < 0.1f) return;
+        if (_slideAsked <= 0f || _slideRest > 0f || !grounded || Crouching || Cmd.Silent || Skill.Slowed || Cmd.Move.LengthSquared() < 0.1f) return;
         _slideWay = (new Basis(Vector3.Up, Cmd.Yaw) * new Vector3(Cmd.Move.X, 0f, Cmd.Move.Y)).Normalized();
         _slideLeft = SlideTime;
         _slideAsked = 0f;
@@ -314,6 +317,7 @@ public partial class Soldier : CharacterBody3D
         Alive = false;
         AimAmount = 0f;
         Silent = Sliding = false;
+        Skill.Die();
         Velocity = Vector3.Zero;
         if (Held == HeldSlot.Bomb) Switch(HeldSlot.Main);
         Belt.PutAway();

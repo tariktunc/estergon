@@ -30,7 +30,7 @@ public partial class Menu
         side.CustomMinimumSize = new Vector2(CharacterCard * CharacterColumns + CardSpace * (CharacterColumns - 1), 0f);
         whole.AddChild(side);
         side.AddChild(Ui.Text(Words.Of("KARAKTER"), 46));
-        side.AddChild(Ui.Text(playing ? Words.Of("Yeni görünüşün sonraki doğuşta gelir") : Words.Of("Yalnız görünüştür, gücün değişmez"), 20, Palette.Muted));
+        side.AddChild(Ui.Text(Words.Of(playing ? Skills.On ? SkillTable.LookLater : "Yeni görünüşün sonraki doğuşta gelir" : Skills.On ? SkillTable.Look : "Yalnız görünüştür, gücün değişmez"), 20, Palette.Muted));
         side.AddChild(Ui.Gap(2f));
         var grid = new GridContainer { Columns = CharacterColumns };
         foreach (string way in new[] { "h_separation", "v_separation" }) grid.AddThemeConstantOverride(way, CardSpace);

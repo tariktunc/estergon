@@ -194,10 +194,14 @@ public static class GameSettings
         // Mac'te Ctrl ile sol tık sağ tık sayılır, Ctrl+Boşluk da klavye dilini değiştirir; orada Ctrl yerine Option (Alt) eğilir.
         Key("egil", OS.HasFeature("macos") ? Godot.Key.Alt : Godot.Key.Ctrl);
         Key("kay", Godot.Key.C);
-        Key("sarjor", Godot.Key.R);
+        Key("sarjor", Skills.On ? Godot.Key.V : Godot.Key.R);
         Key("tablo", Godot.Key.Tab);
         Key("harita", Godot.Key.M);
-        Key("al", Godot.Key.E);
+        Key("al", Skills.On ? Godot.Key.F : Godot.Key.E);
+        // Yetenekler kapalıyken tuşları boştadır: E alır, R doldurur.
+        Key("yetenek1", Skills.On ? [Godot.Key.E] : []);
+        Key("yetenek2", Skills.On ? [Godot.Key.R] : []);
+        Key("yetenek3", Skills.On ? [Godot.Key.T] : []);
         Key("takim", Godot.Key.L);
         Key("silah1", Godot.Key.Key1, Godot.Key.Kp1);
         Key("silah2", Godot.Key.Key2, Godot.Key.Kp2);
@@ -214,13 +218,15 @@ public static class GameSettings
 
     private static void Key(string action, params Key[] keys)
     {
-        if (!InputMap.HasAction(action)) InputMap.AddAction(action);
+        if (InputMap.HasAction(action)) InputMap.ActionEraseEvents(action);
+        else InputMap.AddAction(action);
         foreach (Key key in keys) InputMap.ActionAddEvent(action, new InputEventKey { PhysicalKeycode = key });
     }
 
     private static void Mouse(string action, MouseButton button)
     {
-        if (!InputMap.HasAction(action)) InputMap.AddAction(action);
+        if (InputMap.HasAction(action)) InputMap.ActionEraseEvents(action);
+        else InputMap.AddAction(action);
         InputMap.ActionAddEvent(action, new InputEventMouseButton { ButtonIndex = button });
     }
 }
