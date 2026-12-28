@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://Varliklar/bozkir/doku/yazi_renk.png" id="1_ftkhd"]
+
+[resource]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_color = Color(0.09998179, 0.32999724, 0.51999795, 1)
+albedo_texture = ExtResource("1_ftkhd")

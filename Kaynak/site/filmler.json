@@ -31,6 +31,10 @@
   "s-pompali": {"oyuncu": [-29.6, 0.05, 3], "yon": [-21.5, -18.5, -21.5], "egim": [0, 0], "silah": "Shotgun", "sure": 7, "once": 1.4, "adimlar": [["hazir", 0.3], ["kalcadan", 0.1], ["hazir", 0.9], ["kalcadan", 0.1], ["hazir", 0.8], ["nisan", 0.4], ["ates", 0.1], ["nisan", 0.7], ["doldur", 0.05], ["hazir", 9]]},
   "s-agir": {"oyuncu": [-6.8, 0.05, -28], "yon": [178.5, 181.5, 178.5], "egim": [0, 0], "silah": "Lmg", "sure": 6, "once": 1.4, "adimlar": [["hazir", 0.3], ["kalcadan", 1.6], ["hazir", 0.4], ["nisan", 0.5], ["ates", 1.2], ["nisan", 0.4], ["hazir", 9]]},
   "bombalar": {"oyuncu": [2.6, 1.05, 20], "yon": [0, 0], "egim": [4, 4], "silah": "Carbine", "sure": 13, "once": 1.2, "adimlar": [["bombaal", 0.6], ["bombacek", 0.5], ["bombaal", 2.4], ["bombacek", 0.5], ["bombaal", 2.4], ["bombacek", 0.5], ["bombaal", 2.4], ["bombacek", 0.5], ["hazir", 9]]},
+  "t-genel": {"canli": 1, "once": 7, "sure": 4, "aci": 52, "tur": 1, "kamera": [[-44, 24, 48], [-30, 22, 50], [-18, 20, 50]], "hedef": [[0, 2, -4], [2, 2, -4], [4, 2, -4]]},
+  "t-peron": {"canli": 1, "once": 9, "sure": 4, "aci": 60, "tur": 1, "kamera": [[31, 4.2, -5], [25, 4.0, -6]], "hedef": [[0, 1.6, -13], [0, 1.6, -13]]},
+  "t-carsi": {"canli": 1, "once": 9, "sure": 4, "aci": 60, "tur": 1, "kamera": [[10.4, 4.6, 23], [7, 4.2, 23.4]], "hedef": [[-8, 0.6, 11], [-8, 0.6, 11]]},
+  "t-plan": {"sure": 0.05, "once": 0.5, "aci": 33.4, "kamera": [[0, 200, 0.2]], "hedef": [[0, 0, 0]]},
   "b-bolge-kapak": {"gibi": "b-bolge", "sure": 2.8, "hedef": [[23.0, 0.1, -7], [22.2, 0.1, -8]]},
   "b-cephe-kapak": {"gibi": "b-cephe", "sure": 2.5, "hedef": [[2.8, 0.1, 2], [3.0, 0.1, 2]]}
 }

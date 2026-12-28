@@ -73,6 +73,14 @@ Marmara (harita)
   Lisans (hepsi): CC0 (kamu malı),
   https://creativecommons.org/publicdomain/zero/1.0/
 
+Toros (harita)
+  Garın planı, yapıları ve tabelaları bu oyun için hazırlandı; dokularının çoğu
+  Bozkır'ınkidir. Hazır parça:
+  Bilgi ekranı: "Free CC0 3D Sci-fi Props", 3dmodelscc0
+  https://3dmodelscc0.itch.io/free-cc0-scifi-props
+  Lisans: CC0 (kamu malı),
+  https://creativecommons.org/publicdomain/zero/1.0/
+
 Tablolar (haritalarda üslerin duvarında; Varliklar/tablo)
   İki resmi de (tablo.jpg, tablo2.jpg) oyunun sahibi verdi. Kamu malı ya da
   serbest lisanslı değildir; bütün hakları saklıdır. Oyundan çıkarılıp başka

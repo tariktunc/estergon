@@ -6,7 +6,7 @@ namespace Estergon;
 
 /// <summary>
 /// Oynanan harita. Yapılar, siperler ve ışık Varliklar/(Id)/sehir.scn ile carpisma.scn içinde hazır durur (Kaynak/(Id) üretir);
-/// tanım, hedefler ve doğuş yerleri her haritanın kendi dosyasındadır (TownBozkir.cs, TownMarmara.cs).
+/// tanım, hedefler ve doğuş yerleri her haritanın kendi dosyasındadır (TownBozkir.cs, TownMarmara.cs, TownToros.cs).
 /// Burada kurulum ve yol ağı, TownLight.cs'te ışık vardır.
 /// </summary>
 public partial class TownMap : Node3D

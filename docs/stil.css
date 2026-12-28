@@ -11,6 +11,7 @@
   --soluk: #51606c;
   --kum: #ecd3a6;
   --deniz: #0e4b5b;
+  --yamac: #dbe4e6;
   --mavi: #1c64a0;
   --turuncu: #f08a3c;
   --turuncu-koyu: #c2540f;
@@ -94,11 +95,13 @@ kbd { display: inline-block; min-width: 1.9em; padding: .05em .45em; border: 1px
 .harita .tanim + p { max-width: 36em; margin-top: .9rem; }
 .bozkir { background: var(--kum); }
 .marmara { background: var(--deniz); color: #fff; }
+.toros { background: var(--yamac); }
 .marmara .harita-yazi { grid-template-columns: minmax(0, 32%) minmax(0, 1fr); }
 .marmara .plan { order: -1; }
 .plan { position: relative; z-index: 1; align-self: start; margin-top: clamp(-15rem, -13vw, -5rem); }
 .plan img { display: block; width: 100%; height: auto; border-radius: var(--kose); outline: clamp(.4rem, .8vw, .9rem) solid var(--kum); }
 .marmara .plan img { outline-color: var(--deniz); }
+.toros .plan img { outline-color: var(--yamac); }
 .im { position: absolute; translate: -50% -50%; width: 1.5em; height: 1.5em; border-radius: 50%; box-shadow: 0 0 0 .1em #fff; color: #fff; font: 700 clamp(1.3rem, 2.1vw, 2.1rem)/1.5 var(--baslik); text-align: center; }
 .im.a { background: var(--mavi); }
 .im.b { background: var(--turuncu-koyu); }

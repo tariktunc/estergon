@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{oyun}} – Windows ve macOS için ücretsiz nişancı oyunu</title>
-<meta name="description" content="2045 yılında geçen, botlara karşı ya da oda koduyla arkadaşlarınla 16 kişiye kadar oynanan ücretsiz birinci şahıs nişancı oyunu. İki harita, üç oyun türü, {{silah sayısı:küçük}} ana silah. Windows için indir; macOS sürümü deneme aşamasında.">
+<meta name="description" content="2045 yılında geçen, botlara karşı ya da oda koduyla arkadaşlarınla 16 kişiye kadar oynanan ücretsiz birinci şahıs nişancı oyunu. Üç harita, üç oyun türü, {{silah sayısı:küçük}} ana silah. Windows için indir; macOS sürümü deneme aşamasında.">
 <link rel="canonical" href="{{site}}">
 <meta name="theme-color" content="#0f1f2e">
 <meta name="color-scheme" content="light">
@@ -47,7 +47,7 @@
       <div class="indir" id="indir">
         <div class="dugmeler">
           <a class="dugme ana" data-indir="windows" href="{{surumler}}/latest">Windows için indir</a>
-          <a class="dugme" data-indir="macos" href="{{surumler}}/latest" hidden>macOS için indir (denenmedi)</a>
+          <a class="dugme" data-indir="macos" href="{{surumler}}/latest" hidden>macOS için indir (deneme sürümü)</a>
         </div>
         <p class="surum" data-surum aria-live="polite">Son sürüm</p>
         <p class="telefon">Oyun bilgisayarda çalışır. İndirmek için bu sayfayı bilgisayarında aç.</p>
@@ -68,8 +68,8 @@
 
 <section class="haritalar" id="haritalar">
   <div class="harita-bas">
-    <h2>İki harita</h2>
-    <p>İkisi de açık havada ve küçüktür: üç ana yol, A ve B adında iki bölge. Birkaç turda ezberlersin.</p>
+    <h2>Üç harita</h2>
+    <p>Üçü de açık havadadır, her birinde A ve B adında iki bölge var. {{ad:Bozkir}} ile {{ad:Marmara}} küçük ve üç yolludur, {{ad:Toros}} iki uzun yoldan oluşur.</p>
   </div>
   <article class="harita bozkir">
     {{film:bozkir}}
@@ -91,6 +91,17 @@
         <p>A bölgesi kıyıda, B bölgesi kuzeydeki avludadır; geniş orta meydan ikisini bağlar. Bir üs deniz düzeyinde, öteki yamacın üstündedir.</p>
       </div>
       {{plan:Marmara}}
+    </div>
+  </article>
+  <article class="harita toros">
+    {{film:toros}}
+    <div class="harita-yazi">
+      <div>
+        <h3>{{ad:Toros}}</h3>
+        <p class="tanim">Dağ geçidinde bir hızlı tren garı.</p>
+        <p>A bölgesi peronda, B bölgesi çarşının yanındadır. Aradaki beyaz tren iki yolu ayırır; birinden ötekine trenin iki ucundan geçilir.</p>
+      </div>
+      {{plan:Toros}}
     </div>
   </article>
 </section>
@@ -165,7 +176,7 @@
     <h2 id="son-baslik">Oyunu indir</h2>
     <div class="dugmeler">
       <a class="dugme ana" data-indir="windows" href="{{surumler}}/latest">Windows için indir</a>
-      <a class="dugme" data-indir="macos" href="{{surumler}}/latest" hidden>macOS için indir (denenmedi)</a>
+      <a class="dugme" data-indir="macos" href="{{surumler}}/latest" hidden>macOS için indir (deneme sürümü)</a>
     </div>
     <p class="surum" data-surum>Son sürüm</p>
   </div>
@@ -206,7 +217,7 @@
     <details data-mac hidden>
       <summary>macOS sürümü (deneme)</summary>
       <div>
-        <p><b>Bu sürüm hiçbir Mac’te denenmedi.</b> Açılmayabilir ya da hatalı çalışabilir. macOS 14 ya da yenisi için hazırlandı; Apple işlemcili ve Intel Mac’lerde aynı dosyadır.</p>
+        <p><b>Yalnız Apple işlemcili tek bir Mac’te açıldı, Intel işlemcili Mac’te hiç denenmedi.</b> Senin Mac’inde açılmayabilir ya da hatalı çalışabilir. macOS 14 ya da yenisi için hazırlandı; Apple işlemcili ve Intel Mac’lerde aynı dosyadır.</p>
         <ol>
           <li><a data-indir="macos" href="{{surumler}}/latest">Estergon-macOS.zip</a> dosyasını aç, çıkan <b>Estergon</b>’u <b>Uygulamalar</b> klasörüne taşı.</li>
           <li>Oyunu aç. Apple’ın ücretli onayı olmadığı için macOS uyarı verir; <b>Bitti</b>’ye bas.</li>

@@ -127,6 +127,7 @@ public static class Words
         ["HARİTA"] = "SAVAŞ YERİ",
         ["Bozkırda güneş yerleşkesi"] = "Bozkırda güneş ocağı",
         ["Deniz kıyısında yeni mahalle"] = "Deniz kıyısında yeni oba",
+        ["Dağ geçidinde hızlı tren garı"] = "Dağ geçidinde hızlı demir at durağı",
         ["Harita arkadaşlarında yükleniyor"] = "Arkadaşların yola çıktı, geliyor",
         ["BEKLE"] = "BEKLE",
 

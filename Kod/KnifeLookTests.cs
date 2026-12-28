@@ -59,7 +59,7 @@ public partial class Tests
         const float yaw = -Mathf.Pi / 2f;
         var idle = new SoldierCommand { Yaw = yaw, Slot = HeldSlot.Knife };
         match.Teleport(me, Open, yaw);
-        match.Teleport(other, Open + new Vector3(12f, 0f, 6f), 0f);
+        match.Teleport(other, Open + new Vector3(12f, 0f, 1.5f), 0f);
         other.Cmd = new SoldierCommand { Slot = HeldSlot.Knife };
         me.KnifeLook = other.KnifeLook = look;
         player.Scripted = idle;
@@ -125,6 +125,11 @@ public partial class Tests
         Skeleton3D bones = seen[0].GetNode<Skeleton3D>(seen[0].Skeleton);
         Vector2 On(string bone)
         {
+            if (!IsInstanceValid(bones)) // Yeniden doğan askerin kolu da yeniden kurulur.
+            {
+                MeshInstance3D arm = player.View.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>().First(p => p.IsVisibleInTree() && p.Skin is not null);
+                bones = arm.GetNode<Skeleton3D>(arm.Skeleton);
+            }
             Vector3 at = player.Camera.GlobalTransform.AffineInverse() * bones.GlobalTransform * bones.GetBoneGlobalPose(bones.FindBone(bone)).Origin;
             return new Vector2(at.X * 9f / 16f, -at.Y) / -at.Z / Mathf.Tan(Mathf.DegToRad(GunModel.Fov * 0.5f)) * 50f + Vector2.One * 50f;
         }
@@ -152,12 +157,69 @@ public partial class Tests
             await Seconds(0.7f);
         }
         Check(On(finger).DistanceTo(rest) < 2f, "Tokat: el yerine döner");
+        await SlapOnTheMove(match, player, other, idle, () => On(finger).X, folder);
 
         // Seçim oda sahibine beş baytla, herkese askerin durumuyla gider.
         Loadout mine = GameSettings.Gear with { Blade = (byte)KnifeLook.Tokat };
         var sent = new Snapshot { Time = 1d };
         sent.Soldiers.Add(new Snapshot.Entry(3, true, 80, new SoldierState { Weapon = WeaponKind.Knife, Look = (byte)KnifeLook.Tokat }));
         Check(Snapshot.Read(sent.Write()).Soldiers[0].State.Look == (byte)KnifeLook.Tokat && Loadout.Read(mine.Pack()) == mine, "Tokat: seçim ağdan bozulmadan geçer");
+    }
+
+    /// <summary>Tokat dururken, tam hızda, sessiz ilerlerken ve eğilip zıplarken de ekranı boydan boya geçer; resimlerde bir de başkasının tokadı.</summary>
+    private async Task SlapOnTheMove(Match match, PlayerController player, Soldier other, SoldierCommand idle, Func<float> finger, string folder)
+    {
+        Soldier me = match.LocalSoldier!;
+        SoldierCommand ahead = idle with { Move = new Vector2(0f, -1f) };
+        foreach ((string name, SoldierCommand cmd, bool jump) in new[]
+        {
+            ("dururken", idle, false), ("hizli", ahead, false), ("sessiz", ahead with { Silent = true }, false), ("egik-zipla", ahead with { Crouch = true }, true),
+        })
+        {
+            match.Teleport(me, Open, idle.Yaw);
+            match.Teleport(other, Open + new Vector3(0f, 0f, 3f), idle.Yaw);
+            me.KnifeLook = other.KnifeLook = KnifeLook.Tokat; // Doğan asker kendi seçtiği bıçağa döner.
+            player.Scripted = other.Cmd = cmd;
+            await Seconds(0.7f);
+            if (jump)
+            {
+                player.Scripted = other.Cmd = cmd with { Jump = true };
+                await Ticks(2);
+                player.Scripted = other.Cmd = cmd;
+                await Ticks(6);
+            }
+            bool right = name switch { "hizli" => me.HorizontalSpeed > 7f && !me.Silent, "sessiz" => me.Silent && me.HorizontalSpeed > 4.5f, "egik-zipla" => me.Crouching && !me.IsOnFloor(), _ => me.HorizontalSpeed < 0.1f };
+            float speed = me.HorizontalSpeed;
+            int shots = match.Shots;
+            player.Scripted = other.Cmd = cmd with { Fire = true };
+            await Until(() => match.Shots > shots, 1f);
+            player.Scripted = other.Cmd = cmd;
+            float low = 100f, high = 0f;
+            Camera3D? aside = null;
+            if (folder != "") Engine.TimeScale = 0.1; // Resim kaydedilirken el kaçmasın.
+            for (int t = 0; t < (folder == "" ? 14 : 24); t++) // Yavaşlatılmış zamanda kareler adım kazandırmaz.
+            {
+                await Ticks(1);
+                await Frames(1);
+                float x = finger();
+                (low, high) = (Mathf.Min(low, x), Mathf.Max(high, x));
+                if (folder == "" || t is not (3 or 6 or 9)) continue;
+                await Shoot(folder, $"{Slap.Name}-{name}-{t}");
+                match.AddChild(aside = new Camera3D { Fov = 45f });
+                aside.GlobalPosition = other.GlobalPosition + new Vector3(3.6f, 1.7f, 2.6f);
+                aside.LookAt(other.GlobalPosition + Vector3.Up * 1.1f);
+                aside.MakeCurrent();
+                await Frames(2);
+                await Shoot(folder, $"{Slap.Name}-{name}-{t}-yandan");
+                player.Camera.MakeCurrent();
+                aside.QueueFree();
+                await Frames(1);
+            }
+            Engine.TimeScale = 1;
+            Check(right && low < 20f && high > 80f, $"Tokat {name}: el ekranı geçer ({low:0} - {high:0}, {speed:0.0} m/sn)");
+            await Seconds(0.7f);
+        }
+        player.Scripted = other.Cmd = idle;
     }
 
     /// <summary>Pim çekilince halkayı tutan elle bombadan ayrılır; savrulunca ikisi de görünmez.</summary>

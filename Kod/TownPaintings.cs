@@ -34,6 +34,10 @@ public partial class TownMap
         ("marmara", Team.Blue, 0, new(-22.67f, 1.95f, 4.06f), 0f, new(0.31f, 0.32f, 0.35f)), // karşıdaki ahşap kaplama
         ("marmara", Team.Blue, 1, new(-30.6f, 1.95f, 2.46f), 90f, new(0.44f, 0.43f, 0.42f)), // sokağın karşı yanındaki sıva
         ("marmara", Team.Red, 0, new(32.5f, 4.95f, -5.18f), -90f, new(0.31f, 0.32f, 0.32f)), // soldaki dükkânın yanındaki ahşap kaplama
+        ("toros", Team.Blue, 0, new(-42.5f, 1.95f, -2.4f), -90f, new(0.72f, 0.66f, 0.69f)), // karşıdaki gar duvarı
+        ("toros", Team.Blue, 1, new(-42.5f, 1.95f, 3.6f), -90f, new(0.52f, 0.5f, 0.58f)), // yanındaki kum sıva
+        ("toros", Team.Red, 0, new(42.5f, 1.95f, -2.4f), 90f, new(0.75f, 0.67f, 0.69f)), // karşıdaki gar duvarı
+        ("toros", Team.Red, 1, new(42.5f, 1.95f, 3.6f), 90f, new(0.48f, 0.46f, 0.55f)), // yanındaki kum sıva
     ];
 
     /// <summary>Bu haritada asılı tablolar ve kimin üssünde oldukları.</summary>

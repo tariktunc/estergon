@@ -3,6 +3,34 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.6.7
+
+### Öne çıkanlar
+
+- Yeni harita: TOROS. Dağ geçidinde bir hızlı tren garı
+- İki uzun yolu var; aradaki beyaz tren onları ayırır, ikisi trenin iki ucunda birleşir
+- A bölgesi GÜLEK peronda, B bölgesi GÖKSU çarşının yanındadır
+- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
+
+## 0.6.6
+
+### Öne çıkanlar
+
+- Artık tuşa basmadan koşma hızında gidersin; bu hızda ateş edip şarjör de değiştirirsin
+- SHIFT basılıyken yavaşlar, sessiz ilerlersin; adımını rakip duymaz. Kısa kısa basmak susturmaz
+- Eğilme tuşu basılıyken de zıplanır
+- Nişan alırken ve eğilirken hız değişmedi
+- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
+
+## 0.6.5
+
+### Öne çıkanlar
+
+- TOKAT geldi: silah seçme ekranında bıçağın yerine seçilir
+- Osmanlı tokadı önden, yandan, arkadan tek vuruşta öldürür; kendi sesi var
+- Aynı takımdaki botlar artık birbirinden ayrı karakterlerle oynar
+- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
+
 ## 0.6.4
 
 ### Öne çıkanlar

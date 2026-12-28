@@ -81,7 +81,8 @@ public partial class Tests
             Check(s.Leave < 3.7f && s.LateLeave < 5.3f, $"{name}: doğan bot üssünden hemen çıkıyor (ortanca {s.Leave:0.0}, onda dokuzu {s.LateLeave:0.0} sn)");
             Check(s.Loiter < 3f && s.Own < 21f, $"{name}: üste oyalanan yok (%{s.Loiter:0.0}; doğup çıkanlarla %{s.Own:0.0})");
             Check(s.Mates < 0.5f && s.Crowded < 2f, $"{name}: takım üst üste yığılmıyor ({s.Mates:0.00}; dört kişi bir arada %{s.Crowded:0.0})");
-            Check(s.Lanes.Min() > 2f && s.Lanes.Max() < 50f, $"{name}: takım bütün yollara dağılıyor (en boş %{s.Lanes.Min():0}, en dolu %{s.Lanes.Max():0})");
+            float full = s.Lanes.Length == 2 ? 70f : 50f; // İki yollu haritada payların toplamı 100'dür.
+            Check(s.Lanes.Min() > 2f && s.Lanes.Max() < full, $"{name}: takım bütün yollara dağılıyor (en boş %{s.Lanes.Min():0}, en dolu %{s.Lanes.Max():0})");
             Check(s.Foe < 2f && s.Camped < 6f, $"{name}: rakip üssünde doğan beklenmiyor (%{s.Foe:0.0}; üssünde ölen %{s.Camped:0.0})");
         }
         if (only.Length == 0) Habits();

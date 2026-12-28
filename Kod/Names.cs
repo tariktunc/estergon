@@ -19,6 +19,10 @@ public static class Names
     public const string Marmara = "MARMARA";
     public static readonly string[] MarmaraZones = ["AVŞA", "BURGAZ"];
 
+    /// <summary>Akdeniz'i bozkırdan ayıran sıradağ; bölgeleri o dağın ünlü geçidi ile ırmağı.</summary>
+    public const string Toros = "TOROS";
+    public static readonly string[] TorosZones = ["GÜLEK", "GÖKSU"];
+
     /// <summary>Gök: mavi. Kızıl: kırmızı.</summary>
     public const string Blue = "GÖK", Red = "KIZIL";
 
