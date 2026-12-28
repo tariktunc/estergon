@@ -34,6 +34,7 @@ public partial class Tests
     {
         SpeedUp(4);
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
+        Unmarked(match);
         Soldier me = match.LocalSoldier!, enemy = match.Soldiers[1];
         PlayerController player = match.Player!;
         Silence(match);
@@ -238,7 +239,7 @@ public partial class Tests
         player.Scripted = still;
 
         // Oda sahibinin konuk için baktığı kurallar
-        Check(Knife.Reaches(Knife.Spec, Vector3.Zero, new Vector3(2.2f * Soldier.Scale, 0f, 0f)) && !Knife.Reaches(Knife.Spec, Vector3.Zero, new Vector3(2.4f * Soldier.Scale, 0f, 0f)) && Knife.Reaches(Arsenal.Of(WeaponKind.Carbine), Vector3.Zero, new Vector3(50f, 0f, 0f)), "oda sahibi uzak bıçağı geri çevirir");
+        Check(Knife.Reaches(me, Knife.Spec, Vector3.Zero, new Vector3(2.2f * Soldier.Scale, 0f, 0f)) && !Knife.Reaches(me, Knife.Spec, Vector3.Zero, new Vector3(2.4f * Soldier.Scale, 0f, 0f)) && Knife.Reaches(me, Arsenal.Of(WeaponKind.Carbine), Vector3.Zero, new Vector3(50f, 0f, 0f)), "oda sahibi uzak bıçağı geri çevirir");
         Check(me.Carries(WeaponKind.Knife) && me.Carries(WeaponKind.Pistol) && me.Carries(me.Main.Kind) && !me.Carries(WeaponKind.Sniper), "üstünde olmayan silahın atışı sayılmaz");
         var sent = new Snapshot();
         sent.Shots.Add(new Snapshot.Shot(15, new Vector3(1f, 1f, 1f), new Vector3(2f, 1f, 1f), Vector3.Up, true, WeaponKind.Knife));

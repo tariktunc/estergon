@@ -207,6 +207,7 @@ public partial class Tests
         Check(!skill.Active(SkillSlot.Two) && skill.Charge == 0f, "maç bitince her etki ve yük silindi");
 
         await BotSkills();
+        await BarlasAlone();
     }
 
     /// <summary>Etkenlerin hesapla vuruş sayıları (YAPIM-PLANI bölüm 3).</summary>

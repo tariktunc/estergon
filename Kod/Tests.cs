@@ -110,6 +110,9 @@ public partial class Tests : Node
                 case "yetenek": await SkillsAll(); break;
                 case "yetenekresim": await SkillPictures(); break;
                 case "yetenekoda": await SkillRoom(); break;
+                case "yetenekbarlas": await (_args.ContainsKey("rol") ? BarlasRoom() : BarlasAlone()); break;
+                case "yetenekbarlasgoz": await BarlasView(); break;
+                case "yetenekbarlasresim": await BarlasPictures(); break;
                 case "deathmatch": await Alone(); break;
                 case "asist": await AssistRules(); break;
                 case "dmresim": await InBoth(AloneLook); break;

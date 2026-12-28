@@ -17,6 +17,7 @@ public partial class Tests
         SpeedUp(8);
         Match match = _main.StartMatch(new MatchSettings { Mode = GameMode.Conquest, TeamSize = 1 }, captureMouse: false);
         Silence(match);
+        Unmarked(match);
         await Until(() => !match.Frozen, 5f);
         await Body(match);
         Places(match);
