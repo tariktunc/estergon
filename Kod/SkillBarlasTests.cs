@@ -346,6 +346,7 @@ public partial class Tests
                 {
                     await Until(() => !me.Alive, 4f);
                     if (!me.Alive) close++;
+                    else GD.Print($"    düşüremedi: deneme {i}, ara {Gap():0.0} m, bot {foe.GlobalPosition} {(foe.Alive ? "sağ" : "düştü")}, keski {foe.Cutting}");
                 }
             }
         }

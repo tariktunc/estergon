@@ -92,6 +92,7 @@ public partial class Tests
                 float far = 0f;
                 for (int t = 0; t < 110 && me.Alive && (!fort || me.Skill.Shielded); t++)
                 {
+                    if (bot.Main.Spec.Kind != WeaponKind.Carbine) bot.Main.Equip(WeaponKind.Carbine);
                     await Ticks(1);
                     if (me.Health < 70f) me.Heal(100f);
                     if (fort && me.Skill.Shield < 20f) me.Skill.GiveShield(SkillTable.Kale.Self, 4f); // Zor bot kalkanı bir saniyede kırar; burada çekilme kararı sınanır.
@@ -142,8 +143,8 @@ public partial class Tests
                 for (int t = 0; t < 150 && bot.Alive && me.Cutting; t++)
                 {
                     await Ticks(1);
-                    if (decoy.Health < 70f) decoy.Heal(100f);
-                    me.Heal(100f); // Kaçan bot keskiliyi düşürüp denemeyi bitirmesin.
+                    decoy.Skill.GiveShield(500f, 1f); // Bot birini düşürüp denemeyi bitirmesin.
+                    me.Skill.GiveShield(500f, 1f);
                     gap = Mathf.Max(gap, bot.GlobalPosition.DistanceTo(me.GlobalPosition));
                 }
                 mind.SetPhysicsProcess(false);

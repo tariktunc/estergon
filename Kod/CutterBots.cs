@@ -9,6 +9,8 @@ public partial class BotController
     private const float CutterOpen = 12f;
     /// <summary>Üstüne gelen keskiden bu kadar yakında çekilinir (m).</summary>
     private const float CutterFear = 8f;
+    /// <summary>Arkasındaki keskiyi sesinden fark ettiği uzaklık; keskilinin, bakmadığı yanda da fark ettiği av (m).</summary>
+    private const float CutterHum = 6.5f, CutterPrey = 9f;
     /// <summary>Keskiyle ayak sesine bu kadar, taze ipucuna bu kadar uzaktan gidilir (m): 9,4 m/sn ile iki saniyelik yol.</summary>
     private const float CutterHears = 15f, CutterClue = 20f;
     /// <summary>KALE'deki rakibe bu kadar yaklaşılmaz (m).</summary>
@@ -19,6 +21,8 @@ public partial class BotController
     private bool _leaveCutter;
     private Soldier? _fears; // Hakkında karar verdiği keskili rakip
     private bool _flees;
+    private Soldier? _hums; // Görmeden, sesinden bildiği keskili
+    private bool _shuns;
 
     /// <summary>Ayak sesi duyulacak gibi mi yürüyor? Yavaşlatılan koşamaz ama gürültülü yürür; SESSİZ AYAK hiç duyulmaz.</summary>
     private static bool Loud(Soldier other) => !other.Crouching && !other.Silent && !other.Hushed && other.HorizontalSpeed >= (other.Skill.Slowed ? 2.5f : 5.6f);
@@ -140,7 +144,14 @@ public partial class BotController
             float distance = s.GlobalPosition.DistanceTo(_soldier.GlobalPosition);
             if (distance < near) (carrier, near) = (s, distance);
         }
-        if (carrier is null || !Flees(carrier)) return false;
+        if (carrier is null)
+        {
+            _hums = null;
+            return false;
+        }
+        // Yalnız sesinden bildiğinden, gördüğü kadar sık kaçmaz.
+        if (_hums != carrier) (_hums, _shuns) = (carrier, _rng.Randf() < _level switch { Difficulty.Easy => 0.20f, Difficulty.Hard => 0.45f, _ => 0.35f });
+        if (!_shuns) return false;
         Vector3 to = Flat(carrier.GlobalPosition - _soldier.GlobalPosition);
         TurnTowards(YawTo(to), 0f, 4.5f, dt);
         cmd.Slot = CloseSlot(near);

@@ -191,7 +191,7 @@ public sealed class SkillToygar : SkillSet
         if (me.Skill.Dashes <= 0 || me.Skill.DashRest > 0f) return null; // Işın atmadan önce
         if (bot.Sees) return bot.Distance > 2.5f ? Escape(bot, bold: bot.Distance > 9f) : null;
         Vector3 way = new(me.Velocity.X, 0f, me.Velocity.Z);
-        if (bot.Unseen < 0.4f || way.Length() < 4f || bot.Target is null && bot.Objective?.Safe(me.Team) != false) return null;
+        if (bot.Unseen < 0.4f || way.Length() < 4f || bot.Target is null && bot.Match.Zones.Count > 0 && bot.Objective?.Safe(me.Team) != false) return null;
         way = way.Normalized();
         return Room(me, way, SkillTable.Sekis.Ground) >= SkillTable.Sekis.Ground ? way : null;
     }

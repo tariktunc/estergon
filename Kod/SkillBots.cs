@@ -35,7 +35,11 @@ public partial class BotController
             if (!may || !skill.Set.BotWants(sense, slot)) continue;
             // Süren etkiyi yinelemek yeni bir karar değildir: KANAT açılır açılmaz ve sonra her aranın bitiminde yine düşünür.
             _skillGate = !skill.Set.Repeats(slot) ? SkillGap : skill.Active(slot) ? SkillTable.Kanat.Gap + 0.1f : SkillTable.Windup + 0.3f;
-            if (_rng.Randf() >= _level switch { Difficulty.Easy => 0.25f, Difficulty.Hard => 0.80f, _ => 0.55f }) return;
+            if (_rng.Randf() >= _level switch { Difficulty.Easy => 0.25f, Difficulty.Hard => 0.80f, _ => 0.55f })
+            {
+                if (flying) _skillGate = 0.4f; // Kanat sekiz saniye açık: kaçırdığı an için bir ara daha beklemez.
+                return;
+            }
             (cmd.Yaw, cmd.Pitch, cmd.Move) = (look.Yaw, look.Pitch, look.Move); // Yalnız bu adımda oraya bakar.
             if (look.Yaw != _yaw || look.Pitch != _pitch) cmd.Fire = false;
             (cmd.Skill1, cmd.Skill2, cmd.Skill3) = (i == 0, i == 1, i == 2);

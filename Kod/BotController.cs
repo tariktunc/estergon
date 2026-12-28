@@ -272,7 +272,9 @@ public partial class BotController : Node
 
     private bool InView(Soldier other, float distance)
     {
-        if (other == _target || distance < 3.5f || Skills.On && other.Cutting && distance < CutterFear) return true; // Kesme sesi yerini ele verir.
+        if (other == _target || distance < 3.5f) return true;
+        // Kesme sesi yerini ele verir; keskiyle koşan da avını arar, önünden geçip gitmez.
+        if (Skills.On && (other.Cutting && distance < CutterHum || _soldier.Cutting && distance < CutterPrey)) return true;
         Vector3 to = other.ChestPosition - _soldier.EyePosition;
         float angle = Mathf.Abs(Mathf.AngleDifference(_yaw, YawTo(to)));
         return angle < Mathf.DegToRad(Sense(Senses.Angle));
