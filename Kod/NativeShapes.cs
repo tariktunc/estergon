@@ -65,23 +65,10 @@ public static class NativeShapes
         new(27.2f, 4.9f), new(17.1f, 6.2f), new(15.8f, 5.8f), new(9.8f, 6.6f), new(0.4f, 8.2f),
     ];
 
-    public static readonly Vector2[] Sesper =
-    [
-        new(0f, 25.2f), new(2.2f, 25.7f), new(20.9f, 21.6f), new(30.4f, 21.6f), new(31.5f, 22.6f), new(31.5f, 24.4f), new(30.3f, 27.2f), new(28f, 29.7f),
-        new(25.7f, 35.3f), new(32.3f, 38f), new(34.5f, 30.4f), new(36.1f, 28.1f), new(43.6f, 27.8f), new(43.6f, 27.3f), new(38.2f, 27.3f), new(37.4f, 26.6f),
-        new(37.7f, 23.5f), new(38.7f, 23.6f), new(38.6f, 26.1f), new(39.7f, 26.9f), new(39.5f, 24.5f), new(40.4f, 23.5f), new(43.9f, 23.6f), new(44.6f, 24.1f),
-        new(44.6f, 26.6f), new(43.8f, 27.3f), new(44.2f, 27.8f), new(45.6f, 26.5f), new(45.8f, 22.8f), new(50.4f, 22f), new(57.1f, 22f), new(57.1f, 17.7f),
-        new(46.3f, 17.5f), new(46.4f, 17f), new(57.2f, 17f), new(57.4f, 22f), new(64.1f, 22f), new(65f, 23.7f), new(90.1f, 23.7f), new(96.7f, 24.8f),
-        new(96.7f, 21.8f), new(97.9f, 21.6f), new(97.9f, 18f), new(96.8f, 17.9f), new(96.7f, 17f), new(100f, 17f), new(100f, 13.3f), new(97.6f, 13.2f),
-        new(97.6f, 9f), new(96.3f, 8.4f), new(95.6f, 7.3f), new(41.9f, 7.7f), new(41.6f, 6.9f), new(42.6f, 6.3f), new(42.8f, 4.9f), new(40.7f, 2.9f),
-        new(38.8f, 2.8f), new(38.3f, 0f), new(33.7f, 0f), new(33.8f, 1.9f), new(32.4f, 4.3f), new(32.2f, 7.2f), new(30.8f, 8.4f), new(28.3f, 8.4f),
-        new(28.2f, 7.1f), new(27.5f, 7f), new(27.4f, 8.4f), new(0f, 8.8f),
-    ];
-
     /// <summary>Burada olmayan silahta boş.</summary>
     public static Vector2[]? Of(WeaponKind kind) => kind switch
     {
-        WeaponKind.Mehmetcik => Mehmetcik, WeaponKind.Tufan => Tufan, WeaponKind.Tokmak => Tokmak, WeaponKind.Balta => Balta, WeaponKind.Sesper => Sesper,
+        WeaponKind.Mehmetcik => Mehmetcik, WeaponKind.Tufan => Tufan, WeaponKind.Tokmak => Tokmak, WeaponKind.Balta => Balta,
         _ => null,
     };
 }

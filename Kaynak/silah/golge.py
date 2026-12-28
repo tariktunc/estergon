@@ -2,7 +2,8 @@
 
     python -I Kaynak/silah/golge.py [sınıf] ad [ad ...]
 
-Dosya yalnız verilen adlarla baştan yazılır. Yerli silahlar: golge.py NativeShapes mehmetcik tufan tokmak balta sesper
+Dosya yalnız verilen adlarla baştan yazılır. Yerli silahlar: golge.py NativeShapes mehmetcik tufan tokmak balta
+KAPLAN ile ŞEŞPER modelden çıkarılmaz: siluetleri Kod/PlainShapes.cs'te elle çizilidir.
 """
 import json
 import os
@@ -13,6 +14,7 @@ import cv2
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")).replace("\\", "/") + "/"
+DRAWN = {"kaplan", "sesper"}  # Kaynaklarının izni yok: modellerinden hiçbir şey alınmaz.
 FINE = 20  # Siluetin bir birimi kaç piksel çizilir
 
 
@@ -64,6 +66,8 @@ def outline(name):
 def main():
     names = sys.argv[1:]
     group = names.pop(0) if names[0].endswith("Shapes") else "ArmoryShapes"
+    if banned := DRAWN & set(names):
+        sys.exit("Bu silahların silueti modelden çıkarılmaz (Kod/PlainShapes.cs): " + ", ".join(sorted(banned)))
     out = ["using Godot;", "", "namespace Estergon;", "", "/// <summary>Sonradan gelen silahların yandan siluetleri; ölçüsü ve yönü WeaponShapes ile aynıdır. Kaynak/silah/golge.py yazar.</summary>", f"public static class {group}", "{"]
     for name in names:
         points = [f"new({x:.1f}f, {y:.1f}f)".replace(".0f", "f") for x, y in outline(name)]

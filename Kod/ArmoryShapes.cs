@@ -5,22 +5,6 @@ namespace Estergon;
 /// <summary>Sonradan gelen silahların yandan siluetleri; ölçüsü ve yönü WeaponShapes ile aynıdır. Kaynak/silah/golge.py yazar.</summary>
 public static class ArmoryShapes
 {
-    public static readonly Vector2[] Kaplan =
-    [
-        new(35.1f, 0f), new(35.1f, 2f), new(33.9f, 3.6f), new(33.8f, 5.9f), new(32.3f, 6.6f), new(28.5f, 6.6f), new(26.9f, 8.2f), new(25.7f, 8f),
-        new(25.3f, 10f), new(21.8f, 10.4f), new(18.6f, 11.4f), new(15.6f, 10.7f), new(2f, 11f), new(0.4f, 11.4f), new(0.4f, 15f), new(0f, 21.2f),
-        new(2.8f, 21.4f), new(13.8f, 18.2f), new(24.2f, 15f), new(26.9f, 15f), new(27.3f, 17.5f), new(25.5f, 23.4f), new(25.8f, 24.8f), new(28.4f, 25.5f),
-        new(30.1f, 25f), new(29.9f, 23.6f), new(31.7f, 17.6f), new(32.9f, 16.8f), new(32.9f, 14.6f), new(33.8f, 14.6f), new(35.1f, 17f), new(34.7f, 14.6f),
-        new(38.1f, 14.4f), new(38.4f, 17.2f), new(37.9f, 17.6f), new(34.9f, 17.6f), new(35f, 18f), new(38.5f, 17.8f), new(39.8f, 17.2f), new(40.4f, 18.6f),
-        new(40.9f, 16.5f), new(41.5f, 19.7f), new(43.1f, 23.4f), new(45.1f, 26.5f), new(46.9f, 28.7f), new(51.3f, 32.5f), new(54.3f, 29f), new(55.3f, 26.9f),
-        new(54.1f, 26.3f), new(50.9f, 23.2f), new(49.5f, 21.2f), new(47.5f, 16.4f), new(47.5f, 13.8f), new(53.3f, 13.5f), new(55.5f, 14.2f), new(57.3f, 13.4f),
-        new(70f, 13f), new(71.3f, 12.3f), new(89.1f, 12.3f), new(91.6f, 12.5f), new(91.6f, 12f), new(99.2f, 12f), new(100f, 11.3f), new(100f, 9.8f),
-        new(99.2f, 9.1f), new(91.4f, 9.2f), new(91.4f, 5.2f), new(90.2f, 4.8f), new(88.7f, 9.6f), new(82.4f, 9.7f), new(80f, 8.8f), new(78.2f, 9.7f),
-        new(72.2f, 9.7f), new(72.1f, 9f), new(78.5f, 9f), new(80f, 8.2f), new(79.8f, 7f), new(72.1f, 7f), new(71.1f, 6f), new(59.3f, 5.8f),
-        new(55.3f, 5.2f), new(50.5f, 5.3f), new(50.8f, 6.6f), new(44.5f, 6.6f), new(44.5f, 5.9f), new(41.9f, 5.9f), new(42.5f, 3.6f), new(40.8f, 2.2f),
-        new(39.3f, 2.2f), new(38.9f, 0f),
-    ];
-
     public static readonly Vector2[] Sahin =
     [
         new(47.2f, 0.6f), new(43.1f, 1.7f), new(42.8f, 0.4f), new(40.7f, 0.4f), new(40.5f, 1.6f), new(37.8f, 1.2f), new(37.5f, 1.9f), new(34.1f, 1.8f),
@@ -248,7 +232,7 @@ public static class ArmoryShapes
     /// <summary>Burada olmayan silahta boş.</summary>
     public static Vector2[]? Of(WeaponKind kind) => kind switch
     {
-        WeaponKind.Kaplan => Kaplan, WeaponKind.Sahin => Sahin, WeaponKind.Baykus => Baykus, WeaponKind.Cakal => Cakal, WeaponKind.Turna => Turna,
+        WeaponKind.Sahin => Sahin, WeaponKind.Baykus => Baykus, WeaponKind.Cakal => Cakal, WeaponKind.Turna => Turna,
         WeaponKind.Vasak => Vasak, WeaponKind.Lacin => Lacin, WeaponKind.Simsek => Simsek, WeaponKind.Yildirim => Yildirim, WeaponKind.Akinci => Akinci,
         WeaponKind.Sipahi => Sipahi, WeaponKind.Kocbasi => Kocbasi, WeaponKind.Gurz => Gurz, WeaponKind.Topuz => Topuz, WeaponKind.Balyemez => Balyemez,
         _ => null,

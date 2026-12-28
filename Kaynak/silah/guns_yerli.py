@@ -52,12 +52,4 @@ GUNS = {
         erase=[("sag", (0.070, 0.107), (0.232, 0.302)), ("sag", (0.068, 0.086), (0.172, 0.217)), ("sag", (0.074, 0.088), (0.008, 0.034)), ("sol", (0.070, 0.108), (0.232, 0.305)), ("alt", (-0.06, 0.02), (-0.012, 0.02)), ("alt", (-0.025, -0.005), (-0.43, -0.08))],
         paint=[("12 ", "siyah"), ("CrossHair", None), ("Bolt_Low|Extractor|Carrier|Trigger_Low|Screw|Swivel|CutOff|MagCut", "gri"), ("Reciver|Berrel|MagTube|Muzzele|Rib|Plate", "koyu"), (".", "siyah")],
         moves={"sarjor": 0, "surgu": (0, 0, 0.05), "pompa": (0, 0, 0.05), "tetik": 0.25}, hold={"kabza": "karabina"}, distance=0.13),
-    # Gövdenin deseni ve yazıları kaynağın rengiyle birlikte gider; açılır nişangâhların yerine kırmızı noktalı nişangâh gelir.
-    "sesper": Gun(
-        "24", "pompali", 0.14, bare="renk", drop=r"Body(339|34[1-9]|350|357|36[0-4]|369|37[345]|39[45]|537|54[3689]|55[2-6])/", parts={"pompa": "Body258/", "tetik": "Body333/"},
-        points=dict(tetik=(0, 0.2, 1.0), kabza=(0, 0.25, 1.50), kundak=(0, 0.2324, -0.9), sarjor=(-0.2, 0.93, 1.2),
-                    namlu=(0, 0.737, -2.2587), kovan=(0.165, 0.72, 1.9), dipcik=(0, 0.6, 3.177), gez=(0, 1.455, 1.3), arpacik=(0, 1.455, -1.5)),
-        borrow=[(replace(SQUARE, scale=0.85, erase=LABELS + [("arka", (0.0782, 0.0818), (-0.0177, -0.0061)), ("arka", (0.0722, 0.0781), (-0.0105, -0.001))]), (0.0098, 0.1102, 0.0076)), (SHELL, (-0.0485, 0.2172, -0.0135))], lens=[((0, 1.455, 1.3), 0.082)], distance=0.14,
-        paint=[("12 ", "siyah"), ("Body(427|76)/", "kum"), ("Body225/", "kaucuk"), ("Body333/", "gri"), ("Body(266|298|30[2-5]|281|283|292|431|33[467]|276|527)/", "koyu"), (".", "siyah")],
-        moves={"sarjor": 0, "pompa": (0, 0, 0.066), "tetik": 0.25}, hold={"kabza": "karabina"}),
 }

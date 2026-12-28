@@ -3,7 +3,7 @@ using Godot;
 namespace Estergon;
 
 /// <summary>
-/// Sonradan gelen on beş ana silahın görünüşü ve elde duruşu, WeaponKind sırasıyla. Ölçülerini uret.py yazdırdı; bu silahların tablosu ve ona
+/// Sonradan gelen on dört ana silahın görünüşü ve elde duruşu, WeaponKind sırasıyla. Ölçülerini uret.py yazdırdı; bu silahların tablosu ve ona
 /// uyan üretim araçları e5db75a commit'inin Kaynak/silah klasöründedir, buradakilerle daha birleştirilmedi.
 /// Eldeki sürümleri ağırdır: ViewModel yalnız ele alınabilecek olanı arka planda yükler; askerler ve yerdekiler hafif sürümü kullanır.
 /// </summary>
@@ -14,12 +14,6 @@ public static class ArmoryModels
 
     public static readonly GunModel[] All =
     [
-        new GunModel
-        {
-            Kind = WeaponKind.Kaplan, Name = "kaplan", Light = true,
-            Muzzle = new(0f, 0.018f, -0.639f), Port = new(0.017f, 0.035f, -0.110f), Kick = 0.70f, FlashSize = 1.6f, ShellSize = 1.5f,
-            Hold = Hold(butt: new(0f, -0.035f, 0.304f), sight: 0.100f, grip: new(0f, -0.026f, 0.048f), fore: new(0f, -0.009f, -0.273f), magazine: new(-0.007f, -0.102f, -0.144f)),
-        },
         new GunModel
         {
             Kind = WeaponKind.Sahin, Name = "sahin", Light = true, Tube = new(-0.002f, 0.119f, 0.042f, 0.011f),

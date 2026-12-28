@@ -2,7 +2,7 @@ using static Estergon.ArmoryModels;
 
 namespace Estergon;
 
-/// <summary>Türkiye'de üretilen beş uzun silahın görünüşü ve elde duruşu; oyunun ana silahlarıdır. Satırları Kaynak/silah/guns_yerli.py'dedir, ölçüleri uret.py yazdırır.</summary>
+/// <summary>Türkiye'de üretilen dört uzun silahın görünüşü ve elde duruşu; oyunun ana silahlarıdır. Satırları Kaynak/silah/guns_yerli.py'dedir, ölçüleri uret.py yazdırır.</summary>
 public static class NativeModels
 {
     public static readonly GunModel[] All =
@@ -30,12 +30,6 @@ public static class NativeModels
             Kind = WeaponKind.Balta, Name = "balta", Light = true, ShellDelay = 0.50f,
             Muzzle = new(0f, 0.036f, -0.711f), Port = new(0.017f, 0.036f, -0.171f), Kick = 0.95f, FlashSize = 1.9f, ShellSize = 1.9f,
             Hold = Hold(butt: new(0f, -0.041f, 0.289f), sight: 0.065f, grip: new(0f, -0.016f, 0.007f), fore: new(0f, -0.008f, -0.401f), magazine: new(0f, 0.013f, -0.173f), bottom: true),
-        },
-        new GunModel
-        {
-            Kind = WeaponKind.Sesper, Name = "sesper", Light = true, ShellDelay = 0.50f,
-            Muzzle = new(0f, 0.055f, -0.529f), Port = new(0.023f, 0.053f, 0.053f), Kick = 0.90f, FlashSize = 1.9f, ShellSize = 1.9f,
-            Hold = Hold(butt: new(0f, 0.036f, 0.232f), sight: 0.156f, grip: new(0f, -0.013f, -0.003f), fore: new(0f, -0.015f, -0.339f), magazine: new(-0.028f, 0.101f, -0.061f)),
         },
     ];
 }

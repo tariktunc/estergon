@@ -99,13 +99,6 @@ SHELL = Gun("12", "pompali", 1, {}, drop="^(?!.*Shell_Low)", parts={"sarjor": "S
 RIFLE = dict(moves={"sarjor": 0, "yedek": 0, "surgu": (0, 0, 0.045), "tetik": 0.30})
 BOLT = dict(moves={"sarjor": 0, "surgu": (0.72, 0.8), "tetik": 0.25}, hold={"kundak": "pompali", "kabza": "karabina"}, distance=0.075)
 GUNS = {
-    "kaplan": Gun(
-        "01", "karabina", 1.084, turned=90, parts={"sarjor": "Magazine", "surgu": "Gate", "tetik": "Trigger"},
-        points=dict(tetik=(0, 0.150, 0.124), kabza=(0, 0.158, 0.196), kundak=(0, 0.174, -0.10), sarjor=(0, 0.168, 0.052), birak=(-0.017, 0.182, 0.095),
-                    namlu=(0, 0.199, -0.438), kovan=(0.016, 0.215, 0.05), dipcik=(0, 0.15, 0.432), gez=(0, 0.2742, 0.120), arpacik=(0, 0.2742, -0.3)),
-        cuts=[("", (-0.017, 0.1, 0.21), (0.016, 0.21, 0.436), "siyah"), ("", (-0.015, 0.06, 0.14), (0.014, 0.17, 0.215), "siyah"), ("", (-0.02, 0.16, -0.183), (0.02, 0.214, -0.03), "siyah"), ("", (-0.015, 0.213, -0.182), (0.016, 0.241, -0.08), "siyah")],
-        boxes=[("", (-0.0105, 0.228, 0.045), (0.0105, 0.239, 0.15), 1, "koyu")], borrow=[(replace(SQUARE, scale=0.85), (0.0098, 0.2037, -0.0443))], lens=[((0, 0.2742, 0.120), 0.0106)], distance=0.14,
-        paint=[("12 ", "siyah"), ("Magazine", "siyah"), ("Gate", "gri"), (".", "koyu")], **RIFLE),
     "sahin": Gun(
         "02", "karabina", 0.1239, drop="belt|gps|bullets", parts={"sarjor": "magazine", "surgu": "bolt carrier", "tetik": "trigger"},
         points=dict(tetik=(0, -0.63, 0.02), kabza=(0, -0.53, 0.62), kundak=(0, -0.27, -1.95), sarjor=(0, -0.80, -0.66), birak=(-0.145, -0.35, -0.22),
