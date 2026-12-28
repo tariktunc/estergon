@@ -52,8 +52,8 @@ public partial class SkillEffects : Node3D
         fade.SetColor(1, new Color(0.9f, 0.2f, 0.03f, 0f));
         _fire = fade;
         (_care, _swift) = (new Gradient(), new Gradient());
-        _care.SetColor(0, new Color(0.55f, 1f, 0.6f, 0.85f));
-        _care.SetColor(1, new Color(0.3f, 0.9f, 0.45f, 0f));
+        _care.SetColor(0, new Color(0.22f, 0.95f, 0.35f, 1f));
+        _care.SetColor(1, new Color(0.15f, 0.8f, 0.3f, 0f));
         _swift.SetColor(0, new Color(1f, 0.92f, 0.7f, 0.6f));
         _swift.SetColor(1, new Color(1f, 0.7f, 0.3f, 0f));
         var shrink = new Curve();

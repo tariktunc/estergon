@@ -41,10 +41,10 @@ public partial class SkillEffects
 
     private void BuildThings()
     {
-        var steel = new StandardMaterial3D { AlbedoColor = new Color("a9c3d6"), Metallic = 0.45f, Roughness = 0.35f, EmissionEnabled = true, Emission = new Color("5f9fc8"), EmissionEnergyMultiplier = 0.45f };
+        var steel = new StandardMaterial3D { AlbedoColor = new Color("4f7f9f"), Metallic = 0.5f, Roughness = 0.38f, EmissionEnabled = true, Emission = new Color("2f7fb8"), EmissionEnergyMultiplier = 0.3f };
         Mesh plate = PlateMesh();
         for (int i = 0; i < PlateCount; i++) AddChild(_plates[i] = Hidden(plate, steel));
-        Mesh thin = Annulus(0.90f), edge = Annulus(0.985f);
+        Mesh thin = Annulus(0.90f), edge = Annulus(0.972f);
         for (int i = 0; i < RingCount; i++) 
         {
             StandardMaterial3D look = Flat();
@@ -188,7 +188,7 @@ public partial class SkillEffects
         {
             if (_circles[i].Of is not null) continue;
             _circles[i].Of = thing;
-            _circles[i].Look.AlbedoColor = Tone(thing) with { A = 0.55f };
+            _circles[i].Look.AlbedoColor = Tone(thing) with { A = 0.8f };
             _circles[i].Node.Position = thing.Place + Vector3.Up * 0.08f;
             _circles[i].Node.Scale = new Vector3(thing.Shape.Reach, 1f, thing.Shape.Reach);
             _circles[i].Node.Visible = true;
@@ -325,7 +325,7 @@ public partial class SkillEffects
     private static ArrayMesh PlateMesh()
     {
         const int parts = 8;
-        const float inner = 0.150f, outer = 0.172f, half = 0.125f;
+        const float inner = 0.112f, outer = 0.130f, half = 0.105f;
         var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
         Vector3 At(int k, float far, float z)
@@ -391,10 +391,10 @@ public partial class SoldierModel
         {
             // Omuz kemiği: levhanın dışı, gövdenin ortasından o omuza doğru bakar.
             Vector3 at = _rig.Global(_shoulder[index]).Origin, other = _rig.Global(_shoulder[1 - index]).Origin, away = ((at - other) with { Y = 0f }).Normalized();
-            return GlobalTransform * Flip * new Transform3D(new Basis(away, Vector3.Up, away.Cross(Vector3.Up)), at + new Vector3(0f, -0.045f, 0f) - away * 0.02f);
+            return GlobalTransform * Flip * new Transform3D(new Basis(away, Vector3.Up, away.Cross(Vector3.Up)), at + new Vector3(0f, -0.035f, 0f) - away * 0.025f);
         }
         Transform3D chest = _rig.Global(_spine2);
         Vector3 way = index == 2 ? Vector3.Back : Vector3.Forward;
-        return GlobalTransform * Flip * new Transform3D(new Basis(way, Vector3.Up, way.Cross(Vector3.Up)) * Basis.FromScale(new Vector3(1f, 1.2f, 1.5f)), chest.Origin + new Vector3(0f, 0.02f, 0f) + way * 0.03f);
+        return GlobalTransform * Flip * new Transform3D(new Basis(way, Vector3.Up, way.Cross(Vector3.Up)) * new Basis(Vector3.Back, -0.5f) * Basis.FromScale(new Vector3(1f, 1.15f, 1.35f)), chest.Origin + new Vector3(0f, -0.03f, 0f) + way * 0.085f);
     }
 }
