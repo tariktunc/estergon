@@ -214,6 +214,6 @@ public partial class Effects
     private void Scorch(DamageInfo info)
     {
         if (info.Kind != WeaponKind.Cutter || info.Cause != DamageCause.Weapon || info.Attacker.IsLocal && info.Echo) return;
-        Voice(CutterAudio.Hit, info.Victim.ChestPosition, -1f, 5f, top: 0f);
+        Voice(CutterAudio.Hit, info.Victim.ChestPosition, -1f, 5f, top: -2f);
     }
 }

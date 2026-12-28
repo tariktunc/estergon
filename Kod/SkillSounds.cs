@@ -16,8 +16,20 @@ public static partial class SkillAudio
     public static AudioStreamWav Blaze { get; private set; } = null!;
     /// <summary>TOYGAR: fırlayış, sessizliğe geçiş, kanatların açılışı.</summary>
     public static AudioStreamWav Dash { get; private set; } = null!;
+    public const float DashOwn = -14f, DashFoe = -6f, DashUnit = 9f;
     public static AudioStreamWav Hush { get; private set; } = null!;
     public static AudioStreamWav Wings { get; private set; } = null!;
+
+    /// <summary>Tepesi sınırı aşan ses kırpılmaz, bütünüyle kısılır. Dalga, Sounds.Make gibi baştan sona bir kez hesaplanır.</summary>
+    private static AudioStreamWav Fit(float seconds, Func<float, float> wave)
+    {
+        const float top = 0.92f;
+        var values = new float[(int)(seconds * Sounds.Rate)];
+        float peak = top;
+        for (int i = 0; i < values.Length; i++) peak = Math.Max(peak, Math.Abs(values[i] = wave(i / (float)Sounds.Rate)));
+        int next = 0;
+        return Sounds.Make(seconds, _ => values[next++] * top / peak);
+    }
 
     public static void Build()
     {
@@ -53,7 +65,7 @@ public static partial class SkillAudio
 
         // Kızışma: ocağın birden harlanması.
         float wind = 0f, deep = 0f;
-        HeatUp = Sounds.Make(0.95f, t =>
+        HeatUp = Fit(0.95f, t =>
         {
             float n = Noise(), swell = Math.Min(1f, t * 7f) * MathF.Exp(-Math.Max(0f, t - 0.16f) * 4.6f);
             wind += (n - wind) * (0.06f + 0.22f * swell);
@@ -63,7 +75,7 @@ public static partial class SkillAudio
 
         // Harlama: hazırlık boyunca (0,8 sn) yükselir, patlar, sonra çıtırdayarak söner.
         float roar = 0f, low = 0f, spark = 0f;
-        Blaze = Sounds.Make(2.8f, t =>
+        Blaze = Fit(2.8f, t =>
         {
             float rise = Math.Clamp(t / SkillTable.Windup, 0f, 1f), after = Math.Max(0f, t - SkillTable.Windup);
             float level = (0.12f + 0.55f * rise * rise + (t > SkillTable.Windup ? 0.33f : 0f)) * MathF.Exp(-after * 1.7f);
@@ -78,7 +90,7 @@ public static partial class SkillAudio
 
         // Fırlayış: iticinin patlaması, ardından incelip uzaklaşan hava.
         float air = 0f, thin = 0f;
-        Dash = Sounds.Make(0.42f, t =>
+        Dash = Fit(0.42f, t =>
         {
             float n = Noise(), level = Math.Min(1f, t * 60f) * MathF.Exp(-t * 9f);
             air += (n - air) * (0.10f + 0.45f * MathF.Exp(-t * 11f));
@@ -96,7 +108,7 @@ public static partial class SkillAudio
 
         // Kanat: iki itici hazırlık boyunca (0,8 sn) tizleşerek dolar, sonra kısa bir kanat çırpışı.
         float fill = 0f, turn = 0f, beatAir = 0f;
-        Wings = Sounds.Make(1.7f, t =>
+        Wings = Fit(1.7f, t =>
         {
             float rise = Math.Clamp(t / SkillTable.Windup, 0f, 1f), after = t - SkillTable.Windup, n = Noise();
             turn += (180f + 520f * rise * rise) / Sounds.Rate;
@@ -147,32 +159,34 @@ public partial class Effects
 
     public SkillEffects? Skill { get; private set; }
 
-    /// <summary>Yeteneğin başlangıç sesi. T'ninki hazırlıkla başlar. Karakterlerin sesleri buraya birer satır olarak eklenir.</summary>
+    /// <summary>
+    /// Yeteneğin başlangıç sesi: kendi gürlüğün, başkasınınki, tam sesle duyulduğu uzaklık. 10 metredeki rakibin T'si atışını geçmez, öbürleri en az 3 dB
+    /// altında kalır, hepsi adımından gürdür (SkillLevels ölçer). T'ninki hazırlıkla başlar. Karakterlerin sesleri buraya birer satır olarak eklenir.</summary>
     private void OnSkill(SkillEvent e)
     {
         Skill!.Show(e);
         if (e.Age > 0.5f) return; // Geç giren konuk, çoktan başlamış sesi duymaz.
         switch (e.Skill.Kind)
         {
-            case SkillKind.Sargi: Long(e, SkillAudio.Bandage, -14f, -6f, 5f, tied: true); break;
-            case SkillKind.Duduk: From(e.Soldier, SkillAudio.Whistle, -13f, 0f, 12f, e.Skill.Heard); break;
-            case SkillKind.Semaver: Long(e, SkillAudio.Brew, -9f, 1f, 16f, tied: false); break;
-            case SkillKind.DortGoz: From(e.Soldier, SkillAudio.Lenses, -13f, -1f, 11f, e.Skill.Heard); break;
-            case SkillKind.Cingirak: From(e.Soldier, SkillAudio.BellSet, -12f, -6f, 5f, e.Skill.Heard); break;
-            case SkillKind.TanVakti: Long(e, SkillAudio.Dawn, -10f, 0f, 16f, tied: false); break;
-            case SkillKind.Yanki: From(e.Soldier, SkillAudio.Toss, -13f, -6f, 5f, e.Skill.Heard); break;
-            case SkillKind.Kulak: From(e.Soldier, SkillAudio.Hark, -12f, -5f, 6f, e.Skill.Heard); break;
-            case SkillKind.Gumburtu: Long(e, SkillAudio.Drum, -7f, 3f, 17f, tied: false); break;
-            case SkillKind.OmuzZirhi: From(e.Soldier, SkillAudio.Plate, -12f, -3f, 7f, e.Skill.Heard); break;
-            case SkillKind.Kale: Long(e, SkillAudio.Fort, -8f, 2f, 16f, tied: false); break;
-            case SkillKind.Onarim: Long(e, SkillAudio.Repair, -15f, -7f, 6f, tied: true); break;
-            case SkillKind.Kizisma: From(e.Soldier, SkillAudio.HeatUp, -13f, -4f, 8f, e.Skill.Heard); break;
-            case SkillKind.Keski: Long(e, CutterAudio.Burn, -16f, -5f, 8f, tied: true); break;
-            case SkillKind.Savurma: From(e.Soldier, CutterAudio.Curtain, -12f, -3f, 7f, e.Skill.Heard); break;
-            case SkillKind.TamGuc: Long(e, CutterAudio.Surge, -11f, 0f, 15f, tied: true); break;
-            case SkillKind.Harlama: Long(e, SkillAudio.Blaze, -9f, 1f, 16f, tied: false); break;
-            case SkillKind.SessizAyak: From(e.Soldier, SkillAudio.Hush, -17f, -10f, 4f, e.Skill.Heard); break;
-            case SkillKind.Kanat: Long(e, SkillAudio.Wings, -11f, -1f, 16f, tied: false); break;
+            case SkillKind.Sargi: Long(e, SkillAudio.Bandage, -10f, 0.5f, 10f, tied: true); break;
+            case SkillKind.Duduk: From(e.Soldier, SkillAudio.Whistle, -13f, -9f, 12f, e.Skill.Heard); break;
+            case SkillKind.Semaver: Long(e, SkillAudio.Brew, -9f, -4f, 16f, tied: false); break;
+            case SkillKind.DortGoz: From(e.Soldier, SkillAudio.Lenses, -13f, -3f, 11f, e.Skill.Heard); break;
+            case SkillKind.Cingirak: From(e.Soldier, SkillAudio.BellSet, -12f, 0.5f, 10f, e.Skill.Heard); break;
+            case SkillKind.TanVakti: Long(e, SkillAudio.Dawn, -10f, -3f, 16f, tied: false); break;
+            case SkillKind.Yanki: From(e.Soldier, SkillAudio.Toss, -13f, -1.5f, 10f, e.Skill.Heard); break;
+            case SkillKind.Kulak: From(e.Soldier, SkillAudio.Hark, -12f, 0f, 10f, e.Skill.Heard); break;
+            case SkillKind.Gumburtu: Long(e, SkillAudio.Drum, -6f, -6f, 17f, tied: false); break;
+            case SkillKind.OmuzZirhi: From(e.Soldier, SkillAudio.Plate, -12f, -2f, 10f, e.Skill.Heard); break;
+            case SkillKind.Kale: Long(e, SkillAudio.Fort, -7f, -5.5f, 16f, tied: false); break;
+            case SkillKind.Onarim: Long(e, SkillAudio.Repair, -10f, 1.5f, 10f, tied: true); break;
+            case SkillKind.Kizisma: From(e.Soldier, SkillAudio.HeatUp, -12f, -4.5f, 8f, e.Skill.Heard); break;
+            case SkillKind.Keski: Long(e, CutterAudio.Burn, -11f, -3f, 10f, tied: true); break;
+            case SkillKind.Savurma: From(e.Soldier, CutterAudio.Curtain, -12f, -2.5f, 10f, e.Skill.Heard); break;
+            case SkillKind.TamGuc: Long(e, CutterAudio.Surge, -11f, -3f, 15f, tied: true); break;
+            case SkillKind.Harlama: Long(e, SkillAudio.Blaze, -8f, -4.5f, 16f, tied: false); break;
+            case SkillKind.SessizAyak: From(e.Soldier, SkillAudio.Hush, -17f, 0f, 8f, e.Skill.Heard); break;
+            case SkillKind.Kanat: Long(e, SkillAudio.Wings, -10f, -4f, 16f, tied: false); break;
         }
     }
 
@@ -212,7 +226,7 @@ public partial class Effects
         foreach (Soldier soldier in _match.Soldiers)
         {
             if (!soldier.Alive || !soldier.Skill.Dash) _dashing.Remove(soldier);
-            else if (_dashing.Add(soldier)) From(soldier, SkillAudio.Dash, -14f, -5f, 9f, SkillTable.Of(SkillKind.Sekis)!.Heard);
+            else if (_dashing.Add(soldier)) From(soldier, SkillAudio.Dash, SkillAudio.DashOwn, SkillAudio.DashFoe, SkillAudio.DashUnit, SkillTable.Of(SkillKind.Sekis)!.Heard);
         }
     }
 
