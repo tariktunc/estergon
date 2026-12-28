@@ -18,7 +18,7 @@ namespace Estergon;
 public partial class Net : Node
 {
     /// <summary>Paket düzeni ya da harita değişince artır: farklı sürümler birbirine bağlanamaz.</summary>
-    public static int Version { get; set; } = 10;
+    public static int Version { get; set; } = 13;
     public const int MaxPlayers = 16;
     public const int DefaultPort = 7777;
     private const string CodeKey = "KOD", Bucket = "kasaba-cephesi";
