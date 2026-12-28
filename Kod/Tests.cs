@@ -203,6 +203,7 @@ public partial class Tests : Node
         WeaponSpec gun = me.Weapon.Spec;
         Silence(match); // Rakip sabit hedef olsun.
         await Until(() => !match.Frozen, 5f);
+        Unmarked(match);
 
         const float east = -Mathf.Pi / 2f; // +X yönü
         Vector3 start = Open;
