@@ -228,6 +228,15 @@ public partial class Tests
         float share = gears.Count(g => g.MainLook > 0) / 600f;
         Check(share is > 0.2f and < 0.45f && gears.Select(g => g.MainLook).Distinct().Count() == GunSkins.Count && gears.Any(g => g.MainLook != g.PistolLook) && gears.All(g => Loadout.Read(g.Pack()) == g), $"botların {share:P0} kadarı desenli ana silah alır, her desen çıkar");
 
+        // Konuğun oyunundan gelen tanınmayan sayılar: silahı bilinmeyen seçim geri çevrilir, bilinmeyen desen düz sayılır; oda sahibinin oyunu sürer.
+        Loadout mineNow = match.ChoiceOf(me);
+        Check(new byte[] { 48, 99, 200, 255 }.All(k => !match.RemoteChoice(1, [k, 0, (byte)WeaponKind.Pistol, 0, 0]) && !match.RemoteChoice(1, [(byte)WeaponKind.Smg, 0, k, 0, 0])) && match.ChoiceOf(me) == mineNow, "tanınmayan silah numarası oda sahibinde geri çevrilir");
+        Check(match.RemoteChoice(1, [(byte)WeaponKind.Tazi, 200, (byte)WeaponKind.Kuzgun, 255, 0]) && match.ChoiceOf(me) is { Main: WeaponKind.Tazi, MainLook: 0, Pistol: WeaponKind.Kuzgun, PistolLook: 0 }, "tanınmayan desen numarası oda sahibinde düz silahtır");
+        await Frames(5);
+        Check(Wears(me.Model, 0), "tanınmayan desenle gelen silah düz görünür");
+        match.RemoteChoice(1, mineNow.Pack());
+        await Frames(5);
+
         // Yere düşen silah desenini korur
         Soldier foe = match.Soldiers.First(s => s.Team == Team.Red);
         match.Teleport(foe, Open + new Vector3(1.6f, 0f, 0f), 0f);

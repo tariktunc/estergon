@@ -101,7 +101,7 @@ public partial class Tests
             Check(Mean(s => s.Closed) < 14f, $"{who}: omuzlar açık ({Mean(s => s.Closed):0.0}°)");
             Check(Most(s => s.Reach) < 3f, $"{who}: iki el silahta ({Most(s => s.Reach):0.0} cm)");
             if (cmd.Aim && gun.Kind != WeaponKind.Knife) Check(Most(s => s.Sight) < 1f, $"{who}: göz nişangâhın arkasında ({Most(s => s.Sight):0.0} cm)");
-            if (cmd.Aim && gun.Kind is not (WeaponKind.Knife or WeaponKind.Pistol)) Check(Mean(s => s.Elbow) is > 10f and < 38f, $"{who}: sağ dirsek gövdeye yakın ({Mean(s => s.Elbow):0}°)");
+            if (cmd.Aim && Arsenal.Of(gun.Kind).Class is not (GunClass.Knife or GunClass.Pistol)) Check(Mean(s => s.Elbow) is > 10f and < 38f, $"{who}: sağ dirsek gövdeye yakın ({Mean(s => s.Elbow):0}°)");
             if (main && walks) Check(slowest > 0.9f * Pace(cmd), $"{who}: ölçülürken önü açık (en az {slowest:0.0} m/sn, {(soldier.GlobalPosition - Place.Stage).Length():0.0} m)");
             if (main && walks) Check(bob < 3.5f, $"{who}: baş sallanmıyor ({bob:0.0} cm)");
             if (main) Check(deep.Y > -0.03f, $"{who}: ayak ve diz yere batmıyor ({deep.Who} {deep.Y * 100f:0.0} cm)");

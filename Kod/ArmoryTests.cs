@@ -319,7 +319,9 @@ public partial class Tests
         }
         me.TakeMain(WeaponKind.Sniper, 5, 10); // Yerden alınan
         await Frames(3);
-        Check(extra == 0 && InView() == Carried3(), $"ekranda yalnız taşınan üç silah kurulu ({InView()})");
+        string next = GunModel.Of(GameSettings.Gear.Main).Light ? $"{GameSettings.Gear.Main}" : ""; // Seçili ağır dosyalı silah sonraki doğuş için hazır bekler.
+        string ready = string.Join(", ", Carried3().Split(", ").Append(next).Where(n => n != "").Distinct().Order());
+        Check(extra == 0 && InView() == ready, $"ekranda yalnız taşınan üç silah ve sonraki doğuşta gelecek olan kurulu ({InView()}; seçerken {extra} yanlış)");
         GameSettings.Gear = before;
 
         // Konuk: aynı ağ sürümünde, silahı açılmış daha yeni bir oyundan gelmiş olabilir (tek kopyada 1 numaralı bağlantı yerine).
