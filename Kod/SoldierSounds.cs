@@ -91,7 +91,11 @@ public partial class Effects
 
     private static WeaponKind? InHand(Soldier soldier) => soldier.Held == HeldSlot.Bomb ? null : soldier.Weapon.Kind;
 
-    private void Drawn(Soldier soldier) => From(soldier, Sounds.DrawOf(soldier.Weapon.Kind), -9f, -3f, 4f, 20f);
+    private void Drawn(Soldier soldier)
+    {
+        if (soldier.Slaps && soldier.Weapon.Spec.Melee) From(soldier, Sounds.SlapSwing, -20f, -14f, 4f, 20f); // Kınından çıkan bir şey yok: yalnız elin kalkışı.
+        else From(soldier, Sounds.DrawOf(soldier.Weapon.Kind), -9f, -3f, 4f, 20f);
+    }
 
     /// <summary>Şarjörün çıktığı ve takıldığı anlarda çalar; anlar elin hareketine uyar.</summary>
     private void Reload(Soldier soldier, Heard was, float dt)

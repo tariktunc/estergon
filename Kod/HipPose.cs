@@ -31,13 +31,14 @@ public static class HipPose
         [WeaponKind.Balta] = new(60f, 66f, 9f, 6.5f, 13f),
         [WeaponKind.Sesper] = new(60f, 66f, 9f, 6.5f, 13f),
     };
+    private static readonly Goal Palm = new(60f, 60f, 13f, 12f, 24f, 45f); // Boş el: uç orta parmağın ucudur, avuç yere ve sola bakar.
     private static readonly Goal Bomb = new(67f, 61f, 9.5f, 10f, 28f, -40f);
 
     /// <summary>Silah kabzasının üstünden, namlu yüksekliğinden tutulur; bıçak bileğinden. idle: gövdenin duruş kaydındaki yeri.</summary>
     public static Transform3D Of(GunModel gun, Transform3D idle)
     {
         Vector3 wrist = gun.Wrist;
-        return Of(Goals.TryGetValue(gun.Kind, out Goal own) ? own : Goals[StandIns.Of(gun.Kind)], gun.HipFov, gun.Kind == WeaponKind.Knife ? wrist : wrist with { X = gun.Muzzle.X, Y = gun.Muzzle.Y }, gun.Muzzle, idle);
+        return Of(gun.Name == Slap.Name ? Palm : Goals.TryGetValue(gun.Kind, out Goal own) ? own : Goals[StandIns.Of(gun.Kind)], gun.HipFov, gun.Kind == WeaponKind.Knife ? wrist : wrist with { X = gun.Muzzle.X, Y = gun.Muzzle.Y }, gun.Muzzle, idle);
     }
 
     /// <summary>palm: avucun içi, bombanın durduğu yer.</summary>

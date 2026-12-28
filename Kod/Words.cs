@@ -107,6 +107,8 @@ public static class Words
         ["PALA"] = "PALA",
         ["ÇAKI"] = "ÇAKI",
         ["SÜNGÜ"] = "SÜNGÜ",
+        ["TOKAT"] = "TOKAT",
+        ["Osmanlı tokadı, tek vuruşta öldürür"] = "Osmanlı tokadı, bir vuruşta öldürür",
         ["TÜFEK"] = "TÜFEK",
         ["KESKİN NİŞANCI"] = "KESKİN ATICI",
         ["HAFİF MAKİNELİ"] = "HIZLI ATAR",

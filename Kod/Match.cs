@@ -305,7 +305,7 @@ public partial class Match : Node3D
         // Konuk rakibi biraz geçmişten görür; rakip yakın geçmişte orada mıydı ve arada duvar var mı?
         if (!victim.WasNear(to, Soldier.Radius + 0.74f, 45)) { Refuse(Refusal.Target); return; }
         if (!ClearShot(from, to)) { Refuse(Refusal.Wall); return; }
-        if (gun.Melee) headshot = headshot && Knife.Behind(from, victim, Knife.LagArc);
+        if (gun.Melee) headshot = shooter.Slaps || headshot && Knife.Behind(from, victim, Knife.LagArc); // Tokat her yandan öldürür; konuğun elinde ne olduğunu oda sahibi bilir.
         ApplyDamage(shooter, victim, gun.Damage(from.DistanceTo(to), headshot, victim.IsLeg(to)), headshot, gun.Kind);
     }
 
@@ -327,7 +327,7 @@ public partial class Match : Node3D
         victim.Wounds.Add(attacker, Mathf.Min(amount, victim.Health));
         WeaponKind with = kind ?? attacker.Weapon.Kind;
         headshot &= with != WeaponKind.Knife; // Arkadan bıçaklamanın kafayla ilgisi yok.
-        bool fatal = victim.TakeDamage(amount, attacker.GlobalPosition);
+        bool fatal = victim.TakeDamage(amount, cause == DamageCause.Weapon ? Slap.Push(attacker, victim, with) : attacker.GlobalPosition);
         if (cause == DamageCause.Weapon) Hits++;
         if (headshot) Headshots++;
         if (fatal) Count(attacker, victim, side ?? attacker.Team);
@@ -675,7 +675,7 @@ public partial class Match : Node3D
         victim.SetHealth(health);
         if (fatal)
         {
-            if (victim.Alive) victim.Die(attacker.GlobalPosition);
+            if (victim.Alive) victim.Die(cause == DamageCause.Weapon ? Slap.Push(attacker, victim, kind) : attacker.GlobalPosition);
             Count(attacker, victim, attacker.Team);
         }
         Damaged?.Invoke(new DamageInfo(attacker, victim, amount, headshot, fatal, kind, Echo: cause == DamageCause.Weapon, cause)); // Bombanın isabetini atan da şimdi öğrenir.

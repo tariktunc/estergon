@@ -55,6 +55,24 @@ public static class KnifeShapes
         new(30.9f, 0f), new(30.9f, 0.2f), new(25.8f, 0.4f), new(20.1f, 1.3f), new(13.5f, 3.2f), new(8.4f, 5.3f), new(4.6f, 7.4f), new(2.2f, 9.4f),
     ];
 
+    private static readonly Vector2[] Tokat =
+    [
+        new(100f, 30.1f), new(99.7f, 29.4f), new(98.8f, 28.6f), new(97.7f, 28.1f), new(96f, 27.8f), new(81.5f, 26.8f), new(70.1f, 26.8f), new(63.3f, 26f),
+        new(63.3f, 25.7f), new(63.8f, 25.3f), new(70.4f, 23.9f), new(77f, 23f), new(83.3f, 22.5f), new(88f, 21.6f), new(91.5f, 21.6f), new(94.2f, 21.1f),
+        new(95.3f, 20.6f), new(96.2f, 19.8f), new(96.6f, 18.6f), new(96.2f, 17.1f), new(95.7f, 16.4f), new(94.6f, 15.8f), new(92.5f, 15.6f), new(83.7f, 15.8f),
+        new(61.5f, 17.9f), new(56f, 18.2f), new(51.1f, 18.1f), new(51.1f, 17.8f), new(58.9f, 10f), new(62.8f, 7.9f), new(64f, 7f), new(65.2f, 5.5f),
+        new(65.9f, 4f), new(66.2f, 1.6f), new(65.6f, 0.5f), new(64.9f, 0f), new(64.1f, 0f), new(62.6f, 0.6f), new(57.5f, 3.7f), new(53.5f, 6.5f),
+        new(51.7f, 7f), new(46f, 9.8f), new(45.5f, 10.6f), new(40.1f, 12.3f), new(38f, 13.4f), new(33.4f, 16.5f), new(29.9f, 18.2f), new(25.6f, 20.1f),
+        new(22.8f, 20.8f), new(22.1f, 19.6f), new(13.2f, 21.6f), new(12.4f, 21.9f), new(12.2f, 22.4f), new(0.3f, 24f), new(0.2f, 24.8f), new(0f, 24.9f),
+        new(0f, 29f), new(0.2f, 29.1f), new(1.1f, 41.1f), new(1.9f, 46.8f), new(2.7f, 48.6f), new(14.2f, 47.2f), new(14.4f, 47.5f), new(22.1f, 47.6f),
+        new(22.7f, 47.5f), new(23f, 46.8f), new(31.5f, 48f), new(44.1f, 48.6f), new(44.4f, 49f), new(46.1f, 49.6f), new(50.1f, 49.8f), new(52.8f, 49.3f),
+        new(54.2f, 49.4f), new(58.8f, 50f), new(68.7f, 52.9f), new(74.5f, 54.4f), new(79f, 56.1f), new(80.8f, 56.1f), new(82f, 55.4f), new(82.3f, 54.5f),
+        new(82.3f, 53.6f), new(81.5f, 52.3f), new(79.6f, 51.2f), new(74f, 48.9f), new(67.3f, 46.5f), new(65.7f, 45.7f), new(64.7f, 44.9f), new(63.9f, 43.8f),
+        new(63.9f, 42.7f), new(66.4f, 42.2f), new(88.5f, 45f), new(92.9f, 45.3f), new(94f, 45.2f), new(94.8f, 44.8f), new(95.7f, 43.9f), new(96f, 43f),
+        new(95.7f, 42f), new(94.8f, 41f), new(93.7f, 40.2f), new(87f, 39.4f), new(75.3f, 36.8f), new(67.5f, 35.4f), new(65.4f, 34.9f), new(64.2f, 34.4f),
+        new(64.1f, 34f), new(68.8f, 33.7f), new(96f, 33.8f), new(97.8f, 33.4f), new(99f, 32.7f), new(100f, 31.4f),
+    ];
+
     private static readonly Vector2[] Frag =
     [
         new(28.1f, 1f), new(26.6f, 1.8f), new(25.8f, 3.5f), new(24.3f, 3.6f), new(24.6f, 5.3f), new(25.4f, 6.7f), new(26.6f, 7.6f), new(27.6f, 8f),
@@ -87,7 +105,7 @@ public static class KnifeShapes
     ];
 
     /// <summary>Biçimin silueti; modeli daha gelmemiş olan klasiğinkiyle görünür.</summary>
-    public static Vector2[] Of(KnifeLook look) => look switch { KnifeLook.Kelebek => Kelebek, KnifeLook.Pala => Pala, KnifeLook.Caki => Caki, _ => WeaponShapes.Of(WeaponKind.Knife) };
+    public static Vector2[] Of(KnifeLook look) => look switch { KnifeLook.Kelebek => Kelebek, KnifeLook.Pala => Pala, KnifeLook.Caki => Caki, KnifeLook.Tokat => Tokat, _ => WeaponShapes.Of(WeaponKind.Knife) };
 
     /// <summary>Bombanın silueti; flaş ile sisin modeli gelene kadar yoktur.</summary>
     public static Vector2[]? Of(GrenadeKind kind) => kind switch { GrenadeKind.Frag => Frag, GrenadeKind.Fire => Fire, _ => null };

@@ -178,7 +178,7 @@ public partial class PlayerController : Node3D
     {
         if (shot.Shooter != _soldier) return;
         _pulledUntil = 0;
-        _view.Kick(); // Yalnız eldeki silah sarsılır; nişan yerinden oynamaz.
+        _view.Kick(shot.Victim is not null || shot.HitWorld); // Yalnız eldeki silah sarsılır; nişan yerinden oynamaz.
     }
 
     private void OnDamaged(DamageInfo info)

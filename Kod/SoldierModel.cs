@@ -135,16 +135,24 @@ public partial class SoldierModel : Node3D
         _short = Mathf.Clamp(model.Hold.Butt.Z - model.Body.GetAabb().End.Z, 0f, 0.12f);
         for (int i = 0; i < _rig.Local.Length; i++) _rig.Local[i] = _rig.Rest(i);
         Wrap("L", model.Hold.Left, GunHold.LeftThumb, [30f, 55f, 35f], [30f, 55f, 35f]);
-        Wrap("R", model.Hold.Right, GunHold.RightThumb, [26f, 30f, 20f], [40f, 66f, 62f]);
+        if (model.Name == Slap.Name) Wrap("R", model.Hold.Right, Slap.Thumb, [4f, 6f, 5f], [6f, 9f, 8f], true); // Açık el, parmaklar bitişik
+        else Wrap("R", model.Hold.Right, GunHold.RightThumb, [26f, 30f, 20f], [40f, 66f, 62f]);
         _rig.Apply(_fingers);
     }
 
     /// <summary>Parmakları silaha sarar. Ele göre duruşları değişmediği için silah başına bir kez hesaplanır.</summary>
-    private void Wrap(string side, Grip grip, Vector3 thumb, float[] index, float[] others)
+    private void Wrap(string side, Grip grip, Vector3 thumb, float[] index, float[] others, bool together = false)
     {
         _rig.Begin();
         (Vector3 fingers, Vector3 palm) = Assets.HandAxes(_rig, side);
         Vector3 axis = fingers.Cross(palm).Normalized();
+        for (int f = 1; together && f <= 4; f++)
+        {
+            int root = _rig.Bone($"{side} Finger{f}");
+            Vector3 now = (_rig.Global(_rig.Bone($"{side} Finger{f}1")).Origin - _rig.Global(root).Origin).Normalized();
+            Vector3 straight = (now - axis * now.Dot(axis) * 0.9f).Normalized(), turn = now.Cross(straight);
+            if (turn.LengthSquared() > 1e-6f) _rig.Rotate(root, new Basis(turn.Normalized(), now.AngleTo(straight)));
+        }
         for (int f = 1; f <= 4; f++)
         for (int j = 0; j < 3; j++)
             _rig.Rotate(_rig.Bone($"{side} Finger{f}{(j == 0 ? "" : j)}"), new Basis(axis, Mathf.DegToRad((f == 1 ? index : others)[j])));
@@ -195,6 +203,7 @@ public partial class SoldierModel : Node3D
         if (_model.Kind == WeaponKind.Knife)
         {
             _slash = 0f;
+            FromRight = !FromRight;
             return;
         }
         _kick = 1f;
@@ -359,6 +368,7 @@ public partial class SoldierModel : Node3D
         Nudge fire = Moves.Extra(Move.Fire), hurt = Moves.Extra(Move.Hurt, _hurt);
         if (_firedFor < fire.Length) Add(fire.At(_firedFor / fire.Length), 0.7f);
         if (_hurtFor < hurt.Length) Add(hurt.At(_hurtFor / hurt.Length), 1f);
+        if (_model.Name == Slap.Name && _slash < Slap.Time) sum = sum with { Chest = Slap.Chest(_slash / Slap.Time, FromRight) * sum.Chest };
         return sum;
 
         void Add(Nudge.Frame f, float k) => sum = new(sum.Hips + f.Hips * k, sum.Gun + f.Gun * k, Part(f.HipTurn, k) * sum.HipTurn, Part(f.Chest, k) * sum.Chest, Part(f.Head, k) * sum.Head, Part(f.GunTurn, k) * sum.GunTurn);

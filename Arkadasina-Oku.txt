@@ -25,7 +25,7 @@ Sol tık: ateş   Sağ tık: nişan   R: şarjör   E: yerden silah al   M: hari
 1: ana silah   2: ATMACA (tabanca)   3: bıçak   4: bomba   Q: önceki silah   Tekerlek: sıradaki silah
 4: bombayı eline al, yeniden 4: sıradaki bomba, sol tık: at   G: seçili bombayı hızlı at
 Ana silahlar: BOZKURT (karabina), PARS (hafif makineli), DOĞAN (keskin nişancı), KARTAL (tüfek), ARSLAN (pompalı), ŞAHİ (makineli tüfek)
-B: ana silahı seç (maçın her anında; ölünce kendiliğinden açılır)   Bıçak arkadan tek vuruşta öldürür.
+B: ana silahı seç (maçın her anında; ölünce kendiliğinden açılır)   Bıçak arkadan, TOKAT her yandan tek vuruşta öldürür.
 (Ana silah kendi doğuş bölgende hemen, sahadaysan bir sonraki doğuşta değişir. Deathmatch'te doğduktan sonraki 10 saniyede de değiştirebilirsin.)
 
 HARİTALAR
