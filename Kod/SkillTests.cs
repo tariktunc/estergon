@@ -262,11 +262,11 @@ public partial class Tests
     {
         await Until(() => me.Alive, 10f);
         SkillState skill = me.Skill;
-        float yaw = match.Map.SpawnYaw(me.Team);
+        const float yaw = Mathf.Pi; // Field, +Z yönü
         var run = new SoldierCommand { Move = new Vector2(0f, -1f), Yaw = yaw, Slot = HeldSlot.Knife };
         async Task<float> Fastest(SoldierCommand cmd, int ticks)
         {
-            match.Teleport(me, match.Map.SpawnsOf(me.Team)[0], yaw);
+            match.Teleport(me, Field, yaw); // Üste olmaz: orada doğan arkadaşı onu iter, 1,5 m öndeki duvar yavaşlatır.
             float most = 0f;
             for (int i = 0; i < ticks; i++)
             {
@@ -279,7 +279,7 @@ public partial class Tests
             return most;
         }
         float plain = await Fastest(run, 40), slow = await Fastest(run with { Skill2 = true }, 40);
-        Check(plain <= SkillTable.TopSpeed + 0.01f, $"bıçakla koşu tavanın altında ({plain:0.00})");
+        Check(plain >= Soldier.RunSpeed && plain <= SkillTable.TopSpeed + 0.01f, $"bıçakla koşu tavanın altında ({plain:0.00})");
         Check(slow is > 2.5f and <= SkillTable.SlowSpeed + 0.01f, $"yavaşlatılan 3,4 m/sn'yi geçemez ({slow:0.00})");
         match.Player!.Scripted = new SoldierCommand { Yaw = yaw };
         await Ticks(60);
