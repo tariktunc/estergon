@@ -23,6 +23,7 @@ public partial class Tests
         SpeedUp(8);
         await Until(() => !match.Frozen, 8f);
         SpeedUp(1);
+        Unmarked(match); // Karakterin hızı adım sayısını değiştirir.
 
         var said = new List<(Soldier Who, AudioStream Sound)>();
         match.Effects.Sounded += (who, sound) => said.Add((who, sound));
