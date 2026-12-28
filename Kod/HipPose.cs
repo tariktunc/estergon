@@ -30,7 +30,7 @@ public static class HipPose
         [WeaponKind.Baykus] = new(63f, 66f, 9f, 9.5f, 13f),
         [WeaponKind.Cakal] = new(63f, 66f, 9f, 8f, 13f),
         [WeaponKind.Turna] = new(63f, 66f, 9f, 8f, 13f),
-        [WeaponKind.Vasak] = new(62f, 65f, 9f, 6.5f, 13f),
+        [WeaponKind.Vasak] = new(62f, 65f, 9f, 10.5f, 13f),
         [WeaponKind.Lacin] = new(63f, 66f, 9f, 8f, 13f),
         [WeaponKind.Simsek] = new(61f, 65f, 9.5f, 10f, 16f),
         [WeaponKind.Yildirim] = new(61f, 65f, 9.5f, 10f, 16f),

@@ -226,6 +226,16 @@ BAYKUŞ (oyunda daha açılmadı)
   hafif sürümü üretildi, yazılar silindi, yeniden boyandı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
 
+VAŞAK (oyunda daha açılmadı)
+  "low-poly SIG SG-553", D_U (DU1701, Sketchfab)
+  https://sketchfab.com/3d-models/low-poly-sig-sg-553-2e9ebf6ecc004e8a82f5fb5117f0eb10
+  Nişangâhı: "Galil Model ARM", kino (linx_567, Sketchfab)
+  https://sketchfab.com/3d-models/galil-model-arm-196bbe819bcd41668503404736c5c2e3
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: model parçalara ayrıldı, ağ sadeleştirildi, uzaktan görülen
+  hafif sürümü üretildi, yeniden boyandı.
+  Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
