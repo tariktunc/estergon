@@ -95,6 +95,7 @@ public partial class SkillEffects
             AddChild(node);
             _teas[i] = new Prop { Node = node, Steam = steam };
         }
+        BuildMarks();
         _match.ObjectPlaced += Place;
         _match.ObjectOver += Lift;
     }
@@ -103,6 +104,7 @@ public partial class SkillEffects
     {
         _match.ObjectPlaced -= Place;
         _match.ObjectOver -= Lift;
+        _match.SeenShown -= ShowSeen;
     }
 
     private static MeshInstance3D Hidden(Mesh mesh, Material look) => new() { Mesh = mesh, MaterialOverride = look, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
@@ -132,6 +134,7 @@ public partial class SkillEffects
     /// <summary>Yeteneğin başlangıcındaki halka: düdüğün ve KALE'nin ulaştığı yer.</summary>
     private void Announce(SkillEvent e)
     {
+        AnnounceMarks(e, Sided(_match.LocalSoldier is not { } self || !_match.Hostile(self, e.Soldier)));
         if (e.Age > 0.5f) return;
         Color color = _match.LocalSoldier is { } me && _match.Hostile(me, e.Soldier) ? Sided(false) : e.Skill.Kind == SkillKind.Kale ? new Color("9fd8ff") : Palette.Accent;
         if (e.Skill.Kind == SkillKind.Duduk) Ring(e.Soldier.GlobalPosition, 0.6f, SkillTable.Duduk.Reach, 0.55f, color);
@@ -146,6 +149,7 @@ public partial class SkillEffects
         {
             case SkillKind.Kopuk: Pour(thing); break;
             case SkillKind.Semaver: Serve(thing); break;
+            case SkillKind.Cingirak or SkillKind.Yanki: Drop(thing); break;
         }
     }
 
@@ -162,6 +166,7 @@ public partial class SkillEffects
 
     private void Lift(SkillObject thing, bool broken)
     {
+        LiftSmall(thing, broken);
         foreach (Prop prop in _foams) if (prop.Of == thing) (prop.Of, prop.Left) = (null, Fade);
         foreach (Prop prop in _teas)
         {
@@ -273,6 +278,7 @@ public partial class SkillEffects
             }
             else if (prop.Left > 0f) Sink(prop, dt);
         }
+        StepMarks(dt);
         Shield();
     }
 

@@ -217,6 +217,7 @@ public partial class Tests
         await CeriSkills();
         await TungaSkills();
         await BarlasAlone();
+        await SightSkills();
         await MixedSkills();
     }
 

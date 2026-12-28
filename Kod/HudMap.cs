@@ -101,6 +101,7 @@ public partial class BigMap : Control
             if (s.IsBot) name.X += BotTag.PaintBefore(_marks, name, s.DisplayName, Ui.Semi, 18);
             Write(name, s.DisplayName, 18, HudLook.Name(s.Team));
         }
+        foreach ((Vector3 place, float yaw, Team side, float glow) in _mini.Traces) Arrow(At(place), yaw, 0.95f, Palette.Of(side) with { A = glow });
         if (me.Alive) Arrow(At(me.GlobalPosition), me.Cmd.Yaw, 1.5f, Palette.Accent);
     }
 

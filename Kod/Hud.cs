@@ -491,6 +491,44 @@ public partial class Minimap : Control
 
     public void Setup(Match match) => _match = match;
 
+    /// <summary>
+    /// Yeteneğin bıraktığı durağan harita izi: TAN VAKTİ'nin gördüğü yer ya da YANKI'nin sahtesi. Askeri izlemez. From: izi yenileyen hoparlör.
+    /// </summary>
+    private struct Trace { public Vector3 Place; public float Yaw, Left; public double Until; public Team Side; public SkillObject? From; }
+    private readonly List<Trace> _traces = [];
+    private const float FakeEvery = 1f, FakeTime = 1.2f;
+
+    /// <summary>İki haritanın da çizdiği izler: yer, yön, takım ve belirginlik.</summary>
+    public IEnumerable<(Vector3 Place, float Yaw, Team Side, float Glow)> Traces => _traces.Select(t => (t.Place, t.Yaw, t.Side, Mathf.Min(1f, t.Left / 0.5f)));
+
+    private void OnSeen(SkillKind kind, Vector3[] places, float[] yaws, float time)
+    {
+        if (kind != SkillKind.TanVakti || _match.LocalSoldier is not { } me) return;
+        for (int i = 0; i < places.Length; i++) _traces.Add(new Trace { Place = places[i], Yaw = yaws[i], Left = time, Until = _match.RateTime + time, Side = _match.Settings.Solo ? Team.Red : 1 - me.Team });
+    }
+
+    /// <summary>İzler söner. Rakibin hoparlörü saniyede bir yeni bir iz bırakır; ateş eden bir askerinki gibi görünür.</summary>
+    private void StepTraces(Soldier me)
+    {
+        for (int i = _traces.Count - 1; i >= 0; i--)
+        {
+            Trace trace = _traces[i];
+            trace.Left = (float)(trace.Until - _match.RateTime);
+            if (trace.Left <= 0f) _traces.RemoveAt(i);
+            else _traces[i] = trace;
+        }
+        if (_match.Objects.Count == 0) return;
+        foreach (SkillObject thing in _match.Objects)
+        {
+            if (thing.Kind != SkillKind.Yanki || _match.Ours(thing, me)) continue;
+            int old = _traces.FindIndex(t => t.From == thing);
+            if (thing.Age < 0.3f || old >= 0 && _traces[old].Left > FakeTime - FakeEvery) continue;
+            if (old >= 0) _traces.RemoveAt(old);
+            float turn = Mathf.Floor(thing.Age) * 2.4f + thing.Id;
+            _traces.Add(new Trace { Place = thing.Place + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * 0.8f, Yaw = turn, Left = FakeTime, Until = _match.RateTime + FakeTime, Side = _match.Settings.Solo ? Team.Red : thing.Side, From = thing });
+        }
+    }
+
     /// <summary>Askerin haritadaki belirginliği: takım arkadaşı hep 1, rakip yalnız ateş edince kısa süre.</summary>
     public float Glow(Soldier soldier, Team mine) => soldier.Team == mine ? 1f : Mathf.Min(1f, _seen[soldier.Id] / 0.5f);
 
@@ -508,9 +546,14 @@ public partial class Minimap : Control
         _marks.Draw += DrawMarks;
         AddChild(_marks);
         _match.ShotFired += OnShot;
+        _match.SeenShown += OnSeen;
     }
 
-    public override void _ExitTree() => _match.ShotFired -= OnShot;
+    public override void _ExitTree()
+    {
+        _match.ShotFired -= OnShot;
+        _match.SeenShown -= OnSeen;
+    }
 
     /// <summary>Rakip yalnızca ateş edince kısa süre haritada görünür; bıçak ve susturuculu silah onu ele vermez.</summary>
     private void OnShot(ShotInfo shot)
@@ -615,6 +658,7 @@ public partial class Minimap : Control
     {
         if (!_match.IsInsideTree() || _match.LocalSoldier is not { } me) return;
         for (int i = 0; i < _seen.Length; i++) _seen[i] = Mathf.Max(0f, _seen[i] - (float)delta);
+        StepTraces(me);
         float yaw = me.Cmd.Yaw;
         Vector3 p = me.GetGlobalTransformInterpolated().Origin;
         _ground.Rotation = yaw;
@@ -652,6 +696,13 @@ public partial class Minimap : Control
             at = at.Clamp(Vector2.One * 8f, Size - Vector2.One * 8f);
             Ui.Mark(_marks, at, 6.6f, s.Team, new Color(0f, 0f, 0f, 0.65f * glow));
             Ui.Mark(_marks, at, 5f, s.Team, Palette.Of(s.Team) with { A = glow });
+        }
+        foreach ((Vector3 place, _, Team side, float glow) in Traces)
+        {
+            Vector3 d = place - me.GlobalPosition;
+            Vector2 at = (c + (new Vector2(d.X, d.Z) * PixelsPerMeter).Rotated(me.Cmd.Yaw)).Clamp(Vector2.One * 8f, Size - Vector2.One * 8f);
+            Ui.Mark(_marks, at, 6.6f, side, new Color(0f, 0f, 0f, 0.65f * glow));
+            Ui.Mark(_marks, at, 5f, side, Palette.Of(side) with { A = glow });
         }
         if (me.Alive)
         {

@@ -42,20 +42,17 @@ public partial class Net
         else _match()?.ShowSkill(soldier, kind, age);
     }
 
-    /// <summary>Yerdeki nesne kırıldı ya da süresi doldu.</summary>
-    public void SendSkillOver(int id, bool broken) => ToReady(0, MethodName.SkillOver, id, broken);
+    /// <summary>Yerdeki nesne kırıldı, işini bitirdi (çalan çıngırak) ya da süresi doldu.</summary>
+    public void SendSkillOver(int id, bool broken, bool spent) => ToReady(0, MethodName.SkillOver, id, broken, spent);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void SkillOver(int id, bool broken) => _match()?.ShowSkillOver(id, broken);
+    private void SkillOver(int id, bool broken, bool spent) => _match()?.ShowSkillOver(id, broken, spent);
 
-    /// <summary>Görülen düşmanların durağan yerleri; yalnız görmeye hakkı olan konuğa gider.</summary>
-    public void SendSeen(int peer, Vector3[] places, float[] yaws, float time) => ToReady(peer, MethodName.SkillSeen, places, yaws, time);
+    /// <summary>Görülen düşmanların (KULAK'ta gürültünün) durağan yerleri; yalnız görmeye hakkı olan konuğa gider.</summary>
+    public void SendSeen(int peer, SkillKind kind, Vector3[] places, float[] yaws, float time) => ToReady(peer, MethodName.SkillSeen, (int)kind, places, yaws, time);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void SkillSeen(Vector3[] places, float[] yaws, float time)
-    {
-        if (places.Length == yaws.Length && float.IsFinite(time)) _match()?.ShowSeen(places, yaws, time);
-    }
+    private void SkillSeen(int kind, Vector3[] places, float[] yaws, float time) => _match()?.ShowSeen(kind, places, yaws, time);
 
     /// <summary>Ortak paketin sonuna konuğun yalnız kendisine giden altı bayt eklenir; dizi konuklar arasında yeniden kullanılır.</summary>
     private void SendPrivate(byte[] common, Match? match)

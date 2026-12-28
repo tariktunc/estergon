@@ -40,7 +40,7 @@ public partial class Soldier
     private float Pace(float speed)
     {
         if (!Skills.On) return speed;
-        speed = Mathf.Min(speed * Skill.Speed, SkillTable.TopSpeed);
+        speed = Mathf.Min(speed * Skill.Speed, Skill.Set.Cap(this));
         return Mathf.Min(speed, Skill.Ceiling);
     }
 

@@ -40,13 +40,13 @@ public sealed class SkillTunga : SkillSet
     public override float Lowers(SkillSlot slot) => slot switch { SkillSlot.One => SkillTable.OmuzZirhi.NoFire, SkillSlot.Two => 0.35f, _ => SkillTable.Windup };
 
     /// <summary>Köpük rakibin ayağına, görmüyorsa gireceği bölgenin ortasına.</summary>
-    public override Vector2? BotAim(in BotSense bot, SkillSlot slot)
+    public override void BotAim(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd)
     {
-        if (slot != SkillSlot.Two) return null;
+        if (slot != SkillSlot.Two) return;
         Vector3? at = bot.Sees ? bot.Target!.GlobalPosition : bot.Objective is { } zone ? zone.Center : null;
-        if (at is not { } spot) return null;
+        if (at is not { } spot) return;
         Vector3 way = spot - bot.Me.EyePosition;
-        return new Vector2(Mathf.Atan2(-way.X, -way.Z), Mathf.Clamp(Mathf.Atan2(way.Y, new Vector2(way.X, way.Z).Length()), -1.5f, 1.5f));
+        (cmd.Yaw, cmd.Pitch) = (Mathf.Atan2(-way.X, -way.Z), Mathf.Clamp(Mathf.Atan2(way.Y, new Vector2(way.X, way.Z).Length()), -1.5f, 1.5f));
     }
 
     /// <summary>E: yaralıyken görüşte rakip var ya da çekişmeli bölgeye giriyor. R: rakip köpüğün menzilinde ya da bölge çekişmeli. T: iki arkadaşı yakın.</summary>

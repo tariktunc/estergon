@@ -157,7 +157,7 @@ public sealed class SkillToygar : SkillSet
         Soldier me = bot.Me;
         switch (slot)
         {
-            case SkillSlot.One: return me.Health < 60f && me.SinceDamage < 1f && Escape(bot) is not null;
+            case SkillSlot.One: return Pressed(me) && Escape(bot) is not null;
             case SkillSlot.Two:
                 bool going = bot.Objective is { } zone ? !zone.Safe(me.Team) && zone.Center.DistanceTo(me.GlobalPosition) is > 8f and < 30f : bot.Target is not null || bot.Unseen > 3f;
                 return !bot.Sees && going && me.HorizontalSpeed > Soldier.SilentSpeed;
@@ -169,13 +169,17 @@ public sealed class SkillToygar : SkillSet
         }
     }
 
-    public override void BotMove(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd)
+    /// <summary>Fırlayacağı yöne basar. Yol aramak ışın ister: yalnız gerçekten fırlayacağı anda bakar.</summary>
+    public override void BotAim(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd)
     {
-        bool dash = slot == SkillSlot.One || slot == SkillSlot.Power && bot.Me.Skill.Active(SkillSlot.Power);
+        bool dash = slot == SkillSlot.One ? Pressed(bot.Me) : slot == SkillSlot.Power && bot.Sees && bot.Me.Skill.Active(SkillSlot.Power);
         if (!dash || Escape(bot) is not { } way) return;
         Vector3 local = way.Rotated(Vector3.Up, -cmd.Yaw);
         cmd.Move = new Vector2(local.X, local.Z);
     }
+
+    /// <summary>Az önce vuruldu ve canı azaldı.</summary>
+    private static bool Pressed(Soldier me) => me.Health < 60f && me.SinceDamage < 1f;
 
     /// <summary>Yana ve geriye beş yönden, yolu açık olanların en iyisi: sonunda rakibin göremediği yer yeğlenir.</summary>
     private static Vector3? Escape(in BotSense bot)

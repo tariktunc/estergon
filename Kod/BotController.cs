@@ -196,6 +196,7 @@ public partial class BotController : Node
             ThinkBombs(0.12f);
             if (Skills.On) BreakTea();
             Listen();
+            if (Skills.On) HearEcho();
         }
 
         var cmd = new SoldierCommand();
@@ -212,6 +213,7 @@ public partial class BotController : Node
         cmd.Yaw = _yaw;
         cmd.Pitch = _pitch;
         KeepCutter(ref cmd);
+        if (Skills.On) Sneak(dt, ref cmd);
         if (Skills.On) ThinkSkills(dt, ref cmd);
         _soldier.Cmd = cmd;
     }

@@ -25,6 +25,7 @@ public partial class Tests
         Unmarked(match);
         Silence(match);
         await Until(() => !match.Frozen, 5f);
+        Unmarked(match);
         await Shooting(match);
         await Judging(match);
         await Holding(match);
