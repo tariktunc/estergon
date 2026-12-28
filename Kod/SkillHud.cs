@@ -6,7 +6,7 @@ namespace Estergon;
 
 /// <summary>
 /// Can panosunun solundaki üç yetenek hücresi: simge, köşede tuş, çevrede bekleme halkası. Süren yetenek vurgu renginde azalır, T alttan dolar,
-/// kor E hücresinin alt kenarında noktadır.
+/// kor E hücresinin, kalan fırlamalar T hücresinin alt kenarında noktadır.
 /// </summary>
 public partial class SkillBar : Control
 {
@@ -60,7 +60,7 @@ public partial class SkillBar : Control
             _rest[i] = rest <= 0f ? 0f : Mathf.Max(_rest[i], rest);
         }
         int locks = (skill.Mute > 0f ? 1 : 0) | (skill.Active(SkillSlot.Power) && skill.Set.PowerLocks ? 2 : 0) | (_me.Alive ? 0 : 4) | (skill.Windup > 0f ? 8 : 0) | denied << 4;
-        if (_picture.Changed((skill.Kit[SkillSlot.One]!.Kind, _full, Ring(SkillSlot.One), Ring(SkillSlot.Two), Ring(SkillSlot.Power), Mathf.FloorToInt(skill.Charge), skill.Embers, locks))) QueueRedraw();
+        if (_picture.Changed((skill.Kit[SkillSlot.One]!.Kind, _full, Ring(SkillSlot.One), Ring(SkillSlot.Two), Ring(SkillSlot.Power), Mathf.FloorToInt(skill.Charge), skill.Embers | skill.Dashes << 4, locks))) QueueRedraw();
     }
 
     /// <summary>Hücrenin halkası yüzde birlerle; süren etkide eksi.</summary>
@@ -102,12 +102,14 @@ public partial class SkillBar : Control
             }
             if (ready && power || active) Ui.Edge(this, area, Palette.Accent, Ui.Round);
             DrawString(Ui.Bold, area.Position + new Vector2(8f, 18f), Skills.KeyOf(slot), HorizontalAlignment.Left, -1f, 18, ready || active ? Palette.Text : HudLook.Dim);
-            if (slot != SkillSlot.One || !skill.Set.Burns) continue;
-            for (int k = 0; k < SkillTable.Kor.Most; k++)
+            bool dashes = power && active && skill.Set.Repeats(slot); // KANAT'ta kalan fırlamalar
+            if (!dashes && (slot != SkillSlot.One || !skill.Set.Burns)) continue;
+            (int full, int most) = dashes ? (skill.Dashes, SkillTable.Kanat.Dashes) : (skill.Embers, SkillTable.Kor.Most);
+            for (int k = 0; k < most; k++)
             {
                 var at = new Vector2(area.GetCenter().X + (k - 1) * 11f, Cell - 7f);
                 DrawCircle(at, 4.2f, HudLook.Ink, antialiased: true);
-                DrawCircle(at, 3f, k < skill.Embers ? Palette.Accent : new Color(1f, 1f, 1f, 0.22f), antialiased: true);
+                DrawCircle(at, 3f, k < full ? Palette.Accent : new Color(1f, 1f, 1f, 0.22f), antialiased: true);
             }
         }
     }
@@ -215,6 +217,9 @@ public partial class Hud
         bar.Setup(_match, me);
         AddChild(bar);
         AddChild(_word = new SkillWord());
+        var streaks = new DashStreaks();
+        streaks.Setup(me);
+        AddChild(streaks);
         _match.SkillStarted += OnSkill;
     }
 

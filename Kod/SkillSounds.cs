@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace Estergon;
@@ -13,6 +14,10 @@ public static class SkillAudio
     public static AudioStreamWav Repair { get; private set; } = null!;
     public static AudioStreamWav HeatUp { get; private set; } = null!;
     public static AudioStreamWav Blaze { get; private set; } = null!;
+    /// <summary>TOYGAR: fırlayış, sessizliğe geçiş, kanatların açılışı.</summary>
+    public static AudioStreamWav Dash { get; private set; } = null!;
+    public static AudioStreamWav Hush { get; private set; } = null!;
+    public static AudioStreamWav Wings { get; private set; } = null!;
 
     public static void Build()
     {
@@ -68,6 +73,37 @@ public static class SkillAudio
             float thump = Tone(58f, after) * (t > SkillTable.Windup ? MathF.Exp(-after * 9f) : 0f);
             return (roar * 1.5f + low * 2.6f + spark * n * 0.5f) * level + thump * 0.6f;
         });
+
+        // Fırlayış: iticinin patlaması, ardından incelip uzaklaşan hava.
+        float air = 0f, thin = 0f;
+        Dash = Sounds.Make(0.42f, t =>
+        {
+            float n = Noise(), level = Math.Min(1f, t * 60f) * MathF.Exp(-t * 9f);
+            air += (n - air) * (0.10f + 0.45f * MathF.Exp(-t * 11f));
+            thin += (n - thin) * 0.7f;
+            return (air * 1.5f + (n - thin) * 0.5f * MathF.Exp(-t * 16f) + 0.45f * Tone(150f - 190f * t, t) * MathF.Exp(-t * 20f)) * level;
+        });
+
+        // Sessizliğe geçiş: itici kısılır, son bir soluk.
+        float breath = 0f;
+        Hush = Sounds.Make(0.5f, t =>
+        {
+            breath += (Noise() - breath) * (0.05f + 0.25f * MathF.Exp(-t * 7f));
+            return (breath * 1.1f + 0.16f * Tone(520f - 520f * t, t)) * Math.Min(1f, t * 25f) * MathF.Exp(-t * 7f) * 0.8f;
+        });
+
+        // Kanat: iki itici hazırlık boyunca (0,8 sn) tizleşerek dolar, sonra kısa bir kanat çırpışı.
+        float fill = 0f, turn = 0f, beatAir = 0f;
+        Wings = Sounds.Make(1.7f, t =>
+        {
+            float rise = Math.Clamp(t / SkillTable.Windup, 0f, 1f), after = t - SkillTable.Windup, n = Noise();
+            turn += (180f + 520f * rise * rise) / Sounds.Rate;
+            fill += (n - fill) * (0.05f + 0.3f * rise);
+            float build = after < 0f ? 0.15f + 0.85f * rise * rise : MathF.Exp(-after * 13f);
+            float flap = Near(after, 0f, 10f) + 0.7f * Near(after, 0.17f, 11f) + 0.45f * Near(after, 0.34f, 12f);
+            beatAir += (n - beatAir) * 0.09f;
+            return (fill * 0.9f + 0.22f * MathF.Sin(MathF.Tau * turn) + 0.12f * MathF.Sin(MathF.Tau * turn * 1.5f)) * build * 0.7f + beatAir * 2.4f * flap;
+        });
     }
 }
 
@@ -115,6 +151,8 @@ public partial class Effects
             case SkillKind.Onarim: Long(e, SkillAudio.Repair, -15f, -7f, 6f, tied: true); break;
             case SkillKind.Kizisma: From(e.Soldier, SkillAudio.HeatUp, -13f, -4f, 8f, e.Skill.Heard); break;
             case SkillKind.Harlama: Long(e, SkillAudio.Blaze, -9f, 1f, 16f, tied: false); break;
+            case SkillKind.SessizAyak: From(e.Soldier, SkillAudio.Hush, -17f, -10f, 4f, e.Skill.Heard); break;
+            case SkillKind.Kanat: Long(e, SkillAudio.Wings, -11f, -1f, 16f, tied: false); break;
         }
     }
 
@@ -146,6 +184,18 @@ public partial class Effects
         best.Player.Play();
     }
 
+    private readonly HashSet<Soldier> _dashing = [];
+
+    /// <summary>Fırlayış sesi durum baytından başlar: SEKİŞ'te ve KANAT'ın her fırlamasında, her bilgisayarda aynı yoldan.</summary>
+    private void HearDashes()
+    {
+        foreach (Soldier soldier in _match.Soldiers)
+        {
+            if (!soldier.Alive || !soldier.Skill.Dash) _dashing.Remove(soldier);
+            else if (_dashing.Add(soldier)) From(soldier, SkillAudio.Dash, -14f, -5f, 9f, SkillTable.Of(SkillKind.Sekis)!.Heard);
+        }
+    }
+
     private void Place(LongVoice voice, float dt)
     {
         voice.Player.GlobalPosition = voice.From!.IsLocal ? GetViewport().GetCamera3D()?.GlobalPosition ?? voice.From.EyePosition : voice.From.ChestPosition;
@@ -157,6 +207,7 @@ public partial class Effects
     private void StepSkills(float dt)
     {
         if (Skill is null) return;
+        HearDashes();
         foreach (LongVoice voice in _long)
         {
             if (voice.From is null) continue;

@@ -166,7 +166,8 @@ public partial class PlayerController : Node3D
         Camera.GlobalTransform = new Transform3D(Basis.FromEuler(new Vector3(_pitch, _yaw, _tilt) + _match.Grenades.Effects.Shake), body + Vector3.Up * _eye);
 
         float wide = GameSettings.CameraFov, fov = Mathf.Lerp(wide, wide * _soldier.Weapon.Spec.AimZoom, _soldier.AimAmount);
-        if (_soldier.Sliding) fov += 5f;
+        if (_soldier.Skill.Dash) fov += 9f;
+        else if (_soldier.Sliding) fov += 5f;
         Camera.Fov = Mathf.Lerp(Camera.Fov, fov, 1f - Mathf.Exp(-16f * dt));
         FireDue();
     }

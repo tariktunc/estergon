@@ -154,7 +154,7 @@ public partial class Effects
     public void Footstep(Soldier soldier, float? pace = null)
     {
         float loud = pace ?? soldier.HorizontalSpeed;
-        bool hushed = pace is null ? soldier.Crouching || soldier.Silent || soldier.Hushed : loud <= 0f;
+        bool hushed = soldier.Hushed || (pace is null ? soldier.Crouching || soldier.Silent : loud <= 0f);
         if (hushed && !soldier.IsLocal) return;
         Heard was = HeardOf(soldier);
         if (was.SinceLanding < 0.15f) return; // İniş sesi adımı da içerir.

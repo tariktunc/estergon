@@ -81,6 +81,7 @@ public partial class SkillEffects : Node3D
             AddChild(mesh);
             _embers[soldier] = mesh;
         }
+        BuildTrails();
     }
 
     /// <summary>Yeteneğin başlangıç gösterisi. T'nin hazırlığı durum baytında olmadığı için süresi burada tutulur.</summary>
@@ -118,6 +119,7 @@ public partial class SkillEffects : Node3D
             }
             Burn(soldier, look);
         }
+        StepTrails((float)delta);
     }
 
     /// <summary>Askerin üstündeki kıvılcım ya da alev: etki başlayınca boş olanı alır, bitince bırakır. Hepsi doluysa yenisi görünmez.</summary>
