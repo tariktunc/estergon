@@ -37,7 +37,7 @@ public partial class ViewModel : Node3D
     private OmniLight3D _light = null!;
     private float _kick, _kickVelocity, _roll, _flashLeft, _bob;
     /// <summary>Hareketlerin karışımdaki payı ve kayıtlarındaki yeri (saniye).</summary>
-    private float _walk, _reload, _breath, _stride, _draw = 10f, _sinceShot = 10f, _reloadAt;
+    private float _walk, _reload, _breath, _stride, _draw = 10f, _low, _sinceShot = 10f, _reloadAt;
     private bool _back, _landed; // Bıçak bir sağdan, bir soldan savrulur; son savuruş bir şeye değdi mi?
     private Vector2 _sway;
     private float _lastYaw, _lastPitch;
@@ -83,7 +83,7 @@ public partial class ViewModel : Node3D
         Node3D scene = model.Create(_soldier.Team);
         scene.Visible = false;
         _pivot.AddChild(scene);
-        var rig = new GunRig(scene) { OneHanded = model.Kind == WeaponKind.Knife };
+        var rig = new GunRig(scene) { OneHanded = model.Melee };
         rig.Mix("Idle", 0f);
         rig.Apply();
         Plain(scene);
@@ -118,6 +118,7 @@ public partial class ViewModel : Node3D
             Want(Looks.Model(carried.Kind, carried.Look));
             if (Looks.Model(gear.In(slot).Kind, gear.In(slot).Look) is { Light: true } chosen) Want(chosen); // Bir sonraki doğuşta takılacak.
         }
+        if (_soldier.Skill is { Usable: true, Kit.Who: CharacterKind.Barlas }) foreach (GunModel cutter in Cutter.Models) Want(cutter); // Çekilirken beklenmesin.
         IReadOnlyList<Drop> drops = _soldier.GetParent<Match>().Drops.All;
         for (int i = drops.Count - 1, near = 0; i >= 0 && near < MostNearby; i--)
         {
@@ -178,7 +179,7 @@ public partial class ViewModel : Node3D
         _sinceShot = 0f;
         _back = !_back;
         _landed = landed;
-        if (_gun.Model.Kind == WeaponKind.Knife) return;
+        if (_gun.Model.Melee) return;
         _kickVelocity += _gun.Model.Kick;
         _roll = (float)GD.RandRange(-0.022, 0.022);
         _flashLeft = 0.035f;
@@ -243,6 +244,13 @@ public partial class ViewModel : Node3D
 
         _pivot.Position = bob + new Vector3(_sway.X * loose, _sway.Y * loose, _kick * (0.9f - 0.4f * aim));
         _pivot.Rotation = new Vector3(_kick * (0.35f - 0.25f * aim), _sway.X * 0.9f * loose, -_sway.X * 1.2f * loose + _roll * loose);
+        _low = Mathf.MoveToward(_low, _soldier.Skill.Lowered && _sinceShot > 0.2f ? 1f : 0f, dt * 6f);
+        if (_low > 0f) // Yetenek yaparken silah iner.
+        {
+            float low = Mathf.SmoothStep(0f, 1f, _low);
+            _pivot.Position += new Vector3(0.02f, -0.12f, 0.03f) * low;
+            _pivot.Rotation += new Vector3(-0.45f, 0.25f, 0f) * low;
+        }
 
         // Dürbün: silah göze yaklaşınca yerini bütün ekranı kaplayan görüntü alır.
         float open = model.Scoped ? Mathf.SmoothStep(0.70f, 0.98f, _soldier.AimAmount) : 0f;
@@ -289,6 +297,10 @@ public partial class ViewModel : Node3D
             {
                 if (_sinceShot < Slap.Time) swing = Slap.At(_sinceShot / Slap.Time, _soldier.Model.FromRight, _landed, _gun.Hip * rig.Body.Transform * _gun.Model.Wrist);
                 rig.Mix("Fire", 0f, Slap.Flat(_sinceShot / Slap.Time), body: false);
+            }
+            else if (_gun.Model.Kind == WeaponKind.Cutter)
+            {
+                if (_sinceShot < Cutter.SwingTime) swing = Cutter.Swing(_sinceShot / Cutter.SwingTime, _soldier.Model.FromRight, _gun.Hip * rig.Body.Transform * _gun.Model.Wrist);
             }
             else if (_sinceShot < KnifeSwing.Time) swing = KnifeSwing.At(_sinceShot / KnifeSwing.Time, _back, _gun.Hip * rig.Body.Transform * _gun.Model.Wrist);
             free = 0f;

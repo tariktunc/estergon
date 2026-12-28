@@ -48,7 +48,7 @@ public partial class Soldier : CharacterBody3D
 
     public int Id { get; private set; }
     public Team Team { get; set; }
-    /// <summary>Seçilen karakter: yalnız görünüştür, gövdesi kurulurken okunur.</summary>
+    /// <summary>Seçilen karakter: gövdesi kurulurken okunur. Yetenekleri doğduğu karakterindir (Born).</summary>
     public CharacterKind Look { get; set; } = CharacterKind.Ceri;
     /// <summary>Ortam ışığını haritanın yoklama noktalarından alır (MapPlan.Probes).</summary>
     public bool Probed => _match is { Map.Plan.Probes: true };
@@ -106,6 +106,7 @@ public partial class Soldier : CharacterBody3D
         Team = team;
         DisplayName = name;
         IsLocal = isLocal;
+        Skill.Match = match;
         Name = $"Asker{id}";
         Main.InfiniteReserve = Sidearm.InfiniteReserve = !isLocal;
         _rng.Seed = (ulong)(7919 + id * 104729);
@@ -133,6 +134,7 @@ public partial class Soldier : CharacterBody3D
         Cmd = new SoldierCommand { Yaw = yaw };
         SetHeight(StandHeight);
         Health = MaxHealth;
+        Skill.Enlist(keep: _match.Warmup <= 0f);
         Wounds.Clear();
         AimAmount = Unsteady = _slideLeft = _slideRest = _slideAsked = _stepDistance = _stepLoud = _stepPace = 0f;
         Silent = Sliding = false;
@@ -176,7 +178,7 @@ public partial class Soldier : CharacterBody3D
 
         AimAmount = Mathf.MoveToward(AimAmount, Aiming && !Weapon.Reloading ? 1f : 0f, dt / Weapon.Spec.AimTime);
         if (bomb) Weapon.Rest(dt);
-        else if (Weapon.Tick(dt, Cmd, true))
+        else if (Weapon.Tick(dt, Cmd, MayUse))
         {
             if (Weapon.Spec.Melee) Stab();
             else Fire();
@@ -197,16 +199,18 @@ public partial class Soldier : CharacterBody3D
         else if (hop) velocity.Y = JumpVelocity;
 
         Vector2 input = Cmd.Move.LimitLength(1f);
-        float speed = (Crouching ? CrouchSpeed : Aiming ? AimSpeed : Cmd.Silent ? SilentSpeed : RunSpeed) * Weapon.Spec.Mobility;
+        float speed = Pace((Crouching ? CrouchSpeed : Aiming ? AimSpeed : Cmd.Silent ? SilentSpeed : RunSpeed) * Weapon.Spec.Mobility);
         Vector3 wish = new Basis(Vector3.Up, Cmd.Yaw) * new Vector3(input.X, 0f, input.Y) * speed;
         var horizontal = new Vector3(velocity.X, 0f, velocity.Z);
         horizontal = Sliding ? _slideWay * SlidePace() : Glide(horizontal, wish, grounded && !hop, dt);
+        if (Skills.On) Skill.Set.MoveOverride(this, ref horizontal, dt);
 
         Velocity = new Vector3(horizontal.X, velocity.Y, horizontal.Z);
         MoveAndSlide();
+        if (Skills.On) Skill.Set.Moved(this, velocity.Y);
         Unsteady = IsOnFloor() ? Mathf.MoveToward(Unsteady, 0f, dt / SettleTime) : Mathf.MoveToward(Unsteady, 1f, dt * 12f);
         if (Sliding && HorizontalSpeed < 1.5f) StopSlide(); // Duvara dayandı.
-        Silent = Cmd.Silent && !Sliding && HorizontalSpeed < SilentSpeed * Weapon.Spec.Mobility + 0.3f; // Koşarken basan, yavaşlayana dek duyulur.
+        Silent = Cmd.Silent && !Sliding && HorizontalSpeed < Pace(SilentSpeed * Weapon.Spec.Mobility) + 0.3f; // Koşarken basan, yavaşlayana dek duyulur.
         Footsteps(dt);
     }
 
@@ -217,11 +221,11 @@ public partial class Soldier : CharacterBody3D
         if (Sliding)
         {
             _slideLeft -= dt;
-            if (_slideLeft <= 0f || !grounded) StopSlide();
+            if (_slideLeft <= 0f || !grounded || Skill.Curbed) StopSlide();
             return;
         }
         _slideRest = Mathf.Max(0f, _slideRest - dt);
-        if (_slideAsked <= 0f || _slideRest > 0f || !grounded || Crouching || Cmd.Silent || Cmd.Move.LengthSquared() < 0.1f) return;
+        if (_slideAsked <= 0f || _slideRest > 0f || !grounded || Crouching || Cmd.Silent || Skill.Curbed || Skill.Dash || Cmd.Move.LengthSquared() < 0.1f) return;
         _slideWay = (new Basis(Vector3.Up, Cmd.Yaw) * new Vector3(Cmd.Move.X, 0f, Cmd.Move.Y)).Normalized();
         _slideLeft = SlideTime;
         _slideAsked = 0f;
@@ -249,7 +253,7 @@ public partial class Soldier : CharacterBody3D
     private void Footsteps(float dt)
     {
         const float QuietSlack = 0.25f * Scale;
-        if (!Grounded) return;
+        if (!Grounded || Skill.Dash) return; // Fırlayan adım atmaz.
         float speed = HorizontalSpeed;
         if (speed < 1f)
         {
@@ -257,9 +261,9 @@ public partial class Soldier : CharacterBody3D
             return;
         }
         _stepDistance += speed * dt;
-        if (!Silent && !Crouching) (_stepLoud, _stepPace) = (_stepLoud + speed * dt, Mathf.Max(_stepPace, speed));
+        if (!Silent && !Crouching && !Hushed) (_stepLoud, _stepPace) = (_stepLoud + speed * dt, Mathf.Max(_stepPace, speed));
         float pace = _stepLoud > QuietSlack ? _stepPace : 0f;
-        if (_stepDistance < (pace >= RunSpeed * 0.75f ? 2.1f : pace <= 0f && Silent ? 1.7f : 1.25f) * Scale) return; // Modelin adım boylarına yakın
+        if (_stepDistance < (pace >= RunSpeed * 0.75f ? 2.1f : pace <= 0f && (Silent || Hushed) ? 1.7f : 1.25f) * Scale) return; // Modelin adım boylarına yakın
         _stepDistance = _stepLoud = _stepPace = 0f;
         if (!Sliding) _match.Effects.Footstep(this, pace);
     }
@@ -327,6 +331,7 @@ public partial class Soldier : CharacterBody3D
         Alive = false;
         AimAmount = 0f;
         Silent = Sliding = false;
+        Skill.Die();
         Velocity = Vector3.Zero;
         if (Held == HeldSlot.Bomb) Switch(HeldSlot.Main);
         Belt.PutAway();
@@ -372,13 +377,26 @@ public partial class Soldier : CharacterBody3D
         Footsteps(dt);
     }
 
+    /// <summary>
+    /// Atış ya da bomba bu askerin elinden çıkmış olabilir mi? Gösterilen yeri gecikmelidir ve fırlayan bir anda uzaklaşır: konuğun en son
+    /// bildirdiği yer de sayılır.
+    /// </summary>
+    public bool Fits(Vector3 from)
+    {
+        const float reach = 2.5f;
+        Vector3 feet = from + Vector3.Down * 1.3f * Scale;
+        return WasNear(feet, reach, 60) || Skills.On && Remote && !Buffer.Empty && Within(feet - Buffer.Newest.Position, reach);
+    }
+
+    private static bool Within(Vector3 offset, float radius) => offset.Y is > -0.6f * Scale and < 2.4f * Scale && new Vector2(offset.X, offset.Z).Length() < radius;
+
     /// <summary>Son bir saniye içinde bu noktanın yakınında mıydı? Gecikmeli atışları doğrulamak için.</summary>
     public bool WasNear(Vector3 point, float radius, int ticks)
     {
         for (int i = 0; i < Mathf.Min(ticks, HistoryLength); i++)
         {
             Vector3 offset = point - _history[Mathf.PosMod(_historyIndex - i, HistoryLength)];
-            if (offset.Y is > -0.6f * Scale and < 2.4f * Scale && new Vector2(offset.X, offset.Z).Length() < radius) return true;
+            if (Within(offset, radius)) return true;
         }
         return false;
     }

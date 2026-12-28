@@ -129,6 +129,7 @@ public partial class Match
         ForgetAssists(soldier); // Eski takımıyla verdiği hasar yeni takımına asist yazmaz.
         soldier.Assists = assists;
         if (soldier.Alive) soldier.Die(soldier.GlobalPosition);
+        soldier.Skill.Reset();
         Drops.Forget(soldier);
         if (soldier.Active && Warmup <= 0f) _respawns.TryAdd(soldier, RespawnTime); // Zaten ölüyse sayacı baştan başlamaz.
         _net?.SendSlot(slot);

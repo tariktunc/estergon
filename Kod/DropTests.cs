@@ -89,10 +89,10 @@ public partial class Tests
         player.Scripted = LookAt(me, first.Spot);
         await Ticks(12);
         await Drawn();
-        Check(drops.Target == first && Hinted(Words.Of("{0} AL", Names.Smg)) && Hinted("E"), "yanındayken bakınca \"E PARS AL\" yazar");
+        Check(drops.Target == first && Hinted(Words.Of("{0} AL", Names.Smg)) && Hinted(Skills.TakeKey), $"yanındayken bakınca \"{Skills.TakeKey} PARS AL\" yazar");
 
         // Alma: şarjör taşınır, eldeki düşer
-        Check(InputMap.ActionGetEvents("al").OfType<InputEventKey>().Any(k => k.PhysicalKeycode == Key.E), "alma tuşu E");
+        Check(InputMap.ActionGetEvents("al").OfType<InputEventKey>().Any(k => k.PhysicalKeycode == (Skills.On ? Key.F : Key.E)), $"alma tuşu {Skills.TakeKey}");
         drops.Take();
         Check(me.Main is { Kind: WeaponKind.Smg, Magazine: 17, Reserve: 88 }, $"alınan silah içindeki mermiyle ele geçer ({me.Main.Magazine}/{me.Main.Reserve})");
         Check(drops.All.Count == 1 && drops.All[0].Id != first.Id && drops.All[0].Gun is { Kind: WeaponKind.Carbine, Magazine: 11, Reserve: 45 }, "eldeki silah mermisiyle yere düşer");

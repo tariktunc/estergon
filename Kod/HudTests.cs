@@ -41,7 +41,8 @@ public partial class Hud
             if (c is WeaponList list) for (int i = 0; i < 4; i++) parts.Add(($"silah {i + 1}", list.RowArea(i)));
             else if (c is BigMap map) parts.Add((kind, map.PanoArea));
             else if (c is Minimap) parts.Add((kind, c.GetGlobalRect().Grow((Minimap.Side - c.Size.X) * 0.5f)));
-            else if (c is TeamStrip or ScoreBar or CaptureBar or RankRow or Vitals or GunPicker or KeyHint or Notice or Board || c.GetParent() is KillFeed or AssistNote) parts.Add((kind, c.GetGlobalRect()));
+            else if (c is SkillBar bar) for (int i = 0; i < 3; i++) parts.Add(($"yetenek {i + 1}", bar.AreaOf(i)));
+            else if (c is TeamStrip or ScoreBar or CaptureBar or RankRow or Vitals or GunPicker or KeyHint or SkillWord or Notice or Board || c.GetParent() is KillFeed or AssistNote) parts.Add((kind, c.GetGlobalRect()));
             else if (c == _linkBox || c == _time) parts.Add((c == _time ? "süre" : "oda kodu", c.GetGlobalRect()));
             else if (c is ZoneBadge && c.GetParent() is HBoxContainer) parts.Add((kind, c.GetGlobalRect()));
             else if (c is ZoneNews) parts.Add((kind, c.GetGlobalRect().GrowIndividual(-60f, 0f, -60f, 0f))); // Kutusu yazısı kadardır, denetimin eni sabittir.
@@ -312,6 +313,7 @@ public partial class Tests
             await Look($"y4-kisi-{size}");
         }
         await Until(() => !match.Frozen, 6f);
+        Unmarked(match);
         Soldier mate = match.Soldiers.First(s => s != me && s.Team == me.Team), rival = match.Soldiers.First(s => s.Team != me.Team);
         TeamStrip[] teams = [.. hud.FindChildren("*", "Control", true, false).OfType<TeamStrip>()];
         await Seconds(3f);

@@ -17,6 +17,12 @@ namespace Estergon;
 ///   -- --test=bicak                            yuvalar (1-2-3-4, Q), bıçak, tabanca ve ölünce silah seçme (KnifeTests.cs)
 ///   -- --test=dagilim                          botların haritaya dağılımı: üste kalma, yığılma, yollar, takım değişimi (BotSpreadTests.cs)
 ///   -- --test=karakter                         karakter seçimi, botlara dağıtımı ve ekranı (CharacterChoiceTests.cs)
+///   -- --test=yetenek                          yetenekler: sayılar, hasar sırası, kor, yük, ölüm, botlar (SkillTests.cs; resim: yetenekresim, ağ: yetenekoda)
+///   -- --test=yetenektoygar                    TOYGAR; bütün haritalarda fırlayış: yetenekfirlama (SkillToygarTests.cs; resim: yetenektoygarresim, ağ: yetenektoygaroda)
+///   -- --test=yetenekbot                       botların yeteneklere karşılığı ve doğuş süzgeci (BotAnswerTests.cs)
+///   -- --test=yolkesen                         yolda kıpırdamadan duran oyuncu: takılma sayısı ve yerleri (BotBlockTests.cs)
+///   -- --test=yetenekdenge --csv=C:/...csv     yeteneklerin dengesi: bot maçları (SkillBalanceTests.cs; hesabı Test/denge.py)
+///   -- --test=… --yetenek                      öbür denemeler de yetenekler açıkken koşar
 ///   -- --test=takim                            maç sürerken takım değiştirme ve bot rozetleri (TeamTests.cs)
 ///   -- --test=muzik                            maç sonu müziği: üç türde kazanma, kaybetme, beraberlik ve susması
 ///   -- --test=ses                              kayıtlar, adım, zıplama ve silah sesleri, sesin yönü, uzaklığı ve duvar arkası
@@ -76,6 +82,7 @@ public partial class Tests : Node
         Quiet = _args["test"] != "girdi";
         if (_args.TryGetValue("kalite", out string? quality)) TownLight.Quality = (Quality)int.Parse(quality); // 0 düşük, 1 orta, 2 yüksek
         GameSettings.ReadOnly = true;
+        if (_args["test"].StartsWith("yetenek") || _args.ContainsKey("yetenek")) Skills.Turn(true); // Teslimde kapalıdır; yalnız bu denemeler açar.
         if (_args["test"] != "macuyari") EpicAccess.MacMayAsk = false; // Mac'teki bağlantı denemeleri düğme bekleyip takılmasın.
         (GameSettings.Weapon, GameSettings.Pistol) = (WeaponKind.Carbine, WeaponKind.Pistol); // Denemeler BOZKURT ve ATMACA'nın sayılarıyla ölçer.
         GameSettings.Language = _args.GetValueOrDefault("dil") == "gokturk" ? Language.Gokturk : Language.Turkish;
@@ -106,6 +113,29 @@ public partial class Tests : Node
                 case "atissesi": await GunLevels(); break;
                 case "takim": await Sides(); break;
                 case "karakter": await Casts(); break;
+                case "karakterekran": Skills.Turn(true); await InBoth(CastSheets); break;
+                case "yetenek": await SkillsAll(); break;
+                case "yetenekceri": await CeriSkills(); break;
+                case "yetenektunga": await TungaSkills(); break;
+                case "yetenekgoz": await SightSkills(); break;
+                case "yetenekresimp2": await ThingPictures(); break;
+                case "yetenekresimp3": await SightPictures(); break;
+                case "yetenekresim": await SkillPictures(); break;
+                case "yeteneknesne": await ThingRoom(); break;
+                case "yetenekgozcu": await SightRoom(); break;
+                case "yetenekoda": await SkillRoom(); break;
+                case "yetenekkarma": await MixedSkills(); break;
+                case "yetenekbot": await BotAnswers(); break;
+                case "yetenekdenge": await SkillBalance(); break;
+                case "yolkesen": await Blocked(); break;
+                case "yetenekkarmaoda": await MixedRoom(); break;
+                case "yetenektoygar": await ToygarAll(); break;
+                case "yetenekfirlama": await DashEverywhere(); break;
+                case "yetenektoygarresim": await ToygarPictures(); break;
+                case "yetenektoygaroda": await ToygarRoom(); break;
+                case "yetenekbarlas": await (_args.ContainsKey("rol") ? BarlasRoom() : BarlasAlone()); break;
+                case "yetenekbarlasgoz": await BarlasView(); break;
+                case "yetenekbarlasresim": await BarlasPictures(); break;
                 case "deathmatch": await Alone(); break;
                 case "asist": await AssistRules(); break;
                 case "dmresim": await InBoth(AloneLook); break;
@@ -199,6 +229,7 @@ public partial class Tests : Node
         WeaponSpec gun = me.Weapon.Spec;
         Silence(match); // Rakip sabit hedef olsun.
         await Until(() => !match.Frozen, 5f);
+        Unmarked(match);
 
         const float east = -Mathf.Pi / 2f; // +X yönü
         Vector3 start = Open;
@@ -415,9 +446,9 @@ public partial class Tests : Node
         ulong held = Engine.GetPhysicsFrames() - pressed;
         await Ticks(3);
         Check(me.Weapon.Magazine is > 24 and < 30, $"sol tık ateş eder ({30 - me.Weapon.Magazine} mermi, {held} adım)");
-        Press(Key.R, true);
+        Press(Skills.On ? Key.V : Key.R, true);
         await Ticks(4);
-        Press(Key.R, false);
+        Press(Skills.On ? Key.V : Key.R, false);
         Check(me.Weapon.Reloading, "R şarjör değiştirir");
         Press(crouch, true);
         await Ticks(20);

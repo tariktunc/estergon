@@ -55,6 +55,12 @@ public static class Names
     public const string Balaban = "BALABAN", Cavus = "ÇAVUŞ", Kuzgun = "KUZGUN", Demir = "DEMİR", Altipatlar = "ALTIPATLAR",
         Serce = "SERÇE", Pusat = "PUSAT", Kirlangic = "KIRLANGIÇ", Cekirge = "ÇEKİRGE", Ikizler = "İKİZLER";
 
+    /// <summary>Karakterlerin yetenekleri, E, R ve T sırasıyla: ÇERİ, TOLGA, YAMAN, TUNGA, BARLAS, TOYGAR, ALPAGUT.</summary>
+    public const string Sargi = "SARGI", Duduk = "DÜDÜK", Semaver = "SEMAVER", DortGoz = "DÖRT GÖZ", Cingirak = "ÇINGIRAK", TanVakti = "TAN VAKTİ",
+        Yanki = "YANKI", Kulak = "KULAK", Gumburtu = "GÜMBÜRTÜ", OmuzZirhi = "OMUZ ZIRHI", Kopuk = "KÖPÜK", Kale = "KALE",
+        Keski = "IŞIN KESKİSİ", Savurma = "SAVURMA", TamGuc = "TAM GÜÇ", Sekis = "SEKİŞ", SessizAyak = "SESSİZ AYAK", Kanat = "KANAT",
+        Onarim = "ONARIM", Kizisma = "KIZIŞMA", Harlama = "HARLAMA";
+
     /// <summary>Kağanlar, beyler, bilgeler ve yaygın Türk adları.</summary>
     public static readonly string[] Bots =
     [

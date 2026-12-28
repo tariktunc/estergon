@@ -34,6 +34,7 @@ public partial class Tests
     {
         SpeedUp(4);
         Match match = _main.StartMatch(new MatchSettings { TeamSize = 1 }, captureMouse: false);
+        Unmarked(match);
         Soldier me = match.LocalSoldier!, enemy = match.Soldiers[1];
         PlayerController player = match.Player!;
         Silence(match);
@@ -238,7 +239,7 @@ public partial class Tests
         player.Scripted = still;
 
         // Oda sahibinin konuk için baktığı kurallar
-        Check(Knife.Reaches(Knife.Spec, Vector3.Zero, new Vector3(2.2f * Soldier.Scale, 0f, 0f)) && !Knife.Reaches(Knife.Spec, Vector3.Zero, new Vector3(2.4f * Soldier.Scale, 0f, 0f)) && Knife.Reaches(Arsenal.Of(WeaponKind.Carbine), Vector3.Zero, new Vector3(50f, 0f, 0f)), "oda sahibi uzak bıçağı geri çevirir");
+        Check(Knife.Reaches(me, Knife.Spec, Vector3.Zero, new Vector3(2.2f * Soldier.Scale, 0f, 0f)) && !Knife.Reaches(me, Knife.Spec, Vector3.Zero, new Vector3(2.4f * Soldier.Scale, 0f, 0f)) && Knife.Reaches(me, Arsenal.Of(WeaponKind.Carbine), Vector3.Zero, new Vector3(50f, 0f, 0f)), "oda sahibi uzak bıçağı geri çevirir");
         Check(me.Carries(WeaponKind.Knife) && me.Carries(WeaponKind.Pistol) && me.Carries(me.Main.Kind) && !me.Carries(WeaponKind.Sniper), "üstünde olmayan silahın atışı sayılmaz");
         var sent = new Snapshot();
         sent.Shots.Add(new Snapshot.Shot(15, new Vector3(1f, 1f, 1f), new Vector3(2f, 1f, 1f), Vector3.Up, true, WeaponKind.Knife));
@@ -518,7 +519,15 @@ public partial class Tests
             Hud hud = FindHud();
             string name = match.Settings.ModeName;
             KeyHint hint = hud.GetChildren().OfType<KeyHint>().First();
-            Check(hint.Visible && hint.FindChildren("*", "Label", true, false).Cast<Label>().Any(l => l.Text == Words.Of("SİLAH SEÇ")), $"{name}: ilk doğuşta B ipucu var");
+            bool Says(string text) => hint.Visible && hint.FindChildren("*", "Label", true, false).Cast<Label>().Any(l => l.Text == Words.Of(text));
+            if (match.LocalSoldier!.Skill.Usable) // Yetenekler açıkken aynı yerde önce yetenek yazısı durur, B ipucu onun ardından gelir.
+            {
+                Check(Says(SkillTable.FirstLife), $"{name}: ilk doğuşta önce yetenek yazısı var");
+                SpeedUp(4);
+                await Until(() => Says("SİLAH SEÇ"), 20f);
+                SpeedUp(1);
+            }
+            Check(Says("SİLAH SEÇ"), $"{name}: ilk doğuşta B ipucu var");
             async Task Both(string when)
             {
                 await Strike(hud, Key.B);

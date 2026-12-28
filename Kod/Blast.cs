@@ -64,6 +64,7 @@ public partial class Match
     public void ReportBlast(Soldier shooter, WeaponSpec gun, Vector3 from, Vector3 direction)
     {
         Shots++;
+        shooter.EndProtection();
         if (_bots.TryGetValue(shooter, out BotController? bot)) bot.OnFired();
         Pellet[] pellets = Blast.Trace(shooter, gun, from, direction);
         ShowBlast(shooter, gun.Kind, from, pellets);
@@ -75,7 +76,7 @@ public partial class Match
         if (!Authority)
         {
             foreach (Group g in groups)
-                if (g.Victim.Alive) Damaged?.Invoke(new DamageInfo(shooter, g.Victim, 0f, g.Headshot, false, gun.Kind));
+                if (g.Victim.Alive) Damaged?.Invoke(new DamageInfo(shooter, g.Victim, 0f, g.Headshot, false, gun.Kind, Soaked: g.Victim.Skill.Shielded ? 1f : 0f));
             _net!.SendBlast(gun.Kind, from, direction, [.. groups.Select(g => g.Spot)], [.. groups.SelectMany(g => new[] { (byte)g.Victim.Id, (byte)g.Count, (byte)g.Heads })]);
             return;
         }
@@ -94,11 +95,13 @@ public partial class Match
         bool sound = gun.Pellets > 1 && direction.IsFinite() && direction.LengthSquared() > 0.5f && spots.Length <= gun.Pellets && hits.Length == spots.Length * 3;
         if (!sound) { Refuse(Refusal.Malformed); return; }
         if (next > now + gun.FireInterval) { Refuse(Refusal.Rate); return; }
-        if (!shooter.WasNear(from + Vector3.Down * 1.3f * Soldier.Scale, 2.5f, 60)) { Refuse(Refusal.Place); return; }
+        if (!shooter.Fits(from)) { Refuse(Refusal.Place); return; }
         if (!shooter.Carries(gun.Kind)) { Refuse(Refusal.Unarmed); return; }
+        if (shooter.Skill.BarsShot || shooter.Skill.Set.Barred(shooter, gun.Kind)) { Refuse(Refusal.Locked); return; }
         _shotBudget[shooter] = next + gun.FireInterval * 0.9f;
 
         Shots++;
+        shooter.EndProtection();
         direction = direction.Normalized();
         ShowBlast(shooter, gun.Kind, from, Blast.Trace(shooter, gun, from, direction));
         QueueBlast(shooter, gun.Kind, from, direction);
@@ -121,8 +124,11 @@ public partial class Match
     /// <summary>Ses, alev ve kovan bir kez çıkar (ortadaki saçma atışın kendisidir), öbür saçmaların yalnız izi görünür.</summary>
     private void ShowBlast(Soldier shooter, WeaponKind kind, Vector3 from, Pellet[] pellets)
     {
-        ShotFired?.Invoke(new ShotInfo(shooter, from, pellets[0].To, pellets[0].Normal, pellets[0].Victim, pellets[0].HitWorld, kind));
+        var shot = new ShotInfo(shooter, from, pellets[0].To, pellets[0].Normal, pellets[0].Victim, pellets[0].HitWorld, kind);
+        NoteShot(shot);
+        ShotFired?.Invoke(shot);
         Effects.Pellets(shooter, pellets);
+        foreach (Pellet pellet in pellets) HitObjects(shooter, from, pellet.To, kind);
     }
 
     private void QueueBlast(Soldier shooter, WeaponKind kind, Vector3 from, Vector3 direction) =>

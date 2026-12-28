@@ -154,6 +154,16 @@ public sealed class BotTactics
         return false;
     }
 
+    /// <summary>Askerin bildiği ipuçlarından reach metre içindeki en tazesi; age saniyeden eskiyse yok.</summary>
+    public Vector3? Freshest(Soldier soldier, float reach, float age)
+    {
+        Vector3? best = null;
+        float until = Now + ClueLife - age;
+        foreach (Clue c in _clues)
+            if (c.Owner == Owner(soldier) && c.Until > until && c.Place.DistanceTo(soldier.GlobalPosition) < reach) (best, until) = (c.Place, c.Until);
+        return best;
+    }
+
     /// <summary>Bot bulunduğu parçaya ve önündeki yakın parçalara bakmış sayılır.</summary>
     public void Look(Soldier soldier, float yaw)
     {

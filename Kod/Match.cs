@@ -7,9 +7,10 @@ namespace Estergon;
 
 /// <summary>
 /// Oda sahibi konuğun atışını neden geri çevirdi: çok sık, atan orada değil, silahı taşımıyor, bıçak uzakta, hedef orada değildi,
-/// arada duvar var, bildirimin kendisi tutarsız.
+/// arada duvar var, bildirimin kendisi tutarsız. Sonrakiler yetenek içindir: beklemesi bitmedi, yükü ya da koru yok, şu an kilitli,
+/// önceki hayattan kalma, gösterilen yerde zemin yok.
 /// </summary>
-public enum Refusal { Rate, Place, Unarmed, Reach, Target, Wall, Malformed }
+public enum Refusal { Rate, Place, Unarmed, Reach, Target, Wall, Malformed, Resting, Empty, Locked, Stale, Nowhere }
 
 /// <summary>
 /// Bir maçın kuralları: takımlar, hasar, skor, yeniden doğuş ve süre.
@@ -86,7 +87,7 @@ public partial class Match : Node3D
     public int Shots { get; private set; }
     public int Hits { get; private set; }
     public int Headshots { get; private set; }
-    public int RejectedShots => _refused.Sum();
+    public int RejectedShots => _refused.Take((int)Refusal.Resting).Sum();
     public IReadOnlyList<int> Refused => _refused;
 
     /// <summary>Ateş eden, mermisi yoldayken vurulmuştu; bu atışlar olağandır ve sayılmaz.</summary>
@@ -183,6 +184,7 @@ public partial class Match : Node3D
         if (_zones.Length > 0) AddChild(new ZoneFlags(_zones) { Name = "Bayraklar" });
         if (Settings.Solo) _openSpawns = OpenSpawns.Find(Map);
         Damaged += Advice.Note;
+        Effects.BuildSkills();
         if (Authority) foreach (Soldier soldier in _soldiers) Respawn(soldier);
     }
 
@@ -217,6 +219,7 @@ public partial class Match : Node3D
     {
         _tick++;
         _sending.Step(Net.Now, delta);
+        if (!Over) StepSkills((float)delta);
         if (_net is { Active: true } && _tick % 2 == 0) SendState();
         if (Over || !Authority) return;
 
@@ -256,19 +259,20 @@ public partial class Match : Node3D
     public void ReportShot(ShotInfo shot, bool headshot)
     {
         Shots++;
+        shot.Shooter.EndProtection();
         if (_bots.TryGetValue(shot.Shooter, out BotController? bot)) bot.OnFired();
-        ShotFired?.Invoke(shot);
+        ShowShot(shot);
         bool enemy = shot.Victim is { } v && Hostile(v, shot.Shooter);
 
         if (!Authority)
         {
             // İsabet işareti beklemeden görünür; hasara oda sahibi karar verir.
-            if (enemy && shot.Victim!.Alive) Damaged?.Invoke(new DamageInfo(shot.Shooter, shot.Victim, 0f, headshot && shot.Kind != WeaponKind.Knife, false, shot.Kind));
+            if (enemy && shot.Victim!.Alive) Damaged?.Invoke(new DamageInfo(shot.Shooter, shot.Victim, 0f, headshot && shot.Kind != WeaponKind.Knife, false, shot.Kind, Soaked: shot.Victim.Skill.Shielded ? 1f : 0f));
             _net!.SendShot(shot, enemy ? shot.Victim!.Id : -1, headshot);
             return;
         }
         _net?.QueueShot(shot);
-        if (enemy) ApplyDamage(shot.Shooter, shot.Victim!, Arsenal.Of(shot.Kind).Damage(shot.From.DistanceTo(shot.To), headshot, shot.Victim!.IsLeg(shot.To)), headshot, shot.Kind);
+        if (enemy) ApplyDamage(shot.Shooter, shot.Victim!, shot.Shooter.Harm(Arsenal.Of(shot.Kind), shot.From.DistanceTo(shot.To), headshot, shot.Victim!.IsLeg(shot.To)), headshot, shot.Kind);
     }
 
     /// <summary>
@@ -276,6 +280,14 @@ public partial class Match : Node3D
     /// gerçek saatle ateş eder. Yalnız adımlar sayılsaydı donan oda sahibi geçerli atışı geri çevirirdi. Hızlandırılmış denemede adımlar öndedir.
     /// </summary>
     public double RateTime => Math.Max(_tick / 60.0, Net.Now - _began);
+
+    /// <summary>Atış her bilgisayarda buradan geçer: yolundaki yetenek nesnelerine de değer.</summary>
+    private void ShowShot(ShotInfo shot)
+    {
+        NoteShot(shot);
+        ShotFired?.Invoke(shot);
+        HitObjects(shot.Shooter, shot.From, shot.To, shot.Kind);
+    }
 
     private void Refuse(Refusal reason) => _refused[(int)reason]++;
 
@@ -291,22 +303,25 @@ public partial class Match : Node3D
         WeaponSpec gun = Arsenal.Of(kind);
         double now = RateTime, next = Math.Max(_shotBudget.GetValueOrDefault(shooter), now - Mathf.Min(gun.FireInterval * 8f, 0.75f));
         if (next > now + gun.FireInterval) { Refuse(Refusal.Rate); return; }
-        if (!shooter.WasNear(from + Vector3.Down * 1.3f * Soldier.Scale, 2.5f, 60)) { Refuse(Refusal.Place); return; }
+        if (!shooter.Fits(from)) { Refuse(Refusal.Place); return; }
         if (!shooter.Carries(gun.Kind)) { Refuse(Refusal.Unarmed); return; }
-        if (!Knife.Reaches(gun, from, to)) { Refuse(Refusal.Reach); return; }
+        if ((gun.Melee ? shooter.Skill.BarsBlade : shooter.Skill.BarsShot) || shooter.Skill.Set.Barred(shooter, gun.Kind)) { Refuse(Refusal.Locked); return; }
+        if (!Knife.Reaches(shooter, gun, from, to)) { Refuse(Refusal.Reach); return; }
         _shotBudget[shooter] = next + gun.FireInterval * 0.9f;
 
         Shots++;
+        shooter.EndProtection();
         var shot = new ShotInfo(shooter, from, to, normal, victim, hitWorld, gun.Kind);
-        ShotFired?.Invoke(shot);
+        ShowShot(shot);
         _net?.QueueShot(shot);
         if (victim is null || !Hostile(victim, shooter) || !victim.Alive) return;
 
         // Konuk rakibi biraz geçmişten görür; rakip yakın geçmişte orada mıydı ve arada duvar var mı?
         if (!victim.WasNear(to, Soldier.Radius + 0.74f, 45)) { Refuse(Refusal.Target); return; }
         if (!ClearShot(from, to)) { Refuse(Refusal.Wall); return; }
-        if (gun.Melee) headshot = shooter.Slaps || headshot && Knife.Behind(from, victim, Knife.LagArc); // Tokat her yandan öldürür; konuğun elinde ne olduğunu oda sahibi bilir.
-        ApplyDamage(shooter, victim, gun.Damage(from.DistanceTo(to), headshot, victim.IsLeg(to)), headshot, gun.Kind);
+        if (gun.Kind == WeaponKind.Cutter) headshot = false;
+        else if (gun.Melee) headshot = shooter.Slaps || headshot && Knife.Behind(from, victim, Knife.LagArc); // Tokat her yandan öldürür; konuğun elinde ne olduğunu oda sahibi bilir.
+        ApplyDamage(shooter, victim, shooter.Harm(gun, from.DistanceTo(to), headshot, victim.IsLeg(to)), headshot, gun.Kind);
     }
 
     private readonly PhysicsRayQueryParameters3D _ray = new() { CollisionMask = Layers.World };
@@ -324,15 +339,18 @@ public partial class Match : Node3D
     public void ApplyDamage(Soldier attacker, Soldier victim, float amount, bool headshot, WeaponKind? kind = null, DamageCause cause = DamageCause.Weapon, Team? side = null)
     {
         if (!Authority || Over || !victim.Alive || victim.Protected) return;
-        victim.Wounds.Add(attacker, Mathf.Min(amount, victim.Health));
         WeaponKind with = kind ?? attacker.Weapon.Kind;
+        float soaked = 0f;
+        if (Skills.On) amount = Weigh(attacker, victim, amount, with, cause, out soaked);
+        if (amount > 0f || soaked <= 0f) victim.Wounds.Add(attacker, Mathf.Min(amount, victim.Health));
         headshot &= with != WeaponKind.Knife; // Arkadan bıçaklamanın kafayla ilgisi yok.
-        bool fatal = victim.TakeDamage(amount, cause == DamageCause.Weapon ? Slap.Push(attacker, victim, with) : attacker.GlobalPosition);
+        bool fatal = (amount > 0f || soaked <= 0f) && victim.TakeDamage(amount, cause == DamageCause.Weapon ? Slap.Push(attacker, victim, with) : attacker.GlobalPosition);
+        if (Skills.On && amount > 0f && victim.Alive) victim.Skill.Hurt();
         if (cause == DamageCause.Weapon) Hits++;
         if (headshot) Headshots++;
         if (fatal) Count(attacker, victim, side ?? attacker.Team);
-        Damaged?.Invoke(new DamageInfo(attacker, victim, amount, headshot, fatal, with, Cause: cause));
-        _net?.SendDamage(attacker.Id, victim.Id, amount, headshot, fatal, victim.Health, with, cause);
+        Damaged?.Invoke(new DamageInfo(attacker, victim, amount, headshot, fatal, with, Cause: cause, Soaked: soaked));
+        _net?.SendDamage(attacker.Id, victim.Id, amount, headshot, fatal, victim.Health, with, cause, soaked);
         if (fatal) CountAssists(attacker, victim, side ?? attacker.Team);
         if (fatal) Drops.Leave(victim);
     }
@@ -345,6 +363,7 @@ public partial class Match : Node3D
         attacker.Kills++;
         Weapon gun = attacker.Weapon.Spec.Melee ? attacker.Main : attacker.Weapon; // Bıçakla vuran, ana silahına mermi alır.
         gun.AddReserve(gun.Spec.MagazineSize);
+        if (Authority) RewardKill(attacker, victim);
         if (Authority && Settings.KillsScore) _score[(int)side]++;
     }
 
@@ -353,7 +372,11 @@ public partial class Match : Node3D
     private void OnZone(ZoneChange change)
     {
         int[] helpers = change.Owner is null ? [] : [.. _soldiers.Where(s => s.Alive && s.Team == change.By && change.Zone.Contains(s.GlobalPosition)).Select(s => s.Id)];
-        foreach (int id in helpers) _soldiers[id].Captures++;
+        foreach (int id in helpers)
+        {
+            _soldiers[id].Captures++;
+            _soldiers[id].Skill.AddCharge(SkillTable.PerZone);
+        }
         _net?.SendZone(change.Zone.Index, change.Owner is { } owner ? (int)owner : -1, (int)change.By, helpers);
         ZoneChanged?.Invoke(change);
     }
@@ -407,8 +430,9 @@ public partial class Match : Node3D
     /// <summary>Askeri bu bilgisayardaki bir bot mu yönetiyor?</summary>
     public bool HasBot(Soldier soldier) => _bots.ContainsKey(soldier);
 
-    private void Place(Soldier soldier, Vector3 spot, float yaw)
+    private void Place(Soldier soldier, Vector3 spot, float yaw, CharacterKind? born = null)
     {
+        soldier.Born = born ?? soldier.Look;
         bool driven = _bots.TryGetValue(soldier, out BotController? bot);
         if (driven) soldier.Arm(bot!.PickGear());
         else if (soldier.IsLocal) soldier.Arm(GameSettings.Gear);
@@ -418,12 +442,17 @@ public partial class Match : Node3D
         else if (soldier.IsLocal) Player?.OnSpawn(yaw);
     }
 
-    /// <summary>Kendi bölgesinde, rakiplerden uzak ve boş bir nokta seçer.</summary>
+    /// <summary>
+    /// Kendi bölgesinde, rakiplerden uzak ve boş bir nokta seçer. Yetenekler açıkken, 20 metresinde ya da görüş hattında rakip olan nokta elenir;
+    /// hepsi elenirse yalnız puana bakılır.
+    /// </summary>
     private Vector3 PickSpawn(Soldier soldier)
     {
-        Vector3 best = Map.SpawnsOf(soldier.Team)[0];
+        IReadOnlyList<Vector3> spots = Map.SpawnsOf(soldier.Team);
+        if (Skills.On && spots.Where(p => !Watched(soldier, p)).ToArray() is { Length: > 0 } calm) spots = calm;
+        Vector3 best = spots[0];
         float bestScore = float.MinValue;
-        foreach (Vector3 spot in Map.SpawnsOf(soldier.Team))
+        foreach (Vector3 spot in spots)
         {
             float score = _rng.Randf() * 14f;
             foreach (Soldier other in _soldiers)
@@ -438,6 +467,14 @@ public partial class Match : Node3D
             best = spot;
         }
         return best;
+    }
+
+    /// <summary>Bu doğuş noktası dolu mu, bir rakip çok mu yakın ya da orayı görebiliyor mu? Baktığı yön sayılmaz, dönmesi bir an sürer.</summary>
+    private bool Watched(Soldier soldier, Vector3 spot)
+    {
+        foreach (Soldier other in _soldiers)
+            if (other != soldier && other.Alive && (other.GlobalPosition.DistanceTo(spot) is var far && far < 1.5f * Soldier.Scale || Hostile(soldier, other) && (far < SkillTable.SpawnCalm || ClearShot(other.EyePosition, spot + Vector3.Up * 1.4f * Soldier.Scale)))) return true;
+        return false;
     }
 
     /// <summary>
@@ -519,6 +556,7 @@ public partial class Match : Node3D
     private void End(Soldier? champion)
     {
         Over = true;
+        ClearSkills();
         Champion = champion;
         Winner = Settings.Solo || _score[0] == _score[1] ? null : _score[0] > _score[1] ? Team.Blue : Team.Red;
         Ended?.Invoke();
@@ -552,7 +590,7 @@ public partial class Match : Node3D
         var snapshot = new Snapshot { Time = _sending.Time, TimeLeft = TimeLeft, Warmup = Warmup, Blue = _score[0], Red = _score[1] };
         foreach (Zone z in _zones) snapshot.Areas.Add(new Snapshot.Area(z.Owner, z.Contested, z.Progress));
         foreach (Soldier s in _soldiers)
-            snapshot.Soldiers.Add(new Snapshot.Entry((byte)s.Id, s.Alive, (byte)Mathf.Clamp(Mathf.CeilToInt(s.Health), 0, 255), s.Alive ? s.Capture() : new SoldierState { Life = s.Life }));
+            snapshot.Soldiers.Add(new Snapshot.Entry((byte)s.Id, s.Alive, (byte)Mathf.Clamp(Mathf.CeilToInt(s.Health), 0, 255), s.Alive ? s.Capture() : new SoldierState { Life = s.Life }, (byte)s.Skill.Bits));
         _net!.SendSnapshot(snapshot);
     }
 
@@ -562,8 +600,9 @@ public partial class Match : Node3D
     public void RemoteState(int peer, double time, SoldierState state, Carried gun)
     {
         if (SoldierOf(peer) is not { Alive: true } soldier || state.Life != soldier.Life) return;
-        soldier.Show(state.Weapon, state.Look);
+        soldier.ShowClaimed(state.Weapon, state.Look, time);
         soldier.Buffer.Add(time, state);
+        WatchPace(soldier, time, state.Position);
         Drops.Report(soldier, time, state.Position, gun);
     }
 
@@ -599,8 +638,11 @@ public partial class Match : Node3D
         soldier.Kills = soldier.Deaths = soldier.Captures = 0;
         ForgetAssists(soldier);
         if (soldier.Alive) soldier.Die(soldier.GlobalPosition);
+        soldier.Skill.Reset();
+        soldier.Skill.ForgetRequests();
         Drive(soldier, slot);
         Drops.Forget(soldier);
+        ForgetObjects(soldier);
         _net?.SendSlot(slot);
         if (!Over) Respawn(soldier);
     }
@@ -614,6 +656,7 @@ public partial class Match : Node3D
         foreach (Soldier s in _soldiers) if (s.Alive) _net!.SendSpawn(s, peer);
         Drops.Describe(peer);
         Grenades.Describe(peer);
+        DescribeSkills(peer);
         if (Over) _net!.SendFinish(_score[0], _score[1], Champion?.Id ?? -1, peer);
     }
 
@@ -638,6 +681,7 @@ public partial class Match : Node3D
         {
             if (e.Id >= _soldiers.Count) continue;
             Soldier soldier = _soldiers[e.Id];
+            if (fresh && soldier.IsLocal && snapshot.Own is { } own && e.State.Life == soldier.Life) soldier.Skill.Adopt((SkillBits)e.Skill, own);
             if (!soldier.Alive || e.State.Life != soldier.Life) continue;
             if (!e.Alive)
             {
@@ -646,6 +690,7 @@ public partial class Match : Node3D
                 continue;
             }
             if (fresh) soldier.SetHealth(e.Health);
+            if (fresh) soldier.Skill.Shown = (SkillBits)e.Skill;
             if (!soldier.Remote) continue;
             if (fresh) soldier.Show(e.State.Weapon, e.State.Look);
             soldier.Buffer.Add(snapshot.Time, e.State);
@@ -655,20 +700,20 @@ public partial class Match : Node3D
             if (s.Shooter >= _soldiers.Count || _soldiers[s.Shooter].IsLocal) continue;
             Soldier shooter = _soldiers[s.Shooter];
             if (Arsenal.Of(s.Kind) is { Pellets: > 1 } gun) ShowBlast(shooter, gun.Kind, s.From, Blast.Trace(shooter, gun, s.From, (s.To - s.From).Normalized()));
-            else ShotFired?.Invoke(new ShotInfo(shooter, s.From, s.To, s.Normal, null, s.HitWorld, s.Kind));
+            else ShowShot(new ShotInfo(shooter, s.From, s.To, s.Normal, null, s.HitWorld, s.Kind));
         }
     }
 
-    public void ShowSpawn(int id, Vector3 position, float yaw, byte life)
+    public void ShowSpawn(int id, Vector3 position, float yaw, byte life, CharacterKind born)
     {
         if (id >= _soldiers.Count) return;
         Soldier soldier = _soldiers[id];
         _respawns.Remove(soldier);
-        Place(soldier, position, yaw);
+        Place(soldier, position, yaw, born);
         soldier.AdoptLife(life);
     }
 
-    public void ShowDamage(int attackerId, int victimId, float amount, bool headshot, bool fatal, float health, WeaponKind kind, DamageCause cause)
+    public void ShowDamage(int attackerId, int victimId, float amount, bool headshot, bool fatal, float health, WeaponKind kind, DamageCause cause, float soaked)
     {
         if (attackerId >= _soldiers.Count || victimId >= _soldiers.Count) return;
         Soldier attacker = _soldiers[attackerId], victim = _soldiers[victimId];
@@ -678,7 +723,8 @@ public partial class Match : Node3D
             if (victim.Alive) victim.Die(cause == DamageCause.Weapon ? Slap.Push(attacker, victim, kind) : attacker.GlobalPosition);
             Count(attacker, victim, attacker.Team);
         }
-        Damaged?.Invoke(new DamageInfo(attacker, victim, amount, headshot, fatal, kind, Echo: cause == DamageCause.Weapon, cause)); // Bombanın isabetini atan da şimdi öğrenir.
+        else if (victim.IsLocal && amount > 0f) victim.Skill.Hurt();
+        Damaged?.Invoke(new DamageInfo(attacker, victim, amount, headshot, fatal, kind, Echo: cause == DamageCause.Weapon, cause, soaked)); // Bombanın isabetini atan da şimdi öğrenir.
     }
 
     public void ShowDrop(Drop drop, int owner) => Drops.Show(drop, owner >= 0 && owner < _soldiers.Count ? _soldiers[owner] : null);
@@ -696,6 +742,7 @@ public partial class Match : Node3D
         soldier.Kills = soldier.Deaths = soldier.Captures = 0;
         ForgetAssists(soldier);
         if (soldier.Alive) soldier.Die(soldier.GlobalPosition);
+        soldier.Skill.Reset();
         Drive(soldier, slot);
     }
 

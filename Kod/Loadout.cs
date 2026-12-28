@@ -17,11 +17,11 @@ public static class Looks
     public static readonly IReadOnlyList<KnifeLook> Knives =
         [KnifeLook.Klasik, .. Arsenal.Preview ? [KnifeLook.Kelebek, KnifeLook.Pala, KnifeLook.Caki, KnifeLook.Tokat] : Ready];
 
-    public static byte Valid(WeaponKind kind, int look) =>
+    public static byte Valid(WeaponKind kind, int look) => kind == WeaponKind.Cutter ? (byte)(look == Cutter.Long ? look : 0) :
         (Arsenal.Of(kind).Melee ? look is >= 0 and <= byte.MaxValue && Knives.Contains((KnifeLook)look) : look >= 0 && look < GunSkins.Count) ? (byte)look : (byte)0;
 
     /// <summary>Ekranda görünen ad: bıçakta biçiminin adı.</summary>
-    public static string Title(WeaponKind kind, byte look) => !Arsenal.Of(kind).Melee ? Arsenal.Of(kind).Name : (KnifeLook)look switch
+    public static string Title(WeaponKind kind, byte look) => kind != WeaponKind.Knife ? Arsenal.Of(kind).Name : (KnifeLook)look switch
     {
         KnifeLook.Kelebek => Words.Of("KELEBEK"),
         KnifeLook.Pala => Words.Of("PALA"),
@@ -32,14 +32,14 @@ public static class Looks
     };
 
     /// <summary>Seçme ekranında adın yanında yazan kısa açıklama.</summary>
-    public static string Hint(WeaponKind kind, byte look) => !Arsenal.Of(kind).Melee ? Words.Of(Arsenal.Of(kind).Hint)
+    public static string Hint(WeaponKind kind, byte look) => kind != WeaponKind.Knife ? Words.Of(Arsenal.Of(kind).Hint)
         : (KnifeLook)look == KnifeLook.Tokat ? Words.Of("Osmanlı tokadı, tek vuruşta öldürür") : Words.Of("Yalnız görünüşü değişir");
 
     /// <summary>Silahın deseni; bıçağın deseni yoktur.</summary>
     public static byte Skin(Weapon weapon) => weapon.Spec.Melee ? (byte)0 : weapon.Look;
 
     /// <summary>Askerin elindeki ve yerdeki model; bıçakta biçimine göre ayrılır.</summary>
-    public static GunModel Model(WeaponKind kind, byte look) => Arsenal.Of(kind).Melee ? KnifeModels.Of((KnifeLook)look) : GunModel.Of(kind);
+    public static GunModel Model(WeaponKind kind, byte look) => kind == WeaponKind.Cutter ? Cutter.ModelOf(look) : Arsenal.Of(kind).Melee ? KnifeModels.Of((KnifeLook)look) : GunModel.Of(kind);
 }
 
 /// <summary>

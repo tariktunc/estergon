@@ -76,7 +76,7 @@ public partial class Soldier
     public bool FireNow(Vector3 eye, float yaw, float pitch)
     {
         float since = (float)(Engine.GetPhysicsInterpolationFraction() * GetPhysicsProcessDeltaTime());
-        if (!Alive || _match.Frozen || Held == HeldSlot.Bomb || !Weapon.Pull(since)) return false;
+        if (!Alive || _match.Frozen || Held == HeldSlot.Bomb || !MayUse || !Weapon.Pull(since)) return false;
         (Cmd.Yaw, Cmd.Pitch) = (yaw, pitch);
         if (Weapon.Spec.Melee) Stab();
         else Shoot(eye, yaw, pitch);

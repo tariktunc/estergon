@@ -143,16 +143,18 @@ public partial class Menu
         (string Key, string What)[] keys =
         [
             ("W A S D", Words.Of("Hareket")), ("SHIFT", Words.Of("Sessiz ilerle")), (OS.HasFeature("macos") ? "OPTION" : "CTRL", Words.Of("Eğil")), ("C", Words.Of("Kay")), (Words.Of("BOŞLUK"), Words.Of("Zıpla")),
-            (Words.Of("SOL TIK"), Words.Of("Ateş")), (Words.Of("SAĞ TIK"), Words.Of("Nişan")), ("R", Words.Of("Şarjör")), ("G", Words.Of("Bomba at")), ("E", Words.Of("Yerden silah al")),
+            (Words.Of("SOL TIK"), Words.Of("Ateş")), (Words.Of("SAĞ TIK"), Words.Of("Nişan")), (Skills.ReloadKey, Words.Of("Şarjör")), ("G", Words.Of("Bomba at")), (Skills.TakeKey, Words.Of("Yerden silah al")),
+            .. Skills.On ? new[] { (Skills.OneKey, Words.Of("Birinci yetenek")), (Skills.TwoKey, Words.Of("İkinci yetenek")), (Skills.PowerKey, Words.Of("Güçlü yetenek")) } : [],
             ("1", Words.Of("Ana silah")), ("2", Words.Of("Tabanca")), ("3", Words.Of("Bıçak")), ("4", Words.Of("Bomba")), ("Q", Words.Of("Önceki silah")),
             ("B", Words.Of("Silah seç")), ("TAB", Words.Of("Skor tablosu")), ("M", Words.Of("Büyük harita")), (TeamSwitch.KeyName, Words.Of("Takım değiştir")), ("ESC", Words.Of("Menü")),
         ];
+        int first = (keys.Length + 1) / 2;
         for (int half = 0; half < 2; half++)
         {
-            VBoxContainer list = Ui.Column(8);
+            VBoxContainer list = Ui.Column(keys.Length > 20 ? 1 : 8); // Yeteneklerle uzayan liste de sayfaya sığar.
             list.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             both.AddChild(list);
-            foreach ((string key, string what) in keys[(half * 10)..(half * 10 + 10)])
+            foreach ((string key, string what) in half == 0 ? keys[..first] : keys[first..])
             {
                 HBoxContainer line = Ui.Row(12);
                 line.CustomMinimumSize = new Vector2(0f, 38f);

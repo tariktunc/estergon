@@ -236,7 +236,7 @@ public partial class Tests
         byte[] raw = straight.Write();
         raw[empty + 1] = 200; // İlk atışın türü
         Check(Arsenal.All.Any(w => w.Kind == Snapshot.Read(raw).Shots[0].Kind), "tanınmayan atış türü bilinen bir silaha çekilir");
-        Check(new[] { -5, 48, 200, 256, 263, 99999, int.MinValue, int.MaxValue }.All(k => (int)Arsenal.Known(k) == (k < 0 ? 0 : Arsenal.All.Count - 1)), "tanınmayan sayı en yakın silaha çekilir");
+        Check(new[] { -5, 48, 200, 256, 263, 99999, int.MinValue, int.MaxValue }.All(k => Arsenal.Known(k) == WeaponKind.Carbine), "tanınmayan sayı BOZKURT sayılır, keski olmaz");
         bool sound = true;
         foreach (WeaponSpec gun in Arsenal.All)
         {

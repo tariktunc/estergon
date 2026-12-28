@@ -77,7 +77,7 @@ public partial class Effects
             if (!was.Jumped && was.Air < 0.25f && height - was.Ground > Mathf.Max(0.05f, was.Air * 2.5f)) // Kenardan düşen yükselmez.
             {
                 was.Jumped = true;
-                From(soldier, Sounds.Jump, -21f, -8f, 10f, 30f);
+                Body(soldier, Sounds.Jump, -21f, -8f, 10f, 30f);
             }
         }
 
@@ -93,6 +93,7 @@ public partial class Effects
 
     private void Drawn(Soldier soldier)
     {
+        if (soldier.Weapon.Kind == WeaponKind.Cutter) return; // Yeteneğin kendi sesi vardır.
         if (soldier.Slaps && soldier.Weapon.Spec.Melee) From(soldier, Sounds.SlapSwing, -20f, -14f, 4f, 20f); // Kınından çıkan bir şey yok: yalnız elin kalkışı.
         else From(soldier, Sounds.DrawOf(soldier.Weapon.Kind), -9f, -3f, 4f, 20f);
     }
@@ -154,7 +155,7 @@ public partial class Effects
     public void Footstep(Soldier soldier, float? pace = null)
     {
         float loud = pace ?? soldier.HorizontalSpeed;
-        bool hushed = pace is null ? soldier.Crouching || soldier.Silent : loud <= 0f;
+        bool hushed = soldier.Hushed || (pace is null ? soldier.Crouching || soldier.Silent : loud <= 0f);
         if (hushed && !soldier.IsLocal) return;
         Heard was = HeardOf(soldier);
         if (was.SinceLanding < 0.15f) return; // İniş sesi adımı da içerir.
@@ -167,13 +168,19 @@ public partial class Effects
     }
 
     /// <summary>Asker yerde kaymaya başladı.</summary>
-    public void Slide(Soldier soldier) => From(soldier, Sounds.Slide, -20f, -7f, 12f, 38f);
+    public void Slide(Soldier soldier) => Body(soldier, Sounds.Slide, -20f, -7f, 12f, 38f);
 
     /// <summary>Yere iniş; hızlı düşen daha gür ve uzaktan duyulur.</summary>
     private void Landed(Soldier soldier, float speed)
     {
         float hard = Mathf.Clamp((speed - 2.5f) / 6f, 0f, 1f);
-        From(soldier, Under(soldier) == Footing.Sand ? Sounds.LandSand : Sounds.Land, Mathf.Lerp(-25f, -18.5f, hard), Mathf.Lerp(-13f, -4f, hard), 12f, Mathf.Lerp(28f, 50f, hard));
+        Body(soldier, Under(soldier) == Footing.Sand ? Sounds.LandSand : Sounds.Land, Mathf.Lerp(-25f, -18.5f, hard), Mathf.Lerp(-13f, -4f, hard), 12f, Mathf.Lerp(28f, 50f, hard));
+    }
+
+    /// <summary>Bedenin yere değişi: sessiz ayağın sesini yalnız kendisi duyar.</summary>
+    private void Body(Soldier soldier, AudioStream stream, float own, float volume, float unit, float reach)
+    {
+        if (soldier.IsLocal || !soldier.Hushed) From(soldier, stream, own, volume, unit, reach);
     }
 
     /// <summary>Askerden çıkan ses: kendininki düz, başkasınınki yerinden ve yönlü.</summary>
@@ -187,9 +194,10 @@ public partial class Effects
     private readonly PhysicsRayQueryParameters3D _ray = new() { CollisionMask = Layers.World };
 
     /// <summary>Askerin ayağının altındaki zemin.</summary>
-    private Footing Under(Soldier soldier)
+    private Footing Under(Soldier soldier) => Under(soldier.GlobalPosition);
+
+    private Footing Under(Vector3 at)
     {
-        Vector3 at = soldier.GlobalPosition;
         (_ray.From, _ray.To) = (at + Vector3.Up * 0.3f, at + Vector3.Down * 0.5f);
         using Godot.Collections.Dictionary hit = GetWorld3D().DirectSpaceState.IntersectRay(_ray);
         if (hit.Count == 0 || hit["collider"].AsGodotObject() is not CollisionObject3D body) return Footing.Stone;

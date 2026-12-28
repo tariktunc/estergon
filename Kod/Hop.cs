@@ -22,7 +22,7 @@ public partial class Soldier
     {
         _groundFor = grounded ? _groundFor + dt : 0f;
         _jumpAsked = Cmd.Jump ? JumpMemory : _jumpAsked - dt;
-        if (!grounded || _jumpAsked <= 0f || Sliding) return false;
+        if (!grounded || _jumpAsked <= 0f || Sliding || Skill.Dash) return false;
         _jumpAsked = 0f;
         return true;
     }
@@ -30,18 +30,19 @@ public partial class Soldier
     /// <summary>Yatay hızın bu adımdaki yeni değeri. grounded: ayak yere basıyor ve zıplanmıyor.</summary>
     private Vector3 Glide(Vector3 speed, Vector3 wish, bool grounded, float dt)
     {
-        float now = speed.Length(), pace = wish.Length();
+        float now = speed.Length(), pace = wish.Length(), limit = Skills.On ? SkillTable.TopHop : float.PositiveInfinity;
+        if (Skill.Curbed) _airPace = pace; // Yavaşlayan, zıplayarak eski hızını sürdüremez.
         bool free = pace > 0.1f && !Aiming && !Crouching; // Eğilen ve nişan alan zıplayarak hızlanamaz.
         if (grounded)
         {
             if (_groundFor > HopGrace) _airPace = pace;
-            else if (free) wish *= Mathf.Clamp(now, pace, Mathf.Max(pace, _airPace) * HopLimit) / pace;
+            else if (free) wish *= Mathf.Clamp(now, pace, Mathf.Min(limit, Mathf.Max(pace, _airPace) * HopLimit)) / pace;
             return speed.MoveToward(wish, GroundAccel * dt);
         }
 
         float angle = pace > 0.1f && now > 0.5f ? speed.SignedAngleTo(wish, Vector3.Up) : Mathf.Pi;
         if (Mathf.Abs(angle) > 2f) return speed.MoveToward(wish, AirAccel * dt); // Tuşu bırakan ya da geri basan yavaşlar.
-        float top = (free ? Mathf.Max(pace, _airPace) : pace) * HopLimit, next = now;
+        float top = Mathf.Min(limit, (free ? Mathf.Max(pace, _airPace) : pace) * HopLimit), next = now;
         if (now > top) next = Mathf.MoveToward(now, top, AirAccel * dt);
         else if (now < pace) next = Mathf.MoveToward(now, pace, AirAccel * dt);
         else if (free && Mathf.Abs(angle) > 0.05f && Mathf.Abs(Cmd.Move.X) > 0.1f) next = Mathf.Min(now + AirGain * dt, top);

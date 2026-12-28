@@ -18,7 +18,7 @@ public partial class SoldierModel
     private static readonly Transform3D SlideTuck = new(Lying(new Vector3(0.93f, -0.12f, 0.22f), new Vector3(-0.15f, 0.45f, 1f)), new Vector3(-0.02f, 0.10f, 0.05f));
     private static readonly Vector3 SlideLeadKnee = new(0.20f, 1f, 0.35f), SlideTuckKnee = new(-1f, 0.18f, 0.75f);
 
-    private float _slide, _air, _airTime, _drop, _rise, _height, _landed = 9f, _landing;
+    private float _slide, _air, _airTime, _drop, _rise, _height, _landed = 9f, _landing, _burst;
 
     /// <summary>Yanı üstüne yatan ayak: parmakların ve ayak sırtının baktığı yönler.</summary>
     private static Basis Lying(Vector3 toes, Vector3 top)
@@ -42,7 +42,7 @@ public partial class SoldierModel
     private void ResetMoves()
     {
         Simplify(); // Görüntü kalitesi maç içinde değişmiş olabilir.
-        _slide = _air = _airTime = _rise = _landing = 0f;
+        _slide = _air = _airTime = _rise = _landing = _burst = 0f;
         _landed = 9f;
         _height = _soldier.GlobalPosition.Y;
     }
@@ -51,6 +51,7 @@ public partial class SoldierModel
     private void FollowMoves(float dt)
     {
         _slide = Mathf.Lerp(_slide, _soldier.Sliding ? 1f : 0f, 1f - Mathf.Exp((_soldier.Sliding ? -17f : -9f) * dt));
+        _burst = Mathf.Lerp(_burst, _soldier.Skill.Dash ? 1f : 0f, 1f - Mathf.Exp((_soldier.Skill.Dash ? -30f : -10f) * dt));
         float height = _soldier.GetGlobalTransformInterpolated().Origin.Y;
         if (dt > 0f) _rise = Mathf.Lerp(_rise, Mathf.Clamp((height - _height) / dt, -12f, 12f), 1f - Mathf.Exp(-25f * dt));
         _height = height;
@@ -70,8 +71,8 @@ public partial class SoldierModel
     /// <summary>Yere inince dizler kısa süre yaylanır: 0,08 sn'de en derine iner, yarım saniyede açılır.</summary>
     private float Bounce => _landed > 0.8f ? 0f : _landing * (_landed / 0.08f) * Mathf.Exp(1f - _landed / 0.08f);
 
-    /// <summary>Kayarken ve havadayken adımlar durur; gövde koşunun salınımına uymaz.</summary>
-    private float Striding => 1f - Mathf.Max(_slide, 0.85f * _air);
+    /// <summary>Kayarken, fırlarken ve havadayken adımlar durur; gövde koşunun salınımına uymaz.</summary>
+    private float Striding => 1f - Mathf.Max(Mathf.Max(_slide, 0.85f * _air), 0.9f * _burst);
 
     /// <summary>Ayakların yerini ve dizlerin yönünü kayma duruşuna çeker (kaymanın kaydı yoktur, duruşu hesaplanır).</summary>
     private void PlaceFeet(Basis hips)
@@ -123,8 +124,8 @@ public partial class SoldierModel
     private Transform3D Seat(Transform3D root, Basis hips) =>
         _slide < 0.005f ? root : new Transform3D(root.Basis.Orthonormalized().Slerp(hips * new Basis(Vector3.Right, -0.35f), _slide), root.Origin.Lerp(hips * SlideSeat, _slide));
 
-    /// <summary>Gövdenin öne eğimi: kayarken hafif geriye yaslanır, yere inerken öne kapanır.</summary>
-    private float LeanOf(float lean) => Mathf.Lerp(lean + 0.10f * _air * (1f - _drop) + 0.16f * Bounce, -0.17f, _slide);
+    /// <summary>Gövdenin öne eğimi: kayarken hafif geriye yaslanır, öne fırlarken öne yatar, geriye fırlarken geri; yere inerken öne kapanır.</summary>
+    private float LeanOf(float lean) => Mathf.Lerp(lean + 0.10f * _air * (1f - _drop) + 0.16f * Bounce + 0.34f * _burst * (_speed > 0.1f ? _pace.Y / _speed : 0f), -0.17f, _slide);
 
     // ---------------------------------------------------------------- Dik duruş
 

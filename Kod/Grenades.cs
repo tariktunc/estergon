@@ -390,7 +390,9 @@ public partial class Grenades : Node3D
         Vector3 way = reach.Normalized();
         // Duvara dayanmışken bomba duvarın öbür yanında belirmesin.
         Vector3 from = Trace(eye, eye + reach + way * 0.1f, out Vector3 wall, out _) ? eye + way * Mathf.Max(0f, eye.DistanceTo(wall) - 0.1f) : eye + reach;
-        return (from, -look.Z * GrenadeRules.Speed + new Vector3(soldier.Velocity.X, 0f, soldier.Velocity.Z) * GrenadeRules.Carry);
+        var pace = new Vector3(soldier.Velocity.X, 0f, soldier.Velocity.Z);
+        if (Skills.On) pace = pace.LimitLength(SkillTable.TopSpeed); // Fırlayanın atışı oda sahibinin kabul ettiği hızı aşmasın.
+        return (from, -look.Z * GrenadeRules.Speed + pace * GrenadeRules.Carry);
     }
 
     /// <summary>Bu atış nerede açılır? Botlar atmadan önce bakar; adımlar iki kat uzundur.</summary>
@@ -416,6 +418,7 @@ public partial class Grenades : Node3D
             Launch(soldier, kind, from, velocity);
             return;
         }
+        soldier.EndProtection();
         // Konuk beklemeden görür; numarasını ve sonucunu oda sahibi verir.
         _token++;
         Add(-_token, _token, soldier, kind, from, velocity, 0f);
@@ -427,6 +430,7 @@ public partial class Grenades : Node3D
     {
         if (!_match.Authority || Full) return;
         Thrown++;
+        owner.EndProtection();
         Add(++_id, token, owner, kind, from, velocity, 0f);
         _net?.SendGrenade(_id, owner.Id, (int)kind, from, velocity, 0f, token);
     }
@@ -440,7 +444,7 @@ public partial class Grenades : Node3D
             && _match.RateTime >= _next[owner.Id]
             && speed is > GrenadeRules.Speed - 3f and < GrenadeRules.Speed + 3f
             && Mathf.Abs(from.X) < Half.X && Mathf.Abs(from.Z) < Half.Y
-            && owner.WasNear(from + Vector3.Down * 1.3f * Soldier.Scale, 2.5f, 60)
+            && owner.Fits(from) && !owner.Skill.BarsBomb && !owner.Skill.Set.Barred(owner, null)
             && owner.Belt.Use((GrenadeKind)kind);
         if (!ok)
         {
@@ -526,6 +530,7 @@ public partial class Grenades : Node3D
             if (damage < 1f || !(Clear(at, soldier.ChestPosition) || Clear(at, soldier.EyePosition) || Clear(at, feet))) continue;
             _match.ApplyDamage(owner, soldier, damage, false, cause: DamageCause.Blast, side: side);
         }
+        _match.BlastObjects(owner, side, at);
     }
 
     private (int[] Ids, float[] Times) Dazzle(Vector3 at)

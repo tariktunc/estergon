@@ -197,7 +197,9 @@ public partial class BotController : Node
             _think = 0.12f;
             LookForTarget();
             ThinkBombs(0.12f);
+            if (Skills.On) BreakTea();
             Listen();
+            if (Skills.On) HearEcho();
         }
 
         var cmd = new SoldierCommand();
@@ -205,7 +207,7 @@ public partial class BotController : Node
         {
             // Üsteyken uzaktaki rakiple atışmaz, yoluna koşar.
             if (_target is { } rival && !(rival.GlobalPosition.DistanceTo(_soldier.GlobalPosition) > 22f && _tactics.AtHome(_soldier))) Fight(dt, ref cmd);
-            else Travel(dt, ref cmd);
+            else if (_target is not null || !Shun(dt, ref cmd)) Travel(dt, ref cmd);
         }
         AvoidFire(ref cmd);
 
@@ -213,6 +215,9 @@ public partial class BotController : Node
         cmd.Jump = _jumpFor > 0f;
         cmd.Yaw = _yaw;
         cmd.Pitch = _pitch;
+        KeepCutter(ref cmd);
+        if (Skills.On) Sneak(dt, ref cmd);
+        if (Skills.On) ThinkSkills(dt, ref cmd);
         _soldier.Cmd = cmd;
     }
 
@@ -232,6 +237,7 @@ public partial class BotController : Node
             if (distance > Sense(Senses.Sight) || !InView(other, distance)) continue;
             float score = other == _target ? distance * 0.6f : distance; // Hedefi boş yere değiştirme.
             if (other.Protected) score += 60f; // Yeni doğanı ancak başka hedef yoksa gözler.
+            else if (Skills.On && other.Cutting && distance < CutterFear) score -= 30f; // Üstüne gelen keski her hedeften önce gelir.
             if (score >= bestScore || !CanSee(other)) continue; // Işın pahalıdır, en son bakılır.
             bestScore = score;
             best = other;
@@ -270,6 +276,8 @@ public partial class BotController : Node
     private bool InView(Soldier other, float distance)
     {
         if (other == _target || distance < 3.5f) return true;
+        // Kesme sesi yerini ele verir; keskiyle koşan da avını arar, önünden geçip gitmez.
+        if (Skills.On && (other.Cutting && distance < CutterHum || _soldier.Cutting && distance < CutterPrey)) return true;
         Vector3 to = other.ChestPosition - _soldier.EyePosition;
         float angle = Mathf.Abs(Mathf.AngleDifference(_yaw, YawTo(to)));
         return angle < Mathf.DegToRad(Sense(Senses.Angle));
@@ -293,7 +301,7 @@ public partial class BotController : Node
         if (_wait <= 0f && _apart <= 0f && !Capturing && _tactics.Trailing(this) is > 0 and int near) StepAside(near);
         foreach (Soldier other in _match.Soldiers)
         {
-            if (!other.Alive || !_match.Hostile(_soldier, other) || other.Crouching || other.Silent || other.HorizontalSpeed < 5.6f) continue;
+            if (!other.Alive || !_match.Hostile(_soldier, other) || !Loud(other)) continue;
             float distance = other.GlobalPosition.DistanceTo(_soldier.GlobalPosition);
             if (distance > Sense(Senses.Steps) || _rng.Randf() > 0.5f) continue;
             _tactics.Report(_soldier, other.GlobalPosition, 2f + distance * 0.3f);
@@ -342,7 +350,7 @@ public partial class BotController : Node
 
     private void OnShotHeard(ShotInfo shot)
     {
-        if (shot.Kind == WeaponKind.Knife || !_soldier.Alive || _target is not null || !_match.Hostile(_soldier, shot.Shooter)) return;
+        if (Arsenal.Of(shot.Kind).Melee || !_soldier.Alive || _target is not null || !_match.Hostile(_soldier, shot.Shooter)) return;
         float distance = shot.From.DistanceTo(_soldier.GlobalPosition);
         if (distance > Sense(Senses.Shots) * Arsenal.Of(shot.Kind).Carry || _rng.Randf() > 0.25f) return;
         if (_heard <= 0f) _tactics.Report(_soldier, shot.From, 3f + distance * 0.2f);
@@ -394,7 +402,7 @@ public partial class BotController : Node
         cmd.Reload = !visible && _soldier.Weapon.Magazine < gun.MagazineSize * 0.4f;
 
         float slack = Mathf.DegToRad(gun.Melee ? 14f : 3f);
-        bool onTarget = Mathf.Abs(Mathf.AngleDifference(_yaw, wantedYaw)) < slack && Mathf.Abs(_pitch - wantedPitch) < slack && (!gun.Melee || distance < Knife.Reach);
+        bool onTarget = Mathf.Abs(Mathf.AngleDifference(_yaw, wantedYaw)) < slack && Mathf.Abs(_pitch - wantedPitch) < slack && (!gun.Melee || distance < (_soldier.Cutting ? _soldier.CutReach : Knife.Reach));
         _burstPause -= dt;
         // Sinsi, kendisini görmeyen rakibe hemen ateş etmez; önce nişanı oturtur.
         bool unseen = Character.Stealth > 0.5f && distance > 8f && Mathf.Abs(Mathf.AngleDifference(target.Cmd.Yaw, YawTo(_soldier.GlobalPosition - target.GlobalPosition))) > 1.2f;
@@ -425,6 +433,7 @@ public partial class BotController : Node
         if (visible && _tactics.OffLimits(_team, _soldier.GlobalPosition) && !_tactics.OffLimits(_team, _goal)) cmd.Crouch = MoveAlongPath(_goal, dt, ref cmd, faceMovement: false);
         else if (visible && _press && !Capturing && Press(distance, dt, ref cmd)) cmd.Crouch = false;
         if (!visible && !Capturing) MoveAlongPath(_tactics.Chase(this, _lastSeen, _goal), dt, ref cmd, faceMovement: false);
+        MindCutter(target, distance, visible, dt, ref cmd);
     }
 
     /// <summary>Yaralı ve cesareti az: çatışırken geri çekilir.</summary>
@@ -463,6 +472,11 @@ public partial class BotController : Node
         if (move == Vector2.Zero) return move;
         Vector3 world = new Basis(Vector3.Up, _yaw) * new Vector3(move.X, 0f, move.Y).Normalized();
         if (Capturing && !Objective!.Contains(_soldier.GlobalPosition + world * 1.2f)) return Vector2.Zero; // Bölgeden taşma.
+        if (Skills.On && _match.FoamAt(_soldier, _soldier.GlobalPosition + world * 0.9f) is not null && _match.FoamAt(_soldier, _soldier.GlobalPosition) is null)
+        {
+            _strafe = -_strafe; // Çatışırken köpüğe kaymaz.
+            return Vector2.Zero;
+        }
         Vector3 ahead = _soldier.GlobalPosition + Vector3.Up * 0.5f + world * 1.1f;
         _tactics.Rays += 2;
         if (!_ray.Blocked(_soldier, _soldier.GlobalPosition + Vector3.Up * 0.5f, ahead) && _ray.Blocked(_soldier, ahead, ahead + Vector3.Down * 1.3f)) return move;
@@ -602,8 +616,9 @@ public partial class BotController : Node
             else if (_path.Length == 0) return false; // Sıra başkasında; bir iki kare sonra arar.
         }
 
+        if (Skills.On) RoundFoam();
         while (_pathIndex < _path.Length && Flat(_path[_pathIndex] - _soldier.GlobalPosition).Length() < 0.45f) _pathIndex++;
-        if (_pathIndex >= _path.Length) return true;
+        if (_pathIndex >= _path.Length || StepPast()) return true;
 
         Vector3 to = Flat(_path[_pathIndex] - _soldier.GlobalPosition);
         float pace = 1f;
@@ -623,11 +638,12 @@ public partial class BotController : Node
     /// <summary>
     /// Yanındakilerden açılma. Dibindekini iter; birkaç metre içindeki arkadaşından yana kayar, önündekine yetişince
     /// yavaşlar, karşıdan gelenle sağdan geçer. Yanda yer yoksa (dar geçit) yana kaymaz, sırayla geçilir.
+    /// Yolun ortasında duranın yanından dolanır: başında olmayan oyuncu yolu kapatmasın.
     /// </summary>
     private Vector3 Separation(Vector3 to, float dt, ref float pace)
     {
         const float near = 1.4f, wide = 5f, trail = 8f;
-        Vector3 push = Vector3.Zero, way = to.Normalized(), right = way.Cross(Vector3.Up);
+        Vector3 push = Vector3.Zero, around = Vector3.Zero, way = to.Normalized(), right = way.Cross(Vector3.Up);
         float aside = 0f;
         bool home = _tactics.AtHome(_soldier);
         foreach (Soldier other in _match.Soldiers)
@@ -636,15 +652,35 @@ public partial class BotController : Node
             Vector3 away = Flat(_soldier.GlobalPosition - other.GlobalPosition);
             float distance = away.Length();
             if (distance is <= 0.01f or >= trail || Mathf.Abs(other.GlobalPosition.Y - _soldier.GlobalPosition.Y) > 1.5f) continue;
+            float across = away.Dot(right);
+            if (distance < Around && away.Dot(way) < 0f && Mathf.Abs(across) < 0.95f * Soldier.Scale && to.Length() > distance && Standing(other))
+            {
+                if (_passing != other)
+                {
+                    // Yanı bir kez seçer: her adımda yeniden sorsaydı kare sınırında bir sağa bir sola döner, yerinde kalırdı.
+                    bool Open(float s, float ahead) => _tactics.Routes.Open(other.GlobalPosition + right * s * 0.9f + way * ahead);
+                    bool Beside(float s) => Open(s, -0.9f) && Open(s, 0f) && Open(s, 0.9f);
+                    float side = across < 0f ? -1f : 1f;
+                    if (!Beside(side)) side = Beside(-side) ? -side : Room(right * side) ? side : Room(right * -side) ? -side : 0f; // Dar yerde kendi yanındaki boşluk yeter.
+                    (_passing, _passSide) = (other, side);
+                }
+                if (_passSide != 0f)
+                {
+                    around = right * _passSide * Mathf.Lerp(2.4f, 0.8f, distance / Around);
+                    continue;
+                }
+            }
             if (distance < near) push += away / distance * (near - distance) * 0.8f;
             if (_match.Hostile(_soldier, other)) continue;
-            float across = away.Dot(right), pull = 1f - distance / wide, along = Flat(other.Velocity).Dot(way);
+            float pull = 1f - distance / wide, along = Flat(other.Velocity).Dot(way);
             // Önünde aynı yöne giden arkadaşının dibinde yürümez, arayı açar; üssünden çıkarken yavaşlamaz.
             if (along > 1f && !home && away.Dot(way) < -0.6f * distance) pace = Mathf.Min(pace, Mathf.Lerp(0.55f, 1f, distance / trail));
             if (distance >= wide) continue;
             bool meeting = along < -1f;
             aside += (meeting || Mathf.Abs(across) < 0.2f && _soldier.Id > other.Id ? 1f : Mathf.Abs(across) < 0.2f ? -1f : Mathf.Sign(across)) * pull;
         }
+        if (around == Vector3.Zero) _passing = null;
+        else return push + around; // Yanından geçerken başka bir yana çekilmez.
         if (aside == 0f) return push;
         _roomTimer -= dt;
         if (_roomTimer <= 0f)
@@ -655,6 +691,32 @@ public partial class BotController : Node
         if (aside > 0f ? !_roomRight : !_roomLeft) return push;
         return push + right * Mathf.Clamp(aside, -1f, 1f) * 0.55f * Mathf.Min(1f, to.Length() / 2.5f);
     }
+
+    /// <summary>
+    /// Yolun, önünde duran askerin bastığı durağına varılmaz: o durak atlanır. Son durağıysa dibine gelince varmış sayılır, true döner.
+    /// </summary>
+    private bool StepPast()
+    {
+        foreach (Soldier other in _match.Soldiers)
+        {
+            if (other == _soldier || !other.Alive || !Standing(other)) continue;
+            Vector3 there = Flat(other.GlobalPosition);
+            if (there.DistanceTo(Flat(_soldier.GlobalPosition)) > Around || Mathf.Abs(other.GlobalPosition.Y - _soldier.GlobalPosition.Y) > 1.5f) continue;
+            while (there.DistanceTo(Flat(_path[_pathIndex])) < 0.95f * Soldier.Scale)
+            {
+                if (_pathIndex == _path.Length - 1) return there.DistanceTo(Flat(_soldier.GlobalPosition)) < 1.2f * Soldier.Scale;
+                _pathIndex++;
+            }
+        }
+        return false;
+    }
+
+    private static bool Standing(Soldier other) => Flat(other.Velocity).Length() < 0.6f;
+
+    /// <summary>Önünde duran askerin yanından dolanmaya bu kadar kala başlar (m).</summary>
+    private const float Around = 1.8f;
+    private Soldier? _passing; // Yanından dolandığı, duran asker
+    private float _passSide;
 
     /// <summary>Yanda durulacak yer var mı? Haritanın karelerinden okunur, ışın atılmaz.</summary>
     private bool Room(Vector3 side) => _tactics.Routes.Open(_soldier.GlobalPosition + side * 0.9f);
@@ -676,6 +738,7 @@ public partial class BotController : Node
         if (moved > 0.7f) return;
         _match.StuckCount++;
         _jumpFor = 0.1f;
+        if (_rng.Randf() < 0.7f) _passSide = -_passSide; // Seçtiği yan kapalıysa öbüründen dener; karşılıklı duran iki bot aynı anda aynı yana dönmesin.
         _investigating = false;
         PickGoal();
     }

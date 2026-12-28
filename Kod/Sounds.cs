@@ -8,7 +8,7 @@ namespace Estergon;
 /// <summary>Oyunun sesleri: gerçek kayıtlar (Varliklar/ses), kodla üretilen isabet sesleri ve maç sonu müzikleri.</summary>
 public static class Sounds
 {
-    private const int Rate = 32000;
+    internal const int Rate = 32000;
 
     public static AudioStreamWav Impact { get; private set; } = null!;
     public static AudioStreamWav HitMark { get; private set; } = null!;
@@ -141,7 +141,7 @@ public static class Sounds
         });
     }
 
-    private static AudioStreamWav Make(float seconds, Func<float, float> wave)
+    internal static AudioStreamWav Make(float seconds, Func<float, float> wave)
     {
         int count = (int)(seconds * Rate);
         var data = new byte[count * 2];

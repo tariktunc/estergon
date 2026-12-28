@@ -4,6 +4,11 @@
     python Test/ag_testi.py bombaoda   (bombaların ağ üzerinden atılması, denetimi ve sonradan giren konuk)
     python Test/ag_testi.py takim      (maç sürerken takım değiştirme: istek, kabul, ret)
     python Test/ag_testi.py karakter   (karakter seçimi: maç ortasında giren, değiştiren, yanlış sayı yollayan ve dönen konuk)
+    python Test/ag_testi.py yetenekoda (yetenekler: istek, ret, çift ve bayat istek, kalkan, süren T'ye sonradan giren konuk, paket boyu)
+    python Test/ag_testi.py yeteneknesne (yerdeki nesneler: sonradan giren konuk, konuğun köpüğü, yavaşlama, ret, kırılma)
+    python Test/ag_testi.py yetenekbarlas (ışın keskisi: izinsiz keski, tek vuruş, silah değiştirme, ret, süren T'ye sonradan giren konuk)
+    python Test/ag_testi.py yetenekkarmaoda (bütün karakterlerin yetenekleri sürerken giren konuk; herkes yetenek kullanırken paket boyu)
+    python Test/ag_testi.py yetenekgozcu (TOLGA ve YAMAN: arkadaş ve rakip konuk; rakibin yeri yalnız hakkı olana gider, sonradan giren, ret)
     python Test/ag_testi.py kalabalik  --kisi 8 --takim 4   (boş yerleri bot doldurur; --tur deathmatch)
     python Test/ag_testi.py bekleyen   (dolu maçta sıra bekleyenler)
     python Test/ag_testi.py yerdeki    (yere düşen silahları iki kişi alıyor)
@@ -92,7 +97,7 @@ def text(log):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("senaryo", choices=["oda", "takim", "karakter", "bombaoda", "kalabalik", "bekleyen", "yerdeki", "desen", "kopma", "donma", "sacma", "kod"])
+    p.add_argument("senaryo", choices=["oda", "takim", "karakter", "yetenekoda", "yetenektoygaroda", "yeteneknesne", "yetenekbarlas", "yetenekkarmaoda", "yetenekgozcu", "bombaoda", "kalabalik", "bekleyen", "yerdeki", "desen", "kopma", "donma", "sacma", "kod"])
     p.add_argument("--gecikme", type=float, default=60)
     p.add_argument("--oynama", type=float, default=20)
     p.add_argument("--kayip", type=float, default=3)
@@ -103,11 +108,12 @@ def main():
     p.add_argument("--sure", type=float, default=240, help="takılan oyunu kapatma süresi; denemelerin kendi süreleri oyun karesiyle sayılır, yüklü bilgisayarda uzar")
     p.add_argument("--oyun", help="proje yerine dışa aktarılmış oyunla dene")
     p.add_argument("--internet", action="store_true", help="yerel ağ yerine gerçek Epic odası ve oda kodu")
+    p.add_argument("--yetenek", action="store_true", help="öbür senaryolarda da yetenekleri açar")
     p.add_argument("--yanlis", action="store_true", help="kod senaryosunda yanlış kodu da dene")
     a = p.parse_args()
     if a.internet and a.senaryo not in ("oda", "kod"): p.error("--internet yalnız oda ve kod senaryolarında var")
     if a.senaryo == "kod": a.internet = True
-    epic = ["--internet"] if a.internet else []
+    epic = [*(["--internet"] if a.internet else []), *(["--yetenek"] if a.yetenek else [])]
     global GAME
     GAME = a.oyun and str(pathlib.Path(a.oyun).resolve())
     folder = ROOT / "Cikti"
@@ -128,7 +134,7 @@ def main():
             port = int(m[1].split(":")[1]) if ":" in m[1] else 7777
             relay = Relay(a.kapi, ("127.0.0.1", port), a.gecikme / 1000, a.oynama / 1000, a.kayip / 100)
             relay.start()
-        count = {"oda": 1, "takim": 1, "karakter": 1, "bombaoda": 1, "yerdeki": 1, "desen": 1, "kopma": 1, "donma": 1, "sacma": 1, "kod": 0, "bekleyen": 3}.get(a.senaryo, a.kisi - 1)
+        count = {"oda": 1, "takim": 1, "karakter": 1, "yetenekoda": 1, "yetenektoygaroda": 1, "yeteneknesne": 1, "yetenekbarlas": 1, "yetenekkarmaoda": 1, "yetenekgozcu": 2, "bombaoda": 1, "yerdeki": 1, "desen": 1, "kopma": 1, "donma": 1, "sacma": 1, "kod": 0, "bekleyen": 3}.get(a.senaryo, a.kisi - 1)
         for i in range(count):
             logs.append(folder / f"ag_{a.senaryo}_{a.kapi}_konuk{i + 1}.log")
             games.append(start(logs[-1], f"--test={a.senaryo}", "--rol=konuk", f"--ad={'Konuk1' if a.senaryo == 'oda' else 'AyniUzunAdlar1'}", f"--sira={i + 1}", f"--adres={m[1] if a.internet else f'127.0.0.1:{a.kapi}'}", f"--kisi={a.kisi}", *epic))

@@ -572,9 +572,7 @@ public partial class Net : Node
         _shots.Clear();
         if (_ready.Count == 0) return;
         snapshot.Order = StreamClock.Order(Engine.GetPhysicsFrames());
-        byte[] data = snapshot.Write();
-        LargestPacket = Mathf.Max(LargestPacket, data.Length);
-        foreach (int peer in _ready) RpcId(peer, MethodName.State, data);
+        SendPrivate(snapshot.Write(), _match());
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Unreliable)]
@@ -589,17 +587,17 @@ public partial class Net : Node
         _match()?.ShowSnapshot(snapshot);
     }
 
-    public void SendSpawn(Soldier s, int only = 0) => ToReady(only, MethodName.Spawn, s.Id, s.GlobalPosition, s.Cmd.Yaw, (int)s.Life);
+    public void SendSpawn(Soldier s, int only = 0) => ToReady(only, MethodName.Spawn, s.Id, s.GlobalPosition, s.Cmd.Yaw, (int)s.Life, (int)s.Born);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void Spawn(int id, Vector3 position, float yaw, int life) => _match()?.ShowSpawn(id, position, yaw, (byte)life);
+    private void Spawn(int id, Vector3 position, float yaw, int life, int born) => _match()?.ShowSpawn(id, position, yaw, (byte)life, Casting.Known(born));
 
-    public void SendDamage(int attacker, int victim, float amount, bool headshot, bool fatal, float health, WeaponKind kind, DamageCause cause) =>
-        ToReady(0, MethodName.Damage, attacker, victim, amount, headshot, fatal, health, (int)kind, (int)cause);
+    public void SendDamage(int attacker, int victim, float amount, bool headshot, bool fatal, float health, WeaponKind kind, DamageCause cause, float soaked) =>
+        ToReady(0, MethodName.Damage, attacker, victim, amount, headshot, fatal, health, (int)kind, (int)cause, soaked);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void Damage(int attacker, int victim, float amount, bool headshot, bool fatal, float health, int kind, int cause) =>
-        _match()?.ShowDamage(attacker, victim, amount, headshot, fatal, health, Arsenal.Known(kind), (DamageCause)cause);
+    private void Damage(int attacker, int victim, float amount, bool headshot, bool fatal, float health, int kind, int cause, float soaked) =>
+        _match()?.ShowDamage(attacker, victim, amount, headshot, fatal, health, Arsenal.Known(kind), (DamageCause)cause, soaked);
 
     /// <summary>Öldürmeye yardım edenler; öldürmeyi bildiren hasar mesajının hemen ardından gider.</summary>
     public void SendAssists(int attacker, int victim, int[] helpers) => ToReady(0, MethodName.ShareAssists, attacker, victim, helpers);

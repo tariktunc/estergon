@@ -17,6 +17,7 @@ public partial class Soldier
     /// <summary>İstenen yuvayı ele alır. Bomba eldeyse komutu bombaya çevirir ve true döner; o karede silah kullanılamaz.</summary>
     private bool HoldBomb(float dt)
     {
+        if (Blade.Kind == WeaponKind.Cutter) KeepCutter();
         if (Held != HeldSlot.Bomb)
         {
             if (!_match.Frozen && Belt.Any && (Cmd.Throw || Cmd.Slot == HeldSlot.Bomb)) TakeBomb(quick: Cmd.Throw);
@@ -33,6 +34,7 @@ public partial class Soldier
 
         _fresh |= !Cmd.Fire;
         bool trigger = Cmd.Throw || (Cmd.Fire && _fresh && !_quick) || _match.Grenades.Full; // G ile alınan, G bırakılınca gider.
+        if (Skills.On && !Skill.MayThrow) trigger = Belt.Now == GrenadeBelt.Step.Ready; // Kilitliyken pim çekilmez; çekilmişse bomba elde bekler, tuş bırakıldı sanılıp atılmaz.
         if (Belt.Tick(dt, trigger)) _match.Grenades.Throw(this);
         if (Belt.Now == GrenadeBelt.Step.None) DropBomb(Previous);
         Cmd.Aim = Cmd.Fire = Cmd.Reload = false;

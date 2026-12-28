@@ -81,5 +81,5 @@ public partial class Match
 
     /// <summary>Konuğun seçtikleri; henüz bildirmediyse üstündekiler.</summary>
     public Loadout ChoiceOf(Soldier soldier) => _choices.TryGetValue(_slots[soldier.Id].Peer, out Loadout gear)
-        ? gear : new Loadout(soldier.Main.Kind, soldier.Main.Look, soldier.Sidearm.Kind, soldier.Sidearm.Look, soldier.Blade.Look);
+        ? gear : new Loadout(soldier.Main.Kind, soldier.Main.Look, soldier.Sidearm.Kind, soldier.Sidearm.Look, (byte)soldier.KnifeLook);
 }

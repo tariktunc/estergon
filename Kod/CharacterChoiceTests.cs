@@ -43,6 +43,117 @@ public partial class Tests
         CastDealt();
         if (open) await CastMatch();
         await CastScreen();
+        if (Skills.On) await InBoth(CastSheets);
+    }
+
+    // ---------------------------------------------------------------- Hikâye ve yetenek satırları
+
+    /// <summary>Yetenekler açıkken bütün karakterlerin hikâyesi ve üç satırı, dil başına bütün ekran oranlarında. --test=karakterekran yalnız bunu koşar; --klasor ile resimleri.</summary>
+    private async Task CastSheets()
+    {
+        string folder = _args.GetValueOrDefault("klasor", "");
+        Menu menu = _main.Menu;
+        Vector2I[] sizes = [new(1024, 768), new(1280, 720), new(1280, 800), new(1600, 900), new(1920, 1200), new(2560, 1080), new(3440, 1440)];
+        Vector2I before = GetTree().Root.Size;
+        CharacterStage[] Stage() => [.. Seen<TextureRect>(menu).OfType<CharacterStage>().Where(s => s.Portrait is null)];
+        Button Story() => Seen<Button>(menu).Single(b => b.Text == Words.Of(SkillTable.StoryButton));
+        Button Card(string name) => Seen<Button>(menu).Last(b => b.FindChildren("*", "Label", true, false).Cast<Label>().Any(l => l.Text == name));
+        async Task Take(string name)
+        {
+            Button card = Card(name);
+            card.ButtonPressed = true;
+            card.EmitSignal(BaseButton.SignalName.Pressed);
+            await Ticks(2);
+        }
+        async Task Turn()
+        {
+            Story().ButtonPressed = !Story().ButtonPressed;
+            Story().EmitSignal(BaseButton.SignalName.Pressed);
+            await Ticks(2);
+        }
+        async Task Look(string name) => await Shoot(folder, $"kart-{GetTree().Root.Size.X}x{GetTree().Root.Size.Y}-{name}");
+        async Task Press(Key key)
+        {
+            foreach (bool down in new[] { true, false }) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = down });
+            await Seconds(0.1f);
+        }
+        if (folder.Length > 0) GetWindow().Mode = Window.ModeEnum.Windowed; // Büyütülmüş pencerenin boyu değişmez.
+        await Seconds(0.5f);
+
+        foreach (bool everyone in new[] { false, true })
+        foreach (Vector2I size in sizes)
+        {
+            CharacterSheet.Everyone = everyone;
+            GetTree().Root.Size = size;
+            await Ticks(2);
+            GameSettings.Look = CharacterKind.Ceri;
+            menu.ShowCharacters();
+            await Ticks(3);
+            Check(menu.Texts.Contains(Words.Of(SkillTable.Look)), $"{size}: başlığın altında yetenekler yazar");
+            var frames = new List<Rect2>();
+            foreach (Kit kit in SkillTable.Kits)
+            {
+                Characters.Look look = Estergon.Characters.Of(kit.Who);
+                await Take(look.Name);
+                string name = $"{size.X}x{size.Y} {look.File}";
+                bool lines = everyone || SkillSet.Of(kit).Ready;
+                SkillLine[] rows = [.. Seen<PanelContainer>(menu).OfType<SkillLine>()];
+                string shown = string.Join("|", rows.SelectMany(r => Seen<Label>(r)).Select(l => l.Text));
+                string wanted = lines ? string.Join("|", kit.Skills.Select((s, i) => $"{Skills.KeyOf((SkillSlot)i)}|{s.Name}|{Words.Of(s.Text)}")) : "";
+                if (shown != wanted) Check(false, $"{name}: satırlar yanlış ({shown})");
+                if (!menu.Texts.Contains(Words.Of(kit.Short)) || Stage().Length != 1 || Stage()[0].Shown[0].Look != kit.Who) Check(false, $"{name}: kısa hikâye ya da sahne yanlış");
+                if (Stage()[0].Size.Y < 339f) Check(false, $"{name}: sahne {Stage()[0].Size.Y:0} birime düştü");
+                frames.Add(await Tidy(menu, name));
+                if (folder.Length > 0) await Seconds(0.15f);
+                if (everyone || kit.Who == CharacterKind.Ceri) await Look(everyone ? look.File : $"{look.File}-yapilmadi");
+                // Hikâye sahnenin yerine açılır, bütünü görünür.
+                await Turn();
+                Label text = Seen<Label>(menu).Single(l => l.Text == Words.Of(kit.Story));
+                if (Stage().Length != 0 || text.GetVisibleLineCount() < text.GetLineCount() || text.GetParent<Control>().Size.Y < text.GetMinimumSize().Y) Check(false, $"{name}: hikâye bütünüyle görünmüyor");
+                frames.Add(await Tidy(menu, $"{name} hikâye"));
+                if (everyone) await Look($"{look.File}-hikaye");
+                await Turn();
+            }
+            Check(frames.All(f => f.IsEqualApprox(frames[0])), $"{size}: {(everyone ? "bütün satırlar açıkken" : "yapılmamış karakterlerde de")} çerçeve kıpırdamaz ({string.Join(", ", frames.Select(f => $"{f.Size.X:0}×{f.Size.Y:0}").Distinct())})");
+        }
+        // Hikâye açıkken başka karakter seçilince onunki yazar.
+        await Turn();
+        await Take("TOLGA");
+        Check(menu.Texts.Contains(Words.Of(SkillTable.Kits[1].Story)) && Stage().Length == 0, "hikâye açıkken seçim değişince yeni karakterin hikâyesi gelir");
+
+        // Klavye: kartlardan düğmeye varılır, Enter hikâyeyi açar ve kapatır, Esc çıkar.
+        GameSettings.Look = CharacterKind.Yaman;
+        menu.ShowCharacters();
+        await Ticks(3);
+        await Press(Key.Right);
+        bool reached = Story().HasFocus();
+        await Press(Key.Enter);
+        bool opened = Stage().Length == 0 && GameSettings.Look == CharacterKind.Yaman;
+        await Press(Key.Enter);
+        Check(reached && opened && Stage().Length == 1, $"klavyeyle HİKÂYESİ düğmesine gidilir, hikâye açılıp kapanır ({reached}, {opened})");
+        await Press(Key.Escape);
+        Check(menu.Texts.Contains(Words.Of("ODA KUR")), "Esc ana menüye döner");
+
+        // Yükleme ekranı: bütün ipuçları sırayla çıkar ve en dar ekranda da sığar.
+        GetTree().Root.Size = sizes[0];
+        GameSettings.Look = CharacterKind.Alpagut;
+        string[] all = [Words.Of("İpucu: Eğilerek ya da durarak ateş edersen mermi daha az sapar."), Words.Of(SkillTable.Legend), Words.Of(SkillTable.FirstLife)];
+        var tips = new HashSet<string>();
+        for (int i = 0; i < 3; i++)
+        {
+            menu.ShowLoading();
+            menu.Loading(1f);
+            await Ticks(3);
+            Inside(menu, "yükleme ipucu");
+            tips.UnionWith(all.Where(menu.Texts.Contains));
+            await Look($"yukleme{i}");
+        }
+        Check(tips.Count == 3, $"yükleme ekranında {tips.Count} ayrı ipucu");
+        CharacterSheet.Everyone = false;
+        GameSettings.Look = CharacterKind.Ceri;
+        GetTree().Root.Size = before;
+        _main.ShowMenu();
+        await Ticks(3);
     }
 
     // ---------------------------------------------------------------- Liste, kayıt, ağ kodlaması
@@ -309,7 +420,7 @@ public partial class Tests
         await Tidy(menu, "karakter-durakla");
         await Shoot(folder, $"{size}-durakla");
         await Choose(menu, "KARAKTER");
-        Check(menu.Texts.Contains(Words.Of("Yeni görünüşün sonraki doğuşta gelir")) && Stands(chosen), "maçta da aynı ekran açılır, ne zaman değişeceği yazar");
+        Check(menu.Texts.Contains(Words.Of(Skills.On ? SkillTable.LookLater : "Yeni görünüşün sonraki doğuşta gelir")) && Stands(chosen), "maçta da aynı ekran açılır, ne zaman değişeceği yazar");
         await Seconds(0.3f);
         await Tidy(menu, "karakter-macta");
         await Shoot(folder, $"{size}-macta");

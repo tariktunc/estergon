@@ -32,12 +32,14 @@ public struct SoldierCommand
     public HeldSlot Slot;
     /// <summary>Bomba eldeyken sıradaki türe geç.</summary>
     public bool NextBomb;
+    /// <summary>Karakterin yetenekleri: E, R ve T. Basılı kalan bir kez sayılır.</summary>
+    public bool Skill1, Skill2, Skill3;
 }
 
 public readonly record struct ShotInfo(Soldier Shooter, Vector3 From, Vector3 To, Vector3 Normal, Soldier? Victim, bool HitWorld, WeaponKind Kind);
 
-/// <summary>Kind: vuran silah; bombada saldıranın o an elindekidir, asıl neden Cause'dadır. Echo: bu isabetin işareti atışı yapan ekranda zaten gösterildi, yalnızca sonucu geldi.</summary>
-public readonly record struct DamageInfo(Soldier Attacker, Soldier Victim, float Amount, bool Headshot, bool Fatal, WeaponKind Kind, bool Echo = false, DamageCause Cause = DamageCause.Weapon);
+/// <summary>Kind: vuran silah; bombada saldıranın o an elindekidir, asıl neden Cause'dadır. Amount: cana giden, Soaked: kalkanın emdiği hasar. Echo: bu isabetin işareti atışı yapan ekranda zaten gösterildi, yalnızca sonucu geldi.</summary>
+public readonly record struct DamageInfo(Soldier Attacker, Soldier Victim, float Amount, bool Headshot, bool Fatal, WeaponKind Kind, bool Echo = false, DamageCause Cause = DamageCause.Weapon, float Soaked = 0f);
 
 public enum SlotKind : byte { Bot, Player, Empty }
 
