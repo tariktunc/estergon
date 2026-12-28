@@ -112,6 +112,7 @@ public partial class Tests : Node
                 case "yetenektunga": await TungaSkills(); break;
                 case "yetenekresimp2": await ThingPictures(); break;
                 case "yetenekresim": await SkillPictures(); break;
+                case "yeteneknesne": await ThingRoom(); break;
                 case "yetenekoda": await SkillRoom(); break;
                 case "deathmatch": await Alone(); break;
                 case "asist": await AssistRules(); break;
