@@ -116,6 +116,8 @@ public partial class Tests : Node
                 case "yetenekresim": await SkillPictures(); break;
                 case "yeteneknesne": await ThingRoom(); break;
                 case "yetenekoda": await SkillRoom(); break;
+                case "yetenekkarma": await MixedSkills(); break;
+                case "yetenekkarmaoda": await MixedRoom(); break;
                 case "yetenektoygar": await ToygarAll(); break;
                 case "yetenekfirlama": await DashEverywhere(); break;
                 case "yetenektoygarresim": await ToygarPictures(); break;

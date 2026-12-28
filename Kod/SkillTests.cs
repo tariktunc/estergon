@@ -217,6 +217,7 @@ public partial class Tests
         await CeriSkills();
         await TungaSkills();
         await BarlasAlone();
+        await MixedSkills();
     }
 
     /// <summary>Etkenlerin hesapla vuruş sayıları (YAPIM-PLANI bölüm 3).</summary>
