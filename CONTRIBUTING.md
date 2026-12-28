@@ -17,7 +17,7 @@ Hata bildirebilir, öneri yazabilir, kod, model ya da ses gönderebilirsin.
 
 Bir pull request tek bir işi yapsın. Neyin alınacağına oyunun sahibi karar verir.
 
-Kodun bütün hakları saklıdır; ne yapabileceğin [LICENSE](LICENSE) dosyasında yazar. Aklına takılan varsa göndermeden önce kayıt açıp sor.
+Oyunun kodu [MIT lisanslıdır](LICENSE). Kod gönderdiğinde onun da aynı lisansla yayımlanmasını kabul edersin; yalnız kendi yazdığın ya da göndermeye hakkın olan kodu gönder. Modeller, dokular ve sesler bu lisansa girmez, onların lisansı `Lisanslar.txt` dosyasındadır.
 
 ## Kod düzeni
 

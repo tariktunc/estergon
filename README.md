@@ -241,6 +241,6 @@ Zip'i açıp yeniden sıkıştırma ve `.app`'in içine sonradan dosya koyma: ç
 
 ## Lisans ve künye
 
-Kodun bütün hakları saklıdır; okuyabilir ve kendi bilgisayarında derleyebilirsin, başka kullanım için izin iste ([LICENSE](LICENSE)). Modeller, dokular, yazı tipi ve eklentiler başkalarına aittir ve kendi lisanslarıyla gelir; kimden alındıkları ve neyin değiştirildiği [Lisanslar.txt](Lisanslar.txt) dosyasındadır. Bir parçayı kendi işinde kullanacaksan önce oradaki lisansına bak.
+Oyunun kodu [MIT lisanslıdır](LICENSE): kopyalayabilir, değiştirebilir, dağıtabilir ve satabilirsin; telif ve lisans yazısını koruman yeter. Bu izin yalnız kodu kapsar. Modeller, dokular, sesler, yazı tipi ve eklentiler başkalarına aittir ve kendi lisanslarıyla gelir; kimden alındıkları ve neyin değiştirildiği [Lisanslar.txt](Lisanslar.txt) dosyasındadır. Bir parçayı kendi işinde kullanacaksan önce oradaki lisansına bak.
 
 Bu oyunun hiçbir ticari oyunla, burada ya da `Lisanslar.txt` içinde adı geçen kişi ve şirketlerle bağı yoktur; onlar tarafından onaylanmış değildir.
