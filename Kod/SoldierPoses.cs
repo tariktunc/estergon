@@ -86,7 +86,7 @@ public partial class SoldierModel
         }
     }
 
-    private readonly Vector3[][] _sole = new Vector3[2][]; // Tabanın köşeleri: ikisi burunda (parmak kemiğinin uzayında), ikisi topukta (ayak kemiğinin uzayında)
+    private readonly Vector3[][] _sole = new Vector3[2][]; // Tabanın köşeleri: ikisi burunda (parmak kemiğinin uzayında), ikisi topukta (ayak kemiğinin uzayında), ikisi parmak kökünde (parmak kemiğinin uzayında)
 
     private void MeasureSoles()
     {
@@ -94,7 +94,7 @@ public partial class SoldierModel
         {
             Transform3D toe = _rig.GlobalRest(_toe[i]), foot = _rig.GlobalRest(_foot[i]);
             Vector3 On(Transform3D bone, float side, float along) => bone.AffineInverse() * new Vector3(bone.Origin.X + side, 0f, along);
-            _sole[i] = [On(toe, -0.06f, 0.195f), On(toe, 0.06f, 0.195f), On(foot, -0.05f, -0.115f), On(foot, 0.05f, -0.115f)];
+            _sole[i] = [On(toe, -0.06f, 0.195f), On(toe, 0.06f, 0.195f), On(foot, -0.05f, -0.115f), On(foot, 0.05f, -0.115f), On(toe, -0.06f, toe.Origin.Z), On(toe, 0.06f, toe.Origin.Z)];
         }
     }
 
@@ -103,6 +103,7 @@ public partial class SoldierModel
     {
         Transform3D foot = _plant[i], toe = foot * _rig.Local[_toe[i]];
         float low = Mathf.Min(Mathf.Min((toe * _sole[i][0]).Y, (toe * _sole[i][1]).Y), Mathf.Min((foot * _sole[i][2]).Y, (foot * _sole[i][3]).Y));
+        low = Mathf.Min(low, Mathf.Min((toe * _sole[i][4]).Y, (toe * _sole[i][5]).Y)); // Parmaklar yukarı bükülünce en alçak yer parmak köküdür.
         return Mathf.Max(0f, -0.012f - low);
     }
 
