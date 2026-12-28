@@ -16,7 +16,7 @@ public partial class Soldier : CharacterBody3D
     /// <summary>Başın tepesinden göze ve kafa vuruşu sayılan bölgenin altına inen pay (m).</summary>
     public const float EyeDrop = 0.17f * Scale, HeadSize = 0.32f * Scale;
     /// <summary>Tuşa basmadan her yöne RunSpeed ile gidilir; Shift basılıyken SilentSpeed ile, adımı duyulmadan.</summary>
-    public const float RunSpeed = 7.8f, SilentSpeed = 5.6f, AimSpeed = 4.6f, CrouchSpeed = 2.8f;
+    public const float RunSpeed = 7.8f, SilentSpeed = 5.6f, AimSpeed = 3.3f, CrouchSpeed = 2.8f;
 
     /// <summary>Kayma: süresi (sn), ilk hızı (m/sn) ve bittikten sonra yeniden kayabilmek için beklenecek süre (sn).</summary>
     public const float SlideTime = 0.75f, SlideSpeed = 9.6f, SlideRest = 3f;

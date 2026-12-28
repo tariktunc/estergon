@@ -48,7 +48,7 @@ public partial class Tests
 
             foreach ((string gait, SoldierCommand cmd, float least, float most) in new (string, SoldierCommand, float, float)[]
             {
-                ("nişan alıp yürürken", new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f), Aim = true }, 2.4f, 3.6f),
+                ("nişan alıp yürürken", new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f), Aim = true }, 1.8f, 2.7f),
                 ("koşarken", new SoldierCommand { Yaw = east, Move = new Vector2(0f, -1f) }, 2.8f, 4.2f),
             })
             {
