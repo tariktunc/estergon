@@ -215,6 +215,7 @@ public partial class Tests
         await BotSkills();
         await CeriSkills();
         await TungaSkills();
+        await SightSkills();
     }
 
     /// <summary>Etkenlerin hesapla vuruş sayıları (YAPIM-PLANI bölüm 3).</summary>
