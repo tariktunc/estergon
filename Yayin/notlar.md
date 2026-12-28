@@ -3,6 +3,23 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.6.8
+
+### Öne çıkanlar
+
+- 28 yeni silah: 22 ana silah ve 6 tabanca. Hepsi açık, B tuşuyla seçilir
+- 5 yeni silah deseni: TURKUAZ, AY YILDIZ, KİLİM, NEON, KARBON. Yalnız görünüştür, silahın gücü değişmez
+- Botlar da yeni silahları ve desenleri kullanır
+- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
+
+### Diğer
+
+- Yeni tüfekler: ŞAHİN, BAYKUŞ, ÇAKAL, TURNA, VAŞAK, LAÇİN
+- Yeni hafif makineliler: TAZI, KARAKULAK, ARI, ÇEVİK, GÖLGE. Yeni makineli tüfek: BALYEMEZ
+- Yeni keskin nişancılar: ŞİMŞEK, YILDIRIM, AKINCI, SİPAHİ, TUFAN
+- Yeni pompalılar: TOKMAK, BALTA, KOÇBAŞI, GÜRZ, TOPUZ
+- Yeni tabancalar: ŞAHBAZ, BALABAN, ÇAVUŞ, KUZGUN, DEMİR, ALTIPATLAR
+
 ## 0.6.7
 
 ### Öne çıkanlar

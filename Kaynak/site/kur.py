@@ -34,7 +34,9 @@ GUNS = {
     "Carbine": ("Karabina", "silah-karabina"), "Smg": ("Hafif makineli", "silah-makineli"), "Sniper": ("Keskin nişancı", "silah-nisanci"),
     "Rifle": ("Tüfek", "silah-tufek"), "Shotgun": ("Pompalı", "silah-pompali"), "Lmg": ("Makineli tüfek", "silah-agir"),
 }
-NUMBERS = "Sıfır Bir İki Üç Dört Beş Altı Yedi Sekiz Dokuz On".split() + [f"On {n}" for n in "bir iki üç dört beş altı yedi sekiz dokuz".split()] + ["Yirmi"]
+# Sayfada filmi olmayan silahların başlıkları: koddaki tür -> yazısı
+CLASSES = {"Rifle": "Tüfek ve karabina", "Smg": "Hafif makineli", "Sniper": "Keskin nişancı", "Shotgun": "Pompalı", "Lmg": "Makineli tüfek", "Pistol": "Tabanca"}
+NUMBERS = "Sıfır Bir İki Üç Dört Beş Altı Yedi Sekiz Dokuz On".split() + [f"On {n}" for n in "bir iki üç dört beş altı yedi sekiz dokuz".split()] + ["Yirmi"] + [f"Yirmi {n}" for n in "bir iki üç dört beş altı yedi sekiz dokuz".split()] + ["Otuz"]
 # Paylaşım kartının karesi: sahne ve saniyesi
 CARD = ("b-ekip", 2.3)
 
@@ -77,6 +79,14 @@ def weapons():
     return result
 
 
+def armory():
+    """Oyunda açık olan bütün silahlar: [(koddaki ad, tür)]. Sonradan gelenler Weapon.cs'teki Ready listesinde olanlardır."""
+    ready = set(re.findall(r"WeaponKind\.(\w+)", re.search(r"\[\] Ready =\s*\[(.*?)\];", read("Weapon.cs"), re.S)[1]))
+    row = r"Kind = WeaponKind\.(\w+), Class = GunClass\.(\w+)"
+    old = re.findall(row, read("Weapon.cs") + read("HeavyGuns.cs"))
+    return old + [gun for gun in re.findall(row, read("Armory.cs") + read("SmallArms.cs")) if gun[0] in ready]
+
+
 def zones(town):
     """A ve B bölgelerinin plandaki yeri, yüzde olarak."""
     line = re.search(r"Zones = \[(.*)\]", read(f"Town{town}.cs"))[1]
@@ -94,6 +104,8 @@ def build(docs):
     words = dict(re.findall(r'\["([^"]+)"\] = "([^"]+)"', read("Words.cs")))
     guns = weapons()
     game = name["Game"]
+    open_guns = armory()
+    count = sum(kind != "Pistol" for _, kind in open_guns)
     if gone := set(GUNS) - set(guns):
         sys.exit("Sayfadaki silah kodda yok, GUNS'tan çıkar ya da adını düzelt: " + ", ".join(sorted(gone)))
     if absent := set(guns) - set(GUNS) - {"Pistol"}:
@@ -118,6 +130,10 @@ def build(docs):
         films = "\n      ".join(film(key) for _, key in GUNS.values())
         rows = "\n      ".join(f'<label><input type="radio" name="silah" id="s{i}"{" checked" if i == 1 else ""}>{gun(kind)}</label>' for i, kind in enumerate(GUNS, 1))
         return f'<style>{shown}{{display:block}}</style>\n    <div class="gorus">\n      {films}\n    </div>\n    <div class="liste">\n      {rows}\n    </div>'
+
+    def others():
+        rest = {kind: [name[gun] for gun, of in open_guns if of == kind and gun not in GUNS and gun != "Pistol"] for kind in CLASSES}
+        return "\n      ".join(f"<div><dt>{CLASSES[kind]}</dt><dd>{', '.join(found)}.</dd></div>" for kind, found in rest.items() if found)
 
     def film(key):
         """İlk kare resim olarak durur; filmi sayfa.js üstüne koyar. Betik çalışmazsa sayfada resimler görünür."""
@@ -148,7 +164,9 @@ def build(docs):
             case "oyunda": return "" if words[arg] == arg else f'<p class="oyunda">Oyundaki adı {title(words[arg])}</p>'
             case "düğme": return f"<b>{words[arg]}</b>" + ("" if words[arg] == arg else f" ({lower(arg)})")
             case "silahlar": return gun_list()
-            case "silah sayısı": return lower(NUMBERS[len(GUNS)]) if arg else NUMBERS[len(GUNS)]
+            case "silah sayısı": return lower(NUMBERS[count]) if arg else NUMBERS[count]
+            case "filmli silah sayısı": return lower(NUMBERS[len(GUNS)])
+            case "öbür silahlar": return others()
             case "şarjör": return guns[arg]["magazine"]
             case "film": return film(arg)
             case "plan": return plan(arg)

@@ -142,13 +142,20 @@
 <section class="silahlar" id="silahlar">
   <h2>{{silah sayısı}} ana silah</h2>
   <fieldset>
-    <legend>Birini seç, elinde gör.</legend>
+    <legend>İşte {{filmli silah sayısı}} tanesi. Birini seç, elinde gör.</legend>
     {{silahlar}}
   </fieldset>
   <div class="yaninda">
+    <h3>Öbür silahlar</h3>
+    <dl>
+      {{öbür silahlar}}
+    </dl>
+    <p>Silahına beş desenden birini giydirebilirsin: TURKUAZ, AY YILDIZ, KİLİM, NEON ya da KARBON. Desen yalnız görünüştür, silahın gücü değişmez.</p>
+  </div>
+  <div class="yaninda">
     <h3>Herkesin yanında</h3>
     <dl>
-      <div><dt>{{ad:Pistol}}</dt><dd>{{şarjör:Pistol}} mermilik tabanca.</dd></div>
+      <div><dt>{{ad:Pistol}}</dt><dd>{{şarjör:Pistol}} mermilik tabanca. Yerine altı tabancadan birini seçebilirsin.</dd></div>
       <div><dt>Bıçak</dt><dd>Arkadan tek vuruşta öldürür. Yerine TOKAT seçilebilir: Osmanlı tokadı önden de tek vuruşta öldürür.</dd></div>
       <div><dt>El bombası</dt><dd>Yaklaşık 7 metre içinde hasar verir.</dd></div>
       <div><dt>Flaş</dt><dd>Bakanı kısa süre kör eder.</dd></div>

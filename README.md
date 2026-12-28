@@ -67,8 +67,42 @@ Boş yerleri botlar doldurur: kolay, orta ya da çetin.
 | KARTAL | Tüfek | 20 | Yavaş, uzakta sert vurur |
 | ARSLAN | Pompalı | 6 | Burun buruna tek atış |
 | ŞAHİ | Makineli tüfek | 100 | Ağır, bol atışlı |
+| BAYKUŞ | Tüfek | 20 | Susturuculu, az mermi |
+| VAŞAK | Tüfek | 30 | Yarı dürbünlü, orta mesafe |
+| ÇAKAL | Tüfek | 35 | Hafif, bol mermi |
+| ŞAHİN | Tüfek | 30 | Karabina, hızlı atar |
+| TURNA | Tüfek | 25 | Çok hızlı, kısa atış ister |
+| LAÇİN | Tüfek | 30 | Dürbünlü, uzakta dengeli |
+| ÇEVİK | Hafif makineli | 35 | Uzakta gücünü korur |
+| TAZI | Yerli hafif makineli | 30 | Yakında çok sert |
+| ARI | Hafif makineli | 28 | En hafif, çok hızlı atar |
+| KARAKULAK | Yerli hafif makineli | 30 | Orta mesafeye de yeter |
+| GÖLGE | Hafif makineli | 25 | Susturuculu, hafif |
+| TUFAN | Yerli keskin nişancı | 10 | En ağır, gövdede hep tek |
+| ŞİMŞEK | Keskin nişancı | 10 | Hafif nişancı, gövdede iki |
+| YILDIRIM | Keskin nişancı | 8 | Ağır nişancı, tek atış |
+| AKINCI | Keskin nişancı | 10 | Yarı otomatik, çok ağır |
+| SİPAHİ | Keskin nişancı | 20 | Yarı otomatik, bol mermi |
+| TOKMAK | Yerli pompalı | 5 | Şarjörlü, seri atar |
+| BALTA | Yerli pompalı | 5 | Hafif, yakında çok sert |
+| KOÇBAŞI | Pompalı | 8 | Dar saçar, uzağa gider |
+| GÜRZ | Pompalı | 7 | Seri atar, iki atış ister |
+| TOPUZ | Pompalı | 2 | Çifte: iki fişek, burun buruna |
+| BALYEMEZ | Makineli tüfek | 100 | Çok ağır, uzağa da sert |
 
-Herkesin yanında ATMACA tabanca, bıçak ve birer el, flaş, yanıcı ve sis bombası olur. Bıçağın dört görünüşü vardır: KLASİK, KELEBEK, PALA ve ÇAKI. İstersen bıçağın yerine TOKAT seçersin: Osmanlı tokadı önden de tek vuruşta öldürür.
+| Tabanca | Türü | Şarjör | Özelliği |
+|---|---|---|---|
+| ATMACA | Tabanca | 15 | Dengeli |
+| KUZGUN | Tabanca | 13 | Uzakta da gücünü korur |
+| BALABAN | Tabanca | 7 | Ağır, yakında kafadan tek mermi |
+| DEMİR | Tabanca | 12 | Otomatik, şarjörü çabuk biter |
+| ŞAHBAZ | Yerli tabanca | 18 | Bol mermi, çabuk çekilir |
+| ALTIPATLAR | Tabanca | 6 | Altı fişek, yavaş ve çok sert |
+| ÇAVUŞ | Tabanca | 13 | Yakında üç mermi yeter |
+
+Silahlara beş desenden biri giydirilir: TURKUAZ, AY YILDIZ, KİLİM, NEON, KARBON. Desen yalnız görünüştür.
+
+Herkesin yanında bir tabanca, bıçak ve birer el, flaş, yanıcı ve sis bombası olur. Bıçağın dört görünüşü vardır: KLASİK, KELEBEK, PALA ve ÇAKI. İstersen bıçağın yerine TOKAT seçersin: Osmanlı tokadı önden de tek vuruşta öldürür.
 
 Yedi karakterden biri üst menüdeki **YİĞİT** (karakter) ekranında seçilir: ÇERİ, TOLGA, YAMAN, TUNGA, BARLAS, TOYGAR ve ALPAGUT. Karakter yalnız görünüştür; boy, hız, can ve vuruş herkeste aynıdır. Botlar karakterini rastgele alır.
 
