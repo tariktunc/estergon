@@ -307,7 +307,7 @@ public partial class Tests
         // Ekran: yalnız taşınanlar kuruludur; gizli silahların modeli bellekte yoktur.
         string InView() => string.Join(", ", match.Player!.View.FindChildren("*", "AnimationPlayer", true, false).Select(n => n.GetParent().Name.ToString()).Where(n => n != "Eller").Order());
         string Carried3() => string.Join(", ", new[] { me.Main.Kind, me.Sidearm.Kind, me.Blade.Kind }.Select(k => k.ToString()).Order());
-        int props = GunModel.PropCount, open = GunModel.All.Where(g => Arsenal.Shown(g.Kind)).Select(g => g.Name).Distinct().Count() + KnifeModels.All.Count();
+        int props = GunModel.PropCount, open = GunModel.All.Where(g => Arsenal.Shown(g.Kind)).Select(g => g.Name).Distinct().Count() + KnifeModels.All.Count() + (Skills.On ? Cutter.Models.Length : 0); // Keski ilk çekilişte beklenmesin diye hazırlanır.
         Check(props == open, $"bellekte yalnız açık silahların modeli var ({props}, açık olanların dosyası {open})");
         int extra = 0;
         foreach (WeaponSpec gun in Arsenal.Mains.Concat(Arsenal.Pistols))

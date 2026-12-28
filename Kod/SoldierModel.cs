@@ -47,6 +47,8 @@ public partial class SoldierModel : Node3D
     public Team Side { get; private set; }
     /// <summary>Hangi karakterin gövdesiyle kuruldu? Askerin seçimi değiştiyse gövde doğarken yenilenir.</summary>
     public CharacterKind Look { get; private set; }
+    /// <summary>Elinde görünen silah.</summary>
+    public WeaponKind Gun => _model.Kind;
     /// <summary>Boş kovanın çıktığı yer (dünyada).</summary>
     public Vector3 PortPosition => _gun.GlobalTransform * _model.PropPort;
 

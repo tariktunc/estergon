@@ -125,6 +125,7 @@ public partial class Tests : Node
                 case "yetenekgozcu": await SightRoom(); break;
                 case "yetenekoda": await SkillRoom(); break;
                 case "yetenekkarma": await MixedSkills(); break;
+                case "yeteneksilah": await SkillsWithGuns(); break;
                 case "yetenekbot": await BotAnswers(); break;
                 case "yetenekdenge": await SkillBalance(); break;
                 case "yolkesen": await Blocked(); break;

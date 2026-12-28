@@ -29,7 +29,9 @@ public partial class Tests
         foreach (Soldier s in match.Soldiers) s.Cmd = default;
         await Until(() => !match.Frozen, 10f);
         Soldier me = match.LocalSoldier!, bot = match.Soldiers.First(s => s.Team != me.Team);
-        return (match, me, bot, MindOf(bot));
+        BotController mind = MindOf(bot);
+        mind.Reseed(seed * 2654435761UL);
+        return (match, me, bot, mind);
     }
 
     private readonly Dictionary<float, Vector3> _ground = []; // Bu denemeler hep ilk haritada

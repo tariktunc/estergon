@@ -84,6 +84,9 @@ public partial class BotController : Node
     /// <summary>Hedef bölgenin içinde ve bölge henüz tam bizim değil.</summary>
     private bool Capturing => Objective is { } zone && !zone.Safe(_soldier.Team) && zone.Contains(_soldier.GlobalPosition);
 
+    /// <summary>Denemeler: aynı numaralı bot her maçta aynı zarları atar; ayrı ayrı sayılacak denemelerde zarı değişir.</summary>
+    public void Reseed(ulong seed) => _rng.Seed = seed;
+
     public void Setup(Match match, Soldier soldier, Difficulty difficulty)
     {
         _match = match;
