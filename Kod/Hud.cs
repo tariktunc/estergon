@@ -494,7 +494,7 @@ public partial class Minimap : Control
     /// <summary>
     /// Yeteneğin bıraktığı durağan harita izi: TAN VAKTİ'nin gördüğü yer ya da YANKI'nin sahtesi. Askeri izlemez. From: izi yenileyen hoparlör.
     /// </summary>
-    private struct Trace { public Vector3 Place; public float Yaw, Left; public Team Side; public SkillObject? From; }
+    private struct Trace { public Vector3 Place; public float Yaw, Left; public double Until; public Team Side; public SkillObject? From; }
     private readonly List<Trace> _traces = [];
     private const float FakeEvery = 1f, FakeTime = 1.2f;
 
@@ -504,16 +504,16 @@ public partial class Minimap : Control
     private void OnSeen(SkillKind kind, Vector3[] places, float[] yaws, float time)
     {
         if (kind != SkillKind.TanVakti || _match.LocalSoldier is not { } me) return;
-        for (int i = 0; i < places.Length; i++) _traces.Add(new Trace { Place = places[i], Yaw = yaws[i], Left = time, Side = _match.Settings.Solo ? Team.Red : 1 - me.Team });
+        for (int i = 0; i < places.Length; i++) _traces.Add(new Trace { Place = places[i], Yaw = yaws[i], Left = time, Until = _match.RateTime + time, Side = _match.Settings.Solo ? Team.Red : 1 - me.Team });
     }
 
     /// <summary>İzler söner. Rakibin hoparlörü saniyede bir yeni bir iz bırakır; ateş eden bir askerinki gibi görünür.</summary>
-    private void StepTraces(Soldier me, float dt)
+    private void StepTraces(Soldier me)
     {
         for (int i = _traces.Count - 1; i >= 0; i--)
         {
             Trace trace = _traces[i];
-            trace.Left -= dt;
+            trace.Left = (float)(trace.Until - _match.RateTime);
             if (trace.Left <= 0f) _traces.RemoveAt(i);
             else _traces[i] = trace;
         }
@@ -525,7 +525,7 @@ public partial class Minimap : Control
             if (thing.Age < 0.3f || old >= 0 && _traces[old].Left > FakeTime - FakeEvery) continue;
             if (old >= 0) _traces.RemoveAt(old);
             float turn = Mathf.Floor(thing.Age) * 2.4f + thing.Id;
-            _traces.Add(new Trace { Place = thing.Place + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * 0.8f, Yaw = turn, Left = FakeTime, Side = _match.Settings.Solo ? Team.Red : thing.Side, From = thing });
+            _traces.Add(new Trace { Place = thing.Place + new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * 0.8f, Yaw = turn, Left = FakeTime, Until = _match.RateTime + FakeTime, Side = _match.Settings.Solo ? Team.Red : thing.Side, From = thing });
         }
     }
 
@@ -658,7 +658,7 @@ public partial class Minimap : Control
     {
         if (!_match.IsInsideTree() || _match.LocalSoldier is not { } me) return;
         for (int i = 0; i < _seen.Length; i++) _seen[i] = Mathf.Max(0f, _seen[i] - (float)delta);
-        StepTraces(me, (float)delta);
+        StepTraces(me);
         float yaw = me.Cmd.Yaw;
         Vector3 p = me.GetGlobalTransformInterpolated().Origin;
         _ground.Rotation = yaw;

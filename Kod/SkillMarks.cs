@@ -12,10 +12,10 @@ namespace Estergon;
 public partial class SkillEffects
 {
     private const int SmallCount = 8, WaveCount = 4, DustCount = 2;
-    private const float WaveTime = 0.9f, SectorTime = 0.65f, ThrowTime = 0.35f;
-    private static readonly Color Orange = new("ff8a1f"), Dawn = new("ffd27a"), Noise = new("7fe3ff");
+    private const float WaveTime = 1.4f, SectorTime = 0.65f, ThrowTime = 0.35f;
+    private static readonly Color Orange = new("ff8a1f"), Dawn = new("ffb13d"), Noise = new("7fe3ff");
 
-    private struct Sight { public MeshInstance3D Node; public BaseMaterial3D Look; public float Left, Time; }
+    private struct Sight { public MeshInstance3D Node; public BaseMaterial3D Look; public float Left, Time; public double Until; }
     private struct Sweep { public MeshInstance3D Node; public StandardMaterial3D Look; public float Age, Reach; }
 
     private readonly Sight[] _images = new Sight[Match.MostSeen], _noises = new Sight[Match.MostSeen];
@@ -70,14 +70,14 @@ public partial class SkillEffects
             }
         }
         var fade = new Gradient();
-        fade.SetColor(0, new Color(0.86f, 0.78f, 0.64f, 0.6f));
+        fade.SetColor(0, new Color(0.86f, 0.78f, 0.64f, 0.9f));
         fade.SetColor(1, new Color(0.86f, 0.78f, 0.64f, 0f));
         var grow = new Curve { MaxValue = 3f };
         grow.AddPoint(new Vector2(0f, 0.6f));
         grow.AddPoint(new Vector2(1f, 2.2f));
         var puff = new QuadMesh
         {
-            Size = Vector2.One * 0.7f,
+            Size = Vector2.One * 1.1f,
             Material = new StandardMaterial3D
             {
                 AlbedoTexture = Surfaces.Puff, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
@@ -87,7 +87,7 @@ public partial class SkillEffects
         for (int i = 0; i < DustCount; i++)
             AddChild(_dust[i] = new CpuParticles3D
             {
-                Amount = 48, Lifetime = 0.9f, OneShot = true, Explosiveness = 1f, Emitting = false, LocalCoords = false, Mesh = puff, Direction = Vector3.Forward, Spread = 180f, Flatness = 1f,
+                Amount = 72, Lifetime = 0.9f, OneShot = true, Explosiveness = 1f, Emitting = false, LocalCoords = false, Mesh = puff, Direction = Vector3.Forward, Spread = 180f, Flatness = 1f,
                 InitialVelocityMin = 11f, InitialVelocityMax = 19f, DampingMin = 6f, DampingMax = 12f, Gravity = new Vector3(0f, 0.5f, 0f), ColorRamp = fade, ScaleAmountCurve = grow,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
@@ -111,27 +111,30 @@ public partial class SkillEffects
         {
             ref Sight sight = ref noise ? ref _noises[_noise = (_noise + 1) % Match.MostSeen] : ref _images[_image = (_image + 1) % Match.MostSeen]; // Yenisi en eskisinin yerine
             sight.Left = sight.Time = time;
+            sight.Until = _match.RateTime + time;
             sight.Look.AlbedoColor = noise ? Noise : Orange;
             sight.Node.Transform = new Transform3D(new Basis(Vector3.Up, yaws[i]), places[i]);
             sight.Node.Visible = true;
         }
     }
 
-    private void StepSights(float dt)
+    /// <summary>Ömür maç saatinden sayılır: takılan bir kare, içinde beliren işaretin süresini yemez.</summary>
+    private void StepSights()
     {
+        double now = _match.RateTime;
         bool listening = _match.LocalSoldier is { } me && me.Skill.Active(SkillSlot.Two);
         for (int i = 0; i < Match.MostSeen; i++)
         {
             ref Sight image = ref _images[i];
             if (image.Left > 0f)
             {
-                image.Left -= dt;
+                image.Left = (float)(image.Until - now);
                 image.Node.Visible = image.Left > 0f;
                 image.Look.AlbedoColor = Orange with { A = 0.72f * Mathf.Clamp(image.Left / 0.4f, 0f, 1f) };
             }
             ref Sight noise = ref _noises[i];
             if (noise.Left <= 0f) continue;
-            noise.Left = listening ? noise.Left - dt : 0f;
+            noise.Left = listening ? (float)(noise.Until - now) : 0f;
             noise.Node.Visible = noise.Left > 0f;
             float t = 1f - Mathf.Clamp(noise.Left / noise.Time, 0f, 1f);
             noise.Node.Scale = Vector3.One * Mathf.Lerp(0.3f, 1.1f, 1f - (1f - t) * (1f - t));
@@ -149,6 +152,7 @@ public partial class SkillEffects
         {
             case SkillKind.DortGoz when e.Age < 0.5f:
                 Begin(_sectors, ref _sector, at + Vector3.Up * 0.35f, e.Soldier.IsLocal ? e.Soldier.Skill.Aim.X : e.Soldier.Cmd.Yaw, SkillTable.DortGoz.Reach, color);
+                Ring(at, 0.4f, 2f, 0.5f, color, 0.9f);
                 break;
             case SkillKind.TanVakti:
                 // Süren T'ye sonradan girenin yaşı dalgaların başından sayılır; yeni başlayanınki sıfırdır ve önünde hazırlık vardır.
@@ -174,11 +178,12 @@ public partial class SkillEffects
 
     private void Arrive(Soldier from, SkillKind kind)
     {
-        Color color = Sided(_match.LocalSoldier is not { } me || !_match.Hostile(me, from));
+        bool ours = _match.LocalSoldier is not { } me || !_match.Hostile(me, from);
+        Color color = Sided(ours);
         Vector3 at = from.GlobalPosition;
         if (kind == SkillKind.TanVakti)
         {
-            Begin(_waves, ref _wave, at + Vector3.Up * 0.05f, 0f, SkillTable.TanVakti.Reach, Dawn.Lerp(color, 0.35f));
+            Begin(_waves, ref _wave, at + Vector3.Up * 0.05f, 0f, SkillTable.TanVakti.Reach, ours ? Dawn : Dawn.Lerp(color, 0.7f));
             return;
         }
         Ring(at, 0.5f, SkillTable.Gumburtu.Reach, 0.45f, color, 0.95f);
@@ -190,7 +195,7 @@ public partial class SkillEffects
 
     private void StepMarks(float dt)
     {
-        StepSights(dt);
+        StepSights();
         for (int i = _due.Count - 1; i >= 0; i--)
         {
             (Soldier from, SkillKind kind, float left) = _due[i];
@@ -199,13 +204,13 @@ public partial class SkillEffects
             _due.RemoveAt(i);
             if (from.Alive && !_match.Over) Arrive(from, kind); // Ölenin kalan dalgaları gelmez.
         }
-        Spread(_waves, WaveTime, 0.55f, dt);
-        Spread(_sectors, SectorTime, 0.34f, dt);
+        Spread(_waves, WaveTime, 0.5f, dt);
+        Spread(_sectors, SectorTime, 0.55f, dt);
         if ((_ear -= dt) <= 0f) // Dinleyenin ayağında küçük halkalar
         {
             _ear = 0.5f;
             foreach (Soldier s in _match.Soldiers)
-                if (s is { IsLocal: false, Alive: true } && s.Skill.Kit.Who == CharacterKind.Yaman && s.Skill.Active(SkillSlot.Two)) Ring(s.GlobalPosition, 1.5f, 0.3f, 0.5f, Sided(_match.LocalSoldier is not { } me || !_match.Hostile(me, s)), 0.8f);
+                if (s is { IsLocal: false, Alive: true } && s.Skill.Kit.Who == CharacterKind.Yaman && s.Skill.Active(SkillSlot.Two)) Ring(s.GlobalPosition, 2.4f, 0.5f, 0.5f, Sided(_match.LocalSoldier is not { } me || !_match.Hostile(me, s)), 0.8f);
         }
         foreach (Prop prop in _bells) Swing(prop, dt);
         foreach (Prop prop in _speakers) Swing(prop, dt);
@@ -217,7 +222,7 @@ public partial class SkillEffects
         {
             if (!sweep.Node.Visible) continue;
             sweep.Age += dt;
-            float t = Mathf.Clamp(sweep.Age / time, 0f, 1f), far = Mathf.Lerp(0.5f, sweep.Reach, 1f - (1f - t) * (1f - t));
+            float t = Mathf.Clamp(sweep.Age / time, 0f, 1f), far = Mathf.Lerp(0.5f, sweep.Reach, t); // Düz hızla: yanından geçişi görülür.
             sweep.Node.Visible = t < 1f;
             sweep.Node.Scale = new Vector3(far, 1f, far);
             sweep.Look.AlbedoColor = sweep.Look.AlbedoColor with { A = strong * (1f - t * t) };
@@ -347,7 +352,7 @@ public partial class SkillEffects
         void At(int k, float far)
         {
             float turn = Mathf.Lerp(-half, half, k / (float)parts);
-            tool.SetColor(new Color(1f, 1f, 1f, 0.15f + 0.85f * far * far));
+            tool.SetColor(new Color(1f, 1f, 1f, 0.4f + 0.6f * far * far));
             tool.AddVertex(new Vector3(Mathf.Sin(turn), 0f, -Mathf.Cos(turn)) * far);
         }
         foreach ((float low, float high) in new[] { (0f, 0.6f), (0.6f, 1f) })

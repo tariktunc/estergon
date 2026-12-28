@@ -117,13 +117,16 @@ public partial class Effects
     private readonly Dictionary<int, int> _echoed = []; // Hoparlörün numarası ve sıradaki sesi
     private float _bellAsk;
 
-    /// <summary>Test ölçümü: hoparlörlerden çıkan sahte sesler.</summary>
+    /// <summary>Test ölçümü: hoparlörlerden çıkan sahte sesler ve çalan çıngıraklar.</summary>
     public int Echoes { get; private set; }
+    public int BellsRung { get; private set; }
 
     private void OnMarkOver(SkillObject thing)
     {
         _echoed.Remove(thing.Id);
-        if (thing.Spent) Voice(SkillAudio.BellRing, thing.Place + Vector3.Up * 0.3f, 2f, 11f, reach: SkillTable.Cingirak.Ring, top: 1f);
+        if (!thing.Spent) return;
+        BellsRung++;
+        Voice(SkillAudio.BellRing, thing.Place + Vector3.Up * 0.3f, 2f, 11f, reach: SkillTable.Cingirak.Ring, top: 1f);
     }
 
     private void StepMarks(float dt)
