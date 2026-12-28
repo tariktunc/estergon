@@ -20,6 +20,7 @@ namespace Estergon;
 ///   -- --test=yetenek                          yetenekler: sayılar, hasar sırası, kor, yük, ölüm, botlar (SkillTests.cs; resim: yetenekresim, ağ: yetenekoda)
 ///   -- --test=yetenektoygar                    TOYGAR; bütün haritalarda fırlayış: yetenekfirlama (SkillToygarTests.cs; resim: yetenektoygarresim, ağ: yetenektoygaroda)
 ///   -- --test=yetenekbot                       botların yeteneklere karşılığı ve doğuş süzgeci (BotAnswerTests.cs)
+///   -- --test=yolkesen                         yolda kıpırdamadan duran oyuncu: takılma sayısı ve yerleri (BotBlockTests.cs)
 ///   -- --test=yetenekdenge --csv=C:/...csv     yeteneklerin dengesi: bot maçları (SkillBalanceTests.cs; hesabı Test/denge.py)
 ///   -- --test=… --yetenek                      öbür denemeler de yetenekler açıkken koşar
 ///   -- --test=takim                            maç sürerken takım değiştirme ve bot rozetleri (TeamTests.cs)
@@ -124,6 +125,7 @@ public partial class Tests : Node
                 case "yetenekkarma": await MixedSkills(); break;
                 case "yetenekbot": await BotAnswers(); break;
                 case "yetenekdenge": await SkillBalance(); break;
+                case "yolkesen": await Blocked(); break;
                 case "yetenekkarmaoda": await MixedRoom(); break;
                 case "yetenektoygar": await ToygarAll(); break;
                 case "yetenekfirlama": await DashEverywhere(); break;

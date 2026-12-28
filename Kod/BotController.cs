@@ -613,7 +613,7 @@ public partial class BotController : Node
 
         if (Skills.On) RoundFoam();
         while (_pathIndex < _path.Length && Flat(_path[_pathIndex] - _soldier.GlobalPosition).Length() < 0.45f) _pathIndex++;
-        if (_pathIndex >= _path.Length) return true;
+        if (_pathIndex >= _path.Length || StepPast()) return true;
 
         Vector3 to = Flat(_path[_pathIndex] - _soldier.GlobalPosition);
         float pace = 1f;
@@ -633,11 +633,12 @@ public partial class BotController : Node
     /// <summary>
     /// Yanındakilerden açılma. Dibindekini iter; birkaç metre içindeki arkadaşından yana kayar, önündekine yetişince
     /// yavaşlar, karşıdan gelenle sağdan geçer. Yanda yer yoksa (dar geçit) yana kaymaz, sırayla geçilir.
+    /// Yolun ortasında duranın yanından dolanır: başında olmayan oyuncu yolu kapatmasın.
     /// </summary>
     private Vector3 Separation(Vector3 to, float dt, ref float pace)
     {
         const float near = 1.4f, wide = 5f, trail = 8f;
-        Vector3 push = Vector3.Zero, way = to.Normalized(), right = way.Cross(Vector3.Up);
+        Vector3 push = Vector3.Zero, around = Vector3.Zero, way = to.Normalized(), right = way.Cross(Vector3.Up);
         float aside = 0f;
         bool home = _tactics.AtHome(_soldier);
         foreach (Soldier other in _match.Soldiers)
@@ -647,6 +648,16 @@ public partial class BotController : Node
             float distance = away.Length();
             if (distance is <= 0.01f or >= trail || Mathf.Abs(other.GlobalPosition.Y - _soldier.GlobalPosition.Y) > 1.5f) continue;
             float across = away.Dot(right);
+            if (distance < Around && away.Dot(way) < 0f && Mathf.Abs(across) < 0.95f * Soldier.Scale && to.Length() > distance && Standing(other))
+            {
+                float side = across < 0f ? -1f : 1f;
+                if (!Room(right * side)) side = Room(right * -side) ? -side : 0f;
+                if (side != 0f)
+                {
+                    around = right * side * Mathf.Lerp(2.4f, 0.8f, distance / Around);
+                    continue;
+                }
+            }
             if (distance < near) push += away / distance * (near - distance) * 0.8f;
             if (_match.Hostile(_soldier, other)) continue;
             float pull = 1f - distance / wide, along = Flat(other.Velocity).Dot(way);
@@ -656,6 +667,7 @@ public partial class BotController : Node
             bool meeting = along < -1f;
             aside += (meeting || Mathf.Abs(across) < 0.2f && _soldier.Id > other.Id ? 1f : Mathf.Abs(across) < 0.2f ? -1f : Mathf.Sign(across)) * pull;
         }
+        if (around != Vector3.Zero) return push + around; // Yanından geçerken başka bir yana çekilmez.
         if (aside == 0f) return push;
         _roomTimer -= dt;
         if (_roomTimer <= 0f)
@@ -666,6 +678,30 @@ public partial class BotController : Node
         if (aside > 0f ? !_roomRight : !_roomLeft) return push;
         return push + right * Mathf.Clamp(aside, -1f, 1f) * 0.55f * Mathf.Min(1f, to.Length() / 2.5f);
     }
+
+    /// <summary>
+    /// Yolun, önünde duran askerin bastığı durağına varılmaz: o durak atlanır. Son durağıysa dibine gelince varmış sayılır, true döner.
+    /// </summary>
+    private bool StepPast()
+    {
+        foreach (Soldier other in _match.Soldiers)
+        {
+            if (other == _soldier || !other.Alive || !Standing(other)) continue;
+            Vector3 there = Flat(other.GlobalPosition);
+            if (there.DistanceTo(Flat(_soldier.GlobalPosition)) > Around || Mathf.Abs(other.GlobalPosition.Y - _soldier.GlobalPosition.Y) > 1.5f) continue;
+            while (there.DistanceTo(Flat(_path[_pathIndex])) < 0.95f * Soldier.Scale)
+            {
+                if (_pathIndex == _path.Length - 1) return there.DistanceTo(Flat(_soldier.GlobalPosition)) < 1.2f * Soldier.Scale;
+                _pathIndex++;
+            }
+        }
+        return false;
+    }
+
+    private static bool Standing(Soldier other) => Flat(other.Velocity).Length() < 0.6f;
+
+    /// <summary>Önünde duran askerin yanından dolanmaya bu kadar kala başlar (m).</summary>
+    private const float Around = 1.8f;
 
     /// <summary>Yanda durulacak yer var mı? Haritanın karelerinden okunur, ışın atılmaz.</summary>
     private bool Room(Vector3 side) => _tactics.Routes.Open(_soldier.GlobalPosition + side * 0.9f);
