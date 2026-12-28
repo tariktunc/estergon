@@ -47,14 +47,35 @@ Boş yerleri botlar doldurur: kolay, orta ya da çetin.
 | W A S D | Yürü |
 | Shift / Boşluk | Sessiz ilerle / zıpla |
 | Ctrl / C | Eğil / kay |
-| Sol tık / sağ tık / R | Ateş / nişan / şarjör |
+| Sol tık / sağ tık / V | Ateş / nişan / şarjör |
 | 1 / 2 / 3 | Ana silah / tabanca / bıçak |
 | 4 / G | Bomba, yeniden basınca sıradaki / seçili bombayı at |
 | Q / tekerlek | Önceki silah / sıradaki silah |
-| B / E | Silah ve bıçak seç / yerden silah al |
+| E / R / T | Karakterinin yetenekleri; T, sen oynadıkça dolar |
+| B / F | Silah ve bıçak seç / yerden silah al |
 | M / Tab | Büyük harita / skor tablosu |
 | L | Takım değiştir |
 | Esc | Menü ve ayarlar |
+
+## Karakterler ve yetenekler
+
+2039 kışında büyük bir fırtına şehrin elektriğini yedi gece kesti, kapanan bir tünelde yirmi altı kişi kaldı. Onları kurtaran ekip her yıl talimde buluşur. Karakterini üst menüdeki **YİĞİT** (karakter) ekranında seçersin; aynı karakteri birkaç kişi seçebilir. Uzun hikâyeleri o ekrandaki **HİKÂYESİ** düğmesindedir.
+
+| Karakter | Kim | E | R | T |
+|---|---|---|---|---|
+| ÇERİ | Karanlıkta çay taşıyan çocuk, şimdi ekibin en çok çağrılanı | SARGI: kendini ve yakındaki arkadaşını iyileştirir | DÜDÜK: çevrendekilerle hızlanırsın | SEMAVER: yanında duran iyileşir |
+| TOLGA | Karanlığa bakmayı bir elektrik direğinin tepesinde öğrendi | DÖRT GÖZ: duvar ardında koşan ya da ateş eden rakibi gösterir | ÇINGIRAK: gürültüyle yaklaşan rakibi gösterir | TAN VAKTİ: üç dalga, koşan ya da ateş eden rakibi gösterir |
+| YAMAN | Düğün davulcusuydu; tünelin kapısını kulağıyla buldu | YANKI: olmadığın yerden ses gelir | KULAK: gürültünün yerini görürsün | GÜMBÜRTÜ: çevrendeki rakip yavaşlar, yetenek kullanamaz |
+| TUNGA | Otuz yıllık itfaiyeci; ağır kapıyı omzuyla tuttu | OMUZ ZIRHI: kısa süre ek zırh | KÖPÜK: içine giren rakip koşamaz | KALE: sana büyük, yakın arkadaşlarına küçük kalkan |
+| BARLAS | Metal kesmek için yapıldı, şakaları yarım saniye geç anlar | IŞIN KESKİSİ: hızlanır, kalkansız rakibi tek vuruşta düşürürsün | SAVURMA: önden gelen mermi zayıflar | TAM GÜÇ: ışın uzar, önden gelen mermi zayıflar |
+| TOYGAR | Tünelden sırtta çıktı, o gün bugündür yerinde durmaz | SEKİŞ: yürüdüğün yöne fırlarsın | SESSİZ AYAK: koşarken duyulmazsın | KANAT: en çok üç kez fırlarsın |
+| ALPAGUT | Eskimez, yalnız parça değiştirir | ONARIM: bir kor yakar, iyileşirsin | KIZIŞMA: bir kor yakar, hızlanır ve sert vurursun | HARLAMA: kızışırsın, rakip düşürdükçe iyileşirsin |
+
+- E ve R kullanılınca bir süre dinlenir. ALPAGUT'ta ikisi de rakip düşürdükçe gelen korla çalışır.
+- T sen oynadıkça dolar ve uzaktan duyulur. Ölünce dolan kısım durur.
+- Herkesin canı 100'dür. Hız, dayanıklılık ve vuruş karaktere göre biraz değişir.
+- Shift ile sessiz ilerleyeni ya da duranı TOLGA ile YAMAN göremez; ateş edersen görürler. Yarasını sararken vurulan iyileşemez.
+- Botlar karakterini rastgele alır, yeteneklerini kullanır.
 
 ## Silahlar
 
@@ -103,8 +124,6 @@ Boş yerleri botlar doldurur: kolay, orta ya da çetin.
 Silahlara beş desenden biri giydirilir: TURKUAZ, AY YILDIZ, KİLİM, NEON, KARBON. Desen yalnız görünüştür.
 
 Herkesin yanında bir tabanca, bıçak ve birer el, flaş, yanıcı ve sis bombası olur. Bıçağın dört görünüşü vardır: KLASİK, KELEBEK, PALA ve ÇAKI. İstersen bıçağın yerine TOKAT seçersin: Osmanlı tokadı önden de tek vuruşta öldürür.
-
-Yedi karakterden biri üst menüdeki **YİĞİT** (karakter) ekranında seçilir: ÇERİ, TOLGA, YAMAN, TUNGA, BARLAS, TOYGAR ve ALPAGUT. Karakter yalnız görünüştür; boy, hız, can ve vuruş herkeste aynıdır. Botlar karakterini rastgele alır.
 
 ## Arkadaşınla oynama
 
@@ -185,6 +204,7 @@ Derledikten sonra:
 ```
 godot --headless --path . -- --test=kurallar
 godot --headless --path . -- --test=kapmaca
+godot --headless --path . -- --test=yetenek
 godot --headless --path . -- --test=dil
 godot --headless --path . -- --test=botlar --takim=4 --sure=120
 python -X utf8 Test/ag_testi.py oda

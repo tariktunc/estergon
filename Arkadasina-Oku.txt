@@ -21,13 +21,26 @@
 
 TUŞLAR
 WASD: yürü   Shift: sessiz ilerle   Boşluk: zıpla   Ctrl: eğil   C: kay
-Sol tık: ateş   Sağ tık: nişan   R: şarjör   E: yerden silah al   M: harita   L: takım değiştir   Tab: skor tablosu   Esc: menü
+Sol tık: ateş   Sağ tık: nişan   V: şarjör   F: yerden silah al   M: harita   L: takım değiştir   Tab: skor tablosu   Esc: menü
 1: ana silah   2: tabanca   3: bıçak   4: bomba   Q: önceki silah   Tekerlek: sıradaki silah
+E ve R: karakterinin yetenekleri   T: güçlü yeteneği, sen oynadıkça dolar
+(0.7.0'da değişti: şarjör R değil V, yerden silah almak E değil F.)
 4: bombayı eline al, yeniden 4: sıradaki bomba, sol tık: at   G: seçili bombayı hızlı at
 29 ana silah ve 7 tabanca vardır. İlk oyunda dene: BOZKURT (karabina), PARS (hafif makineli), DOĞAN (keskin nişancı), ARSLAN (pompalı)
 Silahına desen giydirebilirsin: TURKUAZ, AY YILDIZ, KİLİM, NEON, KARBON (yalnız görünüş)
 B: ana silahı seç (maçın her anında; ölünce kendiliğinden açılır)   Bıçak arkadan, TOKAT her yandan tek vuruşta öldürür.
 (Ana silah kendi doğuş bölgende hemen, sahadaysan bir sonraki doğuşta değişir. Deathmatch'te doğduktan sonraki 10 saniyede de değiştirebilirsin.)
+
+KARAKTERLER (üst menüdeki YİĞİT (karakter) ekranından seçilir)
+Bir kış gecesi kapanan tünelden yirmi altı kişiyi çıkaran ekip her yıl talimde buluşur.
+ÇERİ: Karanlıkta çay taşıyan çocuk, şimdi ekibin en çok çağrılanı.   E SARGI   R DÜDÜK   T SEMAVER
+TOLGA: Karanlığa bakmayı bir elektrik direğinin tepesinde öğrendi.   E DÖRT GÖZ   R ÇINGIRAK   T TAN VAKTİ
+YAMAN: Düğün davulcusuydu; tünelin kapısını kulağıyla buldu.   E YANKI   R KULAK   T GÜMBÜRTÜ
+TUNGA: Otuz yıllık itfaiyeci; ağır kapıyı omzuyla tuttu.   E OMUZ ZIRHI   R KÖPÜK   T KALE
+BARLAS: Metal kesmek için yapıldı, şakaları yarım saniye geç anlar.   E IŞIN KESKİSİ   R SAVURMA   T TAM GÜÇ
+TOYGAR: Tünelden sırtta çıktı, o gün bugündür yerinde durmaz.   E SEKİŞ   R SESSİZ AYAK   T KANAT
+ALPAGUT: Eskimez, yalnız parça değiştirir.   E ONARIM   R KIZIŞMA   T HARLAMA
+Yeteneklerin ne yaptığı aynı ekranda yazar. İlk kez oynuyorsan ÇERİ ile başla, en kolayı odur.
 
 HARİTALAR
 BOZKIR (güneş enerjisi yerleşkesi), MARMARA (deniz kıyısında mahalle) ve TOROS (dağ geçidinde tren garı). Oda kurarken resminden seçilir.

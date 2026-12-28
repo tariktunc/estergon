@@ -3,6 +3,34 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.7.0
+
+### Öne çıkanlar
+
+- Yedi karakterin artık üçer yeteneği var: E ve R ile kullanırsın. T güçlü yetenektir, sen oynadıkça dolar
+- Tuşlar değişti: şarjör artık R değil V, yerden silah almak E değil F
+- ÇERİ iyileştirir, TOLGA gösterir, YAMAN sesle şaşırtır, TUNGA korur, BARLAS keser, TOYGAR fırlar, ALPAGUT vurdukça güçlenir
+- YİĞİT (karakter) ekranında her karakterin hikâyesi ve yeteneklerinin ne yaptığı yazar
+- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
+
+### Karakterler
+
+- ÇERİ, karanlıkta çay taşıyan çocuk, şimdi ekibin en çok çağrılanı: SARGI, DÜDÜK, SEMAVER
+- TOLGA, karanlığa bakmayı bir elektrik direğinin tepesinde öğrendi: DÖRT GÖZ, ÇINGIRAK, TAN VAKTİ
+- YAMAN, düğün davulcusuydu, tünelin kapısını kulağıyla buldu: YANKI, KULAK, GÜMBÜRTÜ
+- TUNGA, otuz yıllık itfaiyeci, ağır kapıyı omzuyla tuttu: OMUZ ZIRHI, KÖPÜK, KALE
+- BARLAS, metal kesmek için yapıldı, şakaları yarım saniye geç anlar: IŞIN KESKİSİ, SAVURMA, TAM GÜÇ
+- TOYGAR, tünelden sırtta çıktı, o gün bugündür yerinde durmaz: SEKİŞ, SESSİZ AYAK, KANAT
+- ALPAGUT, eskimez, yalnız parça değiştirir: ONARIM, KIZIŞMA, HARLAMA
+
+### Diğer
+
+- Karakter artık yalnız görünüş değildir: hız, dayanıklılık ve vuruş biraz değişir. Can herkeste 100
+- SHIFT ile sessiz ilerleyeni ya da duranı TOLGA ile YAMAN göremez; ateş eden görülür
+- TOKAT her kalkanı geçer. Yarasını sararken vurulan iyileşemez
+- Doğunca gelen koruma, saldırınca ya da yetenek kullanınca biter
+- Botlar da yeteneklerini kullanır, yolda duran askerin yanından dolanır
+
 ## 0.6.8
 
 ### Öne çıkanlar

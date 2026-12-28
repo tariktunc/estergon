@@ -59,7 +59,7 @@ public sealed class Drop
 }
 
 /// <summary>
-/// Yerdeki silahlar. Ölenin ana silahı düşer, on saniye durur, solarak kaybolur; yanındaki oyuncu E ile alır.
+/// Yerdeki silahlar. Ölenin ana silahı düşer, on saniye durur, solarak kaybolur; yanındaki oyuncu alma tuşuyla (Skills.TakeKey) alır.
 /// Neyin düştüğüne ve kimin aldığına oda sahibi karar verir, konuklar gelen iletileri gösterir.
 /// </summary>
 public partial class Drops : Node3D
@@ -89,7 +89,7 @@ public partial class Drops : Node3D
     private byte _taken;
 
     public IReadOnlyList<Drop> All => _drops;
-    /// <summary>Bu bilgisayardaki oyuncunun E ile alabileceği silah.</summary>
+    /// <summary>Bu bilgisayardaki oyuncunun alabileceği silah.</summary>
     public Drop? Target { get; private set; }
 
     public void Setup(Match match, Net? net)

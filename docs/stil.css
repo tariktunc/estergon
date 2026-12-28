@@ -143,6 +143,9 @@ kbd { display: inline-block; min-width: 1.9em; padding: .05em .45em; border: 1px
 .yaninda dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.8rem clamp(1.5rem, 4vw, 5rem); margin-top: 1.8rem; }
 .yaninda dt { font-size: clamp(1.6rem, 2.1vw, 2rem); font-weight: 700; line-height: 1.1; }
 .yaninda dd, .yaninda p { color: var(--gece-soluk); }
+.karakterler { margin-top: 1.4rem; }
+.karakterler dd { margin-top: .55rem; }
+.karakterler dd b { color: #fff; }
 .yaninda p { max-width: 50em; margin-top: 2.4rem; }
 
 /* Arkadaş */

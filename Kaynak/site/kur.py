@@ -7,7 +7,7 @@ Oyunun tanıtım ve indirme sayfasını kurar: sablon.html -> docs/index.html, s
 Filmleri ve ilk karelerini film.py hazırlar (docs/film); o da işi bitince bu betiği çağırır. Planlar da kart da aynı karelerden çıkar.
 Eksik film ya da görüntü kaldıkça betik hata ile biter: sayfa o hâliyle yayımlanmaz.
 
-Silah, bölge ve oyun türü adları burada yazmaz: Kod/ içindeki Names, Words, Weapon ve HeavyGuns dosyalarından okunur.
+Silah, bölge, karakter ve oyun türü adları burada yazmaz: Kod/ içindeki Names, Words, Weapon, HeavyGuns ve SkillTable dosyalarından okunur.
 Oyunda bir ad değişince bu betiği yeniden çalıştırmak yeter. docs/index.html elle düzeltilmez, şablon düzeltilir.
 Biçim docs/stil.css, sürüm bilgisi ve filmlerin oynatılması docs/sayfa.js içindedir; docs/surum.json'u paketleme betiği yazar.
 """
@@ -87,6 +87,16 @@ def armory():
     return old + [gun for gun in re.findall(row, read("Armory.cs") + read("SmallArms.cs")) if gun[0] in ready]
 
 
+def characters():
+    """Karakterler: [(adı, kısa hikâyesi, [(tuş, yetenek adı, cümlesi)])]. Hepsi oyundaki yazılardır; sıra SkillTable.cs'tekidir."""
+    title = dict(re.findall(r'new\(CharacterKind\.(\w+), "([^"]+)"', read("Characters.cs")))
+    found = []
+    for who, skills, short in re.findall(r'new\(CharacterKind\.(\w+), [^\n]*\n\s*\[\n(.*?)\n\s*\],\n\s*"([^"]+)"', read("SkillTable.cs"), re.S):
+        rows = re.findall(r'new\(SkillKind\.\w+, Names\.(\w+), "([^"]+)"', skills)
+        found.append((title[who], short, [(key, names()[skill], text) for key, (skill, text) in zip("ERT", rows, strict=True)]))
+    return found
+
+
 def zones(town):
     """A ve B bölgelerinin plandaki yeri, yüzde olarak."""
     line = re.search(r"Zones = \[(.*)\]", read(f"Town{town}.cs"))[1]
@@ -135,6 +145,11 @@ def build(docs):
         rest = {kind: [name[gun] for gun, of in open_guns if of == kind and gun not in GUNS] for kind in CLASSES}
         return "\n      ".join(f"<div><dt>{CLASSES[kind]}</dt><dd>{', '.join(found)}.</dd></div>" for kind, found in rest.items() if found)
 
+    def cast():
+        return "\n      ".join(
+            f'<div><dt>{who}</dt><dd>{short}</dd>' + "".join(f"<dd><kbd>{key}</kbd> <b>{skill}</b> {text}</dd>" for key, skill, text in skills) + "</div>"
+            for who, short, skills in characters())
+
     def film(key):
         """İlk kare resim olarak durur; filmi sayfa.js üstüne koyar. Betik çalışmazsa sayfada resimler görünür."""
         width, height, text = FILMS[key][0], FILMS[key][0] * 9 // 16, html.escape(FILMS[key][4].format(**name))
@@ -167,6 +182,7 @@ def build(docs):
             case "silah sayısı": return lower(NUMBERS[count]) if arg else NUMBERS[count]
             case "filmli silah sayısı": return lower(NUMBERS[len(GUNS)])
             case "öbür silahlar": return others()
+            case "karakterler": return cast()
             case "şarjör": return guns[arg]["magazine"]
             case "film": return film(arg)
             case "plan": return plan(arg)
