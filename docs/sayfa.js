@@ -126,9 +126,24 @@ function show(data) {
   }
 }
 
+// Sürüm notlarında günü henüz yazılmamış sürüm: günü yayımlanınca surum.json'dan gelir.
+function dated(data) {
+  const date = new Date(`${data.tarih}T12:00:00`);
+  if (isNaN(date)) return;
+  for (const time of all("[data-tarih]")) {
+    if (time.dataset.tarih !== data.surum) continue;
+    time.dateTime = data.tarih;
+    time.textContent = date.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+    time.hidden = false;
+  }
+}
+
 fetch("surum.json", { cache: "no-cache" })
   .then((answer) => (answer.ok ? answer.json() : Promise.reject(new Error(answer.status))))
-  .then(show)
+  .then((data) => {
+    dated(data);
+    show(data);
+  })
   .catch(() => {
     for (const line of all("[data-surum]")) line.textContent = "Sürüm bilgisi okunamadı. Düğme GitHub’daki son sürüm sayfasını açar.";
   });

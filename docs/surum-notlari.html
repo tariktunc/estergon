@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sürüm notları – ESTERGON</title>
+<meta name="description" content="ESTERGON oyununun sürümleri: 0.7.0 ile gelen yedi karakter ve yetenekleri, 0.6.8’in 28 silahı, daha eski sürümler.">
+<link rel="canonical" href="https://tariktunc.github.io/estergon/surum-notlari.html">
+<meta name="theme-color" content="#0f1f2e">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="ESTERGON">
+<meta property="og:title" content="ESTERGON – Sürüm notları">
+<meta property="og:description" content="Her sürümde ne değişti, ne denendi, ne denenmedi.">
+<meta property="og:url" content="https://tariktunc.github.io/estergon/surum-notlari.html">
+<meta property="og:image" content="https://tariktunc.github.io/estergon/resim/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="preload" href="yazi/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="stil.css">
+<script src="sayfa.js" defer></script>
+</head>
+<!-- Bu sayfa geçmişi anlatır: sayılar yayımlandığı günkü koddan alındı, sonraki sürümlerde değiştirilmez. Yeni sürüm en üste eklenir, tarihi kur.py'deki DATES'e yazılır. -->
+<body class="surumler">
+<a class="atla" href="#icerik">İçeriğe geç</a>
+
+<header class="surum-bas">
+  <nav class="geri" aria-label="Site">
+    <a href="./">ESTERGON</a>
+    <a href="./#indir">İndir</a>
+    <a href="./#yardim">Kurulum</a>
+  </nav>
+  <h1>Sürüm notları</h1>
+  <p class="ozet">Her sürümde ne geldi, ne düzeldi, ne denenmedi.</p>
+  <nav class="atlama" aria-label="Sürümler">
+    <a href="#v0.7.0">0.7.0</a> <a href="#v0.6.8">0.6.8</a> <a href="#v0.6.7">0.6.7</a> <a href="#v0.6.4">0.6.4</a> <a href="#v0.6.3">0.6.3</a> <a href="#v0.6.1">0.6.1</a> <a href="#v0.6.0">0.6.0</a>
+  </nav>
+</header>
+
+<main id="icerik">
+
+<section class="surum-buyuk yeni" id="v0.7.0">
+  <div class="surum-ad">
+    <h2>0.7.0</h2>
+    <p><time data-tarih="0.7.0" hidden></time><a href="https://github.com/tariktunc/estergon/releases/tag/v0.7.0">GitHub’daki sürüm sayfası</a></p>
+  </div>
+  <p class="soz">Yedi karakterin artık üçer yeteneği ve bir hikâyesi var.</p>
+  <p class="uyari"><b>Birlikte oynayacak herkes güncellemeli.</b> Eski sürümle aynı odaya girilmez. Oyun açılınca kendini günceller.</p>
+
+  <div class="iki">
+    <div>
+      <h3>Yeni tuşlar</h3>
+      <dl class="yeni-tus">
+        <div><dt><kbd>E</kbd> <kbd>R</kbd></dt><dd>Karakterinin iki yeteneği</dd></div>
+        <div><dt><kbd>T</kbd></dt><dd>Güçlü yetenek</dd></div>
+        <div><dt><kbd>V</kbd></dt><dd>Şarjör değiştir (eskiden R)</dd></div>
+        <div><dt><kbd>F</kbd></dt><dd>Yerden silah al (eskiden E)</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h3>Nasıl işler</h3>
+      <p><kbd>E</kbd> ile <kbd>R</kbd> kullanınca dinlenir; süre, etki bitince başlar. <kbd>T</kbd> 100 yükte açılır. Yük saniyede 0,7 artar. Rakip düşürmek 10, yardım etmek 6, bölge almak 12 yük getirir.</p>
+      <p>ALPAGUT’ta dinlenme yerine kor vardır. Bir korla başlar, en çok üç tane taşır. Rakip düşürünce ya da yardım edince kor gelir; hiç kalmazsa biri 25 saniyede döner.</p>
+      <p>Herkesin canı 100’dür. Hız, dayanıklılık ve vuruş karaktere göre biraz değişir.</p>
+    </div>
+  </div>
+
+  <h3 class="ara">Yedi karakter</h3>
+  <p class="giris">Bir kış fırtınasında şehir yedi gece karanlıkta kaldı. Bu ekip, kapanan tünelden yirmi altı kişiyi çıkardı. Her yıl talimde buluşurlar: düşen kalkar, yine dener.</p>
+  <article class="kisi" id="ceri">
+    <header>
+      <img src="resim/surum/ceri.webp" width="320" height="290" loading="lazy" decoding="async" alt="ÇERİ">
+      <div>
+        <h3>ÇERİ</h3>
+        <p class="rol">İyileştirir</p>
+        <p>Ekibin en yenisi, yirmi iki yaşında. Yedi Gece’de on altısındaydı; karanlıkta bekleyenlere çay taşıdı, yolunu şaşıranları annesinin düdüğüyle topladı.</p>
+        <p class="fark">Hızı, dayanıklılığı ve vuruşu değişmez.</p>
+      </div>
+    </header>
+    <ul>
+      <li>
+        <img src="resim/surum/ceri-e.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: ÇERİ, SARGI">
+        <h4><kbd>E</kbd> SARGI</h4>
+        <p>Yaranı sararsın: 25 can. Yakındaki arkadaşların da 20 can alır. Sararken vurulursan iyileşme kesilir.</p>
+        <dl><div><dt>Süre</dt><dd>2 sn</dd></div><div><dt>Dinlenme</dt><dd>20 sn</dd></div><div><dt>Menzil</dt><dd>5 m</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/ceri-r.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: ÇERİ, DÜDÜK">
+        <h4><kbd>R</kbd> DÜDÜK</h4>
+        <p>Sen ve çevrendeki arkadaşların yüzde 12 hızlanırsınız.</p>
+        <dl><div><dt>Süre</dt><dd>4 sn</dd></div><div><dt>Dinlenme</dt><dd>26 sn</dd></div><div><dt>Menzil</dt><dd>10 m</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/ceri-t.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: ÇERİ, SEMAVER">
+        <h4><kbd>T</kbd> SEMAVER</h4>
+        <p>Yere bir semaver kurarsın. Yanında duran takım arkadaşların ve sen saniyede 20 can alırsınız. Rakip onu vurup kırabilir.</p>
+        <dl><div><dt>Süre</dt><dd>10 sn</dd></div><div><dt>Menzil</dt><dd>6 m</dd></div></dl>
+      </li>
+    </ul>
+  </article>
+  <article class="kisi" id="tolga">
+    <header>
+      <img src="resim/surum/tolga.webp" width="320" height="290" loading="lazy" decoding="async" alt="TOLGA">
+      <div>
+        <h3>TOLGA</h3>
+        <p class="rol">Gösterir</p>
+        <p>Elektrik hattı ustasıydı. Şehir kararınca direğin tepesinde kaldı ve karanlığa bakmayı orada öğrendi. Dört gözlü başlığını eski kameralardan kendi yaptı.</p>
+        <p class="fark">Farkı: yüzde 3 yavaş.</p>
+      </div>
+    </header>
+    <ul>
+      <li>
+        <img src="resim/surum/tolga-e.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: TOLGA, DÖRT GÖZ">
+        <h4><kbd>E</kbd> DÖRT GÖZ</h4>
+        <p>Baktığın yönde, duvar ardında koşan ya da ateş eden rakibi takımına 2 saniye gösterir.</p>
+        <dl><div><dt>Menzil</dt><dd>28 m</dd></div><div><dt>Dinlenme</dt><dd>24 sn</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/tolga-r.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: TOLGA, ÇINGIRAK">
+        <h4><kbd>R</kbd> ÇINGIRAK</h4>
+        <p>Yere bir çıngırak bırakırsın. Gürültüyle yaklaşan rakibi takımına 2 saniye gösterir.</p>
+        <dl><div><dt>Süre</dt><dd>30 sn</dd></div><div><dt>Dinlenme</dt><dd>28 sn</dd></div><div><dt>Menzil</dt><dd>6 m</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/tolga-t.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: TOLGA, TAN VAKTİ">
+        <h4><kbd>T</kbd> TAN VAKTİ</h4>
+        <p>Üç dalga yayılır. Her dalga, koşan ya da ateş eden rakibi takımına 1,5 saniye gösterir. Duran ve sessiz yürüyen görünmez.</p>
+        <dl><div><dt>Süre</dt><dd>5 sn</dd></div><div><dt>Menzil</dt><dd>45 m</dd></div></dl>
+      </li>
+    </ul>
+  </article>
+  <article class="kisi" id="yaman">
+    <header>
+      <img src="resim/surum/yaman.webp" width="320" height="290" loading="lazy" decoding="async" alt="YAMAN">
+      <div>
+        <h3>YAMAN</h3>
+        <p class="rol">Sesle şaşırtır</p>
+        <p>Eskiden düğünlerde davul çalardı. Kulağını tünelin borusuna dayadı, içeriden gelen tıkırtıyı saydı ve doğru kapıyı o buldu.</p>
+        <p class="fark">Hızı, dayanıklılığı ve vuruşu değişmez.</p>
+      </div>
+    </header>
+    <ul>
+      <li>
+        <img src="resim/surum/yaman-e.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: YAMAN, YANKI">
+        <h4><kbd>E</kbd> YANKI</h4>
+        <p>Seçtiğin yerden ses gelir, rakip seni orada sanır.</p>
+        <dl><div><dt>Süre</dt><dd>5 sn</dd></div><div><dt>Dinlenme</dt><dd>22 sn</dd></div><div><dt>Menzil</dt><dd>15 m</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/yaman-r.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: YAMAN, KULAK">
+        <h4><kbd>R</kbd> KULAK</h4>
+        <p>Çevrendeki gürültünün yerini görürsün. Dinlerken koşamazsın; ateş edince biter.</p>
+        <dl><div><dt>Süre</dt><dd>3 sn</dd></div><div><dt>Dinlenme</dt><dd>20 sn</dd></div><div><dt>Menzil</dt><dd>20 m</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/yaman-t.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: YAMAN, GÜMBÜRTÜ">
+        <h4><kbd>T</kbd> GÜMBÜRTÜ</h4>
+        <p>Davula vurursun: çevrendeki rakipler yavaşlar ve yetenek kullanamaz. Duvar arkasındaki etkilenmez.</p>
+        <dl><div><dt>Etki</dt><dd>3 sn</dd></div><div><dt>Menzil</dt><dd>14 m</dd></div></dl>
+      </li>
+    </ul>
+  </article>
+  <article class="kisi" id="tunga">
+    <header>
+      <img src="resim/surum/tunga.webp" width="320" height="290" loading="lazy" decoding="async" alt="TUNGA">
+      <div>
+        <h3>TUNGA</h3>
+        <p class="rol">Korur</p>
+        <p>Otuz yıllık itfaiyeci. Yangını köpükle boğdu, kapanan ağır kapının altına omzunu verdi. Küçük TOYGAR’ı da sırtında taşıdı.</p>
+        <p class="fark">Farkı: yüzde 6 yavaş, yüzde 3 az hasar alır, yüzde 3 az hasar verir.</p>
+      </div>
+    </header>
+    <ul>
+      <li>
+        <img src="resim/surum/tunga-e.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: TUNGA, OMUZ ZIRHI">
+        <h4><kbd>E</kbd> OMUZ ZIRHI</h4>
+        <p>20 puanlık ek zırh taşırsın.</p>
+        <dl><div><dt>Süre</dt><dd>5 sn</dd></div><div><dt>Dinlenme</dt><dd>20 sn</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/tunga-r.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: TUNGA, KÖPÜK">
+        <h4><kbd>R</kbd> KÖPÜK</h4>
+        <p>Attığın yere köpük yayılır. İçine giren rakip koşamaz.</p>
+        <dl><div><dt>Süre</dt><dd>7 sn</dd></div><div><dt>Dinlenme</dt><dd>26 sn</dd></div><div><dt>Atış</dt><dd>16 m</dd></div><div><dt>Yarıçap</dt><dd>3,5 m</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/tunga-t.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: TUNGA, KALE">
+        <h4><kbd>T</kbd> KALE</h4>
+        <p>Sana 40, yakındaki arkadaşlarına 15 puanlık kalkan verir.</p>
+        <dl><div><dt>Süre</dt><dd>8 sn</dd></div><div><dt>Menzil</dt><dd>8 m</dd></div></dl>
+      </li>
+    </ul>
+  </article>
+  <article class="kisi" id="barlas">
+    <header>
+      <img src="resim/surum/barlas.webp" width="320" height="290" loading="lazy" decoding="async" alt="BARLAS">
+      <div>
+        <h3>BARLAS</h3>
+        <p class="rol">Keser</p>
+        <p>Nermin Usta’nın ikinci robotu, işi metal kesmekti. Tünelin kapısını kolundaki ışınla o kesti. Şakalara hep yarım saniye geç güler.</p>
+        <p class="fark">Farkı: yüzde 5 hızlı, yüzde 4 fazla hasar alır, yüzde 4 fazla hasar verir.</p>
+      </div>
+    </header>
+    <ul>
+      <li>
+        <img src="resim/surum/barlas-e.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: BARLAS, IŞIN KESKİSİ">
+        <h4><kbd>E</kbd> IŞIN KESKİSİ</h4>
+        <p>Kolundaki ışın keskisini çekersin, hızlanırsın. Kalkansız rakibi tek vuruşta düşürür.</p>
+        <dl><div><dt>Süre</dt><dd>8 sn</dd></div><div><dt>Dinlenme</dt><dd>22 sn</dd></div><div><dt>Erişim</dt><dd>2,5 m</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/barlas-r.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: BARLAS, SAVURMA">
+        <h4><kbd>R</kbd> SAVURMA</h4>
+        <p>Önünde kıvılcım perdesi açılır. Önden gelen mermi yüzde 60, keski elindeyken yüzde 40 az acıtır.</p>
+        <dl><div><dt>Süre</dt><dd>1,2 sn</dd></div><div><dt>Dinlenme</dt><dd>16 sn</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/barlas-t.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: BARLAS, TAM GÜÇ">
+        <h4><kbd>T</kbd> TAM GÜÇ</h4>
+        <p>Işın uzar ve sertleşir. Önden gelen mermi yüzde 40 az acıtır.</p>
+        <dl><div><dt>Süre</dt><dd>9 sn</dd></div><div><dt>Erişim</dt><dd>2,9 m</dd></div></dl>
+      </li>
+    </ul>
+  </article>
+  <article class="kisi" id="toygar">
+    <header>
+      <img src="resim/surum/toygar.webp" width="320" height="290" loading="lazy" decoding="async" alt="TOYGAR">
+      <div>
+        <h3>TOYGAR</h3>
+        <p class="rol">Fırlar</p>
+        <p>Tünelde kalan yirmi altı kişiden biriydi, on beşindeydi. Dar havalandırmaya tırmanıp dışarıya el salladı. O gün bugündür yerinde durmaz.</p>
+        <p class="fark">Farkı: yüzde 3 hızlı, yüzde 4 fazla hasar alır, yüzde 4 fazla hasar verir.</p>
+      </div>
+    </header>
+    <ul>
+      <li>
+        <img src="resim/surum/toygar-e.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: TOYGAR, SEKİŞ">
+        <h4><kbd>E</kbd> SEKİŞ</h4>
+        <p>Yürüdüğün yöne fırlarsın. Fırlarken kısa bir an ateş edemezsin.</p>
+        <dl><div><dt>Yerde</dt><dd>5 m</dd></div><div><dt>Havada</dt><dd>3 m</dd></div><div><dt>Dinlenme</dt><dd>12 sn</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/toygar-r.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: TOYGAR, SESSİZ AYAK">
+        <h4><kbd>R</kbd> SESSİZ AYAK</h4>
+        <p>Koşarken duyulmazsın. Bu sırada bıçak ve tokat kullanamazsın.</p>
+        <dl><div><dt>Süre</dt><dd>3 sn</dd></div><div><dt>Dinlenme</dt><dd>20 sn</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/toygar-t.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: TOYGAR, KANAT">
+        <h4><kbd>T</kbd> KANAT</h4>
+        <p>Açınca T’ye her basışta fırlarsın, en çok üç kez.</p>
+        <dl><div><dt>Süre</dt><dd>8 sn</dd></div><div><dt>Fırlayış</dt><dd>3</dd></div></dl>
+      </li>
+    </ul>
+  </article>
+  <article class="kisi" id="alpagut">
+    <header>
+      <img src="resim/surum/alpagut.webp" width="320" height="290" loading="lazy" decoding="async" alt="ALPAGUT">
+      <div>
+        <h3>ALPAGUT</h3>
+        <p class="rol">Vurdukça güçlenir</p>
+        <p>Nermin Usta’nın ilk robotu. Durmadan kar küreyip tünelin yolunu açtı. Göğsünde küçük bir ocak yanar: iş gördükçe kızarır, durdukça söner.</p>
+        <p class="fark">Hızı, dayanıklılığı ve vuruşu değişmez.</p>
+      </div>
+    </header>
+    <ul>
+      <li>
+        <img src="resim/surum/alpagut-e.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: ALPAGUT, ONARIM">
+        <h4><kbd>E</kbd> ONARIM</h4>
+        <p>Göğsündeki bir koru yakar, 35 can alırsın.</p>
+        <dl><div><dt>Süre</dt><dd>2,5 sn</dd></div><div><dt>Ara</dt><dd>6 sn</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/alpagut-r.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: ALPAGUT, KIZIŞMA">
+        <h4><kbd>R</kbd> KIZIŞMA</h4>
+        <p>Bir kor yakarsın. Yüzde 8 hızlanır, yüzde 15 sert vurursun.</p>
+        <dl><div><dt>Süre</dt><dd>4 sn</dd></div><div><dt>Ara</dt><dd>6 sn</dd></div></dl>
+      </li>
+      <li>
+        <img src="resim/surum/alpagut-t.webp" width="636" height="356" loading="lazy" decoding="async" alt="Oyundan görüntü: ALPAGUT, HARLAMA">
+        <h4><kbd>T</kbd> HARLAMA</h4>
+        <p>KIZIŞMA’nın hızı ve sertliği süre boyunca sende kalır. 20 puanlık kalkan alırsın, düşürdüğün her rakip 40 can getirir. Baştaki her kor süreyi 2 saniye uzatır.</p>
+        <dl><div><dt>Süre</dt><dd>10 sn</dd></div></dl>
+      </li>
+    </ul>
+  </article>
+
+  <div class="iki">
+    <div>
+      <h3>Botlar</h3>
+      <ul class="madde">
+        <li>Botlar da yeteneklerini kullanır: BARLAS keskiyle yaklaşır, ÇERİ yaralı arkadaşına semaver kurar.</li>
+        <li>TUNGA kalkan açınca ve BARLAS keski çekince karşısındaki bot geri çekilir.</li>
+        <li>Yolda duran askerin yanından dolanır; dar yerde takılınca yan değiştirir.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Düzelenler ve değişenler</h3>
+      <ul class="madde">
+        <li>Takımlı türlerde doğuş noktası seçilirken 20 metre yakınında rakip olmamasına bakılır.</li>
+        <li>Doğunca gelen koruma, saldırınca ya da yetenek kullanınca biter.</li>
+        <li>TOKAT her kalkanı geçer.</li>
+        <li>YİĞİT (karakter) ekranında her karakterin hikâyesi ve yetenekleri yazar.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="durust">
+    <h3>Neyi denemedik</h3>
+    <ul class="madde">
+      <li>Windows dosyaları Mac’te hazırlandı. Bu sürümü Windows’ta açıp denemedik.</li>
+      <li>Mac’te yalnız Apple işlemcili tek bir bilgisayarda denedik. Intel işlemcili Mac’te hiç denemedik.</li>
+      <li>Yetenekleri bot maçlarında ve aynı bilgisayardaki odalarda denedik. İnternet odasında ve insanlarla oynanan bir maçta henüz denemedik.</li>
+    </ul>
+    <p>Bir sorun görürsen <a href="./#sorun">bize yaz</a>.</p>
+  </div>
+</section>
+
+<section class="surum-buyuk acik" id="v0.6.8">
+  <div class="surum-ad">
+    <h2>0.6.8</h2>
+    <p><time datetime="2026-12-28">28 Aralık 2026</time><a href="https://github.com/tariktunc/estergon/releases/tag/v0.6.8">GitHub’daki sürüm sayfası</a></p>
+  </div>
+  <p class="soz">28 yeni silah: 22 ana silah, 6 tabanca. Üstüne beş desen.</p>
+  <p class="giris">Hepsi açıktır, maçta <kbd>B</kbd> ile seçilir. Botlar da yeni silahları ve desenleri kullanır. Bu sürümde de herkesin güncellemesi gerekir.</p>
+    <h3>Tüfek ve karabina</h3>
+    <ul class="silahlik">
+      <li><img src="resim/surum/sahin.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>ŞAHİN</h4><p>Karabina, hızlı atar</p><p class="olcu"><span>30 mermi</span> <span>dakikada 700</span> <span>doldurma 2,4 sn</span></p></li>
+      <li><img src="resim/surum/baykus.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>BAYKUŞ</h4><p>Susturuculu, az mermi</p><p class="olcu"><span>20 mermi</span> <span>dakikada 600</span> <span>doldurma 2,2 sn</span></p></li>
+      <li><img src="resim/surum/cakal.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>ÇAKAL</h4><p>Hafif, bol mermi</p><p class="olcu"><span>35 mermi</span> <span>dakikada 690</span> <span>doldurma 2,2 sn</span></p></li>
+      <li><img src="resim/surum/turna.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>TURNA</h4><p>Çok hızlı, kısa atış ister</p><p class="olcu"><span>25 mermi</span> <span>dakikada 940</span> <span>doldurma 2,6 sn</span></p></li>
+      <li><img src="resim/surum/vasak.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>VAŞAK</h4><p>Yarı dürbünlü, orta mesafe</p><p class="olcu"><span>30 mermi</span> <span>dakikada 400</span> <span>doldurma 2,8 sn</span></p></li>
+      <li><img src="resim/surum/lacin.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>LAÇİN</h4><p>Dürbünlü, uzakta dengeli</p><p class="olcu"><span>30 mermi</span> <span>dakikada 620</span> <span>doldurma 3 sn</span></p></li>
+    </ul>
+    <h3>Hafif makineli</h3>
+    <ul class="silahlik">
+      <li><img src="resim/surum/tazi.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>TAZI</h4><p>Yerli, yakında çok sert</p><p class="olcu"><span>30 mermi</span> <span>dakikada 720</span> <span>doldurma 2 sn</span></p></li>
+      <li><img src="resim/surum/karakulak.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>KARAKULAK</h4><p>Yerli, orta mesafeye de yeter</p><p class="olcu"><span>30 mermi</span> <span>dakikada 670</span> <span>doldurma 2,1 sn</span></p></li>
+      <li><img src="resim/surum/ari.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>ARI</h4><p>En hafif, çok hızlı atar</p><p class="olcu"><span>28 mermi</span> <span>dakikada 1000</span> <span>doldurma 1,6 sn</span></p></li>
+      <li><img src="resim/surum/cevik.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>ÇEVİK</h4><p>Uzakta gücünü korur</p><p class="olcu"><span>35 mermi</span> <span>dakikada 850</span> <span>doldurma 2,3 sn</span></p></li>
+      <li><img src="resim/surum/golge.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>GÖLGE</h4><p>Susturuculu, hafif</p><p class="olcu"><span>25 mermi</span> <span>dakikada 780</span> <span>doldurma 2,2 sn</span></p></li>
+    </ul>
+    <h3>Keskin nişancı</h3>
+    <ul class="silahlik">
+      <li><img src="resim/surum/simsek.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>ŞİMŞEK</h4><p>Hafif, gövdeye iki mermi ister</p><p class="olcu"><span>10 mermi</span> <span>1,05 sn arayla</span> <span>doldurma 2,5 sn</span></p></li>
+      <li><img src="resim/surum/yildirim.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>YILDIRIM</h4><p>Ağır, tek atış</p><p class="olcu"><span>8 mermi</span> <span>1,5 sn arayla</span> <span>doldurma 3,6 sn</span></p></li>
+      <li><img src="resim/surum/akinci.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>AKINCI</h4><p>Yarı otomatik, çok ağır</p><p class="olcu"><span>10 mermi</span> <span>0,65 sn arayla</span> <span>doldurma 3,4 sn</span></p></li>
+      <li><img src="resim/surum/sipahi.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>SİPAHİ</h4><p>Yarı otomatik, bol mermi</p><p class="olcu"><span>20 mermi</span> <span>0,9 sn arayla</span> <span>doldurma 4 sn</span></p></li>
+      <li><img src="resim/surum/tufan.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>TUFAN</h4><p>Yerli, en ağır, gövdeye hep tek mermi</p><p class="olcu"><span>10 mermi</span> <span>2 sn arayla</span> <span>doldurma 4,2 sn</span></p></li>
+    </ul>
+    <h3>Pompalı</h3>
+    <ul class="silahlik">
+      <li><img src="resim/surum/tokmak.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>TOKMAK</h4><p>Yerli, şarjörlü, seri atar</p><p class="olcu"><span>5 mermi</span> <span>0,42 sn arayla</span> <span>doldurma 2,6 sn</span></p></li>
+      <li><img src="resim/surum/balta.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>BALTA</h4><p>Yerli, hafif, yakında çok sert</p><p class="olcu"><span>5 fişek</span> <span>0,98 sn arayla</span> <span>doldurma fişek başına 0,45 sn</span></p></li>
+      <li><img src="resim/surum/kocbasi.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>KOÇBAŞI</h4><p>Dar saçar, uzağa gider</p><p class="olcu"><span>8 fişek</span> <span>1,05 sn arayla</span> <span>doldurma fişek başına 0,5 sn</span></p></li>
+      <li><img src="resim/surum/gurz.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>GÜRZ</h4><p>Seri atar, iki atış ister</p><p class="olcu"><span>7 fişek</span> <span>0,34 sn arayla</span> <span>doldurma fişek başına 0,5 sn</span></p></li>
+      <li><img src="resim/surum/topuz.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>TOPUZ</h4><p>Çifte: iki fişek, burun buruna</p><p class="olcu"><span>2 fişek</span> <span>0,25 sn arayla</span> <span>doldurma fişek başına 0,5 sn</span></p></li>
+    </ul>
+    <h3>Makineli tüfek</h3>
+    <ul class="silahlik">
+      <li><img src="resim/surum/balyemez.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>BALYEMEZ</h4><p>Çok ağır, uzağa da sert</p><p class="olcu"><span>100 mermi</span> <span>dakikada 600</span> <span>doldurma 5,2 sn</span></p></li>
+    </ul>
+    <h3>Tabanca</h3>
+    <ul class="silahlik">
+      <li><img src="resim/surum/sahbaz.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>ŞAHBAZ</h4><p>Yerli, bol mermi, çabuk çekilir</p><p class="olcu"><span>18 mermi</span> <span>0,145 sn arayla</span> <span>doldurma 1,4 sn</span></p></li>
+      <li><img src="resim/surum/balaban.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>BALABAN</h4><p>Ağır, yakında kafadan tek mermi</p><p class="olcu"><span>7 mermi</span> <span>0,42 sn arayla</span> <span>doldurma 2,1 sn</span></p></li>
+      <li><img src="resim/surum/cavus.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>ÇAVUŞ</h4><p>Yakında üç mermi yeter</p><p class="olcu"><span>13 mermi</span> <span>0,19 sn arayla</span> <span>doldurma 1,7 sn</span></p></li>
+      <li><img src="resim/surum/kuzgun.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>KUZGUN</h4><p>Uzakta da gücünü korur</p><p class="olcu"><span>13 mermi</span> <span>0,17 sn arayla</span> <span>doldurma 1,8 sn</span></p></li>
+      <li><img src="resim/surum/demir.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>DEMİR</h4><p>Otomatik, şarjörü çabuk biter</p><p class="olcu"><span>12 mermi</span> <span>dakikada 780</span> <span>doldurma 2,2 sn</span></p></li>
+      <li><img src="resim/surum/altipatlar.webp" width="428" height="172" loading="lazy" decoding="async" alt=""><h4>ALTIPATLAR</h4><p>Altı fişek, yavaş ve çok sert</p><p class="olcu"><span>6 fişek</span> <span>0,6 sn arayla</span> <span>doldurma fişek başına 0,3 sn</span></p></li>
+    </ul>
+    <h3>Beş desen</h3>
+    <p class="giris">Desen yalnız görünüştür, silahın gücü değişmez. Resimlerdeki silah MEHMETÇİK’tir.</p>
+    <ul class="silahlik desenler">
+      <li><img src="resim/surum/desen-turkuaz.webp" width="514" height="206" loading="lazy" decoding="async" alt="MEHMETÇİK, TURKUAZ deseniyle"><h4>TURKUAZ</h4></li>
+      <li><img src="resim/surum/desen-ayyildiz.webp" width="514" height="206" loading="lazy" decoding="async" alt="MEHMETÇİK, AY YILDIZ deseniyle"><h4>AY YILDIZ</h4></li>
+      <li><img src="resim/surum/desen-kilim.webp" width="514" height="206" loading="lazy" decoding="async" alt="MEHMETÇİK, KİLİM deseniyle"><h4>KİLİM</h4></li>
+      <li><img src="resim/surum/desen-neon.webp" width="514" height="206" loading="lazy" decoding="async" alt="MEHMETÇİK, NEON deseniyle"><h4>NEON</h4></li>
+      <li><img src="resim/surum/desen-karbon.webp" width="514" height="206" loading="lazy" decoding="async" alt="MEHMETÇİK, KARBON deseniyle"><h4>KARBON</h4></li>
+    </ul>
+  <p class="not">Bu sürümün Windows dosyaları da Mac’te hazırlandı, Windows’ta denenmedi.</p>
+</section>
+
+<section class="surum-buyuk toros" id="v0.6.7">
+  <div class="surum-ad">
+    <h2>0.6.7</h2>
+    <p><time datetime="2026-12-28">28 Aralık 2026</time><a href="https://github.com/tariktunc/estergon/releases/tag/v0.6.7">GitHub’daki sürüm sayfası</a></p>
+  </div>
+  <p class="soz">Osmanlı tokadı, yeni yürüyüş ve dağların arasında bir harita.</p>
+  <div class="iki harita-notu">
+    <img src="film/toros.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="TOROS haritasından bir görüntü">
+    <div>
+      <h3>TOROS</h3>
+      <p>Dağ geçidinde bir hızlı tren garı. İki uzun yolu var; ikisi beyaz trenin iki ucunda birleşir. A bölgesi GÜLEK perondadır, B bölgesi GÖKSU çarşının yanında.</p>
+    </div>
+  </div>
+  <div class="uc">
+    <div>
+      <h3>TOKAT</h3>
+      <p>Bıçağın yerine seçilir. Önden, yandan ve arkadan tek vuruşta öldürür. Kendi sesi vardır.</p>
+    </div>
+    <div>
+      <h3>Yürüyüş</h3>
+      <p>Artık tuşa basmadan hızlı gidersin; giderken ateş edebilir, şarjör değiştirebilirsin. <kbd>Shift</kbd> basılıyken yavaş ve sessiz ilerlersin. Eğilme tuşu basılıyken de zıplanır.</p>
+    </div>
+    <div>
+      <h3>Düzelenler</h3>
+      <ul class="madde">
+        <li>ALPAGUT’un başı omuzlarına oturdu; üstünden geçen mermi artık çok daha az isabet sayılır.</li>
+        <li>Sıçrayıp inen askerin ayağı yere batmaz.</li>
+        <li>Aynı takımdaki botlar ayrı karakterlerle oynar.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="eski">
+  <h2>Daha eskiler</h2>
+  <article id="v0.6.4">
+    <div class="surum-ad"><h3>0.6.4</h3><p><time datetime="2026-12-28">28 Aralık 2026</time><a href="https://github.com/tariktunc/estergon/releases/tag/v0.6.4">GitHub</a></p></div>
+    <ul class="madde">
+      <li>ALPAGUT ve BARLAS robot gibi görünür: siyah beyaz kamuflaj, takım renginde omuz ve kask.</li>
+    </ul>
+  </article>
+  <article id="v0.6.3">
+    <div class="surum-ad"><h3>0.6.3</h3><p><time datetime="2026-12-28">28 Aralık 2026</time><a href="https://github.com/tariktunc/estergon/releases/tag/v0.6.3">GitHub</a></p></div>
+    <ul class="madde">
+      <li>Yeni silah MEHMETÇİK: yerli tüfek, şarjöründe yirmi sert mermi var.</li>
+      <li>Eller baştan yapıldı; parmaklar silahı, bıçağı ve bombayı sarar.</li>
+      <li>Silahlar seçme ekranında türlerine göre ayrılır.</li>
+      <li>BOZKURT yeniden boyandı, kaybedince çalan müzik değişti.</li>
+    </ul>
+  </article>
+  <article id="v0.6.1">
+    <div class="surum-ad"><h3>0.6.1</h3><p><time datetime="2026-12-28">28 Aralık 2026</time><a href="https://github.com/tariktunc/estergon/releases/tag/v0.6.1">GitHub</a></p></div>
+    <ul class="madde">
+      <li>Yeni karakter ALPAGUT; TOLGA yenilendi.</li>
+      <li>Yeni açılış: logolar sırayla gelir. Başlıkta yeni söz var: YİNE DENE. YİNE YENİL. DAHA İYİ YENİL.</li>
+      <li>BOZKIR ve MARMARA’da üslerin duvarlarına tablolar asıldı.</li>
+      <li>İlk açılışta bazen yaşanan donma düzeldi.</li>
+    </ul>
+  </article>
+  <article id="v0.6.0">
+    <div class="surum-ad"><h3>0.6.0</h3><p><time datetime="2026-12-27">27 Aralık 2026</time><a href="https://github.com/tariktunc/estergon/releases/tag/v0.6.0">GitHub</a></p></div>
+    <ul class="madde">
+      <li>Beş yeni karakter: TOLGA, YAMAN, TUNGA, BARLAS ve TOYGAR.</li>
+      <li>Üç yeni bıçak: KELEBEK, PALA ve ÇAKI.</li>
+      <li>El bombası, yanıcı bomba ve beş silah yenilendi.</li>
+      <li>Askerler dik durur. Odayı kuranın bilgisayarı takılınca karşı ekranda sıçramaz.</li>
+    </ul>
+  </article>
+  <p class="not">0.6.2 ayrıca yayımlanmadı, içindekiler 0.6.3 ile geldi. Daha eski sürümler <a href="https://github.com/tariktunc/estergon/releases">GitHub’dadır</a>.</p>
+</section>
+
+</main>
+
+<footer>
+  <p>Görüntüler oyunun içinden alındı. Modellerin, seslerin ve yazı tipinin sahipleri ile lisansları <a href="Lisanslar.txt">Lisanslar.txt</a> dosyasındadır.</p>
+  <p>Sayfa çerez ve izleyici kullanmaz.</p>
+  <p><a href="./">Ana sayfa</a> <a href="https://github.com/tariktunc/estergon/releases">Bütün sürümler</a></p>
+</footer>
+</body>
+</html>

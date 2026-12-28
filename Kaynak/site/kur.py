@@ -1,5 +1,6 @@
 """
-Oyunun tanıtım ve indirme sayfasını kurar: sablon.html -> docs/index.html, sablon-404.html -> docs/404.html, Lisanslar.txt -> docs/.
+Oyunun tanıtım ve indirme sayfasını kurar: sablon.html -> docs/index.html, sablon-surumler.html -> docs/surum-notlari.html,
+sablon-404.html -> docs/404.html, Lisanslar.txt -> docs/.
 
     python -X utf8 Kaynak/site/kur.py                      yazılar
     python -X utf8 Kaynak/site/kur.py --resim C:/kareler   yazılar, harita planları ve paylaşım kartı
@@ -37,6 +38,9 @@ GUNS = {
 # Sayfada filmi olmayan silahların başlıkları: koddaki tür -> yazısı
 CLASSES = {"Rifle": "Tüfek ve karabina", "Smg": "Hafif makineli", "Sniper": "Keskin nişancı", "Shotgun": "Pompalı", "Lmg": "Makineli tüfek", "Pistol": "Tabanca"}
 NUMBERS = "Sıfır Bir İki Üç Dört Beş Altı Yedi Sekiz Dokuz On".split() + [f"On {n}" for n in "bir iki üç dört beş altı yedi sekiz dokuz".split()] + ["Yirmi"] + [f"Yirmi {n}" for n in "bir iki üç dört beş altı yedi sekiz dokuz".split()] + ["Otuz"]
+# Sürüm notları sayfasındaki tarihler. None: gün belli değil; sayfa.js, sürüm yayımlanınca günü surum.json'dan yazar. Yayından sonra buraya da yaz.
+DATES = {"0.7.0": None, "0.6.8": "2026-12-28", "0.6.7": "2026-12-28", "0.6.4": "2026-12-28", "0.6.3": "2026-12-28", "0.6.1": "2026-12-28", "0.6.0": "2026-12-27"}
+MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
 # Paylaşım kartının karesi: sahne ve saniyesi
 CARD = ("b-ekip", 2.3)
 
@@ -105,6 +109,14 @@ def zones(town):
 
 def number(value):
     return f"{value:.1f}".replace(".", ",").removesuffix(",0")
+
+
+def day(version):
+    """Sürümün günü; belli değilse yeri boş ve gizli durur."""
+    if not (date := DATES[version]):
+        return f'<time data-tarih="{version}" hidden></time>'
+    year, month, number = date.split("-")
+    return f'<time datetime="{date}">{int(number)} {MONTHS[int(month) - 1]} {year}</time>'
 
 
 def build(docs):
@@ -187,6 +199,7 @@ def build(docs):
             case "film": return film(arg)
             case "plan": return plan(arg)
             case "alt": return html.escape(FILMS[arg][4].format(**name))
+            case "tarih": return day(arg)
             case "depo": return DEPO
             case "surumler": return DEPO + "/releases"
             case "site": return SITE
@@ -194,7 +207,7 @@ def build(docs):
         raise KeyError(f"şablonda bilinmeyen ad: {match[0]}")
 
     docs.mkdir(parents=True, exist_ok=True)
-    for source, target in [("sablon.html", "index.html"), ("sablon-404.html", "404.html")]:
+    for source, target in [("sablon.html", "index.html"), ("sablon-surumler.html", "surum-notlari.html"), ("sablon-404.html", "404.html")]:
         text = re.sub(r"\{\{([^}]+)\}\}", fill, (HERE / source).read_text(encoding="utf-8"))
         (docs / target).write_text(text, encoding="utf-8", newline="\n")
     (docs / "Lisanslar.txt").write_bytes((ROOT / "Lisanslar.txt").read_bytes())
@@ -244,6 +257,7 @@ def main(argv=None):
     needed = [f"resim/{p}.jpg" for p in [*PLANS, "og"]]
     for key in FILMS:
         needed += [f"film/{key}{end}{kind}" for end in (["", "-dik"] if is_tall(key) else [""]) for kind in (".mp4", ".jpg")]
+    needed += re.findall(r'src="(resim/[^"]+)"', (args.docs / "surum-notlari.html").read_text(encoding="utf-8"))
     if missing := [p for p in needed if not (args.docs / p).exists()]:
         sys.exit("Eksik film ya da görüntü: " + ", ".join(missing))
     sys.stdout.write(f"Sayfa hazır: {args.docs}\n")
