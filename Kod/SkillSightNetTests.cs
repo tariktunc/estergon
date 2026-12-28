@@ -128,6 +128,7 @@ public partial class Tests
         await Ask(friend, "sil");
         await Ask(enemy, "sil");
         // Koşan bu kez rakip konuk
+        match.Teleport(runner, match.Map.SpawnsOf(runner.Team)[runner.Id], 0f); // Yolda durursa konuk ona çarpıp durur.
         await Settle(foe, CharacterKind.Tolga, At(13f), back);
         foe.EndProtection();
         await Seconds(0.8f);
