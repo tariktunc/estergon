@@ -25,6 +25,7 @@ public static class HipPose
         [WeaponKind.Shotgun] = new(60f, 66f, 9f, 6.5f, 13f),
         [WeaponKind.Pistol] = new(58f, 63f, 6.5f, 6f, 20f),
         [WeaponKind.Knife] = new(58f, 61f, 11.5f, 9f, 20f, 90f),
+        [WeaponKind.Cutter] = new(57f, 57f, 14f, 13f, 27f, 62f),
         [WeaponKind.Mehmetcik] = new(62f, 65f, 9f, 7.2f, 13f),
         [WeaponKind.Tufan] = new(61f, 65f, 9.5f, 10f, 16f),
         [WeaponKind.Tokmak] = new(60f, 66f, 9f, 6.5f, 13f),
@@ -38,7 +39,7 @@ public static class HipPose
     public static Transform3D Of(GunModel gun, Transform3D idle)
     {
         Vector3 wrist = gun.Wrist;
-        return Of(gun.Name == Slap.Name ? Palm : Goals.TryGetValue(gun.Kind, out Goal own) ? own : Goals[StandIns.Of(gun.Kind)], gun.HipFov, gun.Kind == WeaponKind.Knife ? wrist : wrist with { X = gun.Muzzle.X, Y = gun.Muzzle.Y }, gun.Muzzle, idle);
+        return Of(gun.Name == Slap.Name ? Palm : Goals.TryGetValue(gun.Kind, out Goal own) ? own : Goals[StandIns.Of(gun.Kind)], gun.HipFov, gun.Melee ? wrist : wrist with { X = gun.Muzzle.X, Y = gun.Muzzle.Y }, gun.Muzzle, idle);
     }
 
     /// <summary>palm: avucun içi, bombanın durduğu yer.</summary>

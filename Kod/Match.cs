@@ -272,7 +272,7 @@ public partial class Match : Node3D
             return;
         }
         _net?.QueueShot(shot);
-        if (enemy) ApplyDamage(shot.Shooter, shot.Victim!, Arsenal.Of(shot.Kind).Damage(shot.From.DistanceTo(shot.To), headshot, shot.Victim!.IsLeg(shot.To)), headshot, shot.Kind);
+        if (enemy) ApplyDamage(shot.Shooter, shot.Victim!, shot.Shooter.Harm(Arsenal.Of(shot.Kind), shot.From.DistanceTo(shot.To), headshot, shot.Victim!.IsLeg(shot.To)), headshot, shot.Kind);
     }
 
     /// <summary>
@@ -297,7 +297,8 @@ public partial class Match : Node3D
         if (next > now + gun.FireInterval) { Refuse(Refusal.Rate); return; }
         if (!shooter.WasNear(from + Vector3.Down * 1.3f * Soldier.Scale, 2.5f, 60)) { Refuse(Refusal.Place); return; }
         if (!shooter.Carries(gun.Kind)) { Refuse(Refusal.Unarmed); return; }
-        if (!Knife.Reaches(gun, from, to)) { Refuse(Refusal.Reach); return; }
+        if (shooter.Skill.Set.Barred(shooter, gun.Kind)) { Refuse(Refusal.Locked); return; }
+        if (!Knife.Reaches(shooter, gun, from, to)) { Refuse(Refusal.Reach); return; }
         _shotBudget[shooter] = next + gun.FireInterval * 0.9f;
 
         Shots++;
@@ -310,8 +311,9 @@ public partial class Match : Node3D
         // Konuk rakibi biraz geçmişten görür; rakip yakın geçmişte orada mıydı ve arada duvar var mı?
         if (!victim.WasNear(to, Soldier.Radius + 0.74f, 45)) { Refuse(Refusal.Target); return; }
         if (!ClearShot(from, to)) { Refuse(Refusal.Wall); return; }
-        if (gun.Melee) headshot = shooter.Slaps || headshot && Knife.Behind(from, victim, Knife.LagArc); // Tokat her yandan öldürür; konuğun elinde ne olduğunu oda sahibi bilir.
-        ApplyDamage(shooter, victim, gun.Damage(from.DistanceTo(to), headshot, victim.IsLeg(to)), headshot, gun.Kind);
+        if (gun.Kind == WeaponKind.Cutter) headshot = false;
+        else if (gun.Melee) headshot = shooter.Slaps || headshot && Knife.Behind(from, victim, Knife.LagArc); // Tokat her yandan öldürür; konuğun elinde ne olduğunu oda sahibi bilir.
+        ApplyDamage(shooter, victim, shooter.Harm(gun, from.DistanceTo(to), headshot, victim.IsLeg(to)), headshot, gun.Kind);
     }
 
     private readonly PhysicsRayQueryParameters3D _ray = new() { CollisionMask = Layers.World };
@@ -577,7 +579,7 @@ public partial class Match : Node3D
     public void RemoteState(int peer, double time, SoldierState state, Carried gun)
     {
         if (SoldierOf(peer) is not { Alive: true } soldier || state.Life != soldier.Life) return;
-        soldier.Show(state.Weapon, state.Look);
+        soldier.ShowClaimed(state.Weapon, state.Look, time);
         soldier.Buffer.Add(time, state);
         WatchPace(soldier, time, state.Position);
         Drops.Report(soldier, time, state.Position, gun);

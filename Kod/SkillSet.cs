@@ -30,6 +30,8 @@ public abstract class SkillSet
 
     /// <summary>Süren etkinin hız çarpanı; kalıcı etken Kit'tedir.</summary>
     public virtual float Speed(Soldier me) => 1f;
+    /// <summary>Süren etkinin yerdeki hız sınırı (m/sn); altındaki hıza dokunmaz.</summary>
+    public virtual float Ceiling(Soldier me) => float.PositiveInfinity;
     /// <summary>Yatay hızı kendisi belirliyorsa (fırlama) değiştirir ve true döner; hız tavanı uygulanmaz.</summary>
     public virtual bool MoveOverride(Soldier me, ref Vector3 horizontal, float dt) => false;
     /// <summary>Süren etkinin alınan ve silahla verilen hasara çarpanı.</summary>
@@ -41,6 +43,8 @@ public abstract class SkillSet
     public virtual bool MayFire(Soldier me) => true;
     public virtual bool MayStab(Soldier me) => true;
     public virtual bool MayThrow(Soldier me) => true;
+    /// <summary>Oda sahibinde: konuğun bildirdiği bu saldırı (boş: bomba) etkinin kuralına aykırı mı? Yolda geçen süre kadar pay bırakılmalı.</summary>
+    public virtual bool Barred(Soldier me, WeaponKind? kind) => false;
     /// <summary>Adımı, sıçrayışı ve inişi duyulmaz. Her bilgisayarda sorulur: yalnız Skill.Active'e bakmalı.</summary>
     public virtual bool Quiet(Soldier me) => false;
     /// <summary>Durum baytındaki işaretler.</summary>

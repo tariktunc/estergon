@@ -38,7 +38,7 @@ public partial class Soldier
     {
         if (!Skills.On) return speed;
         speed = Mathf.Min(speed * Skill.Speed, SkillTable.TopSpeed);
-        return Skill.Slowed ? Mathf.Min(speed, SkillTable.SlowSpeed) : speed;
+        return Mathf.Min(speed, Skill.Ceiling);
     }
 
     /// <summary>Eldeki silah bu adımda kullanılabilir mi? Hem fizik adımında hem iki adım arasındaki tıklamada sorulur.</summary>
@@ -113,6 +113,9 @@ public sealed class SkillState(Soldier soldier)
     /// <summary>Etki başlayalı geçen süre.</summary>
     public float Age(SkillSlot slot) => _span[(int)slot] - _left[(int)slot];
     public bool Slowed => Own ? Slow > 0f : (Shown & SkillBits.Slow) != 0;
+    /// <summary>Yavaşlatılanın ya da perde savuranın geçemeyeceği hız (m/sn). Curbed: böyle bir sınır var; kayma biter, zıplayış hızı korumaz.</summary>
+    public float Ceiling => Mathf.Min(Slowed ? SkillTable.SlowSpeed : float.PositiveInfinity, Set.Ceiling(soldier));
+    public bool Curbed => Ceiling < float.PositiveInfinity;
     public bool Shielded => Own ? Shield > 0f : (Shown & SkillBits.Shield) != 0;
     public bool PowerReady => Charge >= SkillTable.Full;
 

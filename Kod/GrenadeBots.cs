@@ -66,6 +66,7 @@ public partial class BotController
     /// <summary>Saniyede birkaç kez: aklındaki atış için yer uygun mu, yaklaştığı bölge perdelenmeli mi?</summary>
     private void ThinkBombs(float dt)
     {
+        if (_soldier.Cutting) return; // Bomba, keskiyi kapatırdı.
         _flushFor -= dt;
         _flushNext -= dt;
         CoverEntry();

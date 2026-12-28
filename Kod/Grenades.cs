@@ -445,6 +445,7 @@ public partial class Grenades : Node3D
             && speed is > GrenadeRules.Speed - 3f and < GrenadeRules.Speed + 3f
             && Mathf.Abs(from.X) < Half.X && Mathf.Abs(from.Z) < Half.Y
             && owner.WasNear(from + Vector3.Down * 1.3f * Soldier.Scale, 2.5f, 60)
+            && !owner.Skill.Set.Barred(owner, null)
             && owner.Belt.Use((GrenadeKind)kind);
         if (!ok)
         {

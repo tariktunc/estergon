@@ -46,7 +46,7 @@ public struct SoldierState
         byte bits = r.ReadByte();
         s.Flags = (byte)(bits & 31);
         s.Life = (byte)(bits >> 5);
-        s.Weapon = Arsenal.Of((WeaponKind)r.ReadByte()).Kind; // Tanınmayan değer en yakın silaha çekilir.
+        s.Weapon = Arsenal.Of((WeaponKind)r.ReadByte()).Kind; // Tanınmayan değer BOZKURT sayılır.
         s.Look = Looks.Valid(s.Weapon, r.ReadByte());
         return s;
     }

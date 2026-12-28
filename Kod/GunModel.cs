@@ -21,6 +21,11 @@ public sealed class GunModel
     /// <summary>Boru biçimli nişangâhın arka camı: gövde uzayındaki ortası ve yarıçapı (w). İçinden bakınca karşısı görünür.</summary>
     public Vector4? Tube { get; init; }
 
+    /// <summary>Yakın dövüş silahı: tek elle tutulur, savrulur.</summary>
+    public bool Melee => Kind is WeaponKind.Knife or WeaponKind.Cutter;
+    /// <summary>Askerlerin elindeki kopyanın bileğin çevresinde öne yatışı (radyan); el de onunla döner.</summary>
+    public float Lean { get; init; }
+
     public required Vector3 Muzzle { get; init; }
     public required Vector3 Port { get; init; }
     /// <summary>Kovanın atıştan kaç saniye sonra çıktığı.</summary>
@@ -109,7 +114,7 @@ public sealed class GunModel
                 Magazine = GunHold.Hand(new(-0.200f, 0.100f, 0.000f), new(0.30f, 0.80f, -0.50f), new(1f, 0f, 0f), left: true),
             },
         },
-    }.Concat(HeavyModels.All).Concat(ArmoryModels.All.Concat(NativeModels.All).Where(gun => ResourceLoader.Exists($"{Folder}{gun.Name}.glb"))).GroupBy(gun => gun.Kind).Select(same => same.Last()).OrderBy(gun => gun.Kind)];
+    }.Concat(HeavyModels.All).Concat(ArmoryModels.All.Concat(NativeModels.All).Where(gun => ResourceLoader.Exists($"{Folder}{gun.Name}.glb"))).Append(Cutter.Models[0]).GroupBy(gun => gun.Kind).Select(same => same.Last()).OrderBy(gun => gun.Kind)];
 
     public static GunModel Of(WeaponKind kind) => All[(int)Arsenal.Of(kind).Kind];
 
@@ -196,6 +201,7 @@ public sealed class GunModel
     /// <summary>Dosyadaki sahne. Tek dosyalı silahınki bellekte kalır: ele alınınca beklemeden kurulur. Ağır ve uzak dosyalar kullanılıp bırakılır.</summary>
     private Node3D Open(string name)
     {
+        if (Kind == WeaponKind.Cutter) return Cutter.Build(GunModel.Of(WeaponKind.Knife).Open("bicak"), this); // Kolları bıçağınkidir.
         if (!Scenes.TryGetValue(name, out PackedScene? file)) file = GD.Load<PackedScene>($"{Folder}{name}.glb");
         if (!Light) Scenes[name] = file;
         return file.Instantiate<Node3D>();
@@ -215,7 +221,8 @@ public sealed class GunModel
     /// <summary>Bellekteki uzak model sayısı.</summary>
     public static int PropCount => Props.Count;
 
-    public Vector3 PropMuzzle => Seat + Muzzle;
+    public Vector3 PropMuzzle => Leaning * (Seat + Muzzle);
+    private Transform3D Leaning => Lean == 0f ? Transform3D.Identity : new Transform3D(Basis.Identity, Hold.Right.Wrist) * new Transform3D(new Basis(Vector3.Right, -Lean), Vector3.Zero) * new Transform3D(Basis.Identity, -Hold.Right.Wrist);
     public Vector3 PropPort => Seat + Port;
 
     private (ArrayMesh Body, ArrayMesh Magazine) BuildProp()
@@ -231,7 +238,7 @@ public sealed class GunModel
         foreach (MeshInstance3D part in Parts(scene))
         {
             if (part.Skin is not null || part.Name == "yedek") continue;
-            Transform3D place = new Transform3D(Basis.Identity, Seat) * (part.Name == "govde" ? Transform3D.Identity : part.Transform);
+            Transform3D place = Leaning * new Transform3D(Basis.Identity, Seat) * (part.Name == "govde" ? Transform3D.Identity : part.Transform);
             Dictionary<string, SurfaceTool> group = part.Name == "sarjor" || part.Name.ToString().StartsWith("mermiler") ? loose : fixedParts;
             for (int i = 0; i < part.Mesh.GetSurfaceCount(); i++)
             {
@@ -327,6 +334,7 @@ public sealed class GunModel
     /// <summary>Yüzeyin adıyla başlayan dokulardan malzeme.</summary>
     public static StandardMaterial3D Build(string surface, string look = "")
     {
+        if (Cutter.Paint(surface) is { } paint) return paint;
         if (surface == Glass) return new StandardMaterial3D { AlbedoColor = new Color(0.17f, 0.22f, 0.32f), Metallic = 1f, Roughness = 0.12f };
         Texture2D Load(string end) => GD.Load<Texture2D>($"{Folder}{surface}{end}.jpg");
         Texture2D pack = Load("_arm");

@@ -35,6 +35,7 @@ public partial class SkillEffects : Node3D
     public override void _Ready()
     {
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
+        ProcessPriority = 1; // Askerlerin o karedeki duruşundan sonra.
         static StandardMaterial3D Glow(Color color, float energy) => new()
         {
             AlbedoColor = color, EmissionEnabled = true, Emission = color, EmissionEnergyMultiplier = energy, Roughness = 0.6f,
@@ -81,6 +82,7 @@ public partial class SkillEffects : Node3D
             AddChild(mesh);
             _embers[soldier] = mesh;
         }
+        BuildCutter();
     }
 
     /// <summary>Yeteneğin başlangıç gösterisi. T'nin hazırlığı durum baytında olmadığı için süresi burada tutulur.</summary>
@@ -106,6 +108,7 @@ public partial class SkillEffects : Node3D
                 if (left <= delta || !soldier.Alive) _warming.Remove(soldier);
                 else _warming[soldier] = left - (float)delta;
             }
+            StepCutter(soldier);
             if (!_embers.TryGetValue(soldier, out MeshInstance3D? ember)) continue;
             Look look = LookOf(soldier);
             bool own = soldier.Alive && soldier.Active && soldier.Skill.Usable && soldier.Skill.Kit.Who == CharacterKind.Alpagut;

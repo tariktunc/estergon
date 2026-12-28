@@ -17,6 +17,7 @@ public partial class Soldier
     /// <summary>İstenen yuvayı ele alır. Bomba eldeyse komutu bombaya çevirir ve true döner; o karede silah kullanılamaz.</summary>
     private bool HoldBomb(float dt)
     {
+        if (Blade.Kind == WeaponKind.Cutter) KeepCutter();
         if (Held != HeldSlot.Bomb)
         {
             if (!_match.Frozen && Belt.Any && (Cmd.Throw || Cmd.Slot == HeldSlot.Bomb)) TakeBomb(quick: Cmd.Throw);

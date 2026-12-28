@@ -81,7 +81,7 @@ public partial class ViewModel : Node3D
         Node3D scene = model.Create(_soldier.Team);
         scene.Visible = false;
         _pivot.AddChild(scene);
-        var rig = new GunRig(scene) { OneHanded = model.Kind == WeaponKind.Knife };
+        var rig = new GunRig(scene) { OneHanded = model.Melee };
         rig.Mix("Idle", 0f);
         rig.Apply();
         Plain(scene);
@@ -115,6 +115,7 @@ public partial class ViewModel : Node3D
             Want(Looks.Model(carried.Kind, carried.Look));
             if (Looks.Model(gear.In(slot).Kind, gear.In(slot).Look) is { Light: true } chosen) Want(chosen); // Bir sonraki doğuşta takılacak.
         }
+        if (_soldier.Skill is { Usable: true, Kit.Who: CharacterKind.Barlas }) foreach (GunModel cutter in Cutter.Models) Want(cutter); // Çekilirken beklenmesin.
         IReadOnlyList<Drop> drops = _soldier.GetParent<Match>().Drops.All;
         for (int i = drops.Count - 1, near = 0; i >= 0 && near < MostNearby; i--)
         {
@@ -175,7 +176,7 @@ public partial class ViewModel : Node3D
         _sinceShot = 0f;
         _back = !_back;
         _landed = landed;
-        if (_gun.Model.Kind == WeaponKind.Knife) return;
+        if (_gun.Model.Melee) return;
         _kickVelocity += _gun.Model.Kick;
         _roll = (float)GD.RandRange(-0.022, 0.022);
         _flashLeft = 0.035f;
@@ -278,6 +279,10 @@ public partial class ViewModel : Node3D
             {
                 if (_sinceShot < Slap.Time) swing = Slap.At(_sinceShot / Slap.Time, _soldier.Model.FromRight, _landed, _gun.Hip * rig.Body.Transform * _gun.Model.Wrist);
                 rig.Mix("Fire", 0f, Slap.Flat(_sinceShot / Slap.Time), body: false);
+            }
+            else if (_gun.Model.Kind == WeaponKind.Cutter)
+            {
+                if (_sinceShot < Cutter.SwingTime) swing = Cutter.Swing(_sinceShot / Cutter.SwingTime, _soldier.Model.FromRight, _gun.Hip * rig.Body.Transform * _gun.Model.Wrist);
             }
             else if (_sinceShot < KnifeSwing.Time) swing = KnifeSwing.At(_sinceShot / KnifeSwing.Time, _back, _gun.Hip * rig.Body.Transform * _gun.Model.Wrist);
             free = 0f;

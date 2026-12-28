@@ -220,11 +220,11 @@ public partial class Soldier : CharacterBody3D
         if (Sliding)
         {
             _slideLeft -= dt;
-            if (_slideLeft <= 0f || !grounded || Skill.Slowed) StopSlide();
+            if (_slideLeft <= 0f || !grounded || Skill.Curbed) StopSlide();
             return;
         }
         _slideRest = Mathf.Max(0f, _slideRest - dt);
-        if (_slideAsked <= 0f || _slideRest > 0f || !grounded || Crouching || Cmd.Silent || Skill.Slowed || Cmd.Move.LengthSquared() < 0.1f) return;
+        if (_slideAsked <= 0f || _slideRest > 0f || !grounded || Crouching || Cmd.Silent || Skill.Curbed || Cmd.Move.LengthSquared() < 0.1f) return;
         _slideWay = (new Basis(Vector3.Up, Cmd.Yaw) * new Vector3(Cmd.Move.X, 0f, Cmd.Move.Y)).Normalized();
         _slideLeft = SlideTime;
         _slideAsked = 0f;

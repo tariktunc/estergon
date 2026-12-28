@@ -24,7 +24,12 @@ public partial class Soldier
     private bool Aiming => Cmd.Aim && Held != HeldSlot.Bomb && !Weapon.Spec.Melee;
 
     /// <summary>Bu silah askerin üstünde mi? Konuğun bildirdiği atışı denetlemek için.</summary>
-    public bool Carries(WeaponKind kind) => In(Arsenal.Of(kind).Slot).Kind == kind;
+    public bool Carries(WeaponKind kind) => kind switch
+    {
+        WeaponKind.Cutter => MayCut,
+        WeaponKind.Knife => true, // Keski çıkınca da kınındadır.
+        _ => In(Arsenal.Of(kind).Slot).Kind == kind,
+    };
 
     /// <summary>Doğmadan önce seçilen ana silah, tabanca ve bıçak yuvalarına konur.</summary>
     public void Arm(Loadout gear)
@@ -36,6 +41,11 @@ public partial class Soldier
     public bool Give(WeaponKind kind, byte look)
     {
         HeldSlot slot = Arsenal.Of(kind).Slot;
+        if (kind == WeaponKind.Knife && Blade.Kind == WeaponKind.Cutter) // Kınındaki değişir, keski elde kalır.
+        {
+            _sheathed = look;
+            return false;
+        }
         if ((In(slot).Kind, In(slot).Look) == (kind, look)) return false;
         In(slot).Equip(kind, look);
         Switch(slot);
@@ -54,6 +64,8 @@ public partial class Soldier
     public void Show(WeaponKind kind, byte look)
     {
         HeldSlot slot = Arsenal.Of(kind).Slot;
+        if (kind == WeaponKind.Cutter) Unsheathe(look);
+        else if (slot != HeldSlot.Knife) Sheathe();
         if ((In(slot).Kind, In(slot).Look) != (kind, look)) In(slot).Equip(kind, look);
         Hold(slot);
     }
