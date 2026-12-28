@@ -39,7 +39,7 @@ public partial class Soldier : CharacterBody3D
     private float _height = StandHeight;
     private float _sinceDamage = 99f;
     private float _protection;
-    private float _stepDistance;
+    private float _stepDistance, _stepLoud, _stepPace; // Bu adımda gidilen yol, onun duyulan bölümü ve o bölümdeki en yüksek hız
     private byte _remoteFlags;
     private float _slideLeft, _slideRest, _slideAsked;
     private Vector3 _slideWay;
@@ -134,7 +134,7 @@ public partial class Soldier : CharacterBody3D
         SetHeight(StandHeight);
         Health = MaxHealth;
         Wounds.Clear();
-        AimAmount = Unsteady = _slideLeft = _slideRest = _slideAsked = 0f;
+        AimAmount = Unsteady = _slideLeft = _slideRest = _slideAsked = _stepDistance = _stepLoud = _stepPace = 0f;
         Silent = Sliding = false;
         _sinceDamage = 99f;
         _protection = _match.Settings.Solo ? SoloProtection : SpawnProtection;
@@ -242,13 +242,26 @@ public partial class Soldier : CharacterBody3D
         return Mathf.Lerp(SlideSpeed, CrouchSpeed, gone * gone) * Weapon.Spec.Mobility;
     }
 
+    /// <summary>
+    /// Adım, ancak baştan sona sessiz ya da eğik atıldıysa susar: Shift'e kısa kısa basan duyulur. Durunca ses hesabı baştan başlar.
+    /// Baştaki ve sondaki ufak pay (QuietSlack), eğilirken ya da Shift'ten önce atılan ilk santimler içindir.
+    /// </summary>
     private void Footsteps(float dt)
     {
-        if (!Grounded || HorizontalSpeed < 1f) return;
-        _stepDistance += HorizontalSpeed * dt;
-        if (_stepDistance < (Silent ? 1.7f : HorizontalSpeed < RunSpeed * 0.75f ? 1.25f : 2.1f) * Scale) return; // Modelin adım boylarına yakın
-        _stepDistance = 0f;
-        if (!Sliding) _match.Effects.Footstep(this);
+        const float QuietSlack = 0.25f * Scale;
+        if (!Grounded) return;
+        float speed = HorizontalSpeed;
+        if (speed < 1f)
+        {
+            _stepLoud = _stepPace = 0f;
+            return;
+        }
+        _stepDistance += speed * dt;
+        if (!Silent && !Crouching) (_stepLoud, _stepPace) = (_stepLoud + speed * dt, Mathf.Max(_stepPace, speed));
+        float pace = _stepLoud > QuietSlack ? _stepPace : 0f;
+        if (_stepDistance < (pace >= RunSpeed * 0.75f ? 2.1f : pace <= 0f && Silent ? 1.7f : 1.25f) * Scale) return; // Modelin adım boylarına yakın
+        _stepDistance = _stepLoud = _stepPace = 0f;
+        if (!Sliding) _match.Effects.Footstep(this, pace);
     }
 
     private void UpdateCrouch(float dt, bool crouch)
