@@ -81,7 +81,7 @@ public partial class SkillBar : Control
         {
             var slot = (SkillSlot)i;
             var area = new Rect2(i * (Cell + Gap), 0f, Cell, Cell);
-            Vector2 middle = area.GetCenter() + new Vector2(0f, 1f);
+            Vector2 middle = area.GetCenter() + new Vector2(4f, 0f);
             bool active = skill.Active(slot), power = slot == SkillSlot.Power, locked = !_me.Alive || skill.Mute > 0f || !power && skill.Active(SkillSlot.Power) && skill.Set.PowerLocks;
             int ring = Ring(slot);
             bool ready = !locked && !active && (power ? _full && skill.Windup <= 0f : ring == 0 && (!skill.Set.Burns || skill.Embers > 0));
@@ -93,12 +93,12 @@ public partial class SkillBar : Control
                 Ui.Fill(this, new Rect2(area.Position.X, Cell - tall, Cell, tall), Palette.Accent with { A = _full ? 0.38f : 0.22f }, Mathf.Min(Ui.Round, (int)(tall * 0.5f)));
             }
             Color color = _denied[i] > 0f ? HudLook.Warn : active ? Palette.Accent : ready ? Palette.Text : HudLook.Dim with { A = 0.5f };
-            SkillIcon.Draw(this, middle, skill.Kit[slot]!.Kind, color);
+            SkillIcon.Draw(this, middle, skill.Kit[slot]!.Kind, color, 0.9f);
             float share = active ? skill.Share(slot) : ring / 100f;
             if (share > 0f)
             {
-                DrawArc(middle, 24f, 0f, Mathf.Tau, 40, new Color(1f, 1f, 1f, 0.14f), 3f, true);
-                DrawArc(middle, 24f, -Mathf.Pi * 0.5f, -Mathf.Pi * 0.5f + Mathf.Tau * share, 40, active || power ? Palette.Accent : HudLook.Dim, 3f, true);
+                DrawArc(middle, 20f, 0f, Mathf.Tau, 40, new Color(1f, 1f, 1f, 0.14f), 3f, true);
+                DrawArc(middle, 20f, -Mathf.Pi * 0.5f, -Mathf.Pi * 0.5f + Mathf.Tau * share, 40, active || power ? Palette.Accent : HudLook.Dim, 3f, true);
             }
             if (ready && power || active) Ui.Edge(this, area, Palette.Accent, Ui.Round);
             DrawString(Ui.Bold, area.Position + new Vector2(8f, 18f), Skills.KeyOf(slot), HorizontalAlignment.Left, -1f, 18, ready || active ? Palette.Text : HudLook.Dim);

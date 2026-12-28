@@ -54,7 +54,7 @@ public partial class SkillEffects : Node3D
         shrink.AddPoint(new Vector2(1f, 0.15f));
         var quad = new QuadMesh
         {
-            Size = Vector2.One * 0.16f,
+            Size = new Vector2(0.11f, 0.2f),
             Material = new StandardMaterial3D
             {
                 AlbedoTexture = new GradientTexture2D { Gradient = soft, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(0.5f, 0f), Width = 32, Height = 32 },
@@ -66,7 +66,7 @@ public partial class SkillEffects : Node3D
         {
             _flames[i].Node = new CpuParticles3D
             {
-                Amount = 14, Lifetime = 0.45f, Emitting = false, LocalCoords = false, Mesh = quad, Direction = Vector3.Up, ColorRamp = fade, ScaleAmountCurve = shrink,
+                Amount = 30, Lifetime = 0.45f, Emitting = false, LocalCoords = false, Mesh = quad, Direction = Vector3.Up, ColorRamp = fade, ScaleAmountCurve = shrink,
                 EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             };
             AddChild(_flames[i].Node);
@@ -151,7 +151,7 @@ public partial class SkillEffects : Node3D
         {
             Look.Mend => (0.05f, 1.6f, -6f, 0.32f, 0.35f), // Kaynak kıvılcımı düşer.
             Look.Heat => (0.16f, 0.9f, 1.5f, 0.75f, 0.42f),
-            _ => (0.26f, 1.5f, 2.6f, 1.5f, 0.55f), // Alev yükselir.
+            _ => (0.2f, 1.1f, 2.2f, 1.25f, 0.42f), // Alev yükselir.
         };
         (node.EmissionSphereRadius, node.InitialVelocityMin, node.InitialVelocityMax, node.Spread) = (radius, speed * 0.5f, speed, look == Look.Mend ? 75f : 25f);
         (node.Gravity, node.ScaleAmountMin, node.ScaleAmountMax, node.Lifetime) = (new Vector3(0f, gravity, 0f), size * 0.6f, size, life);

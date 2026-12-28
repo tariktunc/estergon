@@ -93,6 +93,7 @@ public sealed class SkillState(Soldier soldier)
 
     // Konuk: yollanan son istek ve yanıtı beklenen istek (0: yok). Oda sahibi: gelen ve kabul edilen son istek.
     private int _sent, _waiting;
+    private float _waitLeft; // Yanıt hiç gelmezse oda sahibinin sayılarına dönülür.
     public int Asked { get; set; }
     public int Accepted { get; set; }
     public bool Waiting => _waiting != 0;
@@ -245,6 +246,7 @@ public sealed class SkillState(Soldier soldier)
 
     public void Step(float dt)
     {
+        if (_waiting != 0 && (_waitLeft -= dt) <= 0f) _waiting = 0;
         if (Set.Burns && Embers == 0 && (_emberIn -= dt) <= 0f && Match is { Authority: true }) Embers = 1;
         if (!soldier.Alive) return;
         Slow = Mathf.Max(0f, Slow - dt);
@@ -343,7 +345,11 @@ public sealed class SkillState(Soldier soldier)
     }
 
     /// <summary>Konuk: yeni istek numarası; yanıtı gelene kadar paketlerdeki eski sayılara bakılmaz.</summary>
-    public int NextRequest() => _waiting = ++_sent;
+    public int NextRequest()
+    {
+        _waitLeft = 2f;
+        return _waiting = ++_sent;
+    }
 
     /// <summary>Konuk: oda sahibi geri çevirdi. Etki biter; bekleme, yük ve kor sonraki pakette yerine gelir.</summary>
     public void Refused(int request, SkillSlot slot)

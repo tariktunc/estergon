@@ -92,8 +92,9 @@ public partial class Effects
         if (!Skills.On) return;
         Sounds.BuildSkills();
         for (int i = 0; i < LongCount; i++) AddChild((_long[i] = new LongVoice { Player = new AudioStreamPlayer3D { AttenuationFilterCutoffHz = 6000f } }).Player);
-        AddChild(Skill = new SkillEffects { Name = "Yetenekler" });
+        Skill = new SkillEffects { Name = "Yetenekler" };
         Skill.Setup(_match);
+        AddChild(Skill);
         _match.SkillStarted += OnSkill;
     }
 

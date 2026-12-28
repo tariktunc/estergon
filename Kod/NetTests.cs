@@ -510,7 +510,7 @@ public partial class Tests
 
     private static string Reasons(IReadOnlyList<int> refused)
     {
-        string[] names = ["hız", "atan yerinde değil", "taşımıyor", "bıçak uzağı", "hedef yerinde değil", "arada duvar", "tutarsız bildirim"];
+        string[] names = ["hız", "atan yerinde değil", "taşımıyor", "bıçak uzağı", "hedef yerinde değil", "arada duvar", "tutarsız bildirim", "beklemesi bitmedi", "yükü yok", "kilitli", "önceki hayattan", "yeri yok"];
         string list = string.Join(", ", names.Zip(refused).Where(n => n.Second > 0).Select(n => $"{n.First} {n.Second}"));
         return list.Length > 0 ? list : "yok";
     }

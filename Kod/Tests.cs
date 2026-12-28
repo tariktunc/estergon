@@ -17,6 +17,8 @@ namespace Estergon;
 ///   -- --test=bicak                            yuvalar (1-2-3-4, Q), bıçak, tabanca ve ölünce silah seçme (KnifeTests.cs)
 ///   -- --test=dagilim                          botların haritaya dağılımı: üste kalma, yığılma, yollar, takım değişimi (BotSpreadTests.cs)
 ///   -- --test=karakter                         karakter seçimi, botlara dağıtımı ve ekranı (CharacterChoiceTests.cs)
+///   -- --test=yetenek                          yetenekler: sayılar, hasar sırası, kor, yük, ölüm, botlar (SkillTests.cs; resim: yetenekresim, ağ: yetenekoda)
+///   -- --test=… --yetenek                      öbür denemeler de yetenekler açıkken koşar
 ///   -- --test=takim                            maç sürerken takım değiştirme ve bot rozetleri (TeamTests.cs)
 ///   -- --test=muzik                            maç sonu müziği: üç türde kazanma, kaybetme, beraberlik ve susması
 ///   -- --test=ses                              kayıtlar, adım, zıplama ve silah sesleri, sesin yönü, uzaklığı ve duvar arkası
@@ -76,7 +78,7 @@ public partial class Tests : Node
         Quiet = _args["test"] != "girdi";
         if (_args.TryGetValue("kalite", out string? quality)) TownLight.Quality = (Quality)int.Parse(quality); // 0 düşük, 1 orta, 2 yüksek
         GameSettings.ReadOnly = true;
-        if (_args["test"] == "yetenek" || _args.ContainsKey("yetenek")) Skills.Turn(true); // Teslimde kapalıdır; yalnız bu denemeler açar.
+        if (_args["test"].StartsWith("yetenek") || _args.ContainsKey("yetenek")) Skills.Turn(true); // Teslimde kapalıdır; yalnız bu denemeler açar.
         if (_args["test"] != "macuyari") EpicAccess.MacMayAsk = false; // Mac'teki bağlantı denemeleri düğme bekleyip takılmasın.
         (GameSettings.Weapon, GameSettings.Pistol) = (WeaponKind.Carbine, WeaponKind.Pistol); // Denemeler BOZKURT ve ATMACA'nın sayılarıyla ölçer.
         GameSettings.Language = _args.GetValueOrDefault("dil") == "gokturk" ? Language.Gokturk : Language.Turkish;
@@ -105,6 +107,9 @@ public partial class Tests : Node
                 case "atissesi": await GunLevels(); break;
                 case "takim": await Sides(); break;
                 case "karakter": await Casts(); break;
+                case "yetenek": await SkillsAll(); break;
+                case "yetenekresim": await SkillPictures(); break;
+                case "yetenekoda": await SkillRoom(); break;
                 case "deathmatch": await Alone(); break;
                 case "asist": await AssistRules(); break;
                 case "dmresim": await InBoth(AloneLook); break;

@@ -140,12 +140,18 @@ public partial class Match
         bool gun = cause == DamageCause.Weapon && !Arsenal.Of(kind).Melee;
         if (SkillTable.SlapPierces && cause == DamageCause.Weapon && Slap.Did(attacker, kind)) return victim.Health;
 
-        float factor = victim.Skill.Kit.Taken * victim.Skill.Set.Taken(victim);
-        if (gun) factor *= attacker.Skill.Kit.Dealt * attacker.Skill.Set.Dealt(attacker);
-        amount *= Mathf.Clamp(factor, SkillTable.LeastFactor, SkillTable.MostFactor);
+        amount *= Factor(attacker, victim, gun);
         if (gun && InFront(victim, attacker.GlobalPosition)) amount *= victim.Skill.Set.Parry(victim);
         soaked = victim.Skill.Soak(amount);
         return amount - soaked;
+    }
+
+    /// <summary>Hasar etkeni: kurbanınki, mermi ve saçmada silahı tutanınkiyle çarpılır.</summary>
+    public static float Factor(Soldier attacker, Soldier victim, bool gun)
+    {
+        float factor = victim.Skill.Kit.Taken * victim.Skill.Set.Taken(victim);
+        if (gun) factor *= attacker.Skill.Kit.Dealt * attacker.Skill.Set.Dealt(attacker);
+        return Mathf.Clamp(factor, SkillTable.LeastFactor, SkillTable.MostFactor);
     }
 
     /// <summary>Nokta, askerin baktığı yönün savurma yayı içinde mi?</summary>
