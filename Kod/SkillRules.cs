@@ -68,18 +68,22 @@ public partial class Match
     private void Accept(Soldier soldier, SkillSlot slot, Vector2 aim)
     {
         SkillSpec spec = soldier.Skill.Kit[slot]!;
+        if (!Begin(soldier, slot, aim)) return;
         _skillUses[(int)spec.Kind]++;
-        Begin(soldier, slot, aim);
         _net?.SendSkill(++_skillId, soldier, slot, 0f);
     }
 
     private int _skillId;
 
-    private void Begin(Soldier soldier, SkillSlot slot, Vector2 aim)
+    /// <summary>false: süren etki yinelendi (KANAT'ın fırlaması); ayrı bir gösterisi yoktur, durum baytından görünür.</summary>
+    private bool Begin(Soldier soldier, SkillSlot slot, Vector2 aim)
     {
+        bool again = soldier.Skill.Again(slot, soldier.Remote ? SkillTable.Slack : 0f);
         soldier.Skill.Aim = aim;
         soldier.Skill.Begin(slot);
+        if (again) return false;
         SkillStarted?.Invoke(new SkillEvent(soldier, slot, soldier.Skill.Kit[slot]!, 0f));
+        return true;
     }
 
     /// <summary>Oda sahibinde: konuğun isteği. Yinelenen istek sessizce geçilir, ötekilerin hepsi yanıt alır.</summary>
@@ -187,22 +191,76 @@ public partial class Match
 
     /// <summary>Test ölçümü ve günlük: konuğun bildirdiği hızın tavanı belirgin aştığı yarım saniyeler. Yalnız sayılır, ceza yok.</summary>
     public int FastSteps { get; private set; }
-    private const float FastLimit = 12.5f; // Fırlama (20 m/sn, 0,25 sn) yarım saniyede bu ortalamayı aşmaz.
-    private readonly Dictionary<Soldier, (double Time, Vector3 Place, byte Life)> _paced = [];
+    /// <summary>
+    /// Koşu ve kayma bunun altındadır; içinde fırlama olan yarım saniye ise 14,7 m/sn'ye çıkar. Oda sahibinin kabul ettiği her fırlama bu yüzden
+    /// aşan yoldan DashExtra kadarını karşılar (m), daha fazlasını değil. İstek paketlerden geç gelebilir: aşan yol PaceWait kadar bekletilir.
+    /// </summary>
+    private const float FastLimit = 12.5f, DashExtra = SkillTable.Sekis.Ground - FastLimit * SkillTable.Sekis.Dash;
+    private const double PaceWait = 1.5;
+
+    private sealed class Pace
+    {
+        public double Time;
+        public Vector3 Place;
+        public byte Life;
+        /// <summary>Kabul edilmiş fırlamalardan kalan pay ve karşılığı beklenen yol.</summary>
+        public readonly List<(double At, float Metres)> Given = [], Over = [];
+        public float Fastest;
+    }
+
+    private readonly Dictionary<Soldier, Pace> _paced = [];
+
+    /// <summary>Oda sahibi bu konuğun fırlamasını kabul etti.</summary>
+    public void GrantDash(Soldier soldier)
+    {
+        if (!_paced.TryGetValue(soldier, out Pace? pace)) return;
+        pace.Given.Add((RateTime, DashExtra));
+        Settle(pace);
+    }
 
     private void WatchPace(Soldier soldier, double time, Vector3 place)
     {
         if (!Skills.On) return;
-        if (!_paced.TryGetValue(soldier, out var was) || was.Life != soldier.Life || time < was.Time || time - was.Time > 1.5)
+        if (!_paced.TryGetValue(soldier, out Pace? was)) _paced[soldier] = was = new Pace { Time = double.NegativeInfinity };
+        double gone = time - was.Time; // Sırasını şaşırıp geri kalan paket (eksi) ölçüye girmez.
+        if (was.Life != soldier.Life || gone > 1.5)
         {
-            _paced[soldier] = (time, place, soldier.Life);
-            return;
+            (was.Time, was.Place, was.Life) = (time, place, soldier.Life);
         }
-        double gone = time - was.Time;
-        if (gone < 0.5) return;
-        _paced[soldier] = (time, place, soldier.Life);
-        float speed = new Vector2(place.X - was.Place.X, place.Z - was.Place.Z).Length() / (float)gone;
-        if (speed <= FastLimit) return;
-        if (FastSteps++ == 0) Journal.Note($"Konuk hız tavanını aştı: {speed:0.0} m/sn");
+        else if (gone >= 0.5)
+        {
+            float way = new Vector2(place.X - was.Place.X, place.Z - was.Place.Z).Length(), over = way - FastLimit * (float)gone;
+            (was.Time, was.Place) = (time, place);
+            if (over > 0f)
+            {
+                was.Over.Add((RateTime, over));
+                was.Fastest = Mathf.Max(was.Fastest, way / (float)gone);
+            }
+        }
+        Settle(was);
+    }
+
+    /// <summary>Aşan yolu kabul edilmiş fırlamalarla kapatır; süresi dolanı sayar.</summary>
+    private void Settle(Pace pace)
+    {
+        double now = RateTime;
+        pace.Given.RemoveAll(g => now - g.At > PaceWait);
+        for (int i = pace.Over.Count - 1; i >= 0; i--)
+        {
+            (double at, float left) = pace.Over[i];
+            for (int k = 0; k < pace.Given.Count && left > 0f; k++)
+            {
+                float used = Mathf.Min(left, pace.Given[k].Metres);
+                left -= used;
+                pace.Given[k] = pace.Given[k] with { Metres = pace.Given[k].Metres - used };
+            }
+            if (left > 0.05f && now - at <= PaceWait)
+            {
+                pace.Over[i] = (at, left);
+                continue;
+            }
+            pace.Over.RemoveAt(i);
+            if (left > 0.05f && FastSteps++ == 0) Journal.Note($"Konuk hız tavanını aştı: {pace.Fastest:0.0} m/sn");
+        }
     }
 }

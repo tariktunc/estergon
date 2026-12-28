@@ -295,8 +295,9 @@ public partial class Match : Node3D
         WeaponSpec gun = Arsenal.Of(kind);
         double now = RateTime, next = Math.Max(_shotBudget.GetValueOrDefault(shooter), now - Mathf.Min(gun.FireInterval * 8f, 0.75f));
         if (next > now + gun.FireInterval) { Refuse(Refusal.Rate); return; }
-        if (!shooter.WasNear(from + Vector3.Down * 1.3f * Soldier.Scale, 2.5f, 60)) { Refuse(Refusal.Place); return; }
+        if (!shooter.Fits(from)) { Refuse(Refusal.Place); return; }
         if (!shooter.Carries(gun.Kind)) { Refuse(Refusal.Unarmed); return; }
+        if (gun.Melee ? shooter.Skill.BarsBlade : shooter.Skill.BarsShot) { Refuse(Refusal.Locked); return; }
         if (!Knife.Reaches(gun, from, to)) { Refuse(Refusal.Reach); return; }
         _shotBudget[shooter] = next + gun.FireInterval * 0.9f;
 

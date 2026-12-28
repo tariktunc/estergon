@@ -21,10 +21,12 @@ public partial class Soldier
     /// <summary>Yeteneği adımını susturuyor. Adım, baştan sona böyle atıldıysa susar (Footsteps).</summary>
     public bool Hushed => Skills.On && Skill.Set.Quiet(this);
 
-    /// <summary>Saldıranın doğuş koruması biter.</summary>
-    public void EndProtection()
+    /// <summary>Saldıranın doğuş koruması biter. attack: atış, vuruş ya da bomba; yetenek kullanmak saldırı sayılmaz.</summary>
+    public void EndProtection(bool attack = true)
     {
-        if (Skills.On && SkillTable.AttackEndsProtection) _protection = 0f;
+        if (!Skills.On) return;
+        if (SkillTable.AttackEndsProtection) _protection = 0f;
+        if (attack) Skill.Set.Attacked(this);
     }
 
     /// <summary>Oda sahibinde: can dolar; başkalarının verdiği hasarın payı küçülür. Yetenekler yalnız bu yolla iyileştirir.</summary>
@@ -78,6 +80,10 @@ public sealed class SkillState(Soldier soldier)
     private float _shieldLeft;
     /// <summary>Fırlama hakkı (KANAT).</summary>
     public int Dashes { get; set; }
+    /// <summary>Fırlama: kalan süresi ve yolu, hızı (0: fırlamıyor), yönü, sonrakine kalan süre; havadaki tek hakkı kullanıldı mı?</summary>
+    public float DashLeft, DashRoom, DashPace, DashRest;
+    public Vector3 DashWay;
+    public bool AirDashed;
     /// <summary>Kalan süreler: yavaş, yetenekleri susmuş, görülmüş, arkadaşının hızlandırması.</summary>
     public float Slow, Mute, Seen, Sped;
     private float _spedBy = 1f;
@@ -96,6 +102,7 @@ public sealed class SkillState(Soldier soldier)
 
     // Konuk: yollanan son istek ve yanıtı beklenen istek (0: yok). Oda sahibi: gelen ve kabul edilen son istek.
     private int _sent, _waiting;
+    private bool _again; // Son istek, süren etkinin yeniden basılmasıydı.
     private float _waitLeft; // Yanıt hiç gelmezse oda sahibinin sayılarına dönülür.
     public int Asked { get; set; }
     public int Accepted { get; set; }
@@ -114,6 +121,8 @@ public sealed class SkillState(Soldier soldier)
     public float Age(SkillSlot slot) => _span[(int)slot] - _left[(int)slot];
     public bool Slowed => Own ? Slow > 0f : (Shown & SkillBits.Slow) != 0;
     public bool Shielded => Own ? Shield > 0f : (Shown & SkillBits.Shield) != 0;
+    /// <summary>Şu an fırlıyor. Her bilgisayarda sorulur.</summary>
+    public bool Dash => Own ? DashLeft > 0f : (Shown & SkillBits.Dash) != 0;
     public bool PowerReady => Charge >= SkillTable.Full;
 
     /// <summary>E ya da R'nin kullanılmasına kalan süre; koru olmayan karakterde yeni korun gelişi de sayılır.</summary>
@@ -129,11 +138,23 @@ public sealed class SkillState(Soldier soldier)
     public bool MayStab => BladeLock <= 0f && Set.MayStab(soldier);
     public bool MayThrow => BombLock <= 0f && Set.MayThrow(soldier);
 
+    /// <summary>Tuş, süren etkiyi mi yineliyor? slack: konuğun hazırlığı oda sahibininkinden biraz önce biter.</summary>
+    public bool Again(SkillSlot slot, float slack = 0f) =>
+        Set.Repeats(slot) && (_left[(int)slot] > 0f || slot == SkillSlot.Power && Windup > 0f && Windup <= slack);
+
+    /// <summary>Oda sahibinde: konuğun bildirdiği vuruş, atış ya da bomba kilitli sürede mi? Yolun payı düşülür.</summary>
+    public bool BarsBlade => BladeLock > SkillTable.Slack || !Set.MayStab(soldier);
+    public bool BarsShot => ShotLock > SkillTable.Slack;
+    public bool BarsBomb => BombLock > SkillTable.Slack;
+
     /// <summary>Şu an bu yetenek neden kullanılamaz? Kullanılabiliyorsa boştur. slack: konuğun saati biraz ileride olabilir.</summary>
     public Refusal? Judge(SkillSlot slot, float slack = 0f)
     {
-        if (!Usable || Kit[slot] is null || Match is not { Frozen: false } || !soldier.Alive || Mute > 0f || Windup > 0f) return Refusal.Locked;
+        if (!Usable || Kit[slot] is null || Match is not { Frozen: false } || !soldier.Alive || Mute > 0f) return Refusal.Locked;
+        bool again = Again(slot, slack);
+        if (Windup > 0f && !again) return Refusal.Locked;
         if (!soldier.Remote && soldier.Held == HeldSlot.Bomb) return Refusal.Locked;
+        if (again) return Set.CanStart(soldier, slot);
         if (slot != SkillSlot.Power && Active(SkillSlot.Power) && Set.PowerLocks) return Refusal.Locked;
         if (_left[(int)slot] > slack) return Refusal.Resting;
         if (slot == SkillSlot.Power)
@@ -202,16 +223,27 @@ public sealed class SkillState(Soldier soldier)
         Array.Clear(_left);
         Array.Clear(_span);
         Array.Clear(_confirmed);
-        Windup = Shield = _shieldLeft = Slow = Mute = Seen = Sped = ShotLock = BombLock = BladeLock = Progress = 0f;
+        Windup = Shield = _shieldLeft = Slow = Mute = Seen = Sped = ShotLock = BombLock = BladeLock = Progress = DashLeft = DashRoom = DashPace = DashRest = 0f;
         Dashes = 0;
+        AirDashed = false;
         Shown = SkillBits.None;
     }
 
     /// <summary>Kabul edilen (ya da konukta önceden gösterilen) kullanım. T önce hazırlanır, yükü hazırlığın sonunda gider.</summary>
     public void Begin(SkillSlot slot)
     {
-        soldier.EndProtection();
+        soldier.EndProtection(attack: false);
         soldier.Weapon.StopReload();
+        if (_again = Again(slot, soldier.Remote ? SkillTable.Slack : 0f))
+        {
+            if (Windup > 0f)
+            {
+                Windup = 0f;
+                Launch(slot);
+            }
+            Set.Repeat(soldier, slot);
+            return;
+        }
         if (slot == SkillSlot.Power)
         {
             Windup = SkillTable.Windup;
@@ -259,6 +291,8 @@ public sealed class SkillState(Soldier soldier)
         ShotLock = Mathf.Max(0f, ShotLock - dt);
         BombLock = Mathf.Max(0f, BombLock - dt);
         BladeLock = Mathf.Max(0f, BladeLock - dt);
+        DashRest = Mathf.Max(0f, DashRest - dt);
+        if (soldier.Remote) DashLeft = Mathf.Max(0f, DashLeft - dt); // Bu bilgisayarın yürüttüğünde fırlamayı hareket adımı sayar.
         if (_shieldLeft > 0f && (_shieldLeft -= dt) <= 0f) Shield = 0f;
         if (Windup > 0f && (Windup -= dt) <= 0f)
         {
@@ -358,6 +392,11 @@ public sealed class SkillState(Soldier soldier)
     public void Refused(int request, SkillSlot slot)
     {
         if (_waiting == request) _waiting = 0;
+        if (_again)
+        {
+            DashLeft = 0f; // Yalnız bu fırlama durur, süren etki kalır.
+            return;
+        }
         if (slot == SkillSlot.Power) Windup = 0f;
         if (_left[(int)slot] > 0f) Finish(slot, cut: true);
     }
@@ -384,8 +423,9 @@ public sealed class SkillState(Soldier soldier)
             _confirmed[i] |= on;
         }
         Embers = own[4] & 15;
-        Dashes = own[4] >> 4;
-        if (Windup <= 0f) Charge = own[2];
+        bool settled = _left[2] <= 0f || _confirmed[2]; // T burada açıldı ama oda sahibinde daha hazırlanıyorsa onun sayıları eskidir.
+        if (settled) Dashes = own[4] >> 4;
+        if (settled && Windup <= 0f) Charge = own[2];
         for (int i = 0; i < 2; i++)
         {
             double at = Now + own[i] * RestStep;

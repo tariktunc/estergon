@@ -22,7 +22,7 @@ public partial class Soldier
     {
         _groundFor = grounded ? _groundFor + dt : 0f;
         _jumpAsked = Cmd.Jump ? JumpMemory : _jumpAsked - dt;
-        if (!grounded || _jumpAsked <= 0f || Sliding) return false;
+        if (!grounded || _jumpAsked <= 0f || Sliding || Skill.Dash) return false;
         _jumpAsked = 0f;
         return true;
     }

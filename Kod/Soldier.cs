@@ -207,6 +207,7 @@ public partial class Soldier : CharacterBody3D
 
         Velocity = new Vector3(horizontal.X, velocity.Y, horizontal.Z);
         MoveAndSlide();
+        if (Skills.On) Skill.Set.Moved(this, velocity.Y);
         Unsteady = IsOnFloor() ? Mathf.MoveToward(Unsteady, 0f, dt / SettleTime) : Mathf.MoveToward(Unsteady, 1f, dt * 12f);
         if (Sliding && HorizontalSpeed < 1.5f) StopSlide(); // Duvara dayandı.
         Silent = Cmd.Silent && !Sliding && HorizontalSpeed < Pace(SilentSpeed * Weapon.Spec.Mobility) + 0.3f; // Koşarken basan, yavaşlayana dek duyulur.
@@ -224,7 +225,7 @@ public partial class Soldier : CharacterBody3D
             return;
         }
         _slideRest = Mathf.Max(0f, _slideRest - dt);
-        if (_slideAsked <= 0f || _slideRest > 0f || !grounded || Crouching || Cmd.Silent || Skill.Slowed || Cmd.Move.LengthSquared() < 0.1f) return;
+        if (_slideAsked <= 0f || _slideRest > 0f || !grounded || Crouching || Cmd.Silent || Skill.Slowed || Skill.Dash || Cmd.Move.LengthSquared() < 0.1f) return;
         _slideWay = (new Basis(Vector3.Up, Cmd.Yaw) * new Vector3(Cmd.Move.X, 0f, Cmd.Move.Y)).Normalized();
         _slideLeft = SlideTime;
         _slideAsked = 0f;
@@ -252,7 +253,7 @@ public partial class Soldier : CharacterBody3D
     private void Footsteps(float dt)
     {
         const float QuietSlack = 0.25f * Scale;
-        if (!Grounded) return;
+        if (!Grounded || Skill.Dash) return; // Fırlayan adım atmaz.
         float speed = HorizontalSpeed;
         if (speed < 1f)
         {
@@ -376,13 +377,26 @@ public partial class Soldier : CharacterBody3D
         Footsteps(dt);
     }
 
+    /// <summary>
+    /// Atış ya da bomba bu askerin elinden çıkmış olabilir mi? Gösterilen yeri gecikmelidir ve fırlayan bir anda uzaklaşır: konuğun en son
+    /// bildirdiği yer de sayılır.
+    /// </summary>
+    public bool Fits(Vector3 from)
+    {
+        const float reach = 2.5f;
+        Vector3 feet = from + Vector3.Down * 1.3f * Scale;
+        return WasNear(feet, reach, 60) || Skills.On && Remote && !Buffer.Empty && Within(feet - Buffer.Newest.Position, reach);
+    }
+
+    private static bool Within(Vector3 offset, float radius) => offset.Y is > -0.6f * Scale and < 2.4f * Scale && new Vector2(offset.X, offset.Z).Length() < radius;
+
     /// <summary>Son bir saniye içinde bu noktanın yakınında mıydı? Gecikmeli atışları doğrulamak için.</summary>
     public bool WasNear(Vector3 point, float radius, int ticks)
     {
         for (int i = 0; i < Mathf.Min(ticks, HistoryLength); i++)
         {
             Vector3 offset = point - _history[Mathf.PosMod(_historyIndex - i, HistoryLength)];
-            if (offset.Y is > -0.6f * Scale and < 2.4f * Scale && new Vector2(offset.X, offset.Z).Length() < radius) return true;
+            if (Within(offset, radius)) return true;
         }
         return false;
     }

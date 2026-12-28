@@ -28,10 +28,16 @@ public abstract class SkillSet
     /// <summary>cut: süresi dolmadan kesildi (ölüm, hasar, ret).</summary>
     public virtual void End(Soldier me, SkillSlot slot, bool cut) { }
 
+    /// <summary>Etki sürerken aynı tuş yine basılır mı (KANAT)? Basılınca CanStart sorulur, Repeat çağrılır; başlangıç gösterisi yinelenmez.</summary>
+    public virtual bool Repeats(SkillSlot slot) => false;
+    public virtual void Repeat(Soldier me, SkillSlot slot) { }
+
     /// <summary>Süren etkinin hız çarpanı; kalıcı etken Kit'tedir.</summary>
     public virtual float Speed(Soldier me) => 1f;
     /// <summary>Yatay hızı kendisi belirliyorsa (fırlama) değiştirir ve true döner; hız tavanı uygulanmaz.</summary>
     public virtual bool MoveOverride(Soldier me, ref Vector3 horizontal, float dt) => false;
+    /// <summary>Asker bu adımda yürütüldükten sonra. rise: adımdan önceki düşey hızı.</summary>
+    public virtual void Moved(Soldier me, float rise) { }
     /// <summary>Süren etkinin alınan ve silahla verilen hasara çarpanı.</summary>
     public virtual float Taken(Soldier me) => 1f;
     public virtual float Dealt(Soldier me) => 1f;
@@ -49,11 +55,16 @@ public abstract class SkillSet
 
     /// <summary>Gerçek can kaybından sonra.</summary>
     public virtual void Hurt(Soldier me) { }
+    /// <summary>Kabul edilen atış, vuruş ya da bomba.</summary>
+    public virtual void Attacked(Soldier me) { }
     /// <summary>Oda sahibinde: birini düşürdü.</summary>
     public virtual void Killed(Soldier me, Soldier victim) { }
 
     /// <summary>Bot bu yeteneği şimdi kullanmak ister mi? Sıklığı ve zar ortak kapıdadır (SkillBots.cs).</summary>
     public virtual bool BotWants(in BotSense bot, SkillSlot slot) => false;
+
+    /// <summary>Bot bu yeteneği şimdi kullanıyor: gideceği ya da bakacağı yönü komuta yazar.</summary>
+    public virtual void BotAim(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd) { }
 
     private sealed class Nothing : SkillSet;
 

@@ -134,6 +134,8 @@ public sealed class StateBuffer
     private readonly List<(double Time, SoldierState State)> _states = [];
 
     public bool Empty => _states.Count == 0;
+    /// <summary>En son bildirilen durum; boşken sorulmaz.</summary>
+    public SoldierState Newest => _states[^1].State;
     public void Clear() => _states.Clear();
 
     public void Add(double time, SoldierState state)

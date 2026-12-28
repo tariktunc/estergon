@@ -291,7 +291,7 @@ public partial class BotController : Node
         if (_wait <= 0f && _apart <= 0f && !Capturing && _tactics.Trailing(this) is > 0 and int near) StepAside(near);
         foreach (Soldier other in _match.Soldiers)
         {
-            if (!other.Alive || !_match.Hostile(_soldier, other) || other.Crouching || other.Silent || other.HorizontalSpeed < 5.6f) continue;
+            if (!other.Alive || !_match.Hostile(_soldier, other) || other.Crouching || other.Silent || other.Hushed || other.HorizontalSpeed < 5.6f) continue;
             float distance = other.GlobalPosition.DistanceTo(_soldier.GlobalPosition);
             if (distance > Sense(Senses.Steps) || _rng.Randf() > 0.5f) continue;
             _tactics.Report(_soldier, other.GlobalPosition, 2f + distance * 0.3f);

@@ -25,8 +25,10 @@ public partial class BotController
         {
             var slot = (SkillSlot)i;
             if (skill.Judge(slot) is not null || !skill.Set.BotWants(sense, slot)) continue;
-            _skillGate = SkillGap;
+            // Süren etkiyi yinelemek yeni bir karar değildir: KANAT açılır açılmaz ve sonra her aranın bitiminde yine düşünür.
+            _skillGate = !skill.Set.Repeats(slot) ? SkillGap : skill.Active(slot) ? SkillTable.Kanat.Gap + 0.1f : SkillTable.Windup + 0.3f;
             if (_rng.Randf() >= _level switch { Difficulty.Easy => 0.25f, Difficulty.Hard => 0.80f, _ => 0.55f }) return;
+            skill.Set.BotAim(sense, slot, ref cmd);
             (cmd.Skill1, cmd.Skill2, cmd.Skill3) = (i == 0, i == 1, i == 2);
             return;
         }
