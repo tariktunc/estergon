@@ -203,7 +203,7 @@ public partial class SkillLine : PanelContainer
         PanelContainer cap = Ui.Cap(Ui.Text(Skills.KeyOf(slot), 21, HudLook.Ink, HorizontalAlignment.Center, Ui.Bold));
         cap.CustomMinimumSize = new Vector2(32f, 0f);
         row.AddChild(cap);
-        _name.CustomMinimumSize = new Vector2(142f, 0f);
+        _name.CustomMinimumSize = new Vector2(130f, 0f);
         row.AddChild(_name);
         row.AddChild(_text);
     }
