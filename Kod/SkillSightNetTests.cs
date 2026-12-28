@@ -134,7 +134,7 @@ public partial class Tests
         (mine, denied) = (0, "");
         sent.Clear();
         Task<string> run = Ask(enemy, "kos", FormattableString.Invariant($"{back};False;1.7"));
-        await Seconds(0.25f);
+        await Until(() => Match.Noisy(foe), 5f); // "Koş" iletisi kaybolup gecikebilir.
         string took = await Ask(friend, "bas", FormattableString.Invariant($"0;{face.Yaw};{face.Pitch}"));
         await run;
         (friendly, hostile) = (await See(friend), await See(enemy));
@@ -169,6 +169,7 @@ public partial class Tests
         sent.Clear();
         mine = 0;
         run = Ask(enemy, "kos", FormattableString.Invariant($"{back};False;1.4"));
+        await Until(() => Match.Noisy(foe), 5f);
         took = await Ask(friend, "bas", FormattableString.Invariant($"1;{yaw};0"));
         friendly = await See(friend);
         await run;
