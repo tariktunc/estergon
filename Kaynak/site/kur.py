@@ -132,7 +132,7 @@ def build(docs):
         return f'<style>{shown}{{display:block}}</style>\n    <div class="gorus">\n      {films}\n    </div>\n    <div class="liste">\n      {rows}\n    </div>'
 
     def others():
-        rest = {kind: [name[gun] for gun, of in open_guns if of == kind and gun not in GUNS and gun != "Pistol"] for kind in CLASSES}
+        rest = {kind: [name[gun] for gun, of in open_guns if of == kind and gun not in GUNS] for kind in CLASSES}
         return "\n      ".join(f"<div><dt>{CLASSES[kind]}</dt><dd>{', '.join(found)}.</dd></div>" for kind, found in rest.items() if found)
 
     def film(key):
