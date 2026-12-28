@@ -9,7 +9,7 @@ static partial class City
         S("koyu", new("duz", null, 1, C(.24f, .25f, .27f), .42f, .5f)); S("metal", new("duz", null, 1, C(.78f, .79f, .80f), .32f, .5f, .8f)); S("cam", new("cam", null, 1, new(.70f, .80f, .82f), .05f)); S("cam_sera", new("cam", null, 1, new(.90f, .95f, .93f), .05f)); foreach (var (n, m) in ((string, float)[])[("guvenlik_kulubesi0", .05f), ("elektrik_dolabi0", .3f), ("elektrik_dolabi1", .3f), ("donanim_sandigi0", .3f), ("bilgi_ekrani0", .1f), ("sade_bank0", .1f)]) S("hz_" + n, new("doku", "hz_" + n, 1, V3.One, n[0] is 'e' or 'd' ? 1.8f : 1f, n[0] is 'e' or 'd' ? .3f : .5f, n[0] is 'e' or 'd' ? .08f : m)); S("cam_mat", new("duz", null, 1, C(.50f, .585f, .625f), .34f, .7f)); S("cati", new("duz", null, 1, C(.545f, .575f, .605f), .9f, .1f)); S("cam_koyu", new("duz", null, 1, C(.07f, .085f, .10f), .06f, 1f)); S("led", new("duz", null, 1, C(.95f, .94f, .9f), .5f, .3f, 0, new(2.3f, 2.1f, 1.75f)));
         S("led_mavi", new("duz", null, 1, C(.2f, .4f, .8f), .5f, .3f, 0, new(.10f, .42f, 1.6f))); S("led_bordo", new("duz", null, 1, C(.6f, .1f, .15f), .5f, .3f, 0, new(1.5f, .08f, .12f))); S("mavi", new("duz", null, 1, C(.13f, .24f, .42f), .5f)); S("bordo", new("duz", null, 1, C(.45f, .10f, .15f), .5f));
         S("ic_zemin", new("duz", null, 1, C(.70f, .64f, .56f), .35f)); S("ic_tavan", new("duz", null, 1, C(.88f, .87f, .84f), .9f)); S("ic_duvar", new("duz", null, 1, C(.86f, .83f, .775f), .8f, .3f)); S("ic_serin", new("duz", null, 1, C(.83f, .86f, .88f), .8f, .3f)); S("ic_isik", new("duz", null, 1, C(.95f, .93f, .88f), .5f, .3f, 0, new(9f, 8f, 6.2f)));
-        S("tren", new("duz", null, 1, C(.93f, .935f, .93f), .24f, .5f)); S("yamac", new("doku", "bozkir", .11f, C(.44f, .66f, .52f), 1f, .1f)); S("cam_tren", new("duz", null, 1, C(.20f, .27f, .32f), .10f, .9f)); S("igne", new("duz", null, 1, C(.235f, .37f, .235f), .9f, .1f)); S("kaya", new("doku", "beton", .012f, C(.63f, .69f, .74f), 1f, .1f)); S("kar", new("duz", null, 1, C(.93f, .95f, .97f), .8f, .2f));
+        S("tren", new("duz", null, 1, C(.93f, .935f, .93f), .24f, .5f)); S("yamac", new("doku", "bozkir", .11f, C(.44f, .66f, .52f), 1f, .1f)); S("cam_tren", new("duz", null, 1, C(.20f, .27f, .32f), .10f, .9f)); S("igne", new("duz", null, 1, C(.235f, .37f, .235f), .9f, .1f)); S("kaya", new("duz", null, 1, C(.56f, .62f, .68f), .95f, .1f)); S("kar", new("duz", null, 1, C(.93f, .95f, .97f), .8f, .2f));
         S("ot", new("duz", null, 1, V3.One, .9f, .1f)); S("yaprak", new("duz", null, 1, V3.One, .7f, .2f)); S("govde", new("duz", null, 1, C(.46f, .39f, .32f), .9f, .1f)); S("lastik", new("duz", null, 1, C(.10f, .10f, .11f), .7f, .3f)); S("boya", new("duz", null, 1, V3.One, .22f, .6f)); S("yazi", new("yazi", null, 1, C(.20f, .21f, .23f), .5f)); S("yazi_ak", new("yazi", null, 1, C(.97f, .96f, .93f), .5f)); S("asker", new("duz", null, 1, V3.One, .75f, .2f));
     }
 
@@ -111,7 +111,8 @@ static partial class City
         for (int i = 0; i < f.Runs.Count && room; i++) { float a = f.Runs[i].B, b = i + 1 < f.Runs.Count ? f.Runs[i + 1].A : f.Len, len = b - a; if (len < 2.2f || f.Corners.Length < 3) continue; var (p, n) = f.At((a + b) / 2); var (p0, _) = f.At(a); var (p1, _) = f.At(b); if (V2.Dot((p0 + p1) / 2 - p, n) > 0) continue; Add(new(a + .2f, len - .4f, .28f, 2.67f, .4f, .16f, "cam_mat", 0)); }
         // Süpürgelik zemini izler
         K.Grid("koyu", f.P.Count - 1, 1, (i, j) => { V2 p = f.P[i] + f.N[i] * .012f; return (K.At(p, Floor(f.P[i] + f.N[i] * .3f) + (j == 0 ? -.3f : .11f)), new(f.N[i].X, 0, f.N[i].Y), new(f.S[i], j)); });
-        B.Facade(skin, f, -.05f, top - .55f, ops); B.Eave("sacak_" + skin, f, top, Flat ? .03f : h.Eave, .28f); if (Flat) { B.Cap("cati", B.Inset(f, .25f), top - .05f); return; } B.Cap("beyaz", B.Inset(f, .25f), top - .33f, true, K.Rgb(.97f, .96f, .94f)); if (room && ops.Any(o => o.Back == "cam")) B.Room(f, h.Room - .02f, top - .62f, h.Deep, h.Skin == "serin" ? "ic_serin" : "ic_duvar"); Roof(h);
+        B.Facade(skin, f, -.05f, top - (Flat ? .27f : .25f + h.Eave * .45f), ops); // Duvar saçağın altına kadar çıkar; saçağın eni yapıdan yapıya değişir
+        B.Eave("sacak_" + skin, f, top, Flat ? .03f : h.Eave, .28f); if (Flat) { B.Cap("cati", B.Inset(f, .25f), top - .05f); return; } B.Cap("beyaz", B.Inset(f, .25f), top - .33f, true, K.Rgb(.97f, .96f, .94f)); if (room && ops.Any(o => o.Back == "cam")) B.Room(f, h.Room - .02f, top - .62f, h.Deep, h.Skin == "serin" ? "ic_serin" : "ic_duvar"); Roof(h);
         Walls(f, top + 2); Lid(f, top);
     }
 
@@ -342,7 +343,7 @@ static partial class City
         Both("Güney Duvarı Dış", 46.2f, 25f, 1, true); Both("Yamaç Evi", 34f, 19.4f, 1, true, 4.3f, .7f); Both("Çarşı Ucu", 15.5f, 10f, 1, false);
     }
 
-    /// <summary>Garın dışı: çamlı yeşil yamaçlar, uzakta açık renk kayalık ve karlı doruklar, batıda vadiyi aşan ince beyaz köprü. Oyuncu ulaşamaz; çarpışması ve gölgesi yoktur.</summary>
+    /// <summary>Garın dışı: çamlı yeşil yamaçlar, uzakta açık renk kayalık ve karlı doruklar. Oyuncu ulaşamaz; çarpışması ve gölgesi yoktur.</summary>
     static void Outside()
     {
         static float Soft(float t) { t = Math.Clamp(t, 0, 1); return t * t * (3 - 2 * t); }
@@ -364,10 +365,6 @@ static partial class City
         for (int k = 0; k < 130; k++) { float a = D(0, MathF.Tau); V2 d = new(MathF.Cos(a), MathF.Sin(a)); float t = MathF.Min(HX / MathF.Max(1e-4f, MathF.Abs(d.X)), HZ / MathF.Max(1e-4f, MathF.Abs(d.Y))); V2 p = d * (t + 9 + 95 * MathF.Pow(D(0, 1), 1.3f)); K.Place("cam_agaci", new(p.X, Hill(p) - .3f, p.Y), D(0, 360), D(.8f, 1.5f), () => { foreach (var (y, r, h) in ((float, float, float)[])[(1.1f, 2.0f, 3.6f), (3.0f, 1.55f, 3.2f), (4.9f, 1.05f, 3.2f)]) K.Lathe("igne", new(0, y, 0), [new(r, 0), new(r * .5f, h * .5f), new(.02f, h)], 6); K.Tube("govde", [new(0, -.6f, 0), new(0, 1.3f, 0)], [.22f, .18f], 5, null, false); }); }
         // Duvar dibindeki yapraklı ağaçlar: damların üstünden görünür
         if (!Flat) foreach (var (x, z) in ((float, float)[])[(62, -14), (61, 6), (44, -32), (14, -31), (38, 32), (10, 32)]) foreach (float s in (float[])[-1, 1]) Agac(s * x, z, Hill(new(s * x, z)), 1.45f);
-        // Batıdaki vadi köprüsü: ince tabla, uzun ayaklar
-        V3 o = new(-235, 52, -190), way = V3.Normalize(new(-.16f, 0, 1)), wide = new(way.Z * 3.2f, 0, -way.X * 3.2f); const float L = 330;
-        foreach (var (p, q) in ((V3, V3)[])[(wide, V3.UnitY * 2.2f), (-wide, V3.UnitY * 2.2f)]) K.Quad("beyaz", o + p, way * L, q, null, 34); K.Quad("beyaz", o - wide + V3.UnitY * 2.2f, wide * 2, way * L, null, 60);
-        for (int k = 0; k < 7; k++) { V3 c = o + way * (24 + 47f * k); K.Lathe("beyaz", c with { Y = -4 }, [new(3.6f, 0), new(2.3f, 30), new(1.9f, 44), new(2.4f, 51), new(5.6f, 56)], 10); }
     }
     // ---------------------------------------------------------------- Ölçek askeri (yalnız resimde)
 
