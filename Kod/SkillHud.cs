@@ -146,11 +146,11 @@ public static class SkillIcon
             case SkillKind.Yanki: Dot(-8, 0, 3); Arc(-8, 0, 9, -45, 45); Arc(-8, 0, 15, -45, 45); Arc(-8, 0, 21, -40, 40); break;
             case SkillKind.Kulak: Arc(0, -3, 8, 170, 380); Line(8, 0, 3, 6, 2, 11, -3, 11); Arc(0, -3, 3, 180, 360); break;
             case SkillKind.Gumburtu: Arc(0, -6, 3, 0, 360); Line(-10, -5, -10, 6); Line(10, -5, 10, 6); Line(-10, -5, 0, -9, 10, -5, 0, -1, -10, -5); Line(-10, 6, 0, 10, 10, 6); break;
-            case SkillKind.OmuzZirhi: Line(-11, 6, -8, -4, 0, -9, 8, -4, 11, 6, -11, 6); Line(-6, 11, 6, 11); break;
+            case SkillKind.OmuzZirhi: Line(-7, -2, -7, 6, 0, 12, 7, 6, 7, -2); Line(-4, -10, 0, -6, 4, -10); Shape(-5, -11, -13, -7, -14, 1, -7, 0); Shape(5, -11, 13, -7, 14, 1, 7, 0); break; // Omuzluklu göğüs zırhı
             case SkillKind.Kopuk: Arc(-6, 4, 5, 0, 360); Arc(5, 5, 6, 0, 360); Arc(0, -6, 5, 0, 360); break;
             case SkillKind.Kale: Line(-11, 11, -11, -9, -5, -9, -5, -4, -3, -4, -3, -9, 3, -9, 3, -4, 5, -4, 5, -9, 11, -9, 11, 11, -11, 11); break;
             case SkillKind.Keski: Shape(-10, 12, -6, 12, 12, -8, 9, -12); Line(-12, 6, -4, 13); break;
-            case SkillKind.Savurma: Arc(-8, 0, 16, -50, 50); Dot(-2, -5, 1.8f); Dot(1, 1, 1.8f); Dot(-3, 6, 1.8f); break;
+            case SkillKind.Savurma: Arc(-14, 0, 14, -62, 62); Line(13, 8, 3, 1, 10, -10); Line(4, -9, 10, -10, 12, -4); break; // Perdeden seken mermi
             case SkillKind.TamGuc: Shape(-9, 12, -5, 12, 7, -10, 4, -13); Line(8, 2, 13, 0); Line(6, 8, 11, 10); Line(-6, -3, -11, -6); break;
             case SkillKind.Sekis: Line(-12, 0, 5, 0); Line(1, -8, 9, 0, 1, 8); Line(-12, -6, -5, -6); Line(-12, 6, -5, 6); break;
             case SkillKind.SessizAyak: Line(-6, -11, -6, 3, 9, 6, 9, 10, -9, 10, -9, -11, -6, -11); Line(-13, -8, 13, 13); break;
