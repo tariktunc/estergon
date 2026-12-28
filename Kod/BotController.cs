@@ -658,7 +658,7 @@ public partial class BotController : Node
                     bool Open(float s, float ahead) => _tactics.Routes.Open(other.GlobalPosition + right * s * 0.9f + way * ahead);
                     bool Beside(float s) => Open(s, -0.9f) && Open(s, 0f) && Open(s, 0.9f);
                     float side = across < 0f ? -1f : 1f;
-                    if (!Beside(side)) side = Beside(-side) ? -side : 0f;
+                    if (!Beside(side)) side = Beside(-side) ? -side : Room(right * side) ? side : Room(right * -side) ? -side : 0f; // Dar yerde kendi yanındaki boşluk yeter.
                     (_passing, _passSide) = (other, side);
                 }
                 if (_passSide != 0f)
@@ -735,7 +735,7 @@ public partial class BotController : Node
         if (moved > 0.7f) return;
         _match.StuckCount++;
         _jumpFor = 0.1f;
-        _passSide = -_passSide; // Seçtiği yan kapalıysa öbüründen dener.
+        if (_rng.Randf() < 0.7f) _passSide = -_passSide; // Seçtiği yan kapalıysa öbüründen dener; karşılıklı duran iki bot aynı anda aynı yana dönmesin.
         _investigating = false;
         PickGoal();
     }
