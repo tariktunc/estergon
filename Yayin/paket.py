@@ -20,6 +20,12 @@ PACKS = {
 }
 OTHER = "varlik_yuzey.pck"  # Listede olmayan yeni klasör
 
+# varlik_silah.pck 0.6.7'deki hâliyle kalır ki yeni silah gelince eskiler yeniden inmesin. Adı bu sözcüklerden biriyle
+# başlamayan silah dosyaları (sonradan gelen silahlar ve desenler) ikinci pakete girer.
+FIRST_GUNS = {"agir", "bicak", "caki", "elbombasi", "karabina", "kelebek", "keskin", "kol", "makineli", "mehmetcik", "pala",
+              "pompali", "tabanca", "tokat", "tufek", "yanici"}
+MORE_GUNS = "varlik_silah2.pck"
+
 HEADER, BASE, ALIGN = struct.Struct("<4s5I2Q64x"), 128, 32  # Başlık, dosyaların başladığı yer, dosyaların hizası
 Entry = collections.namedtuple("Entry", "name offset size md5 flags")
 
@@ -111,6 +117,8 @@ def home(source):
     root, *folders = source.split("/")[:-1] or [""]
     if root != "Varliklar" or not folders:
         return MAIN
+    if folders[0] == "silah" and re.split(r"[_.]", source.rsplit("/", 1)[1])[0] not in FIRST_GUNS:
+        return MORE_GUNS
     return PACKS.get(folders[0], OTHER)
 
 
