@@ -9,7 +9,7 @@ namespace Estergon;
 
 /// <summary>
 /// Ayrı paketlerde yapılan karakterlerin birbirine değdiği yerler: köpüğe fırlamak, keskinin üstüne fırlamak, perde ile kalkan ve semaver,
-/// semaverin yanında SESSİZ AYAK. "--test=yetenek" ile koşar; yalnız kendisi: "--test=yetenekkarma". Ağda hepsi sürerken giren konuk ile
+/// semaverin yanında SESSİZ AYAK, SESSİZ AYAK ile gözcüler, GÜMBÜRTÜ altında bütün karakterler. "--test=yetenek" ile koşar; yalnız kendisi: "--test=yetenekkarma". Ağda hepsi sürerken giren konuk ile
 /// herkes yetenek kullanırken paketin boyu: Test/ag_testi.py yetenekkarmaoda.
 /// </summary>
 public partial class Tests
@@ -198,6 +198,174 @@ public partial class Tests
             await Until(() => match.Objects.Count == 0, 11f);
         }
         match.Effects.Sounded -= Listen;
+        await HushedFromSight();
+        await MutedAll();
+        await BotsOfAll();
+    }
+
+    /// <summary>SESSİZ AYAK'ta koşan TOYGAR dört gözcü yeteneğinin hiçbirine yakalanmaz; aynı koşu yeteneksiz yakalanır. Gözcü oyuncu da olur bot da.</summary>
+    private async Task HushedFromSight()
+    {
+        Scene s = await Stage(CharacterKind.Tolga);
+        (Match match, Soldier me, Soldier mate, Soldier runner) = (s.Match, s.Me, s.Mate, s.Foes[0]);
+        float back = s.Yaw + Mathf.Pi;
+        int shown = 0;
+        match.SeenShown += (_, _, _, _) => shown++;
+        System.Reflection.FieldInfo heard = typeof(BotController).GetField("_heard", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        BotController mind = mate.GetChildren().OfType<BotController>().Single();
+        (SkillKind Kind, CharacterKind Who, int Slot, int Walks)[] tools =
+            [(SkillKind.DortGoz, CharacterKind.Tolga, 0, 1), (SkillKind.Cingirak, CharacterKind.Tolga, 1, 3), (SkillKind.TanVakti, CharacterKind.Tolga, 2, 8), (SkillKind.Kulak, CharacterKind.Yaman, 1, 4)];
+        foreach (Soldier by in new[] { me, mate })
+            foreach (var (kind, who, slot, walks) in tools)
+                foreach (bool hush in new[] { false, true })
+                {
+                    await Until(() => match.MayLook(me) && match.Objects.Count == 0, 40f);
+                    if (by == me) await Wear(match, mate, CharacterKind.Ceri, match.Map.SpawnsOf(mate.Team)[mate.Id]);
+                    else await Wear(match, me, CharacterKind.Ceri, match.Map.SpawnsOf(me.Team)[me.Id]);
+                    Halt(runner);
+                    await Wear(match, runner, hush ? CharacterKind.Toygar : CharacterKind.Ceri, s.At(13f), back);
+                    await Wear(match, by, who, kind == SkillKind.Cingirak ? s.At(5f) : s.Home, s.Yaw);
+                    by.Skill.Fill(charge: 100f, rested: true);
+                    int used = match.SkillUses[(int)kind];
+                    if (kind == SkillKind.Cingirak) await Push(by, slot); // Önce konur, sonra yanına koşulur.
+                    if (kind == SkillKind.Cingirak) match.Teleport(by, s.Home, s.Yaw);
+                    (shown, runner.Skill.Seen) = (0, 0f);
+                    heard.SetValue(mind, 0f);
+                    bool kept = true, learned = false, warned = false;
+                    for (int i = 0; i < walks; i++)
+                    {
+                        Task walk = Walk(s, runner, Gait.Run, s.At(12f), back, 40, hush);
+                        if (i == 0 && kind != SkillKind.Cingirak)
+                        {
+                            await Ticks(14); // Koşu başlasın.
+                            await Push(by, slot);
+                        }
+                        await walk;
+                        kept &= runner.HorizontalSpeed > 5f && runner.Hushed == hush;
+                        learned |= (float)heard.GetValue(mind)! > 0f;
+                        warned |= runner.Skill.Seen > 0f;
+                    }
+                    Halt(runner);
+                    bool caught = kind == SkillKind.Kulak ? (by == me ? shown > 0 : learned) : shown > 0 && warned;
+                    bool nothing = shown == 0 && !warned && !learned && (kind != SkillKind.Cingirak || match.Objects.Count == 1);
+                    Check(match.SkillUses[(int)kind] == used + 1 && kept && (hush ? nothing : caught), $"{SkillTable.Of(kind)!.Name}, {(by == me ? "oyuncu" : "bot")}: {(hush ? "SESSİZ AYAK'ta koşanı bulmaz" : "koşanı bulur")} ({shown} gösterim)");
+                    foreach (SkillObject left in match.Objects.ToArray()) match.BlastObjects(runner, runner.Team, left.Place + Vector3.Up * 0.3f);
+                    await Until(() => !by.Skill.Active(SkillSlot.Power) && !by.Skill.Active(SkillSlot.Two), 9f);
+                }
+
+        async Task Push(Soldier one, int slot)
+        {
+            if (one == me)
+            {
+                await Use(s, slot, new SoldierCommand { Yaw = s.Yaw });
+                return;
+            }
+            one.Cmd = Press(slot, s.Yaw);
+            await Ticks(2);
+            one.Cmd = new SoldierCommand { Yaw = s.Yaw };
+            await Ticks(2);
+        }
+    }
+
+    /// <summary>GÜMBÜRTÜ altında hiçbir karakterin hiçbir yeteneği başlamaz, hak gitmez; KANAT'ın sonraki fırlayışı da. Eldeki keski ise kesmeyi sürdürür.</summary>
+    private async Task MutedAll()
+    {
+        Scene s = await Stage(CharacterKind.Ceri);
+        (Match match, Soldier me, Soldier foe) = (s.Match, s.Me, s.Foes[0]);
+        float back = s.Yaw + Mathf.Pi;
+        async Task Go(Soldier one, int slot)
+        {
+            HeldSlot hold = one.Cutting || one.Skill.Kit.Who == CharacterKind.Barlas && slot != 1 ? HeldSlot.Knife : HeldSlot.Main; // Başka yuva isteyen keskiyi kapatır.
+            SoldierCommand still = new() { Yaw = one == me ? s.Yaw : back, Pitch = -0.3f, Slot = hold };
+            foreach (SoldierCommand cmd in new[] { still, still with { Skill1 = slot == 0, Skill2 = slot == 1, Skill3 = slot == 2 }, still })
+            {
+                if (one == me) match.Player!.Scripted = cmd;
+                else one.Cmd = cmd;
+                await Ticks(2);
+            }
+        }
+        async Task Meet(Soldier one, CharacterKind who, Soldier drummer)
+        {
+            await Until(() => me.Alive && foe.Alive && match.Objects.Count == 0, 40f);
+            await Wear(match, one, who, one == me ? s.Home : s.At(5f), one == me ? s.Yaw : back);
+            await Wear(match, drummer, CharacterKind.Yaman, drummer == me ? s.Home : s.At(5f), drummer == me ? s.Yaw : back);
+            one.Skill.Fill(charge: 100f, embers: 3, rested: true);
+            drummer.Skill.Fill(charge: 100f, rested: true);
+        }
+        async Task Beat(Soldier drummer, Soldier one)
+        {
+            await Go(drummer, 2);
+            await Until(() => one.Skill.Mute > 0f, 2f);
+        }
+        foreach (Soldier one in new[] { me, foe })
+        {
+            Soldier drummer = one == me ? foe : me;
+            string whose = one == me ? "oyuncu" : "bot";
+            foreach (Kit kit in SkillTable.Kits)
+            {
+                await Meet(one, kit.Who, drummer);
+                await Beat(drummer, one);
+                int before = match.SkillUses.Sum();
+                bool shut = one.Skill.Mute > 1f && one.Skill.Slowed;
+                for (int slot = 0; slot < SkillState.Slots; slot++) await Go(one, slot);
+                shut &= one.Skill.Mute > 0f && one.Skill.Windup <= 0f && one.Skill.Charge >= SkillTable.Full && one.Skill.Rest(SkillSlot.One) == 0f && one.Skill.Rest(SkillSlot.Two) == 0f;
+                for (int slot = 0; slot < SkillState.Slots; slot++) shut &= !one.Skill.Active((SkillSlot)slot);
+                Check(shut && match.SkillUses.Sum() == before && match.Objects.Count == 0, $"GÜMBÜRTÜ altında {kit.Who} ({whose}) hiçbir yeteneğini başlatamaz, hakkı durur");
+                await Until(() => one.Skill.Mute <= 0f, 4f);
+                await Go(one, 2);
+                Check(one.Skill.Windup > 0f || one.Skill.Active(SkillSlot.Power), $"davul geçince {kit.Who} ({whose}) yine kullanır");
+                await Until(() => one.Skill.Windup <= 0f, 2f);
+                foreach (SkillObject left in match.Objects.ToArray()) match.BlastObjects(drummer, drummer.Team, left.Place + Vector3.Up * 0.3f);
+            }
+
+            // KANAT açıkken: sonraki fırlayış da başlamaz
+            await Meet(one, CharacterKind.Toygar, drummer);
+            await Go(one, 2);
+            await Until(() => one.Skill.Active(SkillSlot.Power), 2f);
+            await Beat(drummer, one);
+            Vector3 stood = one.GlobalPosition;
+            await Go(one, 2);
+            Check(one.Skill.Mute > 0f && one.Skill.Active(SkillSlot.Power) && !one.Skill.Dash && one.Skill.Dashes == SkillTable.Kanat.Dashes && one.GlobalPosition.DistanceTo(stood) < 0.2f, $"KANAT ({whose}): davul sürerken fırlamaz, üç hakkı durur");
+            one.Skill.Finish(SkillSlot.Power, cut: true);
+
+            // Keski elde: silahtır, çalışır; yeni yetenek başlamaz
+            await Meet(one, CharacterKind.Barlas, drummer);
+            await Go(one, 0);
+            await Ticks(45);
+            await Beat(drummer, one);
+            bool held = one.Cutting;
+            await Go(one, 1);
+            await Go(one, 2);
+            Check(held && one.Cutting && one.Skill.Mute > 0f && !one.Skill.Active(SkillSlot.Two) && one.Skill.Windup <= 0f && one.Skill.Charge >= SkillTable.Full, $"keski ({whose}) davulda elde kalır, SAVURMA ve TAM GÜÇ başlamaz");
+            int swung = match.Shots;
+            SoldierCommand cut = new() { Yaw = one == me ? s.Yaw : back, Slot = HeldSlot.Knife, Fire = true };
+            if (one == me) match.Player!.Scripted = cut;
+            else one.Cmd = cut;
+            await Ticks(8);
+            Check(match.Shots > swung, $"keski ({whose}) davulda keser");
+            if (one == me) match.Player!.Scripted = cut with { Fire = false };
+            else one.Cmd = cut with { Fire = false };
+            one.Skill.Finish(SkillSlot.One, cut: true);
+        }
+    }
+
+    /// <summary>Yedi karakterin botları aynı maçta: hepsi yeteneklerini kullanır; takılma sayısı yazılır. Oyuncu kıpırdamaz: üssün dar yerinde durursa ona dayanan botlar sayıyı birden 25-60 yapar.</summary>
+    private async Task BotsOfAll()
+    {
+        SpeedUp(8);
+        CharacterKind[] all = [.. SkillTable.Kits.Select(k => k.Who)];
+        foreach (GameMode mode in new[] { GameMode.Conquest, GameMode.TeamBattle })
+        {
+            Match match = _main.StartMatch(new MatchSettings { Mode = mode, TeamSize = 7, Difficulty = Difficulty.Hard }, captureMouse: false);
+            foreach (Soldier one in match.Soldiers) one.Look = all[one.Id % all.Length];
+            match.Player!.Scripted = default(SoldierCommand);
+            await Ticks(5);
+            foreach (Soldier one in match.Soldiers) match.Teleport(one, one.GlobalPosition, one.Cmd.Yaw);
+            double begun = match.RateTime;
+            await Until(() => match.Over || match.RateTime - begun > 240.0, 300f);
+            string uses = string.Join(", ", SkillTable.Kits.Select(k => $"{k.Who} {string.Join("/", Enumerable.Range(0, SkillState.Slots).Select(i => match.SkillUses[(int)k[(SkillSlot)i]!.Kind]))}"));
+            Check(SkillTable.Kits.All(k => Enumerable.Range(0, SkillState.Slots).Sum(i => match.SkillUses[(int)k[(SkillSlot)i]!.Kind]) > 0), $"yedi karakterin botları ({mode}, {match.RateTime - begun:0} sn): {uses}; takılma {match.StuckCount}, düşürme {match.Soldiers.Sum(x => x.Kills)}");
+        }
     }
 
     // ---------------------------------------------------------------- Ağ
@@ -238,7 +406,7 @@ public partial class Tests
         await Hear("kapida", 40f);
         (CharacterKind Who, int Slot)[] cast =
         [
-            (CharacterKind.Barlas, 2), (CharacterKind.Barlas, 1), (CharacterKind.Barlas, 0), (CharacterKind.Tunga, 2), (CharacterKind.Toygar, 1), (CharacterKind.Toygar, 2), (CharacterKind.Alpagut, 2), (CharacterKind.Ceri, 1),
+            (CharacterKind.Barlas, 2), (CharacterKind.Barlas, 1), (CharacterKind.Barlas, 0), (CharacterKind.Tunga, 2), (CharacterKind.Toygar, 1), (CharacterKind.Toygar, 2), (CharacterKind.Alpagut, 2), (CharacterKind.Ceri, 1), (CharacterKind.Tolga, 2), (CharacterKind.Yaman, 1),
         ];
         Soldier[] bots = [.. match.Soldiers.Where(s => s != me)];
         var part = new Dictionary<Soldier, int>();
@@ -267,6 +435,8 @@ public partial class Tests
                 }
                 if (match.Objects.Count(o => o.Kind == SkillKind.Semaver) == 0) match.Put(me, SkillKind.Semaver, me.GlobalPosition, 0f);
                 if (match.Objects.Count(o => o.Kind == SkillKind.Kopuk) == 0) match.Put(foe, SkillKind.Kopuk, slowed.GlobalPosition, 0f);
+                if (match.Objects.Count(o => o.Kind == SkillKind.Cingirak) == 0) match.Put(me, SkillKind.Cingirak, me.GlobalPosition, 0f);
+                if (match.Objects.Count(o => o.Kind == SkillKind.Yanki) == 0) match.Put(me, SkillKind.Yanki, me.GlobalPosition, 0f);
                 await Ticks(1);
             }
         }
@@ -293,10 +463,10 @@ public partial class Tests
         GD.Print($"  oda sahibi: {mine}");
         if (!same) GD.Print($"  konuk     : {seen}");
         Check(same, "her yetenek sürerken giren konuk hepsini oda sahibindeki gibi görüyor");
-        Check(cast.Distinct().All(c => mine.Contains($":{c.Who}:{(c.Slot == 0 ? "1" : "0")}{(c.Slot == 1 ? "1" : "0")}{(c.Slot == 2 ? "1" : "0")}:")), "karşılaştırılan anda sekiz ayrı yetenek de sürüyordu");
-        Check(mine.Contains("Semaver") && mine.Contains("Kopuk") && slowed.Skill.Slowed, "semaver, köpük ve yavaşlattığı asker de içindeydi");
+        Check(cast.Distinct().All(c => mine.Contains($":{c.Who}:{(c.Slot == 0 ? "1" : "0")}{(c.Slot == 1 ? "1" : "0")}{(c.Slot == 2 ? "1" : "0")}:")), "karşılaştırılan anda on ayrı yetenek de sürüyordu");
+        Check(mine.Contains("Semaver") && mine.Contains("Kopuk") && mine.Contains("Cingirak") && mine.Contains("Yanki") && slowed.Skill.Slowed, "semaver, köpük, çıngırak, hoparlör ve yavaşlattığı asker de içindeydi");
         string shown = await Ask("goruntu");
-        Check(shown == "1 1 True", $"konukta semaver, köpük ve kalkan levhası çizili ({shown})");
+        Check(shown == "1 1 1 1 True", $"konukta semaver, köpük, çıngırak, hoparlör ve kalkan levhası çizili ({shown})");
 
         // Herkes koşar, ateş eder ve üç yeteneğini durmadan kullanır: en büyük paket.
         CharacterKind[] ready = [.. SkillTable.Kits.Where(k => SkillSet.Of(k).Ready).Select(k => k.Who)];
@@ -349,7 +519,7 @@ public partial class Tests
             if (_heard.Remove("durum"))
                 Tell("durum-yanit", string.Join(" ", match.Soldiers.Where(s => s != me && s.DisplayName != "Kurucu" && s.Alive).Select(Condition)) + "|" + Things(match));
             if (_heard.Remove("goruntu"))
-                Tell("goruntu-yanit", $"{match.Effects.Skill!.Teas} {match.Effects.Skill.Foams} {match.Effects.Skill.Plates > 0}");
+                Tell("goruntu-yanit", $"{match.Effects.Skill!.Teas} {match.Effects.Skill.Foams} {match.Effects.Skill.Bells} {match.Effects.Skill.Speakers} {match.Effects.Skill.Plates > 0}");
             await Ticks(1);
         }
         for (int i = 0; !_heard.ContainsKey("bitti") && i < 3000; i++)

@@ -17,10 +17,19 @@ public partial class Tests
     /// <summary>Asker, sahnenin düz şeridinde verilen biçimde yürür; yerine ilk koyuluşunda hızlanması beklenir.</summary>
     private async Task Walk(Scene s, Soldier one, Gait how, Vector3 from, float yaw, int ticks = 24, bool hush = false)
     {
+        if (hush) one.Look = CharacterKind.Toygar;
         s.Match.Teleport(one, from, yaw);
         one.EndProtection();
-        if (hush) typeof(SkillState).GetField("<Set>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(one.Skill, new HushedSet());
         one.Cmd = new SoldierCommand { Yaw = yaw, Silent = how == Gait.Silent, Crouch = how == Gait.Crouch };
+        if (hush) // SESSİZ AYAK 3 saniye sürer: her yürüyüşte yeniden açılır.
+        {
+            if (one.Skill.Active(SkillSlot.Two)) one.Skill.Finish(SkillSlot.Two, cut: true);
+            one.Skill.Fill(rested: true);
+            await Ticks(1);
+            one.Cmd = one.Cmd with { Skill2 = true };
+            await Ticks(2);
+            one.Cmd = one.Cmd with { Skill2 = false };
+        }
         await Ticks(6);
         if (how != Gait.Stand) one.Cmd = one.Cmd with { Move = new Vector2(0f, -1f) };
         await Ticks(ticks);
@@ -306,7 +315,7 @@ public partial class Tests
         await Ticks(2);
         Check(look.Noises == 0 && skill.Rest(SkillSlot.Two) is > 19f and <= 20f, "3 saniyede bitti, halka kalmadı");
         foreach (Gait how in new[] { Gait.Silent, Gait.Crouch, Gait.Stand }) Check(await Listen(how) == 0, $"KULAK duymaz: {how}");
-        // SESSİZ AYAK (P4): yeteneği susturan asker koşsa da duyulmaz. Dal henüz birleşmedi; kural Hushed üzerinden sınanır.
+        // SESSİZ AYAK (P4): yeteneği susturan asker koşsa da duyulmaz.
         await Walk(s, foes[0], Gait.Run, s.At(12f), back, 20, hush: true);
         Check(foes[0].Hushed && foes[0].HorizontalSpeed > 5f && !match.Loud(foes[0]) && !Match.Noisy(foes[0]), "sesi susturulan koşsa da gözcüye ve kulağa yakalanmaz");
         await Until(() => !skill.Active(SkillSlot.Two), 4f);
@@ -377,12 +386,6 @@ public partial class Tests
         match.LookAhead(me);
         Check(got == 1, "benim gördüğüm bana gösterilir");
         Halt(rest[1]);
-    }
-
-    private sealed class HushedSet : SkillSet
-    {
-        public override bool Ready => true;
-        public override bool Quiet(Soldier me) => true;
     }
 
     private async Task BotsAndSight()

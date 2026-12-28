@@ -206,6 +206,69 @@ public partial class Tests
         denied = await Ask(enemy, "bas", FormattableString.Invariant($"1;{back};0"));
         Check(hostile.Slow > 0f && denied == "False Locked", $"GÜMBÜRTÜ: konuk yavaşladı ve yetenek başlatamadı ({denied})");
 
+        // KANAT açık konuk davulda fırlayamaz
+        await Until(() => foe.Skill.Mute <= 0f, 5f);
+        await Settle(foe, CharacterKind.Toygar, At(8f), back);
+        foe.EndProtection();
+        await Settle(me, CharacterKind.Yaman, At(1f), yaw);
+        await Seconds(0.8f);
+        denied = await Ask(enemy, "bas", FormattableString.Invariant($"2;{back};0"));
+        await Until(() => foe.Skill.Active(SkillSlot.Power), 2f);
+        await Tap(match, 2);
+        await Until(() => foe.Skill.Mute > 0f, 2f);
+        await Seconds(0.3f);
+        Vector3 stood = foe.GlobalPosition;
+        denied = await Ask(enemy, "bas", FormattableString.Invariant($"2;{back};0"));
+        Check(denied == "True Locked" && foe.Skill.Dashes == SkillTable.Kanat.Dashes && foe.GlobalPosition.DistanceTo(stood) < 0.3f, $"GÜMBÜRTÜ: KANAT'ı açık konuk fırlayamadı ({denied}, {foe.Skill.Dashes} hak)");
+
+        // SESSİZ AYAK'ta koşan TOYGAR konuk: dört gözcü yeteneği de onu bulmaz
+        foreach (bool hush in new[] { false, true })
+        {
+            await Until(() => foe.Skill.Mute <= 0f && !foe.Skill.Active(SkillSlot.Power) && match.MayLook(me), 12f);
+            foreach (SkillObject thing in match.Objects.ToArray()) match.BlastObjects(foe, foe.Team, thing.Place + Vector3.Up * 0.3f);
+            await Settle(foe, CharacterKind.Toygar, At(14f), back);
+            foe.EndProtection();
+            await Settle(mate, CharacterKind.Yaman, At(0f), yaw);
+            await Settle(me, CharacterKind.Tolga, hide, 0f);
+            match.Put(mate, SkillKind.Cingirak, At(6f), 0f);
+            await Seconds(0.8f);
+            await Until(() => foe.Skill.Seen <= 0f, 4f);
+            await Ask(friend, "sil");
+            await Ask(enemy, "sil");
+            sent.Clear();
+            mine = 0;
+            await Tap(match, 2); // TAN VAKTİ'nin ilk dalgası 0,8 saniye sonra
+            run = Ask(enemy, "kos", FormattableString.Invariant($"{back};False;1.3;{(hush ? 1 : 0)}"));
+            await Until(() => foe.HorizontalSpeed > 5f, 5f);
+            bool quiet = foe.Hushed;
+            took = await Ask(friend, "bas", FormattableString.Invariant($"1;{yaw};0"));
+            quiet &= foe.Hushed || foe.HorizontalSpeed < 1f;
+            await run;
+            (friendly, hostile) = (await See(friend), await See(enemy));
+            bool bell = match.Objects.Any(o => o.Kind == SkillKind.Cingirak);
+            if (hush) Check(took.StartsWith("True") && quiet && mine == 0 && sent.Count == 0 && friendly.Got.Length == 0 && hostile is { Got: "", Seen: 0f } && bell, $"SESSİZ AYAK'ta koşan konuğu TAN VAKTİ, KULAK ve ÇINGIRAK bulmadı ({sent.Count} ileti, çıngırak {(bell ? "duruyor" : "çaldı")})");
+            else Check(!quiet && mine > 0 && friendly.Got.Contains("Kulak") && hostile is { Got: "", Seen: > 0f } && !bell, $"aynı konuk yeteneksiz koşunca bulundu ({friendly.Got})");
+        }
+        await Until(() => match.MayLook(me) && !foe.Skill.Active(SkillSlot.Two) && !me.Skill.Active(SkillSlot.Power), 12f);
+        foreach (SkillObject thing in match.Objects.ToArray()) match.BlastObjects(foe, foe.Team, thing.Place + Vector3.Up * 0.3f);
+        await Settle(foe, CharacterKind.Toygar, At(14f), back);
+        foe.EndProtection();
+        await Settle(me, CharacterKind.Tolga, hide, 0f);
+        await Seconds(0.8f);
+        sent.Clear();
+        mine = 0;
+        run = Ask(enemy, "kos", FormattableString.Invariant($"{back};False;1.3;1"));
+        await Until(() => foe.HorizontalSpeed > 5f, 5f);
+        face = spots.Facing(At(9f) + Vector3.Up * 1.2f);
+        match.Player.Scripted = face with { Skill1 = true };
+        await Ticks(2);
+        match.Player.Scripted = face;
+        await Until(() => me.Skill.Active(SkillSlot.One), 0.5f);
+        await Until(() => !me.Skill.Active(SkillSlot.One), 1f);
+        bool ran = foe.Hushed && foe.HorizontalSpeed > 5f;
+        await run;
+        Check(ran && mine == 0 && sent.Count == 0 && me.Skill.Rest(SkillSlot.One) > 15f, "SESSİZ AYAK'ta koşan konuğu DÖRT GÖZ de bulmadı");
+
         // Bir iletide en çok 16 yer
         int seen = GD.VarToBytes(new Vector3[Match.MostSeen]).Length + GD.VarToBytes(new float[Match.MostSeen]).Length + 32;
         Check(match.FastSteps == 0 && Net.LargestPacket < 1150 && seen < 1150, $"hız aşımı yok; en büyük paket {Net.LargestPacket} bayt, en dolu görülme iletisi {seen} bayt");
@@ -260,6 +323,12 @@ public partial class Tests
                 case "kos":
                     string[] how = part[2].Split(';');
                     player.Scripted = new SoldierCommand { Yaw = float.Parse(how[0], CultureInfo.InvariantCulture), Silent = how[1] == "True" };
+                    if (how.Length > 3 && how[3] == "1") // SESSİZ AYAK'la koşar.
+                    {
+                        player.Scripted = player.Scripted!.Value with { Skill2 = true };
+                        await Ticks(2);
+                        player.Scripted = player.Scripted!.Value with { Skill2 = false };
+                    }
                     await Ticks(6); // Shift, yürümeden önce basılı.
                     player.Scripted = player.Scripted!.Value with { Move = new Vector2(0f, -1f) };
                     await Seconds(float.Parse(how[2], CultureInfo.InvariantCulture));
