@@ -316,6 +316,8 @@ public partial class Tests
         Soldier mate = match.Soldiers.First(s => s != me && s.Team == me.Team), rival = match.Soldiers.First(s => s.Team != me.Team);
         TeamStrip[] teams = [.. hud.FindChildren("*", "Control", true, false).OfType<TeamStrip>()];
         await Seconds(3f);
+        Unmarked(match);
+        foreach (Soldier s in match.Soldiers) s.EndProtection();
         match.ApplyDamage(rival, mate, 60f, false);
         match.ApplyDamage(mate, rival, 60f, false);
         await Seconds(0.2f);

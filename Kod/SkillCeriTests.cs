@@ -43,22 +43,28 @@ public partial class Tests
     {
         Grenades world = match.Grenades;
         var spots = new List<Vector3>();
-        for (float x = -match.Map.HalfX + 2f; x < match.Map.HalfX; x += 2.5f)
-            for (float z = -match.Map.HalfZ + 2f; z < match.Map.HalfZ; z += 2.5f)
-                if (NavigationServer3D.MapGetClosestPoint(match.Map.NavigationMap, new Vector3(x, 0f, z)) is var p && new Vector2(p.X - x, p.Z - z).Length() < 0.3f) spots.Add(p);
+        for (float x = -match.Map.HalfX + 2f; x < match.Map.HalfX; x += 1.5f)
+            for (float z = -match.Map.HalfZ + 2f; z < match.Map.HalfZ; z += 1.5f)
+                if (NavigationServer3D.MapGetClosestPoint(match.Map.NavigationMap, new Vector3(x, 0f, z)) is var p && new Vector2(p.X - x, p.Z - z).Length() < 0.3f
+                    && NavigationServer3D.MapGetPath(match.Map.NavigationMap, match.Map.SpawnsOf(Team.Blue)[0], p, true) is { Length: > 1 } road && road[^1].DistanceTo(p) < 0.5f) spots.Add(p); // Yapıların kapalı içi değil, yürünerek varılan yer
+        foreach (float roof in new[] { 9f, 3.2f }) // Olursa üstü açık yer
         foreach (Vector3 spot in spots.OrderBy(p => p.Length()))
-            for (int i = 0; i < 16; i++)
+            for (int i = 0; i < 24; i++)
             {
-                float yaw = i * Mathf.Tau / 16f;
+                float yaw = i * Mathf.Tau / 24f;
                 if (!world.Trace(spot + Vector3.Up, spot + Vector3.Down * 2f, out Vector3 floor, out _)) break;
                 bool flat = true;
-                foreach (float side in new[] { -4.2f, -2f, 0f, 2f, 4.2f })
+                Vector3 At(float ahead, float side, float up) => floor + new Basis(Vector3.Up, yaw) * new Vector3(side, up, -ahead);
+                // Şerit on dört metre açık; köpüğün düşeceği yerde iki yana üçer metre de açık.
+                foreach (float up in new[] { 0.35f, 1f, 1.7f, 2.3f })
                 {
-                    Vector3 from = floor + new Basis(Vector3.Up, yaw) * new Vector3(side, 0.4f, 0f), to = floor + new Basis(Vector3.Up, yaw) * new Vector3(side, 0.4f, -15f);
-                    flat &= !world.Trace(floor + Vector3.Up * 0.4f, from, out _, out _) && !world.Trace(from, to, out _, out _);
-                    for (float d = 0f; flat && d <= 15f; d += 2.5f) flat = world.Trace(from.Lerp(to, d / 15f), from.Lerp(to, d / 15f) + Vector3.Down * 0.8f, out Vector3 under, out _) && Mathf.Abs(under.Y - floor.Y) < 0.1f;
+                    foreach (float side in new[] { -1.9f, -1f, 0f, 1f, 1.9f }) flat = flat && !world.Trace(At(0f, 0f, up), At(0f, side, up), out _, out _) && !world.Trace(At(0f, side, up), At(14f, side, up), out _, out _);
+                    foreach (float ahead in new[] { 5.5f, 7f, 9f, 11f }) flat = flat && !world.Trace(At(ahead, 0f, up), At(ahead, 3.3f, up), out _, out _) && !world.Trace(At(ahead, 0f, up), At(ahead, -3.3f, up), out _, out _);
                 }
-                if (flat && !match.Map.SpawnsOf(Team.Red).Concat(match.Map.SpawnsOf(Team.Blue)).Any(p => p.DistanceTo(floor + new Basis(Vector3.Up, yaw) * new Vector3(0f, 0f, -9f)) < 17f)) return (floor, yaw);
+                for (float d = 0f; flat && d <= 14f; d += 1.4f)
+                    foreach (float side in d is > 5f and < 12f ? new[] { -3.2f, -1.6f, 0f, 1.6f, 3.2f } : [-1.6f, 0f, 1.6f])
+                        flat = flat && !world.Trace(At(d, side, 1f), At(d, side, roof), out _, out _) && world.Trace(At(d, side, 0.4f), At(d, side, -0.4f), out Vector3 under, out _) && Mathf.Abs(under.Y - floor.Y) < 0.1f;
+                if (flat && !match.Map.SpawnsOf(Team.Red).Concat(match.Map.SpawnsOf(Team.Blue)).Any(p => p.DistanceTo(floor + new Basis(Vector3.Up, yaw) * new Vector3(0f, 0f, -9f)) < 15f)) return (floor, yaw);
             }
         throw new InvalidOperationException("Düz yer bulunamadı");
     }
@@ -181,7 +187,7 @@ public partial class Tests
         bool? broke = null;
         match.ObjectStruck += (o, _) => struck.Add(o);
         match.ObjectOver += (o, broken) => { gone.Add(o); broke = broken; };
-        Vector3 middle = tea.Place + Vector3.Up * 0.5f, away = middle + new Basis(Vector3.Up, s.Yaw) * Vector3.Right * 6f, past = middle + (middle - away);
+        Vector3 middle = tea.Place + Vector3.Up * 0.5f, away = middle + new Basis(Vector3.Up, s.Yaw) * Vector3.Forward * 6f, past = middle + (middle - away);
         match.HitObjects(mate, away, past, WeaponKind.Carbine);
         match.HitObjects(foes[1], away + Vector3.Up * 1.5f, past + Vector3.Up * 1.5f, WeaponKind.Carbine);
         match.HitObjects(foes[1], away, middle + (away - middle) * 0.5f, WeaponKind.Carbine);

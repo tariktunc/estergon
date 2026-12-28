@@ -72,7 +72,7 @@ public partial class Tests
         await Ticks(40);
         Check(match.Effects.Skill.Foams == 1, "köpük görünüyor");
         await Wear(match, foes[0], CharacterKind.Ceri, s.At(9f, 3f), s.Yaw);
-        await Wear(match, foes[1], CharacterKind.Ceri, s.At(9f, 4f), s.Yaw);
+        await Wear(match, foes[1], CharacterKind.Ceri, s.At(13f), s.Yaw);
         await Wear(match, mate, CharacterKind.Ceri, s.At(8f), s.Yaw);
         await Ticks(3);
         Check(foes[0].Skill.Slowed && !foes[1].Skill.Slowed && !mate.Skill.Slowed, "3,5 metre içindeki rakip yavaş; dışarıdaki ve arkadaş değil");
@@ -89,7 +89,7 @@ public partial class Tests
         foes[0].EndProtection();
         await Ticks(1);
         Check(foam.Covers(s.At(9f) + Vector3.Up * 1.2f, SkillTable.Kopuk.Height) && !foam.Covers(s.At(9f) + Vector3.Up * 1.4f, SkillTable.Kopuk.Height), "1,3 metreye kadar havada da tutar");
-        match.Teleport(foes[0], s.At(1f, 4f), s.Yaw);
+        match.Teleport(foes[0], s.At(1f, 2f), s.Yaw);
         await Ticks(20);
         Check(!foes[0].Skill.Slowed, "çıkınca yavaşlama hemen biter");
         await Until(() => match.Objects.Count == 0, 9f);
@@ -214,8 +214,8 @@ public partial class Tests
         await Until(() => match.Objects.Count == 0, 9f);
 
         // Yavaşlayanı duyar
-        match.Teleport(bot, home, yaw);
-        match.Teleport(me, home - way * 7f, yaw);
+        match.Teleport(bot, home + way * 8f, yaw); // Sırtı dönük
+        match.Teleport(me, home + way, yaw);
         System.Reflection.FieldInfo heard = typeof(BotController).GetField("_heard", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         heard.SetValue(mind, 0f);
         match.Player.Scripted = new SoldierCommand { Yaw = yaw, Move = new Vector2(1f, 0f) };
@@ -273,6 +273,7 @@ public partial class Tests
             string name = who == CharacterKind.Ceri ? "ceri" : "tunga";
             string[] skills = who == CharacterKind.Ceri ? ["sargi", "duduk", "semaver"] : ["zirh", "kopuk", "kale"];
             var ahead = new SoldierCommand { Yaw = s.Yaw, Pitch = -0.12f };
+            GD.Print($"yer {s.Home} {s.Yaw}");
             await Seconds(1f);
             for (int slot = 0; slot < 3; slot++)
             {
