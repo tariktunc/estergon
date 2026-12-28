@@ -54,7 +54,7 @@ public sealed class SkillYaman : SkillSet
         (cmd.Yaw, cmd.Pitch) = (bot.Towards(at).Yaw + (bot.Me.Id % 2 == 0 ? 0.7f : -0.7f), -0.05f);
     }
 
-    /// <summary>E: bölgeye ya da ipucuna yaklaşırken. R: haber dört saniyeden yeniyse, köşeden önce. T: gördüğü iki rakip 13 metrede, kendi bölgesinde bir.</summary>
+    /// <summary>E: bölgeye ya da ipucuna yaklaşırken. R: haber dört saniyeden yeniyse, köşeden önce. T: gördüğü iki rakip 13 metrede; bölgesinde ya da yanında arkadaşı varken bir.</summary>
     public override bool BotWants(in BotSense bot, SkillSlot slot)
     {
         Soldier me = bot.Me;
@@ -68,8 +68,9 @@ public sealed class SkillYaman : SkillSet
             default:
                 int close = 0;
                 bool home = false;
-                foreach (Zone zone in bot.Match.Zones) home |= zone.Owner == me.Team && zone.Contains(me.GlobalPosition);
+                foreach (Zone zone in bot.Match.Zones) home |= zone.Contains(me.GlobalPosition);
                 foreach (Soldier s in bot.Match.Soldiers) if (bot.Match.Notices(me, s, SkillTable.Gumburtu.Reach - 1f)) close++;
+                if (close == 1 && !home) foreach (Soldier _ in bot.Match.Mates(me, SkillTable.Gumburtu.Reach)) home = true; // Yavaşlayanı ikisi birden vurur.
                 return close >= (home ? 1 : 2);
         }
     }

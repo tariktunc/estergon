@@ -162,18 +162,19 @@ public sealed class SkillToygar : SkillSet
                 bool going = bot.Objective is { } zone ? !zone.Safe(me.Team) && zone.Center.DistanceTo(me.GlobalPosition) is > 8f and < 30f : bot.Target is not null || bot.Unseen > 3f;
                 return !bot.Sees && going && me.HorizontalSpeed > Soldier.SilentSpeed;
             default:
-                if (me.Skill.Active(SkillSlot.Power)) return bot.Sees && bot.Distance > 4f && Escape(bot) is not null;
+                if (me.Skill.Active(SkillSlot.Power)) return Flight(bot) is not null;
+                if (!bot.Sees) return false;
                 int near = 0;
-                foreach (Soldier other in bot.Match.Soldiers) if (other.Alive && bot.Match.Hostile(me, other) && other.GlobalPosition.DistanceTo(me.GlobalPosition) < 20f) near++;
-                return bot.Sees && near >= 2;
+                foreach (Soldier other in bot.Match.Soldiers) if (bot.Match.Notices(me, other, 20f) || BotController.Hears(bot.Match, me, other, 20f)) near++;
+                return near >= 2;
         }
     }
 
     /// <summary>Fırlayacağı yöne basar. Yol aramak ışın ister: yalnız gerçekten fırlayacağı anda bakar.</summary>
     public override void BotAim(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd)
     {
-        bool dash = slot == SkillSlot.One ? Pressed(bot.Me) : slot == SkillSlot.Power && bot.Sees && bot.Me.Skill.Active(SkillSlot.Power);
-        if (!dash || Escape(bot) is not { } way) return;
+        Vector3? found = slot == SkillSlot.One ? Pressed(bot.Me) ? Escape(bot) : null : slot == SkillSlot.Power && bot.Me.Skill.Active(SkillSlot.Power) ? Flight(bot) : null;
+        if (found is not { } way) return;
         Vector3 local = way.Rotated(Vector3.Up, -cmd.Yaw);
         cmd.Move = new Vector2(local.X, local.Z);
     }
@@ -181,8 +182,22 @@ public sealed class SkillToygar : SkillSet
     /// <summary>Az önce vuruldu ve canı azaldı.</summary>
     private static bool Pressed(Soldier me) => me.Health < 60f && me.SinceDamage < 1f;
 
-    /// <summary>Yana ve geriye beş yönden, yolu açık olanların en iyisi: sonunda rakibin göremediği yer yeğlenir.</summary>
-    private static Vector3? Escape(in BotSense bot)
+    /// <summary>
+    /// KANAT'ta: rakip görüşteyken yana, siper bulursa oraya; uzaktaysa çapraz öne de. Gözden yitirince koştuğu yöne fırlar: kovalar ya da bölgesine varır.
+    /// </summary>
+    private static Vector3? Flight(in BotSense bot)
+    {
+        Soldier me = bot.Me;
+        if (me.Skill.Dashes <= 0 || me.Skill.DashRest > 0f) return null; // Işın atmadan önce
+        if (bot.Sees) return bot.Distance > 2.5f ? Escape(bot, bold: bot.Distance > 9f) : null;
+        Vector3 way = new(me.Velocity.X, 0f, me.Velocity.Z);
+        if (bot.Unseen < 0.4f || way.Length() < 4f || bot.Target is null && bot.Objective?.Safe(me.Team) != false) return null;
+        way = way.Normalized();
+        return Room(me, way, SkillTable.Sekis.Ground) >= SkillTable.Sekis.Ground ? way : null;
+    }
+
+    /// <summary>Yana ve geriye beş yönden, yolu açık olanların en iyisi: sonunda rakibin göremediği yer yeğlenir. bold: çapraz öne de fırlar.</summary>
+    private static Vector3? Escape(in BotSense bot, bool bold = false)
     {
         Soldier me = bot.Me;
         Vector3 threat = bot.Target is { } rival ? rival.GlobalPosition - me.GlobalPosition : new Basis(Vector3.Up, me.Cmd.Yaw) * Vector3.Forward;
@@ -192,8 +207,9 @@ public sealed class SkillToygar : SkillSet
         float length = me.IsOnFloor() ? SkillTable.Sekis.Ground : SkillTable.Sekis.Air, best = 0f;
         Vector3? found = null;
         bool left = (Engine.GetPhysicsFrames() / 120 + (ulong)me.Id) % 2 == 0; // Hep aynı yana kaçmasın.
-        foreach (float angle in (System.ReadOnlySpan<float>)[90f, -90f, 135f, -135f, 180f])
+        foreach (float angle in (System.ReadOnlySpan<float>)[90f, -90f, 135f, -135f, 180f, 50f, -50f])
         {
+            if (Mathf.Abs(angle) < 90f && !bold) continue;
             Vector3 way = threat.Rotated(Vector3.Up, Mathf.DegToRad(angle));
             float room = Room(me, way, length);
             if (room < Mathf.Min(BotRoom, length)) continue;

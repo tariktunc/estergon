@@ -63,7 +63,7 @@ public sealed class SkillCeri : SkillSet
     public override bool Healing(Soldier me) => me.Skill.Active(SkillSlot.One);
     public override float Lowers(SkillSlot slot) => slot switch { SkillSlot.One => SkillTable.Sargi.Lowered, SkillSlot.Two => 0.35f, _ => SkillTable.Windup };
 
-    /// <summary>E: yaralı ve görülmüyor. R: bölgeye giderken arkadaşı yakın. T: bölgede arkadaşı yakın ya da çevresinde yaralı var.</summary>
+    /// <summary>E: yaralı ve görülmüyor. R: bölgeye giderken arkadaşı yakın. T: bölgede arkadaşı yakın, çevresinde yaralı var ya da kendisi görülmeden yaralı.</summary>
     public override bool BotWants(in BotSense bot, SkillSlot slot)
     {
         Soldier me = bot.Me;
@@ -76,6 +76,6 @@ public sealed class SkillCeri : SkillSet
         }
         bool inside = bot.Objective?.Contains(me.GlobalPosition) == true;
         if (slot == SkillSlot.Two) return near > 0 && !inside && !bot.Sees && me.HorizontalSpeed > 3f && (bot.Objective is not null || bot.Match.Zones.Count == 0);
-        return inside && near > 0 || hurt > 1 || hurt > 0 && near > 0 && bot.Unseen > 1f;
+        return inside && near > 0 || hurt > 1 || hurt > 0 && bot.Unseen > 1f;
     }
 }

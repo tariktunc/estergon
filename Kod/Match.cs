@@ -442,12 +442,17 @@ public partial class Match : Node3D
         else if (soldier.IsLocal) Player?.OnSpawn(yaw);
     }
 
-    /// <summary>Kendi bölgesinde, rakiplerden uzak ve boş bir nokta seçer.</summary>
+    /// <summary>
+    /// Kendi bölgesinde, rakiplerden uzak ve boş bir nokta seçer. Yetenekler açıkken, 20 metresinde ya da görüş hattında rakip olan nokta elenir;
+    /// hepsi elenirse yalnız puana bakılır.
+    /// </summary>
     private Vector3 PickSpawn(Soldier soldier)
     {
-        Vector3 best = Map.SpawnsOf(soldier.Team)[0];
+        IReadOnlyList<Vector3> spots = Map.SpawnsOf(soldier.Team);
+        if (Skills.On && spots.Where(p => !Watched(soldier, p)).ToArray() is { Length: > 0 } calm) spots = calm;
+        Vector3 best = spots[0];
         float bestScore = float.MinValue;
-        foreach (Vector3 spot in Map.SpawnsOf(soldier.Team))
+        foreach (Vector3 spot in spots)
         {
             float score = _rng.Randf() * 14f;
             foreach (Soldier other in _soldiers)
@@ -462,6 +467,14 @@ public partial class Match : Node3D
             best = spot;
         }
         return best;
+    }
+
+    /// <summary>Bu doğuş noktası dolu mu, bir rakip çok mu yakın ya da orayı görebiliyor mu? Baktığı yön sayılmaz, dönmesi bir an sürer.</summary>
+    private bool Watched(Soldier soldier, Vector3 spot)
+    {
+        foreach (Soldier other in _soldiers)
+            if (other != soldier && other.Alive && (other.GlobalPosition.DistanceTo(spot) is var far && far < 1.5f * Soldier.Scale || Hostile(soldier, other) && (far < SkillTable.SpawnCalm || ClearShot(other.EyePosition, spot + Vector3.Up * 1.4f * Soldier.Scale)))) return true;
+        return false;
     }
 
     /// <summary>

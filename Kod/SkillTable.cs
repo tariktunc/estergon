@@ -79,6 +79,8 @@ public static class SkillTable
     public const float GroundDepth = 14f;
     /// <summary>Çıngırak ve köpük, düşman doğuş noktasına bundan yakın konamaz (m).</summary>
     public const float SpawnGap = 12f;
+    /// <summary>Takımlı türde, bu kadar yakınında rakip olan doğuş noktası seçilmez (m).</summary>
+    public const float SpawnCalm = 20f;
     /// <summary>Düşmanın T'si bu kadar yakındayken ilk CounterTimes kez karşılık ipucu çıkar (m).</summary>
     public const float CounterRange = 25f;
     public const int CounterTimes = 3;

@@ -219,6 +219,7 @@ public partial class Tests
         await BarlasAlone();
         await SightSkills();
         await MixedSkills();
+        await BotAnswers();
     }
 
     /// <summary>Etkenlerin hesapla vuruş sayıları (YAPIM-PLANI bölüm 3).</summary>

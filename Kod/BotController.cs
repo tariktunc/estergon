@@ -204,7 +204,7 @@ public partial class BotController : Node
         {
             // Üsteyken uzaktaki rakiple atışmaz, yoluna koşar.
             if (_target is { } rival && !(rival.GlobalPosition.DistanceTo(_soldier.GlobalPosition) > 22f && _tactics.AtHome(_soldier))) Fight(dt, ref cmd);
-            else Travel(dt, ref cmd);
+            else if (_target is not null || !Shun(dt, ref cmd)) Travel(dt, ref cmd);
         }
         AvoidFire(ref cmd);
 
@@ -234,6 +234,7 @@ public partial class BotController : Node
             if (distance > Sense(Senses.Sight) || !InView(other, distance)) continue;
             float score = other == _target ? distance * 0.6f : distance; // Hedefi boş yere değiştirme.
             if (other.Protected) score += 60f; // Yeni doğanı ancak başka hedef yoksa gözler.
+            else if (Skills.On && other.Cutting && distance < CutterFear) score -= 30f; // Üstüne gelen keski her hedeften önce gelir.
             if (score >= bestScore || !CanSee(other)) continue; // Işın pahalıdır, en son bakılır.
             bestScore = score;
             best = other;
@@ -271,7 +272,7 @@ public partial class BotController : Node
 
     private bool InView(Soldier other, float distance)
     {
-        if (other == _target || distance < 3.5f) return true;
+        if (other == _target || distance < 3.5f || Skills.On && other.Cutting && distance < CutterFear) return true; // Kesme sesi yerini ele verir.
         Vector3 to = other.ChestPosition - _soldier.EyePosition;
         float angle = Mathf.Abs(Mathf.AngleDifference(_yaw, YawTo(to)));
         return angle < Mathf.DegToRad(Sense(Senses.Angle));
@@ -645,9 +646,10 @@ public partial class BotController : Node
             Vector3 away = Flat(_soldier.GlobalPosition - other.GlobalPosition);
             float distance = away.Length();
             if (distance is <= 0.01f or >= trail || Mathf.Abs(other.GlobalPosition.Y - _soldier.GlobalPosition.Y) > 1.5f) continue;
+            float across = away.Dot(right);
             if (distance < near) push += away / distance * (near - distance) * 0.8f;
             if (_match.Hostile(_soldier, other)) continue;
-            float across = away.Dot(right), pull = 1f - distance / wide, along = Flat(other.Velocity).Dot(way);
+            float pull = 1f - distance / wide, along = Flat(other.Velocity).Dot(way);
             // Önünde aynı yöne giden arkadaşının dibinde yürümez, arayı açar; üssünden çıkarken yavaşlamaz.
             if (along > 1f && !home && away.Dot(way) < -0.6f * distance) pace = Mathf.Min(pace, Mathf.Lerp(0.55f, 1f, distance / trail));
             if (distance >= wide) continue;

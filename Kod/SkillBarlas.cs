@@ -57,8 +57,9 @@ public sealed class SkillBarlas : SkillSet
     /// <summary>E: düşman 3-9 m'de köşenin ardında. R: önden vurulurken, keskiyle yaklaşırken ya da silahı ateşe hazır değilken. T: düşman 15 m içinde.</summary>
     public override bool BotWants(in BotSense bot, SkillSlot slot) => slot switch
     {
-        SkillSlot.One => !bot.Sees && (bot.Target is not null ? bot.Distance is > 3f and < 9f : BotController.Footsteps(bot.Match, bot.Me, 3f, 9f) is not null),
+        SkillSlot.One => !bot.Sees && (bot.Target is { } lost ? bot.Distance is > 3f and < 9f ? lost : null : BotController.Footsteps(bot.Match, bot.Me, 3f, 9f)) is { } prey
+            && BotController.Walkable(bot.Match, bot.Me, prey.GlobalPosition, 14f),
         SkillSlot.Two => bot.Sees && bot.Me.SinceDamage < 0.7f && bot.Distance > 4f && (bot.Me.Cutting || bot.Me.Weapon.Reloading || bot.Me.Health < 45f),
-        _ => bot.Target is not null && bot.Distance < 15f,
+        _ => bot.Target is { } rival && bot.Distance < 15f && BotController.Walkable(bot.Match, bot.Me, rival.GlobalPosition, 20f),
     };
 }

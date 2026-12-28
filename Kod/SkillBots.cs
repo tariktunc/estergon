@@ -23,12 +23,16 @@ public partial class BotController
         if (_skillGate > 0f || _soldier.Held == HeldSlot.Bomb) return;
         float distance = _target is { } rival ? rival.GlobalPosition.DistanceTo(_soldier.GlobalPosition) : float.PositiveInfinity;
         var sense = new BotSense(_match, _soldier, _target, sees, distance, _unseen, _level, Objective);
-        for (int i = SkillState.Slots - 1; i >= 0; i--) // Önce güçlü olan
+        bool flying = skill.Dashes > 0; // KANAT'ta hakkı kaldıkça başka yetenek düşünmez: onun beklemesi kanadın süresini yerdi.
+        for (int i = SkillState.Slots - 1; i >= (flying ? (int)SkillSlot.Power : 0); i--) // Önce güçlü olan
         {
             var slot = (SkillSlot)i;
-            SoldierCommand look = cmd with { Yaw = _yaw, Pitch = _pitch };
+            SoldierCommand look = cmd with { Yaw = _yaw, Pitch = _pitch }, was = _soldier.Cmd;
             skill.Set.BotAim(sense, slot, ref look);
-            if (skill.Judge(slot, new Vector2(look.Yaw, look.Pitch)) is not null || !skill.Set.BotWants(sense, slot)) continue;
+            _soldier.Cmd = look; // Fırlamanın önü, geçen adımda yürüdüğü yöne değil şimdi basacağı yöne bakılarak sorulur.
+            bool may = skill.Judge(slot, new Vector2(look.Yaw, look.Pitch)) is null;
+            _soldier.Cmd = was;
+            if (!may || !skill.Set.BotWants(sense, slot)) continue;
             // Süren etkiyi yinelemek yeni bir karar değildir: KANAT açılır açılmaz ve sonra her aranın bitiminde yine düşünür.
             _skillGate = !skill.Set.Repeats(slot) ? SkillGap : skill.Active(slot) ? SkillTable.Kanat.Gap + 0.1f : SkillTable.Windup + 0.3f;
             if (_rng.Randf() >= _level switch { Difficulty.Easy => 0.25f, Difficulty.Hard => 0.80f, _ => 0.55f }) return;

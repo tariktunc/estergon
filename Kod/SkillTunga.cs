@@ -49,7 +49,7 @@ public sealed class SkillTunga : SkillSet
         (cmd.Yaw, cmd.Pitch) = (Mathf.Atan2(-way.X, -way.Z), Mathf.Clamp(Mathf.Atan2(way.Y, new Vector2(way.X, way.Z).Length()), -1.5f, 1.5f));
     }
 
-    /// <summary>E: yaralıyken görüşte rakip var ya da çekişmeli bölgeye giriyor. R: rakip köpüğün menzilinde ya da bölge çekişmeli. T: iki arkadaşı yakın.</summary>
+    /// <summary>E: yaralıyken görüşte rakip var ya da çekişmeli bölgeye giriyor. R: rakip köpüğün menzilinde ya da bölge çekişmeli. T: çatışmada, yanında arkadaşı varken ya da rakip yakınken; bölge çekişmeliyse iki arkadaşıyla.</summary>
     public override bool BotWants(in BotSense bot, SkillSlot slot)
     {
         Soldier me = bot.Me;
@@ -61,10 +61,10 @@ public sealed class SkillTunga : SkillSet
             case SkillSlot.Two:
                 return bot.Sees ? bot.Distance is > 5f and < SkillTable.Kopuk.Reach - 2f : bot.Objective is { Contested: true } && far is > 5f and < SkillTable.Kopuk.Reach - 1f;
             default:
-                int near = 0, others = 0;
-                foreach (Soldier s in bot.Match.Soldiers) if (s != me && s.Alive && bot.Match.Friendly(me, s)) others++;
+                int near = 0;
                 foreach (Soldier _ in bot.Match.Mates(me, SkillTable.Kale.Reach)) near++;
-                return near >= 2 || near >= Mathf.Min(2, others) && bot.Sees; // Yalnız kalan da rakibin karşısında açar.
+                if (bot.Sees) return near >= 1 || bot.Distance < 15f; // En büyük kalkan kendisininkidir: yalnızken de açar.
+                return near >= 2 && (bot.Objective is { Contested: true } && far < bot.Objective.Radius + 5f || bot.Clue(20f, 3f) is not null);
         }
     }
 }
