@@ -1,6 +1,6 @@
 ﻿ESTERGON - KULLANILAN PARÇALAR VE LİSANSLARI
 
-Oyunun kodu bu oyun için yazıldı; isabet sesleri kodla üretildi.
+Oyunun kodu bu oyun için yazıldı; isabet ve tokat sesleri kodla üretildi.
 Flaş ve sis bombasının modelleri ile bütün bombaların etkileri de kodla
 çizildi.
 Aşağıdaki parçalar başkalarına aittir. Oyunun hiçbir ticari oyunla ya da
