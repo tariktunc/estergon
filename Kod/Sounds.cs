@@ -6,7 +6,7 @@ using Godot;
 namespace Estergon;
 
 /// <summary>Oyunun sesleri: gerçek kayıtlar (Varliklar/ses), kodla üretilen isabet sesleri ve maç sonu müzikleri.</summary>
-public static partial class Sounds
+public static class Sounds
 {
     private const int Rate = 32000;
 
@@ -141,7 +141,7 @@ public static partial class Sounds
         });
     }
 
-    private static AudioStreamWav Make(float seconds, Func<float, float> wave)
+    internal static AudioStreamWav Make(float seconds, Func<float, float> wave)
     {
         int count = (int)(seconds * Rate);
         var data = new byte[count * 2];

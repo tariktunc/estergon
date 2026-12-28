@@ -4,28 +4,28 @@ using Godot;
 namespace Estergon;
 
 /// <summary>Yeteneklerin hesapla üretilen sesleri. Yalnız yetenekler açıkken, ilk maç kurulurken bir kez hesaplanır.</summary>
-public static partial class Sounds
+public static class SkillAudio
 {
     /// <summary>Kısa: tuş olmuyor, T doldu, mermi kalkana geldi. Uzun: onarım, kızışma, harlama.</summary>
-    public static AudioStreamWav SkillDenied { get; private set; } = null!;
-    public static AudioStreamWav SkillCharged { get; private set; } = null!;
+    public static AudioStreamWav Denied { get; private set; } = null!;
+    public static AudioStreamWav Charged { get; private set; } = null!;
     public static AudioStreamWav ShieldHit { get; private set; } = null!;
     public static AudioStreamWav Repair { get; private set; } = null!;
     public static AudioStreamWav HeatUp { get; private set; } = null!;
     public static AudioStreamWav Blaze { get; private set; } = null!;
 
-    public static void BuildSkills()
+    public static void Build()
     {
-        if (SkillDenied is not null) return;
+        if (Denied is not null) return;
         var random = new Random(11);
         float Noise() => (float)(random.NextDouble() * 2.0 - 1.0);
         static float Tone(float hertz, float t) => MathF.Sin(MathF.Tau * hertz * t);
         static float Near(float t, float at, float fall) => t < at ? 0f : MathF.Exp(-(t - at) * fall);
 
-        SkillDenied = Make(0.10f, t => (Tone(210f, t) + 0.5f * Tone(158f, t)) * MathF.Exp(-t * 38f) * 0.35f);
-        SkillCharged = Make(0.75f, t => (Tone(587f, t) * Near(t, 0f, 9f) + Tone(880f, t) * Near(t, 0.11f, 7f) + 0.6f * Tone(1175f, t) * Near(t, 0.22f, 6f)) * 0.22f);
+        Denied = Sounds.Make(0.10f, t => (Tone(210f, t) + 0.5f * Tone(158f, t)) * MathF.Exp(-t * 38f) * 0.35f);
+        Charged = Sounds.Make(0.75f, t => (Tone(587f, t) * Near(t, 0f, 9f) + Tone(880f, t) * Near(t, 0.11f, 7f) + 0.6f * Tone(1175f, t) * Near(t, 0.22f, 6f)) * 0.22f);
         float dull = 0f;
-        ShieldHit = Make(0.13f, t =>
+        ShieldHit = Sounds.Make(0.13f, t =>
         {
             dull += (Noise() - dull) * 0.22f;
             return (dull * 1.2f + 0.5f * Tone(330f, t) + 0.3f * Tone(497f, t)) * MathF.Exp(-t * 34f) * 0.7f;
@@ -33,7 +33,7 @@ public static partial class Sounds
 
         // Onarım: anahtarın tıkırtısı, küçük bir motor ve kısa buhar.
         float hiss = 0f, body = 0f;
-        Repair = Make(2.5f, t =>
+        Repair = Sounds.Make(2.5f, t =>
         {
             float beat = t * 7f, since = (beat - MathF.Floor(beat)) / 7f, click = MathF.Exp(-since * 170f);
             float n = Noise();
@@ -46,7 +46,7 @@ public static partial class Sounds
 
         // Kızışma: ocağın birden harlanması.
         float wind = 0f, deep = 0f;
-        HeatUp = Make(0.95f, t =>
+        HeatUp = Sounds.Make(0.95f, t =>
         {
             float n = Noise(), swell = Math.Min(1f, t * 7f) * MathF.Exp(-Math.Max(0f, t - 0.16f) * 4.6f);
             wind += (n - wind) * (0.06f + 0.22f * swell);
@@ -56,7 +56,7 @@ public static partial class Sounds
 
         // Harlama: hazırlık boyunca (0,8 sn) yükselir, patlar, sonra çıtırdayarak söner.
         float roar = 0f, low = 0f, spark = 0f;
-        Blaze = Make(2.8f, t =>
+        Blaze = Sounds.Make(2.8f, t =>
         {
             float rise = Math.Clamp(t / SkillTable.Windup, 0f, 1f), after = Math.Max(0f, t - SkillTable.Windup);
             float level = (0.12f + 0.55f * rise * rise + (t > SkillTable.Windup ? 0.33f : 0f)) * MathF.Exp(-after * 1.7f);
@@ -90,7 +90,7 @@ public partial class Effects
     public void BuildSkills()
     {
         if (!Skills.On) return;
-        Sounds.BuildSkills();
+        SkillAudio.Build();
         for (int i = 0; i < LongCount; i++) AddChild((_long[i] = new LongVoice { Player = new AudioStreamPlayer3D { AttenuationFilterCutoffHz = 6000f } }).Player);
         Skill = new SkillEffects { Name = "Yetenekler" };
         Skill.Setup(_match);
@@ -112,14 +112,14 @@ public partial class Effects
         if (e.Age > 0.5f) return; // Geç giren konuk, çoktan başlamış sesi duymaz.
         switch (e.Skill.Kind)
         {
-            case SkillKind.Onarim: Long(e, Sounds.Repair, -15f, -7f, 6f, tied: true); break;
-            case SkillKind.Kizisma: From(e.Soldier, Sounds.HeatUp, -13f, -4f, 8f, e.Skill.Heard); break;
-            case SkillKind.Harlama: Long(e, Sounds.Blaze, -9f, 1f, 16f, tied: false); break;
+            case SkillKind.Onarim: Long(e, SkillAudio.Repair, -15f, -7f, 6f, tied: true); break;
+            case SkillKind.Kizisma: From(e.Soldier, SkillAudio.HeatUp, -13f, -4f, 8f, e.Skill.Heard); break;
+            case SkillKind.Harlama: Long(e, SkillAudio.Blaze, -9f, 1f, 16f, tied: false); break;
         }
     }
 
-    public void SkillDenied() => Flat(Sounds.SkillDenied, -13f, 1f);
-    public void SkillCharged() => Flat(Sounds.SkillCharged, -12f, 1f);
+    public void SkillDenied() => Flat(SkillAudio.Denied, -13f, 1f);
+    public void SkillCharged() => Flat(SkillAudio.Charged, -12f, 1f);
 
     /// <summary>Askerle birlikte yürüyen uzun ses. Hepsi doluysa kulağa en uzak olan susar.</summary>
     private void Long(SkillEvent e, AudioStream stream, float own, float volume, float unit, bool tied)

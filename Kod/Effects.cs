@@ -146,7 +146,7 @@ public partial class Effects : Node3D
     {
         if (info.Attacker.IsLocal && info.Attacker != info.Victim)
         {
-            if (!info.Echo) Flat(info.Soaked > 0f ? Sounds.ShieldHit : Sounds.HitMark, -5f, info.Headshot ? 1.35f : 1f);
+            if (!info.Echo) Flat(info.Soaked > 0f ? SkillAudio.ShieldHit : Sounds.HitMark, -5f, info.Headshot ? 1.35f : 1f);
             if (info.Fatal) Flat(Sounds.Kill, -4f, info.Headshot ? 1.2f : 1f);
         }
         if (info.Victim.IsLocal) Flat(Sounds.Hurt, -3f, 1f);
