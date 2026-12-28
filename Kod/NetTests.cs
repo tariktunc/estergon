@@ -174,7 +174,7 @@ public partial class Tests
         for (int round = 1; ; round++)
         {
             match.Teleport(me, Open, east);
-            match.Teleport(guest, Open + new Vector3(21f, 0f, 0f), -east);
+            match.Teleport(guest, Open + new Vector3(21f, 0f, 1.5f), -east); // Yan yana geçerler: tam hızda ikisi 21 metreden uzun koşar, aynı çizgide çarpışırlardı.
             Tell($"yerles{round}");
             await Hear($"yerimde{round}"); // Konuk iki askeri de yerinde görmeden koşu başlamaz: doğuş haberi yolda gecikebilir.
             _longest = 0.0;
