@@ -29,7 +29,7 @@ B: ana silahı seç (maçın her anında; ölünce kendiliğinden açılır)   B
 (Ana silah kendi doğuş bölgende hemen, sahadaysan bir sonraki doğuşta değişir. Deathmatch'te doğduktan sonraki 10 saniyede de değiştirebilirsin.)
 
 HARİTALAR
-BOZKIR (güneş enerjisi yerleşkesi) ve MARMARA (deniz kıyısında mahalle). Oda kurarken resminden seçilir.
+BOZKIR (güneş enerjisi yerleşkesi), MARMARA (deniz kıyısında mahalle) ve TOROS (dağ geçidinde tren garı). Oda kurarken resminden seçilir.
 
 YURT KAPMACA (bölge kapmaca)
 A ve B bölgelerinde dur, bölgeyi takımının rengine çevir. Elinizdeki her bölge 2 saniyede 1, her öldürme de 1 puan getirir;

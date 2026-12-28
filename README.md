@@ -26,10 +26,11 @@ Aynıysa ve bize güveniyorsan **Ek bilgi**, sonra **Yine de çalıştır** de. 
 
 ## Oyun
 
-İki harita var, ikisi de küçük, üstü açık ve A ile B adında iki bölgeli:
+Üç harita var, üçünün de üstü açık, A ile B adında iki bölgesi var:
 
 - **BOZKIR:** bozkırın ortasında bir güneş enerjisi yerleşkesi
 - **MARMARA:** deniz kıyısında beyaz bir mahalle
+- **TOROS:** dağ geçidinde bir hızlı tren garı, iki uzun yolu var
 
 Üç oyun türü var:
 

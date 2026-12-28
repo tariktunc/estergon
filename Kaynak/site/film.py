@@ -46,6 +46,11 @@ FILMS = {
         ("m-meydan", 0.5, 3.4, .32),
         ("m-deniz", 0.6, 3.6, (.42, .5)),
     ], "{Marmara}: rıhtımda bağlı teknelerin arkasında beyaz mahalle ve A bölgesi"),
+    "toros": (1920, 30, 27, [
+        ("t-peron", 0.5, 3.5, .5),
+        ("t-carsi", 0.5, 3.5, .5),
+        ("t-genel", 0.8, 3.8, (.45, .5)),
+    ], "{Toros}: beyaz hızlı trenin yanındaki peron, arkada karlı dağlar"),
     "tur-kapmaca": (1280, 30, 26, [("b-bolge", 0.4, 5.4)], "A bölgesinde mavi bayrağın ve yerdeki mavi halkanın çevresinde iki takım çatışıyor"),
     "tur-savas": (1280, 30, 26, [("b-cephe", 0.0, 4.9)], "Yolun başında iki mavi asker, karşıdaki üç kırmızı askere ateş ediyor"),
     "tur-meydan": (1280, 30, 26, [("m-tek", 0.2, 4.9)], "Meydanda bir oyuncu, çevresinde ona ateş eden rakipler"),
@@ -62,7 +67,7 @@ FILMS = {
     "silah-agir": (1280, 60, 28, [("s-agir", 0, 6)], "{Lmg} makineli tüfek, oyuncunun gözünden"),
 }
 PHONE, TALL = (720, 1280), "(max-aspect-ratio: 4/5)"  # dik kesit ve gösterildiği ekranlar
-MAPS = {"b-": 0, "m-": 1}  # sahne adının başı -> --harita (Kod/Maps.cs'teki sıra); başka adlar ilk haritadadır
+MAPS = {"b-": 0, "m-": 1, "t-": 2}  # sahne adının başı -> --harita (Kod/Maps.cs'teki sıra); başka adlar ilk haritadadır
 
 
 def tall(name):

@@ -3,6 +3,15 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.6.7
+
+### Öne çıkanlar
+
+- Yeni harita: TOROS. Dağ geçidinde bir hızlı tren garı
+- İki uzun yolu var; aradaki beyaz tren onları ayırır, ikisi trenin iki ucunda birleşir
+- A bölgesi GÜLEK peronda, B bölgesi GÖKSU çarşının yanındadır
+- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
+
 ## 0.6.6
 
 ### Öne çıkanlar

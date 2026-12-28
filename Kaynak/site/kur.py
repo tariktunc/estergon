@@ -25,9 +25,9 @@ DEPO = "https://github.com/tariktunc/estergon"
 SITE = "https://tariktunc.github.io/estergon/"
 
 # Haritanın tepeden görüntüsü: docs/resim'deki adı -> film.py'nin çektiği sahne
-PLANS = {"plan-bozkir": "b-plan", "plan-marmara": "m-plan"}
-# Plan karesinin ortası haritanın ortasıdır; 1080 satırlık karede bir metre 12,7 noktadır.
-PLAN_SCALE = 12.7 / 1080
+PLANS = {"plan-bozkir": "b-plan", "plan-marmara": "m-plan", "plan-toros": "t-plan"}
+# Plan karesinin ortası haritanın ortasıdır; 1080 satırlık karede bir metre 12,7 noktadır, uzun olan TOROS'ta 9.
+PLAN_SCALE = {"Bozkir": 12.7 / 1080, "Marmara": 12.7 / 1080, "Toros": 9 / 1080}
 # Silah bölümünün sırası: koddaki ad -> yanında yazan tür ve film.py'deki filmi. Yeni silah eklenince buraya, film.py'deki FILMS'e ve
 # filmler.json'a birer satır yazılır; sahnesi {"gibi": "s-karabina", "silah": "koddaki adı"} olabilir.
 GUNS = {
@@ -80,7 +80,7 @@ def weapons():
 def zones(town):
     """A ve B bölgelerinin plandaki yeri, yüzde olarak."""
     line = re.search(r"Zones = \[(.*)\]", read(f"Town{town}.cs"))[1]
-    return [(50 + float(x) * PLAN_SCALE * 100, 50 + float(z) * PLAN_SCALE * 100) for x, z in re.findall(r"new\((-?[\d.]+)f, -?[\d.]+f, (-?[\d.]+)f\)", line)]
+    return [(50 + float(x) * PLAN_SCALE[town] * 100, 50 + float(z) * PLAN_SCALE[town] * 100) for x, z in re.findall(r"new\((-?[\d.]+)f, -?[\d.]+f, (-?[\d.]+)f\)", line)]
 
 
 def number(value):
