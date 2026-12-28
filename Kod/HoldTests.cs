@@ -301,7 +301,7 @@ public partial class Tests
             GD.Print($"      {move,-10} en çok kaplanan %{most,4:0.0}, orta %{middle,5:0.0}, iç yüz %{hollow.Share,4:0.00} ({hollow.At:0.0}. sn)");
         }
         await Watch("yuru", idle with { Move = new Vector2(1f, 0f) }, 1.2f);
-        await Watch("kos", idle with { Move = new Vector2(0f, -1f), Sprint = true }, 1.4f);
+        await Watch("kos", idle with { Move = new Vector2(0f, -1f) }, 1.4f);
         Restart(idle);
         await Watch("cek", idle, 1.2f);
         if (gun is null)

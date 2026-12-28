@@ -142,7 +142,7 @@ public partial class Menu
         _page.AddChild(both);
         (string Key, string What)[] keys =
         [
-            ("W A S D", Words.Of("Hareket")), ("SHIFT", Words.Of("Koş")), (OS.HasFeature("macos") ? "OPTION" : "CTRL", Words.Of("Eğil")), ("C", Words.Of("Kay")), (Words.Of("BOŞLUK"), Words.Of("Zıpla")),
+            ("W A S D", Words.Of("Hareket")), ("SHIFT", Words.Of("Sessiz ilerle")), (OS.HasFeature("macos") ? "OPTION" : "CTRL", Words.Of("Eğil")), ("C", Words.Of("Kay")), (Words.Of("BOŞLUK"), Words.Of("Zıpla")),
             (Words.Of("SOL TIK"), Words.Of("Ateş")), (Words.Of("SAĞ TIK"), Words.Of("Nişan")), ("R", Words.Of("Şarjör")), ("G", Words.Of("Bomba at")), ("E", Words.Of("Yerden silah al")),
             ("1", Words.Of("Ana silah")), ("2", Words.Of("Tabanca")), ("3", Words.Of("Bıçak")), ("4", Words.Of("Bomba")), ("Q", Words.Of("Önceki silah")),
             ("B", Words.Of("Silah seç")), ("TAB", Words.Of("Skor tablosu")), ("M", Words.Of("Büyük harita")), (TeamSwitch.KeyName, Words.Of("Takım değiştir")), ("ESC", Words.Of("Menü")),

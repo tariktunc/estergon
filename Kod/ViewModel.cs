@@ -35,7 +35,7 @@ public partial class ViewModel : Node3D
     private OmniLight3D _light = null!;
     private float _kick, _kickVelocity, _roll, _flashLeft, _bob;
     /// <summary>Hareketlerin karışımdaki payı ve kayıtlarındaki yeri (saniye).</summary>
-    private float _walk, _sprint, _reload, _breath, _stride, _draw = 10f, _sinceShot = 10f, _reloadAt;
+    private float _walk, _reload, _breath, _stride, _draw = 10f, _sinceShot = 10f, _reloadAt;
     private bool _back, _landed; // Bıçak bir sağdan, bir soldan savrulur; son savuruş bir şeye değdi mi?
     private Vector2 _sway;
     private float _lastYaw, _lastPitch;
@@ -163,7 +163,7 @@ public partial class ViewModel : Node3D
     public void Draw()
     {
         Select();
-        _draw = _walk = _sprint = _reload = _kick = _kickVelocity = 0f;
+        _draw = _walk = _reload = _kick = _kickVelocity = 0f;
         _sinceShot = 10f;
         _lastYaw = _soldier.Cmd.Yaw;
     }
@@ -258,14 +258,12 @@ public partial class ViewModel : Node3D
         bool drawing = _draw < rig.Length("Draw"), busy = drawing || weapon.Reloading;
         float Toward(float now, bool on, float rate) => Mathf.MoveToward(now, on ? 1f : 0f, dt * rate);
         _walk = Toward(_walk, !busy && speed > 1f, 5f);
-        _sprint = Toward(_sprint, !busy && _soldier.Sprinting, 5f);
         _reload = weapon.Reloading ? Toward(_reload, true, 8f) : _reloadAt < 0.93f ? Toward(_reload, false, 7f) : 0f; // Şarjör kaydı duruşta biter; yarıda kesilen yumuşakça söner.
         _stride += dt * Mathf.Clamp(speed / 5f, 0.6f, 1.3f);
 
         void Loop(string clip, float time, float weight) => rig.Mix(clip, time % rig.Length(clip), Mathf.SmoothStep(0f, 1f, weight));
         Loop("Idle", _breath, 1f);
         Loop("Walk", _stride, _walk);
-        Loop("Run", _stride, _sprint);
         rig.Mix("Aim", _soldier.AimAmount * rig.Length("Aim"), Mathf.Min(1f, _soldier.AimAmount * 4f));
         if (weapon.Reloading)
         {
@@ -282,7 +280,7 @@ public partial class ViewModel : Node3D
                 rig.Mix("Fire", 0f, Slap.Flat(_sinceShot / Slap.Time), body: false);
             }
             else if (_sinceShot < KnifeSwing.Time) swing = KnifeSwing.At(_sinceShot / KnifeSwing.Time, _back, _gun.Hip * rig.Body.Transform * _gun.Model.Wrist);
-            free = 0.4f * Mathf.SmoothStep(0f, 1f, _sprint); // Koşarken bütünüyle ekrandan çıkmasın.
+            free = 0f;
         }
         else if (_sinceShot < rig.Length("Fire")) rig.Shake("Fire", _sinceShot, 1f - 0.65f * aim);
         rig.Apply();

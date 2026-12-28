@@ -197,6 +197,7 @@ public partial class Tests
         Tell("durdum", Pack(me.GlobalPosition));
         await Hear("baktim");
 
+        await StepsHost(match, me, guest);
         await Delivery();
 
         // 2) Konuk duran oda sahibini vurur
@@ -286,6 +287,61 @@ public partial class Tests
         await Net.LeaveAsync();
         _main.ShowMenu();
         await Seconds(1f);
+    }
+
+    // ---------------------------------------------------------------- Konuğun adımı oda sahibinde ne zaman duyulur?
+
+    /// <summary>Konuğun Shift'e basışı: tuşsuz koşar, Shift'i basılı tutar, kısa kısa basar.</summary>
+    private static readonly (string Name, Func<int, bool> Quiet)[] Treads = [("tussuz", _ => false), ("tutan", _ => true), ("basan", i => i % 19 < 5)];
+
+    private async Task StepsHost(Match match, Soldier me, Soldier guest)
+    {
+        const float east = -Mathf.Pi / 2f;
+        int heard = 0;
+        void Step(Soldier who, AudioStream sound) { if (who == guest && Sounds.Steps.Any(takes => takes.Contains(sound))) heard++; }
+        var steps = new float[Treads.Length];
+        match.Effects.Sounded += Step;
+        for (int i = 0; i < Treads.Length; i++)
+        {
+            string name = Treads[i].Name;
+            match.Teleport(me, Open, east);
+            match.Teleport(guest, Open + new Vector3(21f, 0f, 0f), -east);
+            await Seconds(1f);
+            Vector3 from = guest.GlobalPosition;
+            heard = 0;
+            Tell($"yuru-{name}");
+            await Hear($"yurudum-{name}");
+            await Seconds(0.6f); // Son adımlar gecikmeyle varır.
+            float way = guest.GlobalPosition.DistanceTo(from);
+            steps[i] = heard / Mathf.Max(way, 1f) * 10f;
+            GD.Print($"  konuk {name}: {way:0.0} m'de {heard} adım duyuldu");
+            Check(way > 8f, $"konuk yürüdü ({name}, {way:0.0} m)");
+        }
+        match.Effects.Sounded -= Step;
+        Check(steps[0] > 3f, $"tuşsuz koşan konuk oda sahibinde duyulur (10 m'de {steps[0]:0.0})");
+        Check(steps[1] == 0f, $"Shift'i basılı tutan konuk oda sahibinde duyulmaz (10 m'de {steps[1]:0.0})");
+        Check(steps[2] > steps[0] * 0.7f, $"Shift'e kısa kısa basan konuk oda sahibinde duyulur (10 m'de {steps[2]:0.0})");
+    }
+
+    private async Task StepsGuest(Soldier me, Soldier host)
+    {
+        const float west = Mathf.Pi / 2f;
+        PlayerController player = _main.Match!.Player!;
+        foreach ((string name, Func<int, bool> quiet) in Treads)
+        {
+            await Hear($"yuru-{name}");
+            await Until(() => me.IsOnFloor() && Mathf.Abs(host.GlobalPosition.DistanceTo(me.GlobalPosition) - 21f) < 0.1f, 5f);
+            for (int i = 0; i < 135; i++)
+            {
+                player.Scripted = new SoldierCommand { Yaw = west, Move = new Vector2(0f, -1f), Silent = quiet(i) };
+                await Ticks(1);
+            }
+            // Tuşu durana dek bırakmaz: bırakıp yavaşlarken atılan son adım sayılmasın.
+            player.Scripted = new SoldierCommand { Yaw = west, Silent = quiet(0) };
+            await Ticks(30);
+            player.Scripted = new SoldierCommand { Yaw = west };
+            Tell($"yurudum-{name}");
+        }
     }
 
     private async Task StopAfter(float seconds)
@@ -408,6 +464,7 @@ public partial class Tests
         Vector3 truth = Unpack(await Hear("durdum"));
         Check(host.GlobalPosition.DistanceTo(truth) < 0.12f, $"oda sahibinin durduğu yer aynı ({host.GlobalPosition.DistanceTo(truth) * 100f:0.0} cm fark)");
         Tell("baktim");
+        await StepsGuest(me, host);
         GD.Print($"  gidiş-dönüş gecikmesi {Net.Ping} ms");
         string meter = _main.GetNode<FpsMeter>("Fps").Line(144);
         Check(meter == $"144 FPS  {Net.Ping} ms  %{Net.LossPercent}" && Net.Ping > 0 && Net.LossPercent <= 20, $"FPS göstergesinde ping ve kayıp da yazıyor (\"{meter}\"; 200 ms'den uzun ağ kesintisi {Net.Stalls})");

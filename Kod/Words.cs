@@ -226,7 +226,7 @@ public static class Words
 
         // Ayarlar ve duraklatma
         ["Hareket"] = "Yürü",
-        ["Koş"] = "Koş",
+        ["Sessiz ilerle"] = "Sessiz ilerle",
         ["Eğil"] = "Eğil",
         ["Kay"] = "Kay",
         ["BOŞLUK"] = "BOŞLUK",

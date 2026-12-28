@@ -19,7 +19,7 @@ public partial class Tests
     [
         ("hazir", default, 45, false),
         ("nisan", new SoldierCommand { Aim = true }, 45, false),
-        ("kosu", new SoldierCommand { Move = new Vector2(0f, -1f), Sprint = true }, 40, false),
+        ("kosu", new SoldierCommand { Move = new Vector2(0f, -1f) }, 40, false),
         ("egil", new SoldierCommand { Aim = true, Crouch = true }, 45, false),
         ("kayma", new SoldierCommand { Move = new Vector2(0f, -1f), Slide = true }, 24, false),
         ("kayma-nisan", new SoldierCommand { Move = new Vector2(0f, -1f), Slide = true, Aim = true }, 24, false),

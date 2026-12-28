@@ -77,7 +77,6 @@ public partial class Soldier
     {
         float since = (float)(Engine.GetPhysicsInterpolationFraction() * GetPhysicsProcessDeltaTime());
         if (!Alive || _match.Frozen || Held == HeldSlot.Bomb || !Weapon.Pull(since)) return false;
-        Sprinting = false;
         (Cmd.Yaw, Cmd.Pitch) = (yaw, pitch);
         if (Weapon.Spec.Melee) Stab();
         else Shoot(eye, yaw, pitch);

@@ -82,7 +82,7 @@ public partial class Tests
             Vector3[] group = [.. places.Skip(from).Take(16)];
             Trace($"{from}/{places.Count} yön {way * 45}: {string.Join(" ", group)}");
             float yaw = way * Mathf.Tau / 8f;
-            var cmd = new SoldierCommand { Yaw = yaw, Move = new Vector2(0f, -1f), Sprint = true };
+            var cmd = new SoldierCommand { Yaw = yaw, Move = new Vector2(0f, -1f) };
             for (int i = 0; i < group.Length; i++) match.Soldiers[i].Spawn(group[i], yaw);
             for (int tick = 0; tick < run; tick++)
             {

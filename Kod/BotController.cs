@@ -13,7 +13,7 @@ public partial class BotController : Node
     /// <summary>Hatalar derecedir; NearMiss metredir, yakında da ıskalatır (derece yakında birkaç santim eder). CloseChance: mermisi bitince tabancaya ya da bıçağa sarılma olasılığı.</summary>
     private readonly record struct Skill(float Reaction, float BaseError, float FirstError, float NearMiss, float TurnSpeed, float BurstPause, float HeadChance, float CloseChance);
 
-    /// <summary>En az ve en çok farkındalıktaki görüş uzaklığı, görüş yarı açısı (derece), atış ve koşma sesi uzaklığı, fark etme gecikmesi (sn).</summary>
+    /// <summary>En az ve en çok farkındalıktaki görüş uzaklığı, görüş yarı açısı (derece), atış ve ayak sesi uzaklığı, fark etme gecikmesi (sn).</summary>
     private static readonly (Vector2 Sight, Vector2 Angle, Vector2 Shots, Vector2 Steps, Vector2 Notice) Senses = (new(52f, 68f), new(48f, 70f), new(18f, 38f), new(5f, 15f), new(0.42f, 0f));
 
     private readonly RandomNumberGenerator _rng = new();
@@ -54,6 +54,7 @@ public partial class BotController : Node
     private Vector3 _glimpse; // Fark etmeye başladığı rakibin yeri
     private float _listen, _slideRest;
     private bool _slide;
+    private bool _clear; // Önü düz ve uzun: burada kayabilir
     private Vector3? _ahead; // Varınca gözleyeceği yer
 
     private float _holdLeft; // Kendi bölgesinde nöbet süresi
@@ -275,7 +276,7 @@ public partial class BotController : Node
 
     /// <summary>
     /// Saniyede iki kez: yakında koşan rakibin ayak sesini duyar, yerini kabaca kestirip takıma bildirir.
-    /// Eğilen ya da duran duyulmaz. Bu arada baktığı yerleri de aranmış sayar.
+    /// Eğilen, sessiz ilerleyen, nişan alarak ağır yürüyen ya da duran duyulmaz. Bu arada baktığı yerleri de aranmış sayar.
     /// </summary>
     private void Listen()
     {
@@ -289,7 +290,7 @@ public partial class BotController : Node
         if (_wait <= 0f && _apart <= 0f && !Capturing && _tactics.Trailing(this) is > 0 and int near) StepAside(near);
         foreach (Soldier other in _match.Soldiers)
         {
-            if (!other.Alive || !_match.Hostile(_soldier, other) || other.Crouching || other.HorizontalSpeed < 4f) continue;
+            if (!other.Alive || !_match.Hostile(_soldier, other) || other.Crouching || other.Silent || other.HorizontalSpeed < 5.6f) continue;
             float distance = other.GlobalPosition.DistanceTo(_soldier.GlobalPosition);
             if (distance > Sense(Senses.Steps) || _rng.Randf() > 0.5f) continue;
             _tactics.Report(_soldier, other.GlobalPosition, 2f + distance * 0.3f);
@@ -420,11 +421,7 @@ public partial class BotController : Node
         // Rakibin doğuş yerinde kaldıysa (takımı değişti ya da oraya sürüklendi) ateş ederken de oradan çıkar.
         if (visible && _tactics.OffLimits(_team, _soldier.GlobalPosition) && !_tactics.OffLimits(_team, _goal)) cmd.Crouch = MoveAlongPath(_goal, dt, ref cmd, faceMovement: false);
         else if (visible && _press && !Capturing && Press(distance, dt, ref cmd)) cmd.Crouch = false;
-        if (!visible)
-        {
-            if (!Capturing) MoveAlongPath(_tactics.Chase(this, _lastSeen, _goal), dt, ref cmd, faceMovement: false);
-            cmd.Sprint = false;
-        }
+        if (!visible && !Capturing) MoveAlongPath(_tactics.Chase(this, _lastSeen, _goal), dt, ref cmd, faceMovement: false);
     }
 
     /// <summary>Yaralı ve cesareti az: çatışırken geri çekilir.</summary>
@@ -491,8 +488,8 @@ public partial class BotController : Node
         if (!MoveAlongPath(_goal, dt, ref cmd, faceMovement: true))
         {
             // Sinsi, rakibin yakında olduğunu sanıyorsa eğilip sessizce yaklaşır.
-            if (Character.Stealth > 0.5f && !Behind && _tactics.ClueNear(_soldier, 13f)) (cmd.Crouch, cmd.Sprint) = (true, false);
-            else if (cmd.Sprint && !Behind && _slideRest <= 0f && _soldier.Sprinting && Character.Moves > 0.5f)
+            if (Character.Stealth > 0.5f && !Behind && _tactics.ClueNear(_soldier, 13f)) cmd.Crouch = true;
+            else if (_clear && !Behind && _slideRest <= 0f && !_soldier.Reloading && Character.Moves > 0.5f)
             {
                 cmd.Slide = _rng.Randf() < (Character.Moves - 0.4f) * 0.8f; // Çevik, koşarken ara sıra kayar.
                 _slideRest = _rng.RandfRange(4f, 9f);
@@ -585,6 +582,7 @@ public partial class BotController : Node
     /// <summary>Hedefe yürür; varınca (ya da yol yoksa) true döner.</summary>
     private bool MoveAlongPath(Vector3 goal, float dt, ref SoldierCommand cmd, bool faceMovement)
     {
+        _clear = false;
         _repath -= dt;
         // Harita değişmez; bulunan yol, bot ondan sapmadıkça geçerlidir.
         if (_pathIndex > 0 && _pathIndex < _path.Length && Aside(_path[_pathIndex - 1], _path[_pathIndex]) > 1.6f) _repath = Mathf.Min(_repath, 0.3f);
@@ -612,9 +610,8 @@ public partial class BotController : Node
 
         Vector3 local = heading.Rotated(Vector3.Up, -_yaw);
         cmd.Move = new Vector2(local.X, local.Z) * pace;
-        bool straight = _pathIndex >= _path.Length - 1 || to.Length() > (Behind ? 1.2f : 4f); // Üssünden koşarak uzaklaşır.
-        // Ağır huylular üssünden uzaklaşınca koşmaz.
-        cmd.Sprint = faceMovement && straight && (Character.Moves > 0.3f || Behind) && local.Z < -0.8f && (_stop + 1 < _stops.Length || Flat(goal - _soldier.GlobalPosition).Length() > 14f);
+        bool straight = _pathIndex >= _path.Length - 1 || to.Length() > 4f;
+        _clear = faceMovement && straight && local.Z < -0.8f && (_stop + 1 < _stops.Length || Flat(goal - _soldier.GlobalPosition).Length() > 14f);
 
         CheckStuck(dt);
         return false;

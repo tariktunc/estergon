@@ -14,7 +14,7 @@ public enum BotStyle : byte { Sharp, Agile, Sneaky, Hunter, Rookie, Holder }
 /// </summary>
 /// <param name="Reaction">Tepki süresinin çarpanı.</param>
 /// <param name="Aim">Nişan hatasının çarpanı.</param>
-/// <param name="Moves">Hareket: yana kayma sıklığı, kayma, koşma.</param>
+/// <param name="Moves">Hareket: yana kayma sıklığı ve kayma.</param>
 /// <param name="Awareness">Farkındalık: görüş açısı ve uzaklığı, işitme, sesin yerini doğru kestirme.</param>
 /// <param name="Courage">Cesaret: ateş altında ilerleme, yaralıyken geri çekilmeme.</param>
 /// <param name="Stealth">Sinsilik: kenar yollar, yakında sessiz yürüme, fark edilmeden önce bekleyip nişanı oturtma.</param>

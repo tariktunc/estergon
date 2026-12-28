@@ -3,6 +3,16 @@
 Her sürümün başlığı sürüm numarasıdır; altındaki maddeler hem indirme sayfasında hem oyunun güncelleme ekranında görünür. Kısa yaz.
 Oyunun güncelleme ekranında ve sayfada yalnız ilk beş madde görünür (oyunda en çok 140 harf); en önemlileri başa koy.
 
+## 0.6.6
+
+### Öne çıkanlar
+
+- Artık tuşa basmadan koşma hızında gidersin; bu hızda ateş edip şarjör de değiştirirsin
+- SHIFT basılıyken yavaşlar, sessiz ilerlersin; adımını rakip duymaz. Kısa kısa basmak susturmaz
+- Eğilme tuşu basılıyken de zıplanır
+- Nişan alırken ve eğilirken hız değişmedi
+- Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez
+
 ## 0.6.5
 
 ### Öne çıkanlar
