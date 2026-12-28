@@ -530,6 +530,7 @@ public partial class Grenades : Node3D
             if (damage < 1f || !(Clear(at, soldier.ChestPosition) || Clear(at, soldier.EyePosition) || Clear(at, feet))) continue;
             _match.ApplyDamage(owner, soldier, damage, false, cause: DamageCause.Blast, side: side);
         }
+        _match.BlastObjects(owner, side, at);
     }
 
     private (int[] Ids, float[] Times) Dazzle(Vector3 at)

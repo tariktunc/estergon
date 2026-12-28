@@ -35,7 +35,7 @@ public partial class ViewModel : Node3D
     private OmniLight3D _light = null!;
     private float _kick, _kickVelocity, _roll, _flashLeft, _bob;
     /// <summary>Hareketlerin karışımdaki payı ve kayıtlarındaki yeri (saniye).</summary>
-    private float _walk, _reload, _breath, _stride, _draw = 10f, _sinceShot = 10f, _reloadAt;
+    private float _walk, _reload, _breath, _stride, _draw = 10f, _low, _sinceShot = 10f, _reloadAt;
     private bool _back, _landed; // Bıçak bir sağdan, bir soldan savrulur; son savuruş bir şeye değdi mi?
     private Vector2 _sway;
     private float _lastYaw, _lastPitch;
@@ -232,6 +232,13 @@ public partial class ViewModel : Node3D
 
         _pivot.Position = bob + new Vector3(_sway.X * loose, _sway.Y * loose, _kick * (0.9f - 0.4f * aim));
         _pivot.Rotation = new Vector3(_kick * (0.35f - 0.25f * aim), _sway.X * 0.9f * loose, -_sway.X * 1.2f * loose + _roll * loose);
+        _low = Mathf.MoveToward(_low, _soldier.Skill.Lowered && _sinceShot > 0.2f ? 1f : 0f, dt * 6f);
+        if (_low > 0f) // Yetenek yaparken silah iner.
+        {
+            float low = Mathf.SmoothStep(0f, 1f, _low);
+            _pivot.Position += new Vector3(0.02f, -0.12f, 0.03f) * low;
+            _pivot.Rotation += new Vector3(-0.45f, 0.25f, 0f) * low;
+        }
 
         // Dürbün: silah göze yaklaşınca yerini bütün ekranı kaplayan görüntü alır.
         float open = model.Scoped ? Mathf.SmoothStep(0.70f, 0.98f, _soldier.AimAmount) : 0f;

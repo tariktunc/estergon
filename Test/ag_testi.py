@@ -5,6 +5,7 @@
     python Test/ag_testi.py takim      (maç sürerken takım değiştirme: istek, kabul, ret)
     python Test/ag_testi.py karakter   (karakter seçimi: maç ortasında giren, değiştiren, yanlış sayı yollayan ve dönen konuk)
     python Test/ag_testi.py yetenekoda (yetenekler: istek, ret, çift ve bayat istek, kalkan, süren T'ye sonradan giren konuk, paket boyu)
+    python Test/ag_testi.py yeteneknesne (yerdeki nesneler: sonradan giren konuk, konuğun köpüğü, yavaşlama, ret, kırılma)
     python Test/ag_testi.py kalabalik  --kisi 8 --takim 4   (boş yerleri bot doldurur; --tur deathmatch)
     python Test/ag_testi.py bekleyen   (dolu maçta sıra bekleyenler)
     python Test/ag_testi.py yerdeki    (yere düşen silahları iki kişi alıyor)
@@ -92,7 +93,7 @@ def text(log):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("senaryo", choices=["oda", "takim", "karakter", "yetenekoda", "yetenektoygaroda", "bombaoda", "kalabalik", "bekleyen", "yerdeki", "kopma", "donma", "sacma", "kod"])
+    p.add_argument("senaryo", choices=["oda", "takim", "karakter", "yetenekoda", "yetenektoygaroda", "yeteneknesne", "bombaoda", "kalabalik", "bekleyen", "yerdeki", "kopma", "donma", "sacma", "kod"])
     p.add_argument("--gecikme", type=float, default=60)
     p.add_argument("--oynama", type=float, default=20)
     p.add_argument("--kayip", type=float, default=3)
@@ -129,7 +130,7 @@ def main():
             port = int(m[1].split(":")[1]) if ":" in m[1] else 7777
             relay = Relay(a.kapi, ("127.0.0.1", port), a.gecikme / 1000, a.oynama / 1000, a.kayip / 100)
             relay.start()
-        count = {"oda": 1, "takim": 1, "karakter": 1, "yetenekoda": 1, "yetenektoygaroda": 1, "bombaoda": 1, "yerdeki": 1, "kopma": 1, "donma": 1, "sacma": 1, "kod": 0, "bekleyen": 3}.get(a.senaryo, a.kisi - 1)
+        count = {"oda": 1, "takim": 1, "karakter": 1, "yetenekoda": 1, "yetenektoygaroda": 1, "yeteneknesne": 1, "bombaoda": 1, "yerdeki": 1, "kopma": 1, "donma": 1, "sacma": 1, "kod": 0, "bekleyen": 3}.get(a.senaryo, a.kisi - 1)
         for i in range(count):
             logs.append(folder / f"ag_{a.senaryo}_{a.kapi}_konuk{i + 1}.log")
             games.append(start(logs[-1], f"--test={a.senaryo}", "--rol=konuk", f"--ad={'Konuk1' if a.senaryo == 'oda' else 'AyniUzunAdlar1'}", f"--sira={i + 1}", f"--adres={m[1] if a.internet else f'127.0.0.1:{a.kapi}'}", f"--kisi={a.kisi}", *epic))

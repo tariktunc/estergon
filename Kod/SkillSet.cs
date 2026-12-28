@@ -44,6 +44,8 @@ public abstract class SkillSet
     /// <summary>Önden gelen mermiden kalan pay; 1: savurma yok.</summary>
     public virtual float Parry(Soldier me) => 1f;
 
+    /// <summary>Yeteneği yaparken silahın inik görüneceği süre (sn). Yalnız görünüştür; ateşi kesen ShotLock'tur.</summary>
+    public virtual float Lowers(SkillSlot slot) => 0f;
     public virtual bool MayFire(Soldier me) => true;
     public virtual bool MayStab(Soldier me) => true;
     public virtual bool MayThrow(Soldier me) => true;
@@ -63,8 +65,10 @@ public abstract class SkillSet
     /// <summary>Bot bu yeteneği şimdi kullanmak ister mi? Sıklığı ve zar ortak kapıdadır (SkillBots.cs).</summary>
     public virtual bool BotWants(in BotSense bot, SkillSlot slot) => false;
 
-    /// <summary>Bot bu yeteneği şimdi kullanıyor: gideceği ya da bakacağı yönü komuta yazar.</summary>
-    public virtual void BotAim(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd) { }
+    /// <summary>Bot bu yeteneği şimdi kullanıyor: fırlayacağı yönü komuta yazar.</summary>
+    public virtual void BotMove(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd) { }
+    /// <summary>Bot yere ya da öne atacağı yeteneği nereye atsın? (X: yatay, Y: dikey açı); boşsa baktığı yere.</summary>
+    public virtual Vector2? BotAim(in BotSense bot, SkillSlot slot) => null;
 
     private sealed class Nothing : SkillSet;
 

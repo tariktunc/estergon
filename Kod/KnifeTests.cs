@@ -518,7 +518,15 @@ public partial class Tests
             Hud hud = FindHud();
             string name = match.Settings.ModeName;
             KeyHint hint = hud.GetChildren().OfType<KeyHint>().First();
-            Check(hint.Visible && hint.FindChildren("*", "Label", true, false).Cast<Label>().Any(l => l.Text == Words.Of("SİLAH SEÇ")), $"{name}: ilk doğuşta B ipucu var");
+            bool Says(string text) => hint.Visible && hint.FindChildren("*", "Label", true, false).Cast<Label>().Any(l => l.Text == Words.Of(text));
+            if (match.LocalSoldier!.Skill.Usable) // Yetenekler açıkken aynı yerde önce yetenek yazısı durur, B ipucu onun ardından gelir.
+            {
+                Check(Says(SkillTable.FirstLife), $"{name}: ilk doğuşta önce yetenek yazısı var");
+                SpeedUp(4);
+                await Until(() => Says("SİLAH SEÇ"), 20f);
+                SpeedUp(1);
+            }
+            Check(Says("SİLAH SEÇ"), $"{name}: ilk doğuşta B ipucu var");
             async Task Both(string when)
             {
                 await Strike(hud, Key.B);

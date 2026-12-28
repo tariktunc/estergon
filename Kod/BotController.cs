@@ -194,6 +194,7 @@ public partial class BotController : Node
             _think = 0.12f;
             LookForTarget();
             ThinkBombs(0.12f);
+            if (Skills.On) BreakTea();
             Listen();
         }
 
@@ -291,7 +292,7 @@ public partial class BotController : Node
         if (_wait <= 0f && _apart <= 0f && !Capturing && _tactics.Trailing(this) is > 0 and int near) StepAside(near);
         foreach (Soldier other in _match.Soldiers)
         {
-            if (!other.Alive || !_match.Hostile(_soldier, other) || other.Crouching || other.Silent || other.Hushed || other.HorizontalSpeed < 5.6f) continue;
+            if (!other.Alive || !_match.Hostile(_soldier, other) || other.Crouching || other.Silent || other.Hushed || other.HorizontalSpeed < (other.Skill.Slowed ? 2.5f : 5.6f)) continue; // Yavaşlatılan koşamaz ama gürültülü yürür.
             float distance = other.GlobalPosition.DistanceTo(_soldier.GlobalPosition);
             if (distance > Sense(Senses.Steps) || _rng.Randf() > 0.5f) continue;
             _tactics.Report(_soldier, other.GlobalPosition, 2f + distance * 0.3f);
@@ -461,6 +462,11 @@ public partial class BotController : Node
         if (move == Vector2.Zero) return move;
         Vector3 world = new Basis(Vector3.Up, _yaw) * new Vector3(move.X, 0f, move.Y).Normalized();
         if (Capturing && !Objective!.Contains(_soldier.GlobalPosition + world * 1.2f)) return Vector2.Zero; // Bölgeden taşma.
+        if (Skills.On && _match.FoamAt(_soldier, _soldier.GlobalPosition + world * 0.9f) is not null && _match.FoamAt(_soldier, _soldier.GlobalPosition) is null)
+        {
+            _strafe = -_strafe; // Çatışırken köpüğe kaymaz.
+            return Vector2.Zero;
+        }
         Vector3 ahead = _soldier.GlobalPosition + Vector3.Up * 0.5f + world * 1.1f;
         _tactics.Rays += 2;
         if (!_ray.Blocked(_soldier, _soldier.GlobalPosition + Vector3.Up * 0.5f, ahead) && _ray.Blocked(_soldier, ahead, ahead + Vector3.Down * 1.3f)) return move;
@@ -600,6 +606,7 @@ public partial class BotController : Node
             else if (_path.Length == 0) return false; // Sıra başkasında; bir iki kare sonra arar.
         }
 
+        if (Skills.On) RoundFoam();
         while (_pathIndex < _path.Length && Flat(_path[_pathIndex] - _soldier.GlobalPosition).Length() < 0.45f) _pathIndex++;
         if (_pathIndex >= _path.Length) return true;
 

@@ -186,9 +186,15 @@ public partial class Tests
         Check(denied[^1].Reason == Refusal.Locked, "ölüyken yetenek yok");
         skill.Fill(charge: 80f, embers: 1);
         await Wear(match, me, CharacterKind.Tunga, home);
-        Check(skill.Kit.Who == CharacterKind.Tunga && skill.Charge == 40f && !skill.Usable, "karakter değişti: yük yarıya indi; yapılmamış yetenekler kapalı");
+        Check(skill.Kit.Who == CharacterKind.Tunga && skill.Charge is >= 40f and < 40.1f, "karakter değişti: yük yarıya indi"); // TUNGA hazır: aradaki iki adımda yükü kendiliğinden de artar.
         Check(skill.Rest(SkillSlot.One) > 15f, "karakter değişince E tam beklemede");
         Near(Match.Factor(foes[0], me, true), 0.97f, 0.001f, "TUNGA'nın aldığı hasar");
+        if (SkillTable.Kits.FirstOrDefault(k => !SkillSet.Of(k).Ready) is { } later)
+        {
+            await Wear(match, me, later.Who, home);
+            Check(!skill.Usable, $"yapılmamış yetenekler kapalı ({later.Who})");
+            await Wear(match, me, CharacterKind.Tunga, home);
+        }
         me.Look = CharacterKind.Alpagut;
         Check(skill.Kit.Who == CharacterKind.Tunga, "hayatın ortasında karakter değişmez");
         await Wear(match, me, CharacterKind.Alpagut, home);
@@ -208,6 +214,8 @@ public partial class Tests
 
         await BotSkills();
         await ToygarAll();
+        await CeriSkills();
+        await TungaSkills();
     }
 
     /// <summary>Etkenlerin hesapla vuruş sayıları (YAPIM-PLANI bölüm 3).</summary>

@@ -109,7 +109,11 @@ public partial class Tests : Node
                 case "takim": await Sides(); break;
                 case "karakter": await Casts(); break;
                 case "yetenek": await SkillsAll(); break;
+                case "yetenekceri": await CeriSkills(); break;
+                case "yetenektunga": await TungaSkills(); break;
+                case "yetenekresimp2": await ThingPictures(); break;
                 case "yetenekresim": await SkillPictures(); break;
+                case "yeteneknesne": await ThingRoom(); break;
                 case "yetenekoda": await SkillRoom(); break;
                 case "yetenektoygar": await ToygarAll(); break;
                 case "yetenekfirlama": await DashEverywhere(); break;

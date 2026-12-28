@@ -33,7 +33,7 @@ public partial class SoldierModel : Node3D
 
     private readonly Pose _pose = new(), _last = new(); // Bu karenin karışımı; ölürken son canlı duruş
     private Vector2 _pace; // İskelet uzayında yumuşatılmış hız: x sola, y öne
-    private float _phase, _speed, _crouch, _dash, _aim, _reload, _reloadTime, _idle;
+    private float _phase, _speed, _crouch, _dash, _aim, _reload, _reloadTime, _idle, _low;
     private float _deadFor, _kick, _flashLeft, _firedFor = 9f, _hurtFor = 9f, _health;
     private float _base, _turned = 1f, _turnFrom; // Ayakların dünyadaki yönü; yerinde dönerken adımın neresinde olduğu
     private int _hurt, _deaths;
@@ -264,6 +264,7 @@ public partial class SoldierModel : Node3D
         bool ahead = _pace.Y > 0.6f * _speed && !_soldier.Silent && !_soldier.Crouching;
         _dash = Mathf.Lerp(_dash, ahead ? Mathf.SmoothStep(4.35f, 4.95f, _speed) : 0f, blend);
         _aim = Mathf.Lerp(_aim, _soldier.AimAmount, blend);
+        _low = Mathf.MoveToward(_low, _soldier.Skill.Lowered ? 1f : 0f, dt * 6f); // Yetenek yaparken silah iner.
         _reload = Mathf.Lerp(_reload, _soldier.Reloading ? 1f : 0f, blend);
         _reloadTime = _soldier.Reloading ? _reloadTime + dt : 0f;
         _kick *= Mathf.Exp(-22f * dt);
@@ -465,7 +466,7 @@ public partial class SoldierModel : Node3D
         Vector3 pocket = _rig.Global(_clavicle[1]) * _pocket;
         float loose = 1f - _aim;
         var up = new Basis(Vector3.Right, -_soldier.Cmd.Pitch);
-        var hold = new Basis(Vector3.Right, 0.14f * loose * _rest);
+        var hold = new Basis(Vector3.Right, 0.14f * loose * _rest + 0.75f * _low);
         Basis basis = up * hold * Flip.Basis;
         basis *= new Basis(Vector3.Back, 0.12f * _aim); // Nişanda silahın üstü biraz yüze yatar, dipçik omuza açılır.
         Vector3 offset = new Vector3(0f, -0.035f, 0f) * loose;

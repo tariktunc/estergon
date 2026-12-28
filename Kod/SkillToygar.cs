@@ -168,7 +168,7 @@ public sealed class SkillToygar : SkillSet
         }
     }
 
-    public override void BotAim(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd)
+    public override void BotMove(in BotSense bot, SkillSlot slot, ref SoldierCommand cmd)
     {
         bool dash = slot == SkillSlot.One || slot == SkillSlot.Power && bot.Me.Skill.Active(SkillSlot.Power);
         if (!dash || Escape(bot) is not { } way) return;

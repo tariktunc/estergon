@@ -126,6 +126,7 @@ public partial class Match
     {
         ShotFired?.Invoke(new ShotInfo(shooter, from, pellets[0].To, pellets[0].Normal, pellets[0].Victim, pellets[0].HitWorld, kind));
         Effects.Pellets(shooter, pellets);
+        foreach (Pellet pellet in pellets) HitObjects(shooter, from, pellet.To, kind);
     }
 
     private void QueueBlast(Soldier shooter, WeaponKind kind, Vector3 from, Vector3 direction) =>
