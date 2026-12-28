@@ -244,6 +244,20 @@ ALTIPATLAR, ARI, BALTA, TAZI ve TOKMAK (oyunda daha açılmadı)
   https://sketchfab.com/3d-models/rock-island-armory-vr80-shotgun-5336051a76404f2e901cbdcea61d5a3f
   TOKMAK'ın nişangâhı: "Galil Model ARM", kino (linx_567, Sketchfab)
   https://sketchfab.com/3d-models/galil-model-arm-196bbe819bcd41668503404736c5c2e3
+
+Uzun silahlar, ikinci bölüm (oyunda daha açılmadı)
+  ŞAHİN: "AR-15 style rifle", SpatialNeglect / Mateusz Woliński (jeandiz, Sketchfab)
+  https://sketchfab.com/3d-models/ar-15-style-rifle-50d33435445e439c95e3b36e9d4bd798
+  TURNA: "FAMAS-F1", Yevhenii Levchenko (Parkerdos, Sketchfab)
+  https://sketchfab.com/3d-models/famas-f1-604fb1cbdced48028c736b3eac6e0c4f
+  TURNA'nın halka nişangâhı: "Galil Model ARM", kino (linx_567, Sketchfab)
+  https://sketchfab.com/3d-models/galil-model-arm-196bbe819bcd41668503404736c5c2e3
+  LAÇİN: "Steyr AUG A3", Dmitriev Evgeny (mobzver3d, Sketchfab)
+  https://sketchfab.com/3d-models/steyr-aug-a3-62ca412c88a64c0287774496b7f351fc
+  ŞİMŞEK: "Steyr SSG08", Yulia_vet.doc (vet.doc, Sketchfab)
+  https://sketchfab.com/3d-models/steyr-ssg08-140677fa03ed4703a9353ff4d5441914
+  YILDIRIM: "AWM", kennysergoff (Sketchfab)
+  https://sketchfab.com/3d-models/awm-e6f53c256bf844dabaa51a370b4496c6
   Lisans (hepsi): CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
   Değişiklik: modeller parçalara ayrıldı, ağlar sadeleştirildi, uzaktan
   görülen hafif sürümleri üretildi, yazılar silindi, yeniden boyandı. Duruş,
@@ -301,6 +315,7 @@ KOÇBAŞI (oyunda daha açılmadı)
   Değişiklik: model parçalara ayrıldı, ağ sadeleştirildi, uzaktan görülen
   hafif sürümü üretildi, yazılar silindi, yeniden boyandı.
   Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
+
 
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
