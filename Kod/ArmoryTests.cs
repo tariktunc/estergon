@@ -236,7 +236,7 @@ public partial class Tests
         byte[] raw = straight.Write();
         raw[empty + 1] = 200; // İlk atışın türü
         Check(Arsenal.All.Any(w => w.Kind == Snapshot.Read(raw).Shots[0].Kind), "tanınmayan atış türü bilinen bir silaha çekilir");
-        Check(new[] { -5, 48, 200, 256, 263, 99999, int.MinValue, int.MaxValue }.All(k => Arsenal.Known(k) == WeaponKind.Carbine), "tanınmayan sayı BOZKURT sayılır, keski olmaz");
+        Check(new[] { -5, (int)WeaponKind.Cutter + 1, 200, 256, 263, 99999, int.MinValue, int.MaxValue }.All(k => Arsenal.Known(k) == WeaponKind.Carbine), "tanınmayan sayı BOZKURT sayılır, keski olmaz");
         bool sound = true;
         foreach (WeaponSpec gun in Arsenal.All)
         {
@@ -396,6 +396,7 @@ public partial class Tests
         var kinds = new HashSet<WeaponKind>();
         void OnShot(ShotInfo s) { if (s.Shooter == me) (shots, _) = (shots + 1, kinds.Add(s.Kind)); }
         match.ShotFired += OnShot;
+        Unmarked(match);
         foreach (WeaponSpec gun in guns)
         {
             float distance = gun.Pellets > 1 ? 4f : 10f;
