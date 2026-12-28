@@ -18,6 +18,7 @@ namespace Estergon;
 ///   -- --test=dagilim                          botların haritaya dağılımı: üste kalma, yığılma, yollar, takım değişimi (BotSpreadTests.cs)
 ///   -- --test=karakter                         karakter seçimi, botlara dağıtımı ve ekranı (CharacterChoiceTests.cs)
 ///   -- --test=yetenek                          yetenekler: sayılar, hasar sırası, kor, yük, ölüm, botlar (SkillTests.cs; resim: yetenekresim, ağ: yetenekoda)
+///   -- --test=yetenektoygar                    TOYGAR; bütün haritalarda fırlayış: yetenekfirlama (SkillToygarTests.cs; resim: yetenektoygarresim, ağ: yetenektoygaroda)
 ///   -- --test=… --yetenek                      öbür denemeler de yetenekler açıkken koşar
 ///   -- --test=takim                            maç sürerken takım değiştirme ve bot rozetleri (TeamTests.cs)
 ///   -- --test=muzik                            maç sonu müziği: üç türde kazanma, kaybetme, beraberlik ve susması
@@ -110,6 +111,10 @@ public partial class Tests : Node
                 case "yetenek": await SkillsAll(); break;
                 case "yetenekresim": await SkillPictures(); break;
                 case "yetenekoda": await SkillRoom(); break;
+                case "yetenektoygar": await ToygarAll(); break;
+                case "yetenekfirlama": await DashEverywhere(); break;
+                case "yetenektoygarresim": await ToygarPictures(); break;
+                case "yetenektoygaroda": await ToygarRoom(); break;
                 case "deathmatch": await Alone(); break;
                 case "asist": await AssistRules(); break;
                 case "dmresim": await InBoth(AloneLook); break;
