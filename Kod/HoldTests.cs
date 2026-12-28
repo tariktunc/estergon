@@ -238,6 +238,11 @@ public partial class Tests
             player.Scripted = cmd;
         }
         Restart(idle);
+        // Ağır dosyalı silah arka planda yüklenir, o sırada eskisi elde kalır. Yükleme gerçek süreyle ölçülür: hızlandırılmış oyunun saniyesi ondan kısadır.
+        ulong asked = Time.GetTicksMsec();
+        bool There() => player.View.FindChildren("*", "AnimationPlayer", true, false).Select(n => n.GetParent()).OfType<Node3D>().Any(n => n.IsVisibleInTree() && n.Name == gun!.Kind.ToString());
+        while (gun is not null && !There() && Time.GetTicksMsec() - asked < 10_000) await Ticks(1);
+        if (gun is { Light: true }) Check(There(), $"{name}: dosyaları yüklendi, elde ({Time.GetTicksMsec() - asked} ms)");
         await Seconds(2f);
         if (DisplayServer.GetName() != "headless")
         {
