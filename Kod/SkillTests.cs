@@ -216,6 +216,7 @@ public partial class Tests
         await ToygarAll();
         await CeriSkills();
         await TungaSkills();
+        await BarlasAlone();
     }
 
     /// <summary>Etkenlerin hesapla vuruş sayıları (YAPIM-PLANI bölüm 3).</summary>

@@ -200,7 +200,7 @@ public partial class SoldierModel : Node3D
     /// <summary>Ateş edince namlu parlar, tüfek omza vurur.</summary>
     public void Fire()
     {
-        if (_model.Kind == WeaponKind.Knife)
+        if (_model.Melee)
         {
             _slash = 0f;
             FromRight = !FromRight;
@@ -296,9 +296,9 @@ public partial class SoldierModel : Node3D
         Draw(ref gun);
         Transform3D left = Reload(gun);
         _left.Solve(gun * left, new Vector3(0.45f, -1f, 0f));
-        if (_model.Kind == WeaponKind.Knife) gun *= Slash();
+        if (_model.Melee) gun *= Slash();
         _right.Solve(Toss(gun * _model.Hold.Right.Frame), new Vector3(-0.45f - 0.25f * _aim, -1f, -0.12f));
-        if (_model.Kind == WeaponKind.Knife) gun.Origin += _rig.Global(_hand).Origin - gun * _model.Hold.Right.Wrist; // Kol yetişmezse bıçak elle kalır.
+        if (_model.Melee) gun.Origin += _rig.Global(_hand).Origin - gun * _model.Hold.Right.Wrist; // Kol yetişmezse bıçak elle kalır.
         _rig.Apply(_driven);
         _gun.Transform = Flip * gun;
     }
@@ -370,6 +370,7 @@ public partial class SoldierModel : Node3D
         if (_firedFor < fire.Length) Add(fire.At(_firedFor / fire.Length), 0.7f);
         if (_hurtFor < hurt.Length) Add(hurt.At(_hurtFor / hurt.Length), 1f);
         if (_model.Name == Slap.Name && _slash < Slap.Time) sum = sum with { Chest = Slap.Chest(_slash / Slap.Time, FromRight) * sum.Chest };
+        if (_model.Kind == WeaponKind.Cutter && _slash < Cutter.SweepTime) sum = sum with { Chest = Cutter.Chest(_slash / Cutter.SweepTime, FromRight) * sum.Chest };
         return sum;
 
         void Add(Nudge.Frame f, float k) => sum = new(sum.Hips + f.Hips * k, sum.Gun + f.Gun * k, Part(f.HipTurn, k) * sum.HipTurn, Part(f.Chest, k) * sum.Chest, Part(f.Head, k) * sum.Head, Part(f.GunTurn, k) * sum.GunTurn);

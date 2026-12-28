@@ -75,6 +75,7 @@ public static class BotGuns
         GunClass.Sniper => (16f, 60f),
         GunClass.Shotgun => (0f, gun.FalloffStart + 2f),
         GunClass.Lmg => (7f, 38f),
+        _ when gun.Kind == WeaponKind.Cutter => (0f, gun.FalloffStart * 0.6f),
         _ when gun.Melee => (0f, 0.9f * Soldier.Scale),
         _ when gun.Kind is WeaponKind.Rifle or WeaponKind.Vasak or WeaponKind.Lacin or WeaponKind.Mehmetcik => (12f, 45f),
         _ when gun.Kind is WeaponKind.Turna or WeaponKind.Cakal => (4f, 26f),

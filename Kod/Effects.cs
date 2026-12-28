@@ -112,6 +112,11 @@ public partial class Effects : Node3D
             Slash(shot);
             return;
         }
+        if (shot.Kind == WeaponKind.Cutter)
+        {
+            Sear(shot);
+            return;
+        }
         Vector3 muzzle = shot.Shooter.IsLocal
             ? _match.Player!.View.MuzzlePosition
             : shot.Shooter.Model.Muzzle.GlobalPosition;
@@ -151,6 +156,7 @@ public partial class Effects : Node3D
         }
         if (info.Victim.IsLocal) Flat(Sounds.Hurt, -3f, 1f);
         Cut(info);
+        Scorch(info);
     }
 
     /// <summary>Merminin çarptığı yerden kalkan toz: az öbek, kısa ömür; ekranı kaplamaz ve kartı yormaz.</summary>

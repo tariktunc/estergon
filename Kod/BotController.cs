@@ -211,6 +211,7 @@ public partial class BotController : Node
         cmd.Jump = _jumpFor > 0f;
         cmd.Yaw = _yaw;
         cmd.Pitch = _pitch;
+        KeepCutter(ref cmd);
         if (Skills.On) ThinkSkills(dt, ref cmd);
         _soldier.Cmd = cmd;
     }
@@ -292,7 +293,7 @@ public partial class BotController : Node
         if (_wait <= 0f && _apart <= 0f && !Capturing && _tactics.Trailing(this) is > 0 and int near) StepAside(near);
         foreach (Soldier other in _match.Soldiers)
         {
-            if (!other.Alive || !_match.Hostile(_soldier, other) || other.Crouching || other.Silent || other.Hushed || other.HorizontalSpeed < (other.Skill.Slowed ? 2.5f : 5.6f)) continue; // Yavaşlatılan koşamaz ama gürültülü yürür.
+            if (!other.Alive || !_match.Hostile(_soldier, other) || !Loud(other)) continue;
             float distance = other.GlobalPosition.DistanceTo(_soldier.GlobalPosition);
             if (distance > Sense(Senses.Steps) || _rng.Randf() > 0.5f) continue;
             _tactics.Report(_soldier, other.GlobalPosition, 2f + distance * 0.3f);
@@ -341,7 +342,7 @@ public partial class BotController : Node
 
     private void OnShotHeard(ShotInfo shot)
     {
-        if (shot.Kind == WeaponKind.Knife || !_soldier.Alive || _target is not null || !_match.Hostile(_soldier, shot.Shooter)) return;
+        if (Arsenal.Of(shot.Kind).Melee || !_soldier.Alive || _target is not null || !_match.Hostile(_soldier, shot.Shooter)) return;
         float distance = shot.From.DistanceTo(_soldier.GlobalPosition);
         if (distance > Sense(Senses.Shots) * Arsenal.Of(shot.Kind).Carry || _rng.Randf() > 0.25f) return;
         if (_heard <= 0f) _tactics.Report(_soldier, shot.From, 3f + distance * 0.2f);
@@ -393,7 +394,7 @@ public partial class BotController : Node
         cmd.Reload = !visible && _soldier.Weapon.Magazine < gun.MagazineSize * 0.4f;
 
         float slack = Mathf.DegToRad(gun.Melee ? 14f : 3f);
-        bool onTarget = Mathf.Abs(Mathf.AngleDifference(_yaw, wantedYaw)) < slack && Mathf.Abs(_pitch - wantedPitch) < slack && (!gun.Melee || distance < Knife.Reach);
+        bool onTarget = Mathf.Abs(Mathf.AngleDifference(_yaw, wantedYaw)) < slack && Mathf.Abs(_pitch - wantedPitch) < slack && (!gun.Melee || distance < (_soldier.Cutting ? _soldier.CutReach : Knife.Reach));
         _burstPause -= dt;
         // Sinsi, kendisini görmeyen rakibe hemen ateş etmez; önce nişanı oturtur.
         bool unseen = Character.Stealth > 0.5f && distance > 8f && Mathf.Abs(Mathf.AngleDifference(target.Cmd.Yaw, YawTo(_soldier.GlobalPosition - target.GlobalPosition))) > 1.2f;
@@ -424,6 +425,7 @@ public partial class BotController : Node
         if (visible && _tactics.OffLimits(_team, _soldier.GlobalPosition) && !_tactics.OffLimits(_team, _goal)) cmd.Crouch = MoveAlongPath(_goal, dt, ref cmd, faceMovement: false);
         else if (visible && _press && !Capturing && Press(distance, dt, ref cmd)) cmd.Crouch = false;
         if (!visible && !Capturing) MoveAlongPath(_tactics.Chase(this, _lastSeen, _goal), dt, ref cmd, faceMovement: false);
+        MindCutter(target, distance, visible, dt, ref cmd);
     }
 
     /// <summary>Yaralı ve cesareti az: çatışırken geri çekilir.</summary>

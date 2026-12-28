@@ -12,6 +12,7 @@ public enum WeaponKind : byte
     Kaplan, Sahin, Baykus, Cakal, Turna, Vasak, Lacin, Simsek, Yildirim, Akinci, Sipahi, Kocbasi, Gurz, Topuz, Balyemez,
     Mehmetcik, Tufan, Tokmak, Balta, Sesper, Tazi, Karakulak, Sahbaz, Balaban, Cavus, Kuzgun, Demir, Altipatlar, Ari, Cevik, Golge,
     Kerkenez, Serce, Pusat, Kirlangic, Cekirge, Ikizler, Kasirga, Poyraz, Lodos,
+    Cutter,
 }
 
 /// <summary>Silahın türü: seçme ekranındaki grubu ve botların onu nasıl kullandığı. Pistol'den öncekiler ana silahtır.</summary>
@@ -19,7 +20,7 @@ public enum GunClass : byte { Rifle, Sniper, Smg, Shotgun, Lmg, Pistol, Knife }
 
 /// <summary>
 /// Bir silahın bütün sayıları. Oynanış dengesi yalnızca Arsenal'daki tanımlardan ayarlanır
-/// (bıçağınki Knife.cs'te, ağır silahlarınki HeavyGuns.cs'te, sonradan gelenlerinki Armory.cs ile SmallArms.cs'te).
+/// (bıçağınki Knife.cs'te, ışın keskisininki Cutter.cs'te, ağır silahlarınki HeavyGuns.cs'te, sonradan gelenlerinki Armory.cs ile SmallArms.cs'te).
 /// </summary>
 public sealed record WeaponSpec
 {
@@ -31,7 +32,7 @@ public sealed record WeaponSpec
     /// <summary>Seçme ekranındaki kısa açıklama; bıçakta yoktur.</summary>
     public string Hint { get; init; } = "";
     /// <summary>Ekranda görünen ad: bıçağın özel adı olmadığı için seçili dile çevrilir.</summary>
-    public string Title => Melee ? Words.Of("BIÇAK") : Name;
+    public string Title => Kind == WeaponKind.Knife ? Words.Of(Name) : Name;
 
     public required int MagazineSize { get; init; }
     public required int StartReserve { get; init; }
@@ -126,6 +127,7 @@ public static class Arsenal
         HeavyGuns.Shotgun,
         HeavyGuns.Lmg,
         .. Armory.All.Concat(SmallArms.All).OrderBy(w => w.Kind),
+        Cutter.Spec,
     ];
 
     /// <summary>
@@ -149,10 +151,10 @@ public static class Arsenal
     /// <summary>Oyunla gelen silah: yerlisi açıldıysa o, yoksa eskisi.</summary>
     public static WeaponKind Start(WeaponKind native, WeaponKind old) => Shown(native) ? native : old;
 
-    public static WeaponSpec Of(WeaponKind kind) => All[Math.Clamp((int)kind, 0, All.Count - 1)];
+    public static WeaponSpec Of(WeaponKind kind) => All[(int)Known((int)kind)];
 
-    /// <summary>Ağdan gelen sayının silahı; tanınmayan sayı listedeki en yakın silaha çekilir.</summary>
-    public static WeaponKind Known(int kind) => (WeaponKind)Math.Clamp(kind, 0, All.Count - 1);
+    /// <summary>Ağdan gelen sayının silahı; tanınmayan sayı BOZKURT sayılır (son sıradaki, izinle ele alınan keskidir).</summary>
+    public static WeaponKind Known(int kind) => kind >= 0 && kind < All.Count ? (WeaponKind)kind : WeaponKind.Carbine;
 
     /// <summary>Ana silahın Mains içindeki yeri; seçilemeyen ilkini gösterir.</summary>
     public static int MainIndex(WeaponKind kind) => Math.Max(0, Mains.ToList().FindIndex(w => w.Kind == kind));
@@ -213,6 +215,9 @@ public sealed partial class Weapon
         ReloadLeft = 0f;
         _swapLeft = seconds;
     }
+
+    /// <summary>Yalnız görünüşü değişir; elde kalır, süreleri işler.</summary>
+    public void Restyle(byte look) => Look = look;
 
     /// <summary>Yetenek yarım kalan doldurmayı bozar.</summary>
     public void StopReload() => ReloadLeft = 0f;

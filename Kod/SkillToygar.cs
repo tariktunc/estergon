@@ -61,6 +61,7 @@ public sealed class SkillToygar : SkillSet
 
     public override bool Quiet(Soldier me) => me.Skill.Active(SkillSlot.Two);
     public override bool MayStab(Soldier me) => !me.Skill.Active(SkillSlot.Two);
+    public override bool Barred(Soldier me, WeaponKind? kind) => kind is { } held && Arsenal.Of(held).Melee && me.Skill.Active(SkillSlot.Two);
     public override bool Dashing(Soldier me) => me.Skill.DashLeft > 0f;
 
     // ---------------------------------------------------------------- Fırlama

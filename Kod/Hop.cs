@@ -31,7 +31,7 @@ public partial class Soldier
     private Vector3 Glide(Vector3 speed, Vector3 wish, bool grounded, float dt)
     {
         float now = speed.Length(), pace = wish.Length(), limit = Skills.On ? SkillTable.TopHop : float.PositiveInfinity;
-        if (Skill.Slowed) _airPace = pace; // Yavaşlayan, zıplayarak eski hızını sürdüremez.
+        if (Skill.Curbed) _airPace = pace; // Yavaşlayan, zıplayarak eski hızını sürdüremez.
         bool free = pace > 0.1f && !Aiming && !Crouching; // Eğilen ve nişan alan zıplayarak hızlanamaz.
         if (grounded)
         {

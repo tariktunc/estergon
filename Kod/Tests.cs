@@ -119,6 +119,9 @@ public partial class Tests : Node
                 case "yetenekfirlama": await DashEverywhere(); break;
                 case "yetenektoygarresim": await ToygarPictures(); break;
                 case "yetenektoygaroda": await ToygarRoom(); break;
+                case "yetenekbarlas": await (_args.ContainsKey("rol") ? BarlasRoom() : BarlasAlone()); break;
+                case "yetenekbarlasgoz": await BarlasView(); break;
+                case "yetenekbarlasresim": await BarlasPictures(); break;
                 case "deathmatch": await Alone(); break;
                 case "asist": await AssistRules(); break;
                 case "dmresim": await InBoth(AloneLook); break;

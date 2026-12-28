@@ -41,7 +41,7 @@ public partial class Soldier
     {
         if (!Skills.On) return speed;
         speed = Mathf.Min(speed * Skill.Speed, SkillTable.TopSpeed);
-        return Skill.Slowed ? Mathf.Min(speed, SkillTable.SlowSpeed) : speed;
+        return Mathf.Min(speed, Skill.Ceiling);
     }
 
     /// <summary>Eldeki silah bu adımda kullanılabilir mi? Hem fizik adımında hem iki adım arasındaki tıklamada sorulur.</summary>
@@ -125,6 +125,9 @@ public sealed class SkillState(Soldier soldier)
     /// <summary>Etki başlayalı geçen süre.</summary>
     public float Age(SkillSlot slot) => _span[(int)slot] - _left[(int)slot];
     public bool Slowed => Own ? Slow > 0f : (Shown & SkillBits.Slow) != 0;
+    /// <summary>Yavaşlatılanın ya da perde savuranın geçemeyeceği hız (m/sn). Curbed: böyle bir sınır var; kayma biter, zıplayış hızı korumaz.</summary>
+    public float Ceiling => Mathf.Min(Slowed ? SkillTable.SlowSpeed : float.PositiveInfinity, Set.Ceiling(soldier));
+    public bool Curbed => Ceiling < float.PositiveInfinity;
     public bool Shielded => Own ? Shield > 0f : (Shown & SkillBits.Shield) != 0;
     /// <summary>Şu an fırlıyor. Her bilgisayarda sorulur.</summary>
     public bool Dash => Own ? DashLeft > 0f : (Shown & SkillBits.Dash) != 0;
@@ -153,7 +156,7 @@ public sealed class SkillState(Soldier soldier)
         Set.Repeats(slot) && (_left[(int)slot] > 0f || slot == SkillSlot.Power && Windup > 0f && Windup <= slack);
 
     /// <summary>Oda sahibinde: konuğun bildirdiği vuruş, atış ya da bomba kilitli sürede mi? Yolun payı düşülür.</summary>
-    public bool BarsBlade => BladeLock > SkillTable.Slack || !Set.MayStab(soldier);
+    public bool BarsBlade => BladeLock > SkillTable.Slack;
     public bool BarsShot => ShotLock > SkillTable.Slack;
     public bool BarsBomb => BombLock > SkillTable.Slack;
 

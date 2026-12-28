@@ -97,7 +97,7 @@ public partial class Match
         if (next > now + gun.FireInterval) { Refuse(Refusal.Rate); return; }
         if (!shooter.Fits(from)) { Refuse(Refusal.Place); return; }
         if (!shooter.Carries(gun.Kind)) { Refuse(Refusal.Unarmed); return; }
-        if (shooter.Skill.BarsShot) { Refuse(Refusal.Locked); return; }
+        if (shooter.Skill.BarsShot || shooter.Skill.Set.Barred(shooter, gun.Kind)) { Refuse(Refusal.Locked); return; }
         _shotBudget[shooter] = next + gun.FireInterval * 0.9f;
 
         Shots++;

@@ -128,6 +128,7 @@ public partial class Effects
     {
         if (!Skills.On) return;
         SkillAudio.Build();
+        CutterAudio.Build();
         for (int i = 0; i < LongCount; i++) AddChild((_long[i] = new LongVoice { Player = new AudioStreamPlayer3D { AttenuationFilterCutoffHz = 6000f } }).Player);
         Skill = new SkillEffects { Name = "Yetenekler" };
         Skill.Setup(_match);
@@ -159,6 +160,9 @@ public partial class Effects
             case SkillKind.Kale: Long(e, SkillAudio.Fort, -8f, 2f, 16f, tied: false); break;
             case SkillKind.Onarim: Long(e, SkillAudio.Repair, -15f, -7f, 6f, tied: true); break;
             case SkillKind.Kizisma: From(e.Soldier, SkillAudio.HeatUp, -13f, -4f, 8f, e.Skill.Heard); break;
+            case SkillKind.Keski: Long(e, CutterAudio.Burn, -16f, -5f, 8f, tied: true); break;
+            case SkillKind.Savurma: From(e.Soldier, CutterAudio.Curtain, -12f, -3f, 7f, e.Skill.Heard); break;
+            case SkillKind.TamGuc: Long(e, CutterAudio.Surge, -11f, 0f, 15f, tied: true); break;
             case SkillKind.Harlama: Long(e, SkillAudio.Blaze, -9f, 1f, 16f, tied: false); break;
             case SkillKind.SessizAyak: From(e.Soldier, SkillAudio.Hush, -17f, -10f, 4f, e.Skill.Heard); break;
             case SkillKind.Kanat: Long(e, SkillAudio.Wings, -11f, -1f, 16f, tied: false); break;
@@ -227,7 +231,7 @@ public partial class Effects
                 continue;
             }
             Place(voice, dt);
-            bool over = !voice.From.Alive || voice.Tied && voice.Player.GetPlaybackPosition() > 0.4f && !voice.From.Skill.Active(voice.Slot);
+            bool over = !voice.From.Alive || voice.Tied && voice.Player.GetPlaybackPosition() > (voice.Slot == SkillSlot.Power ? SkillTable.Windup + 0.4f : 0.4f) && !voice.From.Skill.Active(voice.Slot);
             if (!over) continue;
             voice.Player.VolumeDb -= 90f * dt; // Çıtlamadan söner.
             if (voice.Player.VolumeDb < voice.Volume - 40f) voice.Player.Stop();

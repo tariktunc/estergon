@@ -444,7 +444,7 @@ public partial class Grenades : Node3D
             && _match.RateTime >= _next[owner.Id]
             && speed is > GrenadeRules.Speed - 3f and < GrenadeRules.Speed + 3f
             && Mathf.Abs(from.X) < Half.X && Mathf.Abs(from.Z) < Half.Y
-            && owner.Fits(from) && !owner.Skill.BarsBomb
+            && owner.Fits(from) && !owner.Skill.BarsBomb && !owner.Skill.Set.Barred(owner, null)
             && owner.Belt.Use((GrenadeKind)kind);
         if (!ok)
         {

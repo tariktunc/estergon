@@ -36,7 +36,8 @@ public static class Knife
     public static bool Deadly(Soldier shooter, Vector3 from, Soldier victim, float slack = 0f) => shooter.Slaps || Behind(from, victim, slack);
 
     /// <summary>Oda sahibinin menzil denetimi; ateşli silahlarda uzaklığa bakılmaz.</summary>
-    public static bool Reaches(WeaponSpec gun, Vector3 from, Vector3 to) => !gun.Melee || from.DistanceTo(to) < Reach + LagReach;
+    public static bool Reaches(Soldier shooter, WeaponSpec gun, Vector3 from, Vector3 to) =>
+        !gun.Melee || from.DistanceTo(to) < (gun.Kind == WeaponKind.Cutter ? shooter.CutReach : Reach) + LagReach;
 }
 
 public partial class Soldier
@@ -49,12 +50,13 @@ public partial class Soldier
         Vector3 from = EyePosition, to = from, normal = Vector3.Up;
         PhysicsDirectSpaceState3D space = GetWorld3D().DirectSpaceState;
         Soldier? victim = null;
-        bool wall = false;
+        bool wall = false, cuts = Cutting;
+        float reach = cuts ? CutReach : Knife.Reach;
         for (int i = 0; i < Knife.Fan.Length && victim is null; i++)
         {
             (float side, float down) = Knife.Fan[i];
             float pitch = Mathf.Max(Cmd.Pitch - Mathf.DegToRad(down), -1.5f);
-            Vector3 end = from - Basis.FromEuler(new Vector3(pitch, Cmd.Yaw - Mathf.DegToRad(side), 0f)).Z * Knife.Reach;
+            Vector3 end = from - Basis.FromEuler(new Vector3(pitch, Cmd.Yaw - Mathf.DegToRad(side), 0f)).Z * reach;
             var hit = space.IntersectRay(PhysicsRayQueryParameters3D.Create(from, end, Layers.World | Layers.Soldiers, [GetRid()]));
             var found = hit.Count > 0 ? hit["collider"].AsGodotObject() as Soldier : null;
             if (found is not null && _match.Hostile(this, found)) victim = found;
@@ -63,7 +65,7 @@ public partial class Soldier
             normal = hit.Count > 0 ? hit["normal"].AsVector3() : Vector3.Up;
             wall = hit.Count > 0 && found is null;
         }
-        _match.ReportShot(new ShotInfo(this, from, to, normal, victim, wall, WeaponKind.Knife), victim is not null && Knife.Deadly(this, from, victim));
+        _match.ReportShot(new ShotInfo(this, from, to, normal, victim, wall, Blade.Kind), victim is not null && !cuts && Knife.Deadly(this, from, victim));
     }
 }
 
@@ -75,6 +77,7 @@ public partial class SoldierModel
     /// <summary>Öbür askerlerin savuruşu: bıçak öne yatar, sağ yukarıdan sola yay çizer. Sol el yerinde kalır.</summary>
     private Transform3D Slash()
     {
+        if (_model.Kind == WeaponKind.Cutter) return Cutter.Sweep(_slash / Cutter.SweepTime, FromRight, _model.Hold);
         if (_model.Name == Slap.Name) return Slap.Reach(_slash / Slap.Time, FromRight);
         float t = _slash / SlashTime;
         if (t >= 1f) return Transform3D.Identity;
@@ -91,6 +94,7 @@ public partial class BotController
     /// <summary>Çatışmada istenen yuva: ana silahın mermisi bitmişse yakındaki rakibe tabanca, dibindekine bıçak.</summary>
     private HeldSlot CloseSlot(float distance)
     {
+        if (_soldier.Cutting) return HeldSlot.Knife;
         Weapon main = _soldier.Main;
         if (main.Magazine > 0 && !main.Reloading)
         {

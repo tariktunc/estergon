@@ -93,6 +93,7 @@ public partial class Effects
 
     private void Drawn(Soldier soldier)
     {
+        if (soldier.Weapon.Kind == WeaponKind.Cutter) return; // Yeteneğin kendi sesi vardır.
         if (soldier.Slaps && soldier.Weapon.Spec.Melee) From(soldier, Sounds.SlapSwing, -20f, -14f, 4f, 20f); // Kınından çıkan bir şey yok: yalnız elin kalkışı.
         else From(soldier, Sounds.DrawOf(soldier.Weapon.Kind), -9f, -3f, 4f, 20f);
     }

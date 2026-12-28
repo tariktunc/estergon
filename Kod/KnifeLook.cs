@@ -2,10 +2,10 @@ namespace Estergon;
 
 public partial class Soldier
 {
-    /// <summary>Taşıdığı bıçağın biçimi.</summary>
+    /// <summary>Taşıdığı bıçağın biçimi; yerine ışın keskisi çıkmışken de kınındaki bıçağınkidir.</summary>
     public KnifeLook KnifeLook
     {
-        get => (KnifeLook)Blade.Look;
+        get => (KnifeLook)(Blade.Kind == WeaponKind.Cutter ? _sheathed : Blade.Look);
         set => Blade.Equip(WeaponKind.Knife, (byte)value);
     }
 
