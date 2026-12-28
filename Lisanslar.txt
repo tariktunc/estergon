@@ -216,6 +216,16 @@ BALABAN, DEMİR ve ÇEVİK (oyunda daha açılmadı)
   yürüme, koşma ve şarjör hareketleri yukarıdaki kaynaklardan uyarlandı
   (CC BY 4.0).
 
+BAYKUŞ (oyunda daha açılmadı)
+  "AR-15 (game ready)", IVA (dxmhl, Sketchfab)
+  https://sketchfab.com/3d-models/ar-15-game-ready-4620d29f61ab4723844d6162d29c9f4c
+  Nişangâhı: "Galil Model ARM", kino (linx_567, Sketchfab)
+  https://sketchfab.com/3d-models/galil-model-arm-196bbe819bcd41668503404736c5c2e3
+  Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Değişiklik: model parçalara ayrıldı, ağ sadeleştirildi, uzaktan görülen
+  hafif sürümü üretildi, yazılar silindi, yeniden boyandı.
+  Eller ve hareketler yukarıdaki kaynaklardan uyarlandı (CC BY 4.0).
+
 Tabanca (ATMACA) ve bıçak
   Bu oyun için tasarlandı; biçimleri ve dokuları kodla üretildi
   (Kaynak/yakin.py). Gerçek bir silahın ya da başka bir modelin kopyası
