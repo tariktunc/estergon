@@ -205,7 +205,11 @@ public partial class ViewModel
         // İlk doğuşta öbür takımın kumaşı da yüklenir (malzemeler bellekte kalır); maç ortasında geçerken takılma olmaz.
         if (_worn is null) GunModel.Dress(_guns[0].Scene, TeamSwitch.Other(team));
         _worn = team;
-        foreach (Gun gun in _guns) GunModel.Dress(gun.Scene, team);
+        foreach (Gun gun in _guns)
+        {
+            GunModel.Dress(gun.Scene, team);
+            gun.Skin = 0; // Düz malzemesi geri geldi; deseni ele alınınca yeniden giydirilir (Select).
+        }
         _bomb.Wear(team);
     }
 }

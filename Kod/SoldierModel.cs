@@ -133,6 +133,7 @@ public partial class SoldierModel : Node3D
         (_body.Mesh, _magazine.Mesh, Muzzle.Position) = (model.Body, model.Magazine, model.PropMuzzle);
         _long = 1.6f * Mathf.Clamp(model.Hold.Butt.Z - model.Hold.Left.Wrist.Z - 0.56f, 0f, 0.12f);
         _short = Mathf.Clamp(model.Hold.Butt.Z - model.Body.GetAabb().End.Z, 0f, 0.12f);
+        model.Wear(_body, Looks.Skin(weapon));
         for (int i = 0; i < _rig.Local.Length; i++) _rig.Local[i] = _rig.Rest(i);
         Wrap("L", model.Hold.Left, GunHold.LeftThumb, [30f, 55f, 35f], [30f, 55f, 35f]);
         if (model.Name == Slap.Name) Wrap("R", model.Hold.Right, Slap.Thumb, [4f, 6f, 5f], [6f, 9f, 8f], true); // Açık el, parmaklar bitişik
