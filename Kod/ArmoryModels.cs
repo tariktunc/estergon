@@ -78,7 +78,7 @@ public static class ArmoryModels
         {
             Kind = WeaponKind.Kocbasi, Name = "kocbasi", Light = true, ShellDelay = 0.50f,
             Muzzle = new(0f, 0.031f, -0.697f), Port = new(0.024f, 0.031f, -0.179f), Kick = 0.95f, FlashSize = 1.9f, ShellSize = 1.9f,
-            Hold = Hold(butt: new(0f, -0.044f, 0.293f), sight: 0.096f, grip: new(0f, -0.012f, 0.009f), fore: new(0f, -0.026f, -0.409f), magazine: new(0f, -0.014f, -0.164f)),
+            Hold = Hold(butt: new(0f, -0.044f, 0.293f), sight: 0.096f, grip: new(0f, -0.012f, 0.009f), fore: new(0f, -0.026f, -0.384f), magazine: new(0f, -0.014f, -0.164f)),
         },
         new GunModel
         {
@@ -88,9 +88,9 @@ public static class ArmoryModels
         },
         new GunModel
         {
-            Kind = WeaponKind.Topuz, Name = "topuz", Light = true, // Kovanlar namlu kırılınca çıkar; atışta fırlamaz.
+            Kind = WeaponKind.Topuz, Name = "topuz", Light = true, // Kovanlar namlu kırılınca çıkar; atışta fırlamaz. Dipçiği yoktur: butt, omuza kalan boşluktur.
             Muzzle = new(0f, 0.050f, -0.439f), Port = new(0.020f, 0.050f, -0.125f), Kick = 1.15f, FlashSize = 2.1f, ShellSize = 0f,
-            Hold = Hold(butt: new(0f, -0.065f, 0.125f), sight: 0.109f, grip: new(0f, 0.007f, 0.010f), fore: new(0f, 0.013f, -0.275f), magazine: new(-0.017f, 0.049f, -0.135f)),
+            Hold = Hold(butt: new(0f, -0.065f, 0.330f), sight: 0.109f, grip: new(0f, 0.007f, 0.010f), fore: new(0f, 0.013f, -0.275f), magazine: new(-0.017f, 0.049f, -0.135f)),
         },
         new GunModel
         {

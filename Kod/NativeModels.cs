@@ -17,7 +17,7 @@ public static class NativeModels
         {
             Kind = WeaponKind.Tufan, Name = "tufan", Light = true, ShellDelay = 0.68f, Scoped = true,
             Muzzle = new(0f, 0.078f, -1.106f), Port = new(0.022f, 0.084f, -0.183f), Kick = 1f, FlashSize = 0.8f, ShellSize = 1.9f,
-            Hold = Hold(butt: new(0f, 0.035f, 0.313f), sight: 0.157f, grip: new(0f, 0.009f, -0.011f), fore: new(0f, 0.006f, -0.370f), magazine: new(-0.009f, -0.066f, -0.178f), bottom: true),
+            Hold = Hold(butt: new(0f, 0.035f, 0.313f), sight: 0.157f, grip: new(0f, 0.009f, -0.011f), fore: new(0f, 0.006f, -0.325f), magazine: new(-0.009f, -0.066f, -0.178f), bottom: true),
         },
         new GunModel
         {
