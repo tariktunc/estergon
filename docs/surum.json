@@ -1,9 +1,18 @@
 {
- "surum": "0.6.4",
+ "surum": "0.6.7",
  "tarih": "2026-12-28",
  "zorunlu": true,
  "notlar": [
-  "ALPAGUT ve BARLAS artık asker değil robot gibi görünür: siyah-beyaz kamuflaj, takım renginde omuz ve kask"
+  "Yeni harita: TOROS. Dağ geçidinde bir hızlı tren garı, iki uzun yolu var",
+  "TOKAT geldi: bıçağın yerine seçilir. Osmanlı tokadı önden, yandan, arkadan tek vuruşta öldürür",
+  "Artık tuşa basmadan hızlı gidersin. SHIFT basılıyken yavaş ve sessiz ilerlersin, adımını rakip duymaz",
+  "Eğilme tuşu basılıyken de zıplanır. Nişan alırken ve eğilirken hız değişmedi",
+  "Birlikte oynayacak herkes bu sürüme geçmeli; eski sürümle aynı odaya girilmez",
+  "TOROS'ta A bölgesi GÜLEK peronda, B bölgesi GÖKSU çarşının yanındadır; iki yol beyaz trenin iki ucunda birleşir",
+  "Hızlı giderken ateş edebilir, şarjör değiştirebilirsin; SHIFT'e kısa kısa basmak adımını susturmaz",
+  "ALPAGUT'un başı omuzlarına oturdu: başının üstünden geçen mermi artık çok daha az isabet sayılır",
+  "Sıçrayıp inen askerin ayağı artık yere batmaz",
+  "Aynı takımdaki botlar artık birbirinden ayrı karakterlerle oynar"
  ],
  "platformlar": {
   "windows": {
@@ -15,10 +24,10 @@
    "dosyalar": [
     {
      "yol": "Arkadasina-Oku.txt",
-     "boyut": 3437,
-     "sha256": "464193763dc81f4a693e491fe42b34c5faf9ea2f83d9e501836d9a6035ba87ee",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.1/parca-464193763dc81f4a693e.gz",
-     "indirme": 1877,
+     "boyut": 3500,
+     "sha256": "5a0d8be453b875b53631f6c0e0b479f8c3ff13c9086e5bc8103e03e3c1efe3d1",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.7/parca-5a0d8be453b875b53631.gz",
+     "indirme": 1917,
      "sikistirma": "gzip"
     },
     {
@@ -39,18 +48,18 @@
     },
     {
      "yol": "Estergon.pck",
-     "boyut": 6989476,
-     "sha256": "a5ba15277af7fb02d089e154284c81df670ef17b224d09fb0da048fba6d5c3d9",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-a5ba15277af7fb02d089.gz",
-     "indirme": 3153699,
+     "boyut": 7127564,
+     "sha256": "21a690842da132ac164c08f856bd2f551e0aac1927fafdab0870212b487c6e30",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.7/parca-21a690842da132ac164c.gz",
+     "indirme": 3245145,
      "sikistirma": "gzip"
     },
     {
      "yol": "Lisanslar.txt",
-     "boyut": 41102,
-     "sha256": "96d7aff5585546ab7fc679e054e4c3de5ea9980d28794a6f00d3257b35505055",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-96d7aff5585546ab7fc6.gz",
-     "indirme": 14387,
+     "boyut": 41443,
+     "sha256": "ed7817fae127d4a0be43ba43c55ad998211f517f806f2a358a19386df6545ea7",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.7/parca-ed7817fae127d4a0be43.gz",
+     "indirme": 14444,
      "sikistirma": "gzip"
     },
     {
@@ -63,10 +72,10 @@
     },
     {
      "yol": "data_Estergon_windows_x86_64/Estergon.dll",
-     "boyut": 3744256,
-     "sha256": "3581893e6192cbde8b199dcb85cc0fea82a959a7e809961ca694233e2957f653",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-3581893e6192cbde8b19.gz",
-     "indirme": 1178106,
+     "boyut": 3806720,
+     "sha256": "fe5bea69189ca9b728761fa42bdb5f45a94cf57285c61b2997aef86c6789f70c",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.7/parca-fe5bea69189ca9b72876.gz",
+     "indirme": 1197378,
      "sikistirma": "gzip"
     },
     {
@@ -1575,10 +1584,10 @@
     },
     {
      "yol": "dosyalar.txt",
-     "boyut": 11186,
-     "sha256": "2ae42533e03c8f17efd179b54f9d324ac17f37f896860cd03a6676d075261a73",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.5.0/parca-2ae42533e03c8f17efd1.gz",
-     "indirme": 1602,
+     "boyut": 11203,
+     "sha256": "5773543f3cd8694193e4cefa0edce16e8fe0fda60f3154c6ee08af65a3783af6",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.7/parca-5773543f3cd8694193e4.gz",
+     "indirme": 1607,
      "sikistirma": "gzip"
     },
     {
@@ -1623,18 +1632,26 @@
     },
     {
      "yol": "varlik_ses.pck",
-     "boyut": 2482896,
-     "sha256": "c86cb7d78fe031ad229b4fc3ac4ae03ff1968424f9fadc5a0e40f7deeed9fee1",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.3/parca-c86cb7d78fe031ad229b.gz",
-     "indirme": 2304272,
+     "boyut": 2545848,
+     "sha256": "076cf4cbebbcd303ebd8d2680a4b823757622359800807d4cf7753e9b30237b2",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.7/parca-076cf4cbebbcd303ebd8.gz",
+     "indirme": 2343036,
      "sikistirma": "gzip"
     },
     {
      "yol": "varlik_silah.pck",
-     "boyut": 196054192,
-     "sha256": "681c9e9fd8b03cc9fa04335794f16126e22d1244a87a35e99d82204bd53a14be",
-     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/parca-681c9e9fd8b03cc9fa04.gz",
-     "indirme": 88519321,
+     "boyut": 196327584,
+     "sha256": "9e9172760969c4d01f412216d7f99d1958e507abb10f758c15b622434adfce4f",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.7/parca-9e9172760969c4d01f41.gz",
+     "indirme": 88785398,
+     "sikistirma": "gzip"
+    },
+    {
+     "yol": "varlik_toros.pck",
+     "boyut": 9792220,
+     "sha256": "655f101b46d36dbdc89bd15da4366bf730e41613304f24111c55bdb7b15f9965",
+     "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.7/parca-655f101b46d36dbdc89b.gz",
+     "indirme": 4148191,
      "sikistirma": "gzip"
     },
     {
@@ -1857,9 +1874,9 @@
   },
   "macos": {
    "zip": {
-    "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.4/Estergon-macOS.zip",
-    "boyut": 336627887,
-    "sha256": "07f75265e1b4c4f376dfe3330967de2b62a9f687bb31a71415b2dd73264d876e"
+    "url": "https://github.com/tariktunc/estergon/releases/download/v0.6.7/Estergon-macOS.zip",
+    "boyut": 341218272,
+    "sha256": "d6b3ad98ac419184a503f38b0500867b691d9639e86d1def8a2fc1f456f55087"
    },
    "dosyalar": [],
    "silinecek": []
