@@ -150,8 +150,8 @@ Oyun eksik ya da bozuk görünüyorsa önce **AYARLAR → DOSYALARI DOĞRULA**'y
 Oynamak için gerekmez; yukarıdaki indirme yeter. Gerekenler: [Godot 4.8](https://godotengine.org/download) (.NET sürümü) ve [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 1. Depoyu indir: `git clone https://github.com/tariktunc/estergon.git`
-2. [EOSG 3.1.0](https://github.com/3ddelano/epic-online-services-godot/releases/tag/3.1.0) sayfasından adı `-windows-` geçen zip'i indir. İçindeki `addons/epic-online-services-godot/bin` klasörünü depodaki aynı yere kopyala.
-3. Depo klasöründe çalıştır (`godot` yerine indirdiğin Godot dosyasının yolunu yaz; ilk içe aktarma birkaç dakika sürer):
+2. [EOSG 3.1.0](https://github.com/3ddelano/epic-online-services-godot/releases/tag/3.1.0) sayfasından bilgisayarına uygun zip'i indir: Windows için adı `-windows-`, Mac için `-macos-` geçen. İçindeki `addons/epic-online-services-godot/bin` klasörünü depodaki aynı yere kopyala.
+3. Depo klasöründe çalıştır (`godot` yerine indirdiğin Godot dosyasının yolunu yaz; ilk içe aktarma uzun sürer: bir Apple M2'de 20 dakika. Depo ve hazırlanan dosyalar yaklaşık 1,5 GB yer tutar):
 
 ```
 dotnet build
@@ -170,14 +170,14 @@ Apple işlemcili Mac içindir. Hiçbir şey sisteme kurulmaz; araçlar depo klas
 | `Araclar/Godot_4.8/sablonlar/macos.zip` | Godot 4.8 .NET dışa aktarma şablonlarının içindeki `macos.zip`. Yalnız paket yapmak için |
 | `addons/epic-online-services-godot/bin/macos` (depo klasörünün içinde) | EOSG 3.1.0'ın adı `-macos-` geçen zip'inden |
 
-İki betik var; Finder'da çift tıkla ya da Terminal'de çalıştır:
+Araçları böyle koyduysan yukarıdaki komutların yerine iki betik var; Finder'da çift tıkla ya da Terminal'de çalıştır:
 
-- **`Oyna.command`** oyunu kaynaktan açar. Değişen kodu derler, değişen dosyaları içe aktarır; kod derlenmezse hatayı yazar, eski kodu açmaz. İlk açılış birkaç dakika sürer. Eklediklerin Godot'ya geçer: `./Oyna.command --headless -- --test=kurallar` testi koşar, `./Oyna.command --editor` düzenleyiciyi açar.
+- **`Oyna.command`** oyunu kaynaktan açar. Değişen kodu derler, değişen dosyaları içe aktarır; kod derlenmezse hatayı yazar, eski kodu açmaz. İlk açılış içe aktarma yüzünden uzun sürer. Eklediklerin Godot'ya geçer: `./Oyna.command --headless -- --test=kurallar` testi koşar, `./Oyna.command --editor` düzenleyiciyi açar.
 - **`MacSurumCikar.command`** `Dagitim/Estergon-macOS.zip` paketini yapar. Sonra paketi geçici bir klasöre açar, imzasını denetler ve içindeki oyunla `kurallar` testini koşar. Kod derlenmezse ya da bunlardan biri tutmazsa zip'i bırakmaz.
 
-`epic.cfg` ve `Varliklar/asker/hareket.ehr` depoda yoktur (aşağıdaki tablo); başka bilgisayardaki kopyandan elle taşı. Biri yoksa `MacSurumCikar.command` durur.
+`epic.cfg` ve `Varliklar/asker/hareket.ehr` depoda yoktur ([aşağıdaki tablo](#depoda-olmayan-parçalar)). `Oyna.command` onlarsız da çalışır; biri yoksa `MacSurumCikar.command` durur.
 
-**Yeni sürüm hazırlamak.** Önce `MacSurumCikar.command`, sonra Windows güncelleme parçalarını, `surum.json`'u ve sürüm notunu yapan betik (Python 3.11 ya da yenisi):
+**Yeni sürüm hazırlamak.** Yalnız oyunu yayımlayan için; katkı yapmak için gerekmez. Önce `MacSurumCikar.command`, sonra Windows güncelleme parçalarını, `surum.json`'u ve sürüm notunu yapan betik (Python 3.11 ya da yenisi):
 
 ```
 python3.11 -X utf8 -I Yayin/hazirla.py
@@ -210,7 +210,13 @@ godot --headless --path . -- --test=botlar --takim=4 --sure=120
 python -X utf8 Test/ag_testi.py oda
 ```
 
+Windows'ta `Oyna.cmd` oyunu kaynaktan açar ama kodu yalnız ilk açılışta derler; kodu değiştirince önce `dotnet build` çalıştır.
+
 `Oyna.cmd`, `SurumCikar.cmd` ve `ag_testi.py` Godot'yu depo klasörünün yanındaki `Araclar/Godot_4.8/Godot_v4.8-stable_mono_win64/` klasöründe arar; `ag_testi.py` Mac'te `Araclar/Godot_4.8/Godot_mono.app`'i kullanır.
+
+### Katkı yapmak
+
+Değişiklik önermek, kodun düzeni ve model ya da ses eklemenin kuralları: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## macOS
 
