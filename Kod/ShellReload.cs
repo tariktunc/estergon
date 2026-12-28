@@ -8,15 +8,16 @@ namespace Estergon;
 /// </summary>
 public sealed partial class Weapon
 {
-    /// <summary>Kaydın başındaki yan yatma, sonundaki doğrulma ve yarıda kesince ateşe hazırlanma süresi (saniye).</summary>
+    /// <summary>Kaydın başındaki yan yatma (WeaponSpec.ShellEntry yazmayan silahta), sonundaki doğrulma ve yarıda kesince ateşe hazırlanma süresi (saniye).</summary>
     public const float ShellEntry = 0.25f, ShellExit = 0.30f, ShellBreak = 0.15f;
 
     /// <summary>Kayıttaki fişek sayısı, bir fişeğin süresi ve kaydın boyu (saniye).</summary>
-    private const float ClipShells = 6f, ClipShell = 0.5f, ClipLength = ShellEntry + ClipShells * ClipShell + ShellExit;
+    private const float ClipShells = 6f, ClipShell = 0.5f;
+    private float ClipLength => Spec.ShellEntry + ClipShells * ClipShell + ShellExit;
 
     private int _shells, _loaded; // Bu doldurmada girecek ve girmiş fişekler
 
-    private float ShellTotal => ShellEntry + _shells * Spec.ShellTime + ShellExit;
+    private float ShellTotal => Spec.ShellEntry + _shells * Spec.ShellTime + ShellExit;
     private float ReloadTotal => Spec.ShellTime > 0f ? ShellTotal : Spec.ReloadTime;
 
     /// <summary>Doldurma kaydının oynatılacak yeri (0-1).</summary>
@@ -26,9 +27,9 @@ public sealed partial class Weapon
         {
             if (Spec.ShellTime <= 0f) return ReloadShare;
             float turns = (ReloadLeft - ShellExit) / Spec.ShellTime; // Girecek fişek sayısı, kesirli
-            float at = ReloadLeft > ShellTotal - ShellEntry ? ShellTotal - ReloadLeft
+            float at = ReloadLeft > ShellTotal - Spec.ShellEntry ? ShellTotal - ReloadLeft
                 : turns <= 0f ? ClipLength - ReloadLeft
-                : ShellEntry + (ClipShells - (turns - Mathf.Max(0f, Mathf.Ceil(turns - ClipShells)))) * ClipShell;
+                : Spec.ShellEntry + (ClipShells - (turns - Mathf.Max(0f, Mathf.Ceil(turns - ClipShells)))) * ClipShell;
             return Mathf.Clamp(at / ClipLength, 0f, 1f);
         }
     }
@@ -43,7 +44,7 @@ public sealed partial class Weapon
     /// <summary>Bir kare doldurur; pressed: tetiğe bu karede basıldı.</summary>
     private void LoadShells(bool pressed)
     {
-        int due = Mathf.Min(_shells, Mathf.FloorToInt((ShellTotal - ShellEntry - ReloadLeft) / Spec.ShellTime + 0.001f));
+        int due = Mathf.Min(_shells, Mathf.FloorToInt((ShellTotal - Spec.ShellEntry - ReloadLeft) / Spec.ShellTime + 0.001f));
         for (; _loaded < due; _loaded++)
         {
             Magazine++;
@@ -63,7 +64,7 @@ public partial class SoldierModel
     private Transform3D LoadShells(Transform3D gun)
     {
         float cycle = _soldier.Weapon.Spec.ShellTime;
-        if (_soldier.Reloading) _shellPhase = Mathf.PosMod(_reloadTime - Weapon.ShellEntry, cycle) / cycle;
+        if (_soldier.Reloading) _shellPhase = Mathf.PosMod(_reloadTime - _soldier.Weapon.Spec.ShellEntry, cycle) / cycle;
         Transform3D grip = _model.Hold.Left.Frame, seated = _model.Hold.Magazine.Frame;
         if (_reload < 0.02f)
         {

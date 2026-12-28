@@ -5,15 +5,14 @@ using Godot;
 namespace Estergon;
 
 /// <summary>
-/// GEÇİCİ: kendi modeli gelene kadar yeni silahlar en yakın eski silahın modeli, silueti, kalça duruşu ve doldurma anlarıyla görünür.
-/// Modeller gelince: HeavyModels.All'daki ".. StandIns.Models" satırı kalkar, bu dosya silinir, StandIns.Of çağrıları (HipPose, WeaponShapes,
-/// SoldierSounds) yeni silahların kendi değerlerine bağlanır.
+/// Kendi modeli pakette olmayan yeni silahlar en yakın eski silahın modeli, silueti, kalça duruşu ve doldurma anlarıyla görünür ve kapalı kalır
+/// (Arsenal.Shown). Dosyası pakete giren silah burada hiçbir şey değiştirilmeden kendi modelini ve değerlerini kullanır.
 /// </summary>
 public static class StandIns
 {
-    /// <summary>Yeni silahlar WeaponKind sırasıyla: görünüşünü aldığı eski silah ve nişanda dürbün görüntüsü açılıyor mu? Modeli gelenin satırı silinir.</summary>
-    private static readonly (WeaponKind Kind, WeaponKind Like, bool Scoped)[] Table =
-    [
+    /// <summary>Yeni silahlar WeaponKind sırasıyla: görünüşünü aldığı eski silah ve nişanda dürbün görüntüsü açılıyor mu? Yalnız modeli pakette olmayanlar kalır.</summary>
+    private static readonly (WeaponKind Kind, WeaponKind Like, bool Scoped)[] Table = [.. new (WeaponKind Kind, WeaponKind Like, bool Scoped)[]
+    {
         (WeaponKind.Kaplan, WeaponKind.Rifle, false),
         (WeaponKind.Sahin, WeaponKind.Carbine, false),
         (WeaponKind.Baykus, WeaponKind.Carbine, false),
@@ -53,7 +52,11 @@ public static class StandIns
         (WeaponKind.Kasirga, WeaponKind.Smg, false),
         (WeaponKind.Poyraz, WeaponKind.Smg, false),
         (WeaponKind.Lodos, WeaponKind.Smg, false),
-    ];
+    }.Where(t => !Packed(t.Kind.ToString().ToLowerInvariant()))];
+
+    /// <summary>Silahın sekiz dosyası da pakette mi? Biri eksikse silah kapalıdır.</summary>
+    private static bool Packed(string name) => new[] { "", "_uzak" }.All(far => new[] { ".glb", "_renk.jpg", "_normal.jpg", "_arm.jpg" }.All(end => ResourceLoader.Exists($"res://Varliklar/silah/{name}{far}{end}")));
+
     private static readonly Dictionary<WeaponKind, WeaponKind> Likes = Table.ToDictionary(t => t.Kind, t => t.Like);
 
     /// <summary>Görünüşü ödünç alınan silah; modeli olan silahta kendisi.</summary>

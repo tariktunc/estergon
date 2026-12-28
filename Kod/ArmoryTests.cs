@@ -86,7 +86,7 @@ public partial class Tests
         Check(Long.Max(w => w.FireInterval) == Arsenal.Of(WeaponKind.Tufan).FireInterval && Long.Min(w => w.Mobility) == Arsenal.Of(WeaponKind.Tufan).Mobility, "TUFAN: en yavaş atan ve en ağır silah");
         Check(Long.Where(w => w.Class == GunClass.Smg).All(w => Lethal(w, 5f) < Lethal(w, 50f)) && Side.All(w => w.Mobility >= 0.99f && w.DrawTime < Weapon.SwapTime), "hafif makineli uzakta zayıflar; tabanca çabuk çekilir, yavaşlatmaz");
         foreach (WeaponSpec gun in Every.Where(w => w.ShellTime > 0f))
-            Near(gun.ReloadTime, Weapon.ShellEntry + gun.MagazineSize * gun.ShellTime + Weapon.ShellExit, 0.001f, $"{gun.Name}: yazılı doldurma süresi fişek sayısıyla aynı");
+            Near(gun.ReloadTime, gun.ShellEntry + gun.MagazineSize * gun.ShellTime + Weapon.ShellExit, 0.001f, $"{gun.Name}: yazılı doldurma süresi fişek sayısıyla aynı");
     }
 
     // ---------------------------------------------------------------- Denge

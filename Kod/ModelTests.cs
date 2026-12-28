@@ -11,7 +11,7 @@ public partial class Tests
 {
     private static GunModel[] Armory => [.. GunModel.All.Where(gun => gun.Light)];
 
-    /// <summary>Resimler: duruş, ateş, nişan, şarjör, yan. --silah=N: WeaponKind sırası + 1 (0: hepsi). --kisa: duruş, nişan ve yan yeter.</summary>
+    /// <summary>Resimler: duruş, ateş, nişan, şarjör, yan. --silah=N: WeaponKind sırası + 1 (0: sonradan gelenlerin hepsi). --kisa: duruş, nişan ve yan yeter.</summary>
     private async Task Models()
     {
         string folder = _args["klasor"];
@@ -25,9 +25,9 @@ public partial class Tests
         PlayerController player = match.Player!;
         CanvasLayer ui = _main.GetChildren().OfType<CanvasLayer>().First();
         const float yaw = -Mathf.Pi / 2f;
-        foreach (GunModel gun in Armory)
+        Check(GunModel.All.All(gun => Geometry2D.TriangulatePolygon(WeaponShapes.Of(gun.Kind)).Length > 0), "bütün siluetler çizilebilir");
+        foreach (GunModel gun in only == 0 ? Armory : [.. GunModel.All.Where(gun => only == (int)gun.Kind + 1)])
         {
-            if (only != 0 && only != (int)gun.Kind + 1) continue;
             Task Shot(string name) => Shoot(folder, $"{gun.Name}-{name}");
             void Restart(SoldierCommand cmd)
             {
@@ -36,7 +36,7 @@ public partial class Tests
                 player.OnSpawn(yaw);
                 player.Scripted = cmd;
             }
-            var idle = new SoldierCommand { Yaw = yaw };
+            var idle = new SoldierCommand { Yaw = yaw, Slot = Arsenal.Of(gun.Kind).Slot };
             Restart(idle);
             await Until(() => player.View.FindChild(gun.Kind.ToString(), true, false) is Node3D { Visible: true }, 3f);
             await Seconds(1.6f);
@@ -51,7 +51,7 @@ public partial class Tests
                 }
                 Restart(idle);
                 await Seconds(1.2f);
-                me.Weapon.Load(1, 50);
+                me.Weapon.Load(me.Weapon.Spec.ShellTime > 0f ? 0 : 1, 50);
                 player.Scripted = idle with { Reload = true };
                 for (int i = 1; i <= 6; i++)
                 {
@@ -113,8 +113,8 @@ public partial class Tests
         float away = size * 9f / 16f * 0.5f / Mathf.Tan(Mathf.DegToRad(10f));
         back.Position = new Vector3(0f, 0f, -away - 1.2f);
         DirectionalLight3D lamp = Lamp();
-        Color warm = lamp.LightColor;
-        lamp.LightColor = Colors.White;
+        (Color warm, float strong) = (lamp.LightColor, lamp.LightEnergy);
+        (lamp.LightColor, lamp.LightEnergy) = (Colors.White, strong * 0.55f);
         // Güneş kameranın arkasından gelsin: sahne, ışığa göre döner.
         foreach ((string name, Vector3 from) in new[] { ("sag", new Vector3(1f, 0.06f, 0f)), ("sol", new Vector3(-1f, 0.06f, 0f)), ("arka", new Vector3(-0.55f, 0.45f, 0.75f)) })
         {
@@ -126,7 +126,7 @@ public partial class Tests
             for (int i = 0; i < 12; i++) await Drawn();
             await shot(far ? "uzak" : name);
         }
-        lamp.LightColor = warm;
+        (lamp.LightColor, lamp.LightEnergy) = (warm, strong);
         stage.QueueFree();
         await Drawn();
     }
